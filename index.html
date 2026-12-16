@@ -123,6 +123,13 @@ button{min-height:40px;cursor:pointer}
 .ytplayer .ytclose{position:absolute;z-index:2;top:4px;right:4px;width:26px;height:26px;min-height:26px;padding:0;
   border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.65);color:#fff;
   font-size:14px;line-height:1;display:none;align-items:center;justify-content:center}
+/* 다음 곡 버튼은 유튜브 창 위에 직접 얹어 창만 봐도 바로 보이게 한다.
+   닫기(✕) 왼쪽에 붙이고, 창이 도크/설정창에 보일 때만 나타난다 */
+.ytplayer .ytnext{position:absolute;z-index:2;top:4px;right:38px;display:none;
+  min-height:26px;padding:3px 10px;font-size:12px;
+  border-color:rgba(232,200,126,.85);background:rgba(8,11,16,.78);color:#f4d98f;
+  box-shadow:0 2px 10px rgba(0,0,0,.55)}
+.ytplayer .ytnext:disabled{opacity:.75}
 .ytplayerslot{width:100%;aspect-ratio:21/9;border-radius:12px;background:#000}
 /* 게임 중: 미디어 공간 상자 안에 21:9로 고정되어 위아래 검은 띠를 잘라 낸다 */
 body.yt-dock .ytplayer:not(.hidden){left:var(--ytx);right:auto;bottom:auto;
@@ -131,12 +138,14 @@ body.yt-dock .ytplayer:not(.hidden){left:var(--ytx);right:auto;bottom:auto;
   border:1px solid rgba(201,164,92,.55);border-radius:14px;
   box-shadow:0 18px 50px rgba(0,0,0,.6)}
 body.yt-dock .ytplayer .ytclose{display:flex}
+body.yt-dock .ytplayer .ytnext{display:inline-flex}
 /* 설정창이 열려 있으면 도크보다 설정창 안 슬롯 자리가 우선이다 */
 body.yt-in-settings .ytplayer:not(.hidden){left:var(--ytsetx);right:auto;bottom:auto;
   top:var(--ytsety);width:var(--ytsetw);height:var(--ytseth);
   opacity:1;pointer-events:auto;
   border:1px solid var(--line);border-radius:12px;box-shadow:none}
 body.yt-in-settings .ytplayer .ytclose{display:flex}
+body.yt-in-settings .ytplayer .ytnext{display:inline-flex}
 .ytbox{display:flex;flex-direction:column;gap:8px}
 .ytbox input{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);
   background:var(--panel2);color:var(--ink);min-height:48px}
@@ -375,13 +384,13 @@ body.ticker-on .wrap{padding-top:50px}
 .statusbar .chip.aimchip{display:none}
 /* 나가기·라이브·설정·BGM은 점수판 밖 제일 상단 한 줄에 둔다.
    색 변수는 메뉴 밖이라 여기서 다시 준다 */
-.topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 /* 왼쪽 남는 공간: 현재 모드 제목(연습하기·AI 대련·○○님과 대련) */
 .modetitle{margin:0;flex:1 1 auto;min-width:0;font-family:inherit;font-weight:900;
   font-size:clamp(14.5px,4vw,19px);letter-spacing:0;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb-actions{--brass2:#e8c87e;--club-ink:#f2ead9;--club-muted:#b7ab94;
-  display:flex;align-items:center;gap:6px;flex:none}
+  display:flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
 .sb-actions .gearbtn{width:30px;height:30px;min-height:30px}
 .sb-actions .gearbtn svg{width:17px;height:17px}
 .sb-actions .bgmbtn{min-height:30px;padding:4px 10px;font-size:12px;gap:6px}
@@ -1510,6 +1519,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      취급되지 않는다. 위치는 설정창 슬롯 / 게임 미디어 공간으로 옮긴다 -->
 <div class="ytplayer hidden" id="ytPlayerBox">
   <div class="ytframe" id="ytFrame"></div>
+  <button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button>
   <button class="ytclose" id="ytCloseBtn" aria-label="유튜브 BGM 끄기" title="유튜브 BGM 끄기" data-i18n-aria="ytClose" data-i18n-title="ytClose">✕</button>
 </div>
 
@@ -3941,8 +3951,8 @@ function syncBgmUI(){
     :(bgmPlaying&&audioCtx&&audioCtx.state==="running")
       ?(bgmTrack+1)+". "+BGM_TRACKS[bgmTrack].title
     :tr("bgmStateReady");
-  ["nextTrackBtn","nextTrackBtnGame"].forEach(function(id){
-    var b=$(id);if(b)b.disabled=!!ytVideoId&&!maandooActive;
+  ["nextTrackBtn","nextTrackBtnGame","ytNextBtn"].forEach(function(id){
+    var b=$(id);if(b)b.disabled=!!ytVideoId&&!maandooActive&&!ytListId;
   });
   var mp=$("maandooPlayBtn"),mn=$("maandooNextBtn"),mnow=$("maandooNow");
   if(mp){
@@ -3958,7 +3968,7 @@ function syncBgmUI(){
 /* ================= 다음 곡 / 유튜브 BGM (IFrame 임베드) =================
    유튜브 링크를 적용하면 내장 BGM을 멈추고 임베드 플레이어로 재생한다.
    링크를 지우고 적용하면 내장 BGM으로 돌아온다. */
-var ytVideoId=null;
+var ytVideoId=null,ytListId=null; /* ytListId: 붙여 넣은 링크가 재생목록일 때 그 목록 ID */
 /* 최신가요 음악: 차트(2026-12-16 기준 상위 30곡)의 곡을 유튜브 임베드로
    설정창 안에서 이어 재생한다. 화면 표시에는 출처 이름 없이 곡 제목만 나온다. */
 var MAANDOO_TRACKS=[
@@ -3996,7 +4006,7 @@ var MAANDOO_TRACKS=[
 var maandooActive=false,maandooIdx=0,maandooErrors=0;
 function nextBgmTrack(){
   if(maandooActive){playMaandoo(maandooIdx+1);return;}
-  if(ytVideoId)return;
+  if(ytVideoId){if(ytListId)ytCommand("nextVideo");return;}
   var wasPlaying=bgmPlaying;
   stopBuiltInBgm();
   bgmTrack=(bgmTrack+1)%BGM_TRACKS.length;
@@ -4009,6 +4019,11 @@ function parseYouTubeId(text){
   if(!v)return null;
   if(/^[A-Za-z0-9_-]{11}$/.test(v))return v;
   var m=v.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+/* 재생목록 링크(list=…)면 목록 ID를 뽑아 다음 곡 버튼이 목록 안에서 넘어가게 한다 */
+function parseYouTubeList(text){
+  var m=(text||"").match(/[?&]list=([A-Za-z0-9_-]+)/);
   return m?m[1]:null;
 }
 /* 유튜브 플레이어 구성 오류(153) 방지: 유튜브는 임베드한 페이지를
@@ -4105,11 +4120,12 @@ function applyYouTubeBgm(){
   var id=parseYouTubeId(raw);
   if(!id){err.textContent=tr("ytInvalid");err.classList.remove("hidden");return;}
   maandooActive=false; /* 유튜브 링크를 적용하면 maandoo는 끈다 — 하나만 재생 */
-  loadYouTubeBgm(id,true);
+  ytListId=parseYouTubeList(raw);
+  loadYouTubeBgm(id,!ytListId);
 }
 function playMaandoo(idx){
   maandooIdx=((idx%MAANDOO_TRACKS.length)+MAANDOO_TRACKS.length)%MAANDOO_TRACKS.length;
-  maandooActive=true;
+  maandooActive=true;ytListId=null;
   loadYouTubeBgm(MAANDOO_TRACKS[maandooIdx].id,false);
 }
 function loadYouTubeBgm(id,loop){
@@ -4120,7 +4136,7 @@ function loadYouTubeBgm(id,loop){
   $("ytFrame").innerHTML="";
   /* playsinline: 모바일에서 전체화면으로 튀지 않고 자리에서 재생한다 */
   var frame=makeYtFrame("https://www.youtube.com/embed/"+id+
-    "?autoplay="+((liveOpen||!bgmInGame||document.hidden)?"0":"1")+(loop?"&loop=1&playlist="+id:"")+"&rel=0&playsinline=1&enablejsapi=1",
+    "?autoplay="+((liveOpen||!bgmInGame||document.hidden)?"0":"1")+(loop?"&loop=1&playlist="+id:"")+(ytListId?"&list="+ytListId:"")+"&rel=0&playsinline=1&enablejsapi=1",
     "YouTube BGM");
   frame.addEventListener("load",function(){
     /* 재생 상태(infoDelivery)를 받기 위한 핸드셰이크 */
@@ -4149,8 +4165,8 @@ function loadYouTubeBgm(id,loop){
     });
 }
 function clearYouTubeBgm(){
-  if(!ytVideoId){maandooActive=false;syncBgmUI();syncLiveDockClass();return;}
-  ytVideoId=null;maandooActive=false;ytState=-1;ytUserPaused=false;ytResumeTries=0;ytHasPlayed=false;
+  if(!ytVideoId){maandooActive=false;ytListId=null;syncBgmUI();syncLiveDockClass();return;}
+  ytVideoId=null;ytListId=null;maandooActive=false;ytState=-1;ytUserPaused=false;ytResumeTries=0;ytHasPlayed=false;
   $("ytFrame").innerHTML="";
   $("ytPlayerBox").classList.add("hidden");
   $("ytPlayerSlot").classList.add("hidden");
@@ -6660,6 +6676,7 @@ document.querySelectorAll("[data-lang]").forEach(function(b){
 });
 $("nextTrackBtn").addEventListener("click",nextBgmTrack);
 $("nextTrackBtnGame").addEventListener("click",nextBgmTrack);
+$("ytNextBtn").addEventListener("click",nextBgmTrack);
 $("maandooPlayBtn").addEventListener("click",function(){
   if(maandooActive)clearYouTubeBgm(); /* 내장 BGM으로 복귀 */
   else{maandooErrors=0;playMaandoo(maandooIdx);}
