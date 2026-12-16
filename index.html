@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<!-- 유튜브 임베드는 출처(Referer)가 없으면 "동영상 플레이어 구성 오류"(153)로
+     재생을 막는다. 페이지 기본 출처 정책을 유튜브 권장값으로 명시한다 -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <title>SAMGU: Carom Master</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,12 +101,13 @@ button{min-height:40px;cursor:pointer}
 .hero-foot{margin-top:18px;font-size:12.5px;color:var(--club-muted);display:flex;align-items:center;gap:8px}
 .hero-foot .note{color:var(--brass2);font-size:15px}
 #bgmState{font-family:"Share Tech Mono",monospace;font-size:14px;color:var(--club-ink);min-width:0}
-.nexttrackbtn{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;flex:none;
-  display:inline-flex;align-items:center;justify-content:center;
+.nexttrackbtn{min-height:32px;padding:5px 12px;border-radius:999px;flex:none;gap:5px;
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+  font-weight:900;font-size:12.5px;
   border:1px solid rgba(232,200,126,.55);background:rgba(8,11,16,.62);color:var(--brass2)}
-.nexttrackbtn svg{width:15px;height:15px;display:block}
+.nexttrackbtn svg{width:13px;height:13px;display:block;flex:none}
 .nexttrackbtn:hover,.nexttrackbtn:active{border-color:var(--brass2);color:#fff}
-.nexttrackbtn:disabled{opacity:.35;cursor:default}
+.nexttrackbtn:disabled{opacity:.5;cursor:default}
 /* 유튜브 플레이어는 설정창 밖(body 바로 아래)에 둔다. 닫힌 설정창
    안에 숨겨 두면 브라우저·유튜브가 숨은 영상으로 취급해 화면을
    띄우지 않는 경우가 있어, 플레이어 자체는 항상 보이는 자리에
@@ -114,13 +118,13 @@ button{min-height:40px;cursor:pointer}
 .ytplayer{position:fixed;right:0;bottom:0;width:2px;height:2px;z-index:55;
   background:#000;border:none;border-radius:0;overflow:hidden;
   opacity:.01;pointer-events:none}
-.ytplayer .ytframe{height:100%}
+.ytplayer .ytframe{position:absolute;left:0;right:0;top:50%;aspect-ratio:16/9;transform:translateY(-50%)}
 .ytplayer iframe{width:100%;height:100%;border:0;display:block}
-.ytplayer .ytclose{position:absolute;top:4px;right:4px;width:26px;height:26px;min-height:26px;padding:0;
+.ytplayer .ytclose{position:absolute;z-index:2;top:4px;right:4px;width:26px;height:26px;min-height:26px;padding:0;
   border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.65);color:#fff;
   font-size:14px;line-height:1;display:none;align-items:center;justify-content:center}
-.ytplayerslot{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}
-/* 게임 중: 미디어 공간 상자 안에 16:9로 고정되어 그대로 나온다 */
+.ytplayerslot{width:100%;aspect-ratio:21/9;border-radius:12px;background:#000}
+/* 게임 중: 미디어 공간 상자 안에 21:9로 고정되어 위아래 검은 띠를 잘라 낸다 */
 body.yt-dock .ytplayer:not(.hidden){left:var(--ytx);right:auto;bottom:auto;
   top:var(--yty);width:var(--ytw);height:var(--yth);
   opacity:1;pointer-events:auto;
@@ -379,6 +383,17 @@ body.ticker-on .wrap{padding-top:50px}
 .sb-actions .gearbtn{width:30px;height:30px;min-height:30px}
 .sb-actions .gearbtn svg{width:17px;height:17px}
 .sb-actions .bgmbtn{min-height:30px;padding:4px 10px;font-size:12px;gap:6px}
+.sb-actions .nexttrackbtn{min-height:30px;padding:4px 10px;font-size:12px}
+@media (max-width:560px){
+  .topbar{gap:6px}
+  .sb-actions{gap:4px}
+  .sb-actions .exitbtn{min-height:28px;padding:4px 8px;font-size:12px;gap:4px}
+  .sb-actions .livebtn{min-height:28px;padding:3px 7px;font-size:11.5px;gap:4px}
+  .sb-actions .gearbtn{width:28px;height:28px;min-height:28px}
+  .sb-actions .bgmbtn{min-height:28px;padding:3px 7px;font-size:11.5px;gap:4px}
+  .sb-actions .bgmbtn .eq{display:none}
+  .sb-actions .nexttrackbtn{min-height:28px;padding:3px 8px;font-size:11.5px}
+}
 /* 나가기: 연습·AI 대결 어디서든 설정창을 열지 않고 메뉴로 바로 나간다.
    제일 상단 버튼 묶음 맨 앞에, 밝은 화면에서도 확실히 보이게
    진한 배경에 밝은 글씨로 크게 둔다 */
@@ -487,7 +502,6 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
   box-shadow:inset -6px -8px 16px rgba(30,45,70,.20),0 7px 20px rgba(0,0,0,.38),0 0 0 3px rgba(242,182,60,.55)}
 /* 두께를 조절하는 동안 앞 공(중앙 당점 공)을 살짝만 비치게 해
    뒤 1적구가 얼마나 겹쳤는지 보이되, 앞 공 자체는 또렷하게 남긴다 */
-.ballstage.adjusting .spinpad{opacity:.74;border-color:#7e8fa3}
 /* 두께 인포는 언제나 한 줄로만 보여 준다(공 이름 없이 두께·삐짐만) */
 .thickread{position:relative;z-index:3;min-height:22px;width:100%;max-width:100%;
   display:flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:999px;
@@ -882,6 +896,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .sb-actions .gearbtn{width:26px;height:26px;min-height:26px}
   .sb-actions .gearbtn svg{width:15px;height:15px}
   .sb-actions .bgmbtn{min-height:26px;padding:3px 8px;font-size:11.5px}
+  .sb-actions .nexttrackbtn{min-height:26px;padding:3px 8px;font-size:11.5px}
   .sb-actions .exitbtn{min-height:28px;padding:4px 10px;font-size:12.5px}
   .layout{display:grid;grid-template-columns:minmax(0,1fr) auto;
     grid-template-rows:minmax(0,1fr) auto;gap:6px}
@@ -984,23 +999,25 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      아래 세 칸은 공간을 꽉 채우지 않고 당점 빠른 선택 칸과 비슷한
      크기로 줄여 당구대 아래 가운데에 모은다(양옆 1fr이 여백을 나눠 갖는다).
      제목(연습하기 등)과 나가기·LIVE·설정·BGM 버튼은 당구대 왼쪽
-     위에 한 줄로 두고, 오른쪽 열에는 점수판, 공, 두께, 당점 빠른
-     선택, 연습 정보, 라이브 화면을 위에서 아래로 쌓는다 */
+     위에 한 줄로 두고, 득점 안내(점수판·상태줄)와 두께·연습 인포는
+     모두 당구대 위에 모아 두 줄로 둔다. 오른쪽 열에는 공, 당점 빠른
+     선택, 라이브 화면만 위에서 아래로 쌓는다 */
   #game{display:grid;
     grid-template-columns:minmax(0,1fr) clamp(165px,19vw,300px) clamp(200px,23vw,360px) clamp(165px,19vw,300px) minmax(0,1fr) clamp(320px,24vw,384px);
-    grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr) auto;
-    column-gap:10px;row-gap:8px}
+    grid-template-rows:auto auto auto auto auto auto auto auto minmax(0,1fr) auto;
+    column-gap:8px;row-gap:6px}
   #game .layout,#game .tablecol,#game .controls,
   #game .controls .side-left,#game .controls .side-right{display:contents}
   #game .tablenotice{display:none}
-  /* 왼쪽 위: 제목·나가기·LIVE·설정·BGM 한 줄, 그 아래 당구대 */
-  #game .tablewrap{grid-column:1/span 5;grid-row:2/span 7;min-height:0;min-width:0}
+  /* 왼쪽 위: 제목·나가기·LIVE·설정·BGM 한 줄, 인포 두 줄, 그 아래 당구대 */
+  #game .tablewrap{grid-column:1/span 5;grid-row:4/span 6;min-height:0;min-width:0}
   #game .centerball,#game .finectl,#game .shootrow,
   #game .sliders,#game .spinquickctl,#game .practiceinfo{
     background:var(--panel);border:1px solid var(--line);border-radius:16px}
-  /* 오른쪽 열: 공(당점). 점수판 아래, 두께·당점 빠른 선택과 같은 열이다 */
-  #game .centerball{grid-column:6;grid-row:3;--ball:clamp(92px,min(14dvh,9vw),124px);
-    padding:8px 12px;gap:3px;justify-content:center}
+  /* 오른쪽 열: 공(당점). 인포가 왼쪽으로 옮겨 가고 유튜브 여백이
+     줄어든 만큼 공을 키워 오른쪽 열 공간을 채운다 */
+  #game .centerball{grid-column:6;grid-row:2/span 3;--ball:clamp(124px,min(24dvh,13vw),200px);
+    padding:6px 8px;gap:3px;justify-content:center}
   #game .ballstage{width:calc(var(--ball)*1.62)}
   #game .centerball .balltitle{display:none}
   /* 공 아래 인포는 오른쪽 열 너비를 다 써서 한 줄로만 나온다 */
@@ -1008,7 +1025,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 당구대 아래: 미세 조정 · 그립·큐 속도 · 치기. 당점 빠른 선택 칸과
      비슷한 높이·너비로 줄이고 가운데에 모은다 */
-  #game .finectl{grid-column:2;grid-row:9;display:flex;flex-direction:column;
+  #game .finectl{grid-column:2;grid-row:10;display:flex;flex-direction:column;
     gap:6px;padding:8px 12px;min-width:0}
   #game .finectl h3{font-size:12px;margin:0}
   /* PC 키보드 안내: Q/E 미세 조정 · 방향키 ←→ 큐 방향, WASD 당점 */
@@ -1017,7 +1034,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .fineaim{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
   #game .fineaim button{min-height:46px;height:100%}
   #game .fineaim button b{font-size:19px}
-  #game .shootrow{grid-column:4;grid-row:9;padding:8px;align-items:stretch}
+  #game .shootrow{grid-column:4;grid-row:10;padding:8px;align-items:stretch}
   #game .shootbtn{min-height:56px;height:100%;font-size:20px}
   #game .retrybtn{min-height:56px;height:100%;padding:10px 12px}
   body.practice-mode #game .shootbtn{padding:10px 2px;font-size:18px}
@@ -1027,10 +1044,16 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .modetitle{font-size:16px;flex:0 1 auto}
   #game .sb-actions{margin-left:0}
   #game .exitbtn{min-height:30px;padding:4px 10px;font-size:12.5px}
-  #game .sb-actions .livebtn,#game .sb-actions .bgmbtn{min-height:28px;padding:3px 9px;font-size:11.5px}
+  #game .sb-actions .livebtn,#game .sb-actions .bgmbtn,#game .sb-actions .nexttrackbtn{min-height:28px;padding:3px 9px;font-size:11.5px}
   #game .sb-actions .gearbtn{width:28px;height:28px;min-height:28px}
-  #game .scoreboard{grid-column:6;grid-row:2;padding:8px 10px}
-  #game .sb-main{gap:6px}
+  /* 득점 안내와 인포는 모두 테이블 위에 모은다. 점수판 상자를 풀어
+     점수 부분과 상태줄을 테이블 위 첫 줄에 나란히 배치한다 */
+  #game .scoreboard{display:contents}
+  #game .scoreboard::after{display:none}
+  #game .sb-main{grid-column:1/span 2;grid-row:2;gap:6px;padding:8px 10px;color:#e8edf2;
+    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
+    border:1px solid #39434e;border-radius:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
   #game .teamcard{gap:6px;padding:4px 7px}
   #game .teamcard .tname{font-size:12.5px;gap:4px}
   #game .teamcard .players{font-size:11px}
@@ -1040,26 +1063,33 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .midinfo .inning{font-size:clamp(15px,2.2dvh,19px);white-space:nowrap}
   #game .midinfo .target{font-size:13px}
   #game .midinfo .mode{font-size:11px}
-  #game .statusbar{margin-top:5px;padding-top:5px;min-height:0;font-size:12.5px;flex-wrap:wrap}
-  #game #statusText{flex:1 1 100%}
+  #game .statusbar{grid-column:3/span 3;grid-row:2;margin:0;padding:6px 12px;
+    min-height:0;font-size:12.5px;flex-wrap:nowrap;color:#e8edf2;
+    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
+    border:1px solid #39434e;border-radius:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.35)}
+  #game #statusText{flex:1 1 auto}
   #game .statusbar .chip{display:block}
-  #game .thickread{grid-column:6;grid-row:4;font-size:13px;min-height:38px;
+  #game .thickread{grid-column:1/span 2;grid-row:3;font-size:13px;min-height:38px;
     padding:7px 10px;border-radius:12px}
+  /* 연습 인포가 없는 경기에서는 두께 인포가 테이블 위 너비를 다 쓴다 */
+  #game:has(#practiceBar.hidden) .thickread{grid-column:1/span 5}
   /* 그립·큐 속도는 당구대 아래 가운데, 미세 조정과 치기 사이에 둔다 */
-  #game .sliders{grid-column:3;grid-row:9;display:flex;flex-direction:column;
+  #game .sliders{grid-column:3;grid-row:10;display:flex;flex-direction:column;
     justify-content:center;gap:5px;padding:8px 12px;min-width:0}
   #game .sliders .ctlhead h3{margin:0;font-size:12px}
   #game .ctlhead output{font-size:12.5px}
   #game input[type=range],#game .cuegauge{height:20px}
   #game .relation{display:block}
-  #game .spinquickctl{grid-column:6;grid-row:5;display:block;padding:11px 12px;min-width:0}
-  #game .spinquickctl h3{font-size:12px;margin:0 0 6px}
+  #game .spinquickctl{grid-column:6;grid-row:5;display:block;padding:8px 10px;min-width:0}
+  #game .spinquickctl h3{font-size:12px;margin:0 0 5px}
   #game .spinpresets{grid-template-columns:repeat(5,1fr);gap:5px}
-  #game .spinpresets button{min-height:clamp(34px,4.5dvh,42px);padding:3px 2px;font-size:12px;white-space:nowrap}
-  #game .practiceinfo{grid-column:6;grid-row:6;padding:10px 12px;font-size:12.5px;
-    line-height:1.55;text-align:left;white-space:normal;overflow:visible;text-overflow:clip}
+  #game .spinpresets button{min-height:clamp(30px,4dvh,36px);padding:3px 2px;font-size:12px;white-space:nowrap}
+  #game .practiceinfo{grid-column:3/span 3;grid-row:3;padding:8px 12px;font-size:12.5px;
+    display:flex;align-items:center;line-height:1.55;text-align:left;
+    white-space:normal;overflow:visible;text-overflow:clip}
   /* 오른쪽 아래: 라이브·유튜브 화면이 치기 줄 높이까지 채운다 */
-  #game .mediadock{grid-column:6;grid-row:7/span 3;display:block;width:100%;height:auto;
+  #game .mediadock{grid-column:6;grid-row:6/span 5;display:block;width:100%;height:auto;
     margin:0;min-height:0;align-self:stretch}
   body.live-dock #game .mediadock,body.yt-dock #game .mediadock{height:auto;min-height:0}
   /* 좁은 오른쪽 열에서는 영상 위, 채널·안내 아래로 쌓는다 */
@@ -1074,12 +1104,12 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 }
 /* 가로 화면이 낮으면 공과 인포를 압축해 한 화면에 전부 들어오게 한다 */
 @media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:700px){
-  #game{row-gap:6px}
-  #game .centerball{--ball:clamp(76px,min(12dvh,8vw),96px);padding:6px 10px}
+  #game{row-gap:5px}
+  #game .centerball{--ball:clamp(110px,min(20dvh,12vw),150px);padding:5px 8px}
   #game .finectl{padding:8px 10px}
   #game .fineaim button{min-height:40px}
   #game .shootbtn,#game .retrybtn{min-height:52px}
-  #game .scoreboard{padding:6px 10px}
+  #game .sb-main{padding:6px 10px}
   #game .teamcard .score{font-size:30px}
   #game .thickread{min-height:32px;padding:5px 10px}
   #game .sliders{padding:8px 12px;gap:5px}
@@ -1104,6 +1134,16 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   body.in-game .shootbtn{min-height:52px;font-size:18px}
   body.in-game .retrybtn{min-height:52px;font-size:16px}
   body.in-game .mediadock{width:100%}
+}
+/* 유튜브 재생 중에는 미디어 공간 높이를 21:9에 맞춰
+   영상 위아래 검정 여백을 잘라 낸다 */
+@media (orientation:portrait){
+  body.yt-dock .mediadock{flex:none;aspect-ratio:21/9;height:auto;min-height:0}
+}
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px){
+  /* 오른쪽 열에서는 유튜브를 22:9로 더 납작하게 잘라 위아래 여백을 줄인다.
+     JS(updateDockRect)의 비율 계산도 같은 조건에서 22:9를 쓴다 */
+  body.yt-dock #game .mediadock{aspect-ratio:22/9;height:auto;align-self:start}
 }
 </style>
 </head>
@@ -1134,7 +1174,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <span data-i18n="feat3">혼자 연습 · 랜덤 배치</span>
           <span data-i18n="feat4">시스템 교육자료 · 패턴 실습</span>
         </div>
-        <p class="hero-foot"><span class="note" aria-hidden="true">♪</span><span id="bgmState">재즈 BGM은 게임에 들어가면 재생됩니다</span><button class="nexttrackbtn" id="nextTrackBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg></button></p>
+        <p class="hero-foot"><span class="note" aria-hidden="true">♪</span><span id="bgmState">재즈 BGM은 게임에 들어가면 재생됩니다</span><button class="nexttrackbtn" id="nextTrackBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></p>
       </div>
     </div>
 
@@ -1230,6 +1270,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
         <button class="bgmbtn" id="bgmBtnGame" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnGameLabel">BGM 켜짐</span>
         </button>
+        <button class="nexttrackbtn" id="nextTrackBtnGame" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button>
       </span>
     </div>
     <div class="scoreboard" aria-label="점수판" data-i18n-aria="scoreboardAria">
@@ -1285,15 +1326,16 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
               <button id="aimR" aria-label="오른쪽으로 가장 조금 미세 조정, PC에서는 E 키, 오래 누를수록 점점 빠르게 연속 이동" data-i18n-aria="aimRAria"><b>▶</b><span class="steplabel" data-kind="small">0.002°</span></button>
             </div>
           </div>
-          <div class="thickread" id="thickRead" aria-live="polite">두께 — 조준하면 표시</div>
+          <!-- 두께·삐짐은 테이블 위에 쓰지 않고 우측 당점 공 쪽에만 표시한다 -->
+          <div class="thickread" id="thickRead">두께 — 조준하면 표시</div>
         </div>
 
         <div class="centerball">
-          <div class="balltitle" data-i18n="ballTitle">당점 — 뒤 공은 1적구 두께</div>
+          <div class="balltitle" data-i18n="ballTitle">당점</div>
           <div class="ballwrap">
             <div class="ballstage">
               <div class="objbehind" id="objGhost" aria-hidden="true"></div>
-              <div class="spinpad" id="spinPad" role="slider" aria-label="당점 조절 공, PC에서는 WASD 키로 당점 위치를 움직이고, 뒤에 1적구가 삐져나온 만큼으로 두께를 봅니다" data-i18n-aria="spinPadAria"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#8fa0b5" stroke-width="0.7"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="35.5"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="41" stroke="rgba(229,72,77,.55)" stroke-dasharray="3 3"/><g stroke-dasharray="2.5 2.5"><line x1="3.0" y1="50.0" x2="97.0" y2="50.0"/><line x1="9.3" y1="26.5" x2="90.7" y2="73.5"/><line x1="26.5" y1="9.3" x2="73.5" y2="90.7"/><line x1="50.0" y1="3.0" x2="50.0" y2="97.0"/><line x1="73.5" y1="9.3" x2="26.5" y2="90.7"/><line x1="90.7" y1="26.5" x2="9.3" y2="73.5"/></g></g><g fill="#42536a" font-size="10" font-weight="800" text-anchor="middle" font-family="Noto Sans KR,sans-serif"><text x="50" y="11">12</text><text x="93" y="54">3</text><text x="50" y="97">6</text><text x="7" y="54">9</text></g></svg><div class="tip" id="spinTip"></div></div>
+              <div class="spinpad" id="spinPad" role="slider" aria-label="당점 조절 공, PC에서는 WASD 키로 당점 위치를 움직입니다" data-i18n-aria="spinPadAria"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#8fa0b5" stroke-width="0.7"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="35.5"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="41" stroke="rgba(229,72,77,.55)" stroke-dasharray="3 3"/><g stroke-dasharray="2.5 2.5"><line x1="3.0" y1="50.0" x2="97.0" y2="50.0"/><line x1="9.3" y1="26.5" x2="90.7" y2="73.5"/><line x1="26.5" y1="9.3" x2="73.5" y2="90.7"/><line x1="50.0" y1="3.0" x2="50.0" y2="97.0"/><line x1="73.5" y1="9.3" x2="26.5" y2="90.7"/><line x1="90.7" y1="26.5" x2="9.3" y2="73.5"/></g></g><g fill="#42536a" font-size="10" font-weight="800" text-anchor="middle" font-family="Noto Sans KR,sans-serif"><text x="50" y="11">12</text><text x="93" y="54">3</text><text x="50" y="97">6</text><text x="7" y="54">9</text></g></svg><div class="tip" id="spinTip"></div></div>
             </div>
           </div>
           <div class="spinlabel" id="spinLabel">중심 당점 — 회전 없음</div>
@@ -1630,8 +1672,8 @@ spinDrawBtn:{en:"Draw",zh:"拉杆",ko:"끌어"},
 spinLeftBtn:{en:"Left spin",zh:"左塞",ko:"좌회전"},
 spinRightBtn:{en:"Right spin",zh:"右塞",ko:"우회전"},
 spinCenterBtn:{en:"Center",zh:"中心",ko:"중심"},
-ballTitle:{en:"Tip position — ball behind shows thickness",zh:"击球点 — 后面的球显示厚薄",ko:"당점 — 뒤 공은 1적구 두께"},
-spinPadAria:{en:"Tip position ball. On PC, WASD moves the tip position. The object ball peeking out behind shows the thickness",zh:"击球点球。PC 上用 WASD 移动击球点。后方露出的目标球显示厚薄",ko:"당점 조절 공, PC에서는 WASD 키로 당점 위치를 움직이고, 뒤에 1적구가 삐져나온 만큼으로 두께를 봅니다"},
+ballTitle:{en:"Tip position",zh:"击球点",ko:"당점"},
+spinPadAria:{en:"Tip position ball. On PC, WASD moves the tip position",zh:"击球点球。PC 上用 WASD 移动击球点",ko:"당점 조절 공, PC에서는 WASD 키로 당점 위치를 움직입니다"},
 thickDefault:{en:"Thickness — aim to see",zh:"厚薄 — 瞄准时显示",ko:"두께 — 조준하면 표시"},
 shootBtn:{en:"Shoot",zh:"击球",ko:"치기"},
 retryBtn:{en:"Again",zh:"重来",ko:"다시"},
@@ -3097,7 +3139,6 @@ function drawGuide(cue){
       ctx.beginPath();ctx.arc(hx,hy,BR,0,7);ctx.stroke();
       ctx.fillStyle="rgba(255,255,255,.14)";
       ctx.beginPath();ctx.arc(hx,hy,BR,0,7);ctx.fill();
-      if(ballHits===0)guideLabel(tr("ghostBall"),hx,Math.max(14,hy-BR-7));
       // 입문(초보)은 두 번째 공을 맞은 다음 방향까지 알려 준다:
       // 두 번째 공이 밀리는 방향과 수구가 꺾이는 방향 구간만
       // 보여 주고, 그 뒤 길은 이어서 그리지 않는다
@@ -3357,21 +3398,8 @@ function drawThickness(hit){
   [ [hit.gx,hit.gy],[b.x,b.y] ].forEach(function(p){
     ctx.beginPath();ctx.arc(p[0],p[1],2.4/z,0,7);ctx.fill();
   });
-  // 두께 수치 라벨 (확대해도 화면 크기는 일정하게, 모바일에서는 생략)
-  if(hideTableLabels()){ctx.restore();return;}
-  var label=thicknessText(hit.thick);
-  var fs=13.5/z,padX=8/z,padY=4.5/z;
-  ctx.font="900 "+fs+"px 'Noto Sans KR',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  var tw=ctx.measureText(label).width;
-  var lx=clamp((hit.gx+b.x)/2,tw/2+padX+4,PW-tw/2-padX-4);
-  var ly=hit.gy-BR-13/z;
-  if(ly<fs/2+padY+3)ly=hit.gy+BR+13/z;
-  ly=clamp(ly,fs/2+padY+3,PH-fs/2-padY-3);
-  ctx.fillStyle="rgba(8,14,20,.82)";
-  roundRect(lx-tw/2-padX,ly-fs/2-padY,tw+padX*2,fs+padY*2,7/z);ctx.fill();
-  ctx.strokeStyle="rgba(255,211,77,.7)";ctx.lineWidth=1.2/z;ctx.stroke();
-  ctx.fillStyle="#ffe9a8";
-  ctx.fillText(label,lx,ly+0.5/z);
+  /* 두께·삐짐 글자는 테이블 위에 쓰지 않는다. 수치는 우측 당점 공
+     쪽 두께 표시(thickRead)와 뒤 1적구의 삐져나온 부분으로만 본다 */
   ctx.restore();
 }
 function drawCueStick(cue){
@@ -3885,8 +3913,9 @@ function syncBgmUI(){
     :(bgmPlaying&&audioCtx&&audioCtx.state==="running")
       ?(bgmTrack+1)+". "+BGM_TRACKS[bgmTrack].title
     :tr("bgmStateReady");
-  var nextBtn=$("nextTrackBtn");
-  if(nextBtn)nextBtn.disabled=!!ytVideoId&&!maandooActive;
+  ["nextTrackBtn","nextTrackBtnGame"].forEach(function(id){
+    var b=$(id);if(b)b.disabled=!!ytVideoId&&!maandooActive;
+  });
   var mp=$("maandooPlayBtn"),mn=$("maandooNextBtn"),mnow=$("maandooNow");
   if(mp){
     mp.textContent=maandooActive?tr("maandooStop"):tr("maandooPlay");
@@ -3953,6 +3982,21 @@ function parseYouTubeId(text){
   if(/^[A-Za-z0-9_-]{11}$/.test(v))return v;
   var m=v.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
   return m?m[1]:null;
+}
+/* 유튜브 플레이어 구성 오류(153) 방지: 유튜브는 임베드한 페이지를
+   HTTP Referer로 식별할 수 있어야 재생한다. 앱 셸·웹뷰가 페이지
+   출처를 가리는 환경에서는 iframe 자체에 출처 정책을 명시해야
+   페이지 정책보다 우선해 출처가 전달된다. */
+function makeYtFrame(src,title){
+  var frame=document.createElement("iframe");
+  /* src를 넣기 전에 정책부터 정해야 첫 요청부터 출처가 실린다 */
+  frame.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+  frame.referrerPolicy="strict-origin-when-cross-origin";
+  frame.src=src;
+  if(title)frame.title=title;
+  frame.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");
+  frame.setAttribute("allowfullscreen","");
+  return frame;
 }
 function ytCommand(func){
   var frame=$("ytFrame").querySelector("iframe");
@@ -4046,13 +4090,10 @@ function loadYouTubeBgm(id,loop){
   bgmOn=true;soundOn=true;
   $("soundBtnGame").textContent=tr("soundOn");
   $("ytFrame").innerHTML="";
-  var frame=document.createElement("iframe");
   /* playsinline: 모바일에서 전체화면으로 튀지 않고 자리에서 재생한다 */
-  frame.src="https://www.youtube.com/embed/"+id+
-    "?autoplay="+((liveOpen||!bgmInGame||document.hidden)?"0":"1")+(loop?"&loop=1&playlist="+id:"")+"&rel=0&playsinline=1&enablejsapi=1";
-  frame.title="YouTube BGM";
-  frame.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");
-  frame.setAttribute("allowfullscreen","");
+  var frame=makeYtFrame("https://www.youtube.com/embed/"+id+
+    "?autoplay="+((liveOpen||!bgmInGame||document.hidden)?"0":"1")+(loop?"&loop=1&playlist="+id:"")+"&rel=0&playsinline=1&enablejsapi=1",
+    "YouTube BGM");
   frame.addEventListener("load",function(){
     /* 재생 상태(infoDelivery)를 받기 위한 핸드셰이크 */
     if(frame.contentWindow)
@@ -4146,9 +4187,12 @@ function updateDockRect(){
   st.setProperty("--docky",r.top+"px");
   st.setProperty("--dockw",r.width+"px");
   st.setProperty("--dockh",r.height+"px");
-  /* 유튜브 화면은 미디어 공간 안에 16:9로 맞춰 가운데에 둔다.
+  /* 유튜브 화면은 미디어 공간 안에 21:9로 맞춰 가운데에 둔다.
+     안의 iframe은 16:9 그대로라 위아래 검은 띠가 잘려 나간다.
+     PC 오른쪽 열에서는 여백을 더 줄이려고 22:9로 맞춘다(CSS 도크 비율과 동일).
      위치·크기를 여기서 재서 넣으므로 CSS calc 나눗셈에 기대지 않는다 */
-  var yw=Math.min(r.width,r.height*16/9),yh=yw*9/16;
+  var ytRatio=window.matchMedia("(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches?22/9:21/9;
+  var yw=Math.min(r.width,r.height*ytRatio),yh=yw/ytRatio;
   st.setProperty("--ytx",(r.left+(r.width-yw)/2)+"px");
   st.setProperty("--yty",(r.top+(r.height-yh)/2)+"px");
   st.setProperty("--ytw",yw+"px");
@@ -4187,12 +4231,8 @@ function loadLiveSource(key){
   });
   $("livePageLink").href=ch.page;
   $("liveFrame").innerHTML="";
-  var frame=document.createElement("iframe");
-  frame.src="https://www.youtube.com/embed/live_stream?channel="+ch.channel+
-    "&autoplay=1&playsinline=1&rel=0&enablejsapi=1";
-  frame.title=ch.name+" LIVE";
-  frame.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");
-  frame.setAttribute("allowfullscreen","");
+  var frame=makeYtFrame("https://www.youtube.com/embed/live_stream?channel="+ch.channel+
+    "&autoplay=1&playsinline=1&rel=0&enablejsapi=1",ch.name+" LIVE");
   $("liveFrame").appendChild(frame);
 }
 function openLive(key){
@@ -4276,12 +4316,11 @@ function nextLiveCheck(){
   var key=liveCheckQueue.shift();
   if(!key){liveCheckKey=null;updateLiveTicker();return;}
   liveCheckKey=key;liveCheckStartedAt=Date.now();
-  var frame=document.createElement("iframe");
+  var frame=makeYtFrame("https://www.youtube.com/embed/live_stream?channel="+LIVE_CHANNELS[key].channel+
+    "&autoplay=1&mute=1&playsinline=1&enablejsapi=1");
   frame.setAttribute("aria-hidden","true");
   frame.setAttribute("tabindex","-1");
   frame.style.cssText="position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;border:0;z-index:1";
-  frame.src="https://www.youtube.com/embed/live_stream?channel="+LIVE_CHANNELS[key].channel+
-    "&autoplay=1&mute=1&playsinline=1&enablejsapi=1";
   frame.addEventListener("load",function(){
     if(frame.contentWindow)
       frame.contentWindow.postMessage(JSON.stringify({event:"listening",id:"liveCheck"}),
@@ -4920,7 +4959,9 @@ var bannerTimer=null;
 function showBanner(msg,sub){
   if(cfg.mode==="online"&&NET.role==="host"&&NET.connected&&
      typeof netSend==="function")netSend({t:"banner",msg:msg,sub:sub||""});
-  $("bannerMsg").innerHTML=msg+(sub?"<small>"+sub+"</small>":"");
+  /* 온라인 상대가 보낸 문구도 HTML로 해석하지 않고 글자로만 표시한다 */
+  var box=$("bannerMsg");box.textContent=msg||"";
+  if(sub){var sm=document.createElement("small");sm.textContent=sub;box.appendChild(sm);}
   $("banner").classList.add("show");
   clearTimeout(bannerTimer);
   bannerTimer=setTimeout(function(){$("banner").classList.remove("show");},1400);
@@ -5855,7 +5896,7 @@ function backToMenu(){
   $("confirmOverlay").classList.add("hidden");
   $("restartOverlay").classList.add("hidden");
   closeSettings();
-  lastObjGhost="";$("objGhost").style.opacity="0";$("spinPad").style.transform="";
+  lastObjGhost="";$("spinPad").style.transform="";
   updateThickRead(tr("thickDefault"));
   $("aiThink").classList.remove("show");
   $("practiceBar").classList.add("hidden");
@@ -6571,6 +6612,7 @@ document.querySelectorAll("[data-lang]").forEach(function(b){
   b.addEventListener("click",function(){applyLanguage(b.getAttribute("data-lang"));});
 });
 $("nextTrackBtn").addEventListener("click",nextBgmTrack);
+$("nextTrackBtnGame").addEventListener("click",nextBgmTrack);
 $("maandooPlayBtn").addEventListener("click",function(){
   if(maandooActive)clearYouTubeBgm(); /* 내장 BGM으로 복귀 */
   else{maandooErrors=0;playMaandoo(maandooIdx);}
@@ -7055,7 +7097,7 @@ function netOnData(data){
     /* 배너 문구는 호스트가 만든 경기 문구만 받는다 */
     var msg=String(data.msg||"").slice(0,120);
     var sub=String(data.sub||"").slice(0,200);
-    if(msg)showBanner(escapeHtml(msg),escapeHtml(sub));
+    if(msg)showBanner(msg,sub); /* showBanner가 글자로만 표시한다 */
   }else if(data.t==="status"&&NET.role==="guest"){
     if(G&&G.phase==="aim"&&G.turn!==NET.myTeam)return; /* 대기 문구 유지 */
     setStatus(String(data.text||"").slice(0,160));
