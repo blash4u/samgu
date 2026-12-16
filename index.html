@@ -518,6 +518,42 @@ canvas#table:active{cursor:grabbing}
 .banner .msg{background:rgba(11,15,20,.88);color:#fdf6e3;font-size:clamp(22px,4.5vw,38px);font-weight:900;
   padding:16px 34px;border-radius:16px;text-align:center;line-height:1.35;border:2px solid rgba(201,164,92,.55)}
 .banner .msg small{display:block;font-size:15px;font-weight:600;color:#e6dcc4}
+/* 굿샷 리플레이: 테이블 위쪽에 작은 알약으로만 띄우고 스킵 버튼을 함께 둔다 */
+.replaybar{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5;
+  display:flex;align-items:center;gap:10px;background:rgba(11,15,20,.9);color:#f0d48a;
+  border:1px solid rgba(201,164,92,.6);border-radius:999px;padding:6px 8px 6px 16px;
+  font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.replaybar.hidden{display:none}
+.replaybar button{border:1px solid #8a6d33;border-radius:999px;padding:7px 16px;
+  font-weight:900;font-size:13.5px;color:#241a05;cursor:pointer;
+  background:linear-gradient(180deg,#f0d48a,#c9a45c)}
+/* 행운샷 럭키 액션: 득점 배너 위쪽에서 네잎클로버가 튀어 오른다.
+   화면 흔들림 같은 효과는 쓰지 않는다 */
+.luckyaction{position:absolute;left:50%;top:16%;transform:translate(-50%,-50%) scale(.6);
+  z-index:6;display:flex;align-items:center;gap:10px;pointer-events:none;opacity:0;
+  font-size:clamp(26px,5vw,44px);font-weight:900;letter-spacing:.02em;color:#b8f0c0;
+  text-shadow:0 2px 0 #14532d,0 6px 22px rgba(0,0,0,.55);white-space:nowrap}
+.luckyaction .clover{display:inline-flex;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.luckyaction .clover svg{width:clamp(34px,6vw,54px);height:auto;display:block}
+.luckyaction.show{animation:luckyPop 1.7s ease-out forwards}
+.luckyaction.show .clover{animation:luckyWiggle 1.7s ease-in-out}
+.luckyaction.show .clover:last-child{animation-direction:reverse}
+@keyframes luckyPop{
+  0%{opacity:0;transform:translate(-50%,-30%) scale(.55)}
+  16%{opacity:1;transform:translate(-50%,-58%) scale(1.14)}
+  30%{transform:translate(-50%,-46%) scale(1)}
+  45%{transform:translate(-50%,-56%) scale(1.05)}
+  60%{transform:translate(-50%,-50%) scale(1)}
+  82%{opacity:1;transform:translate(-50%,-54%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-72%) scale(.96)}}
+@keyframes luckyWiggle{
+  0%,100%{transform:rotate(0deg)}
+  20%{transform:rotate(-18deg) scale(1.12)}
+  45%{transform:rotate(14deg)}
+  70%{transform:rotate(-8deg) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){
+  .luckyaction.show,.luckyaction.show .clover{animation:none}
+  .luckyaction.show{opacity:1;transform:translate(-50%,-50%)}}
 .controls{flex:none;background:linear-gradient(180deg,#161e28 0%,#10161f 100%);border:1px solid rgba(201,164,92,.45);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
   padding:6px clamp(8px,1.6vw,14px);margin:0 auto;width:min(100%,1180px);
   display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
@@ -728,6 +764,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .sheet th,.sheet td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 .sheet th{background:var(--panel2);white-space:nowrap}
 .sheet .term{font-weight:900;white-space:nowrap}
+.sheet table.gloss td.term{width:36%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 /* 연습 정보는 당구대 바로 아래 한 줄로만 표시한다(패널·버튼 없음).
    배치 버튼은 설정창 안에 있다 */
 .tablecol{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -1476,6 +1513,52 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   /* 상태 문구는 당구대 위 안내줄로 가고 칩도 접혀 있어 빈 줄만 남는다 */
   .statusbar{display:none}
 }
+/* 가로 화면 높이가 빠듯하면(태블릿 웹뷰·브라우저 메뉴 포함)
+   오른쪽 열 고정 칸들을 압축하고 미디어 공간이 먼저 줄어들게 해,
+   당구대 하단과 아래 버튼(치는 방법·다시/치기)이 화면 밖으로
+   잘리지 않고 한 화면에 다 들어오게 한다 */
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:860px){
+  body.in-game .wrap{padding-top:6px;
+    padding-bottom:calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  #game{row-gap:4px;min-height:0}
+  #game .sb-main{gap:5px;padding:6px 8px}
+  #game .teamcard{gap:5px;padding:3px 6px}
+  #game .teamcard .tname{font-size:12px}
+  #game .teamcard .players{font-size:10.5px;line-height:1.3}
+  #game .teamcard .stats{font-size:10px;line-height:1.3}
+  #game .teamcard .score{font-size:clamp(26px,4dvh,32px);min-width:.95em}
+  #game .midinfo{min-width:64px;padding:0 4px}
+  #game .midinfo .inning{font-size:15px}
+  #game .midinfo .target{font-size:12px}
+  #game .midinfo .mode{font-size:10.5px}
+  #game .practiceinfo{padding:6px 12px;font-size:13.5px}
+  #game .statusbar{font-size:13px}
+  #game:has(.practiceinfo.hidden) .statusbar{padding:6px 12px;font-size:13.5px}
+  #game .centerball{--ball:clamp(72px,min(13dvh,9vw),104px);
+    padding:5px 8px;gap:2px;min-height:0}
+  #game .thickread{min-height:22px;padding:2px 6px;font-size:12px}
+  #game .spinquickctl{padding:6px 8px}
+  #game .spinquickctl h3{margin:0 0 3px}
+  #game .spinpresets button{min-height:26px}
+  #game .finectl{padding:6px 8px}
+  #game .finectl h3{margin:0 0 3px}
+  #game .fineaim button{min-height:36px}
+  #game .sliders{padding:6px 8px;gap:3px}
+  #game .sliders .relation{display:none}
+  #game input[type=range],#game .cuegauge{height:16px}
+  #game .mediadock{min-height:0;max-height:100%;overflow:hidden}
+  #game .shootbtn,#game .retrybtn{min-height:46px}
+  #game .howtoshootbtn{min-height:38px;padding:7px 15px}
+  #game .tablewrap{min-height:0}
+  body.online-game #game .onlinechat{height:88px;padding:7px 9px;gap:5px}
+}
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:660px){
+  #game .centerball{--ball:clamp(60px,min(11dvh,8vw),84px)}
+  #game .fineaim button{min-height:32px}
+  #game .spinpresets button{min-height:24px}
+  #game .shootbtn,#game .retrybtn{min-height:42px}
+  #game .howtoshootbtn{min-height:36px}
+}
 /* 태블릿 브라우저 메뉴가 떠 있을 때는 작은 뷰포트 높이(svh)에
    맞춰, 당구대 하단과 아래 버튼이 메뉴 뒤로 잘리지 않게 한다 */
 @media (orientation:landscape) and (pointer:coarse){
@@ -1681,6 +1764,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <canvas id="table" width="1092" height="592" role="img" aria-label="당구대, 드래그해 조준하고 마우스 휠로 미세 조정하며 오른쪽 버튼을 누른 채 끌면 확대·축소됩니다" data-i18n-aria="tableAria"></canvas>
           <div class="aithink" id="aiThink">AI가 길을 읽는 중<span class="dots"></span></div>
           <div class="banner" id="banner"><div class="msg" id="bannerMsg"></div></div>
+          <div class="replaybar hidden" id="replayBar"><span data-i18n="replayLabel">굿샷 리플레이</span><button id="replaySkipBtn" data-i18n="replaySkip">스킵</button></div>
+          <div class="luckyaction" id="luckyAction" aria-hidden="true"><span class="clover"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#35b558" stroke="#14532d" stroke-width="2"><circle cx="22" cy="22" r="13"/><circle cx="42" cy="22" r="13"/><circle cx="22" cy="40" r="13"/><circle cx="42" cy="40" r="13"/></g><path d="M32 38 Q34 52 26 60" fill="none" stroke="#1d7a3a" stroke-width="4" stroke-linecap="round"/></svg></span><span data-i18n="luckyAction">럭키!</span><span class="clover"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#35b558" stroke="#14532d" stroke-width="2"><circle cx="22" cy="22" r="13"/><circle cx="42" cy="22" r="13"/><circle cx="22" cy="40" r="13"/><circle cx="42" cy="40" r="13"/></g><path d="M32 38 Q34 52 26 60" fill="none" stroke="#1d7a3a" stroke-width="4" stroke-linecap="round"/></svg></span></div>
         </div>
         <div class="practiceinfo hidden" id="practiceBar"><span id="practiceTip"></span></div>
         <!-- PC 가로 화면 전용: 테이블 좌측 아래에서 치는 방법(조작법 전체)을 연다 -->
@@ -1744,8 +1829,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <div class="ctl spinquickctl">
             <h3 data-i18n="spinQuick">당점 빠른 선택</h3>
             <div class="spinpresets">
-              <button data-spin="0,0.75" data-i18n="spinFollowBtn">밀어</button>
-              <button data-spin="0,-0.75" data-i18n="spinDrawBtn">끌어</button>
+              <button data-spin="0,0.75" data-i18n="spinFollowBtn">밀어치기</button>
+              <button data-spin="0,-0.75" data-i18n="spinDrawBtn">끌어치기</button>
               <button data-spin="-0.75,0" data-i18n="spinLeftBtn">좌회전</button>
               <button data-spin="0.75,0" data-i18n="spinRightBtn">우회전</button>
               <button data-spin="0,0" class="on" id="spinCenter" data-i18n="spinCenterBtn">중심</button>
@@ -1894,7 +1979,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     <header><h2 data-i18n="howto">조작법</h2><button class="close" id="howtoClose" data-i18n="close">닫기</button></header>
     <div class="body">
       <ul class="howtolist">
-        <li data-i18n-html="howto1"><b>방향</b> : 드래그 · 대상 공 클릭</li>
+        <li data-i18n-html="howto1"><b>방향</b> : 드래그 · 적구 클릭</li>
         <li data-i18n-html="howto2"><b>미세조정</b> : 휠 위아래</li>
         <li data-i18n-html="howto3"><b>당점</b> : WASD · 당점 공 드래그</li>
         <li data-i18n-html="howto4"><b>확대·축소</b> : 우클릭 드래그</li>
@@ -2002,7 +2087,7 @@ benefitSujiD:{en:"Finish AI matches to earn RP and climb from level 18 to 40. Yo
 benefitAiT:{en:"Stronger AI unlocked",zh:"解锁更强的 AI",ko:"강한 AI 해금"},
 benefitAiD:{en:"Beat Intermediate (or reach level 20) to unlock Advanced; beat Advanced (or reach level 25) to unlock Master.",zh:"战胜中级（或水平 20）解锁高级；战胜高级（或水平 25）解锁大师。",ko:"중수를 이기거나 수지 20이 되면 고수, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다."},
 benefitBadgeT:{en:"Badges",zh:"认证徽章",ko:"인증 마크"},
-benefitBadgeD:{en:"Earn badges for AVG 0.500 / 0.800 / 1.000, high runs of 5 / 7 / 10, bank shots, and cushion-first scores.",zh:"平均 0.500 / 0.800 / 1.000、最高连得 5 / 7 / 10、翻袋得分、先库得分均可获得徽章。",ko:"에버리지 0.500·0.800·1.000, 하이런 5·7·10, 뱅크샷, 가락 득점으로 인증 마크를 받습니다."},
+benefitBadgeD:{en:"Earn badges for AVG 0.500 / 0.800 / 1.000, high runs of 5 / 7 / 10, a bank shot, and a bank-shot 2-point score.",zh:"平均 0.500 / 0.800 / 1.000、最高连得 5 / 7 / 10、先库球得分、先库球两分均可获得徽章。",ko:"에버리지 0.500·0.800·1.000, 하이런 5·7·10, 빈 쿠션치기 득점, 빈 쿠션치기 2점으로 인증 마크를 받습니다."},
 benefitRankT:{en:"Ranking record",zh:"排行榜记录",ko:"순위표 기록"},
 benefitRankD:{en:"Your ID, average, and high run are recorded and compared with opponents you meet in online matches.",zh:"你的 ID、平均和最高连得会被记录，并与在线对战中遇到的对手比较。",ko:"내 아이디·에버리지·하이런이 기록돼 온라인에서 만난 상대와 순위표에서 비교됩니다."},
 benefitDone:{en:"Unlocked",zh:"已解锁",ko:"해금됨"},
@@ -2078,8 +2163,8 @@ targetHintMatch:{en:"Whoever reaches the <b>target score</b> first gives the opp
 startMatch:{en:"Start Match →",zh:"开始比赛 →",ko:"경기 시작하기 →"},
 scoreboardAria:{en:"Scoreboard",zh:"记分牌",ko:"점수판"},
 aimStatus:{en:"Take aim",zh:"请瞄准",ko:"조준하세요"},
-objBall1:{en:"Object 1",zh:"目标球 1",ko:"적구 1"},
-objBall2:{en:"Object 2",zh:"目标球 2",ko:"적구 2"},
+objBall1:{en:"1st object",zh:"第一目标球",ko:"제1적구"},
+objBall2:{en:"2nd object",zh:"第二目标球",ko:"제2적구"},
 tableCond:{en:"Table condition",zh:"球台状态",ko:"테이블 컨디션"},
 practiceDrill:{en:"Pattern Drill",zh:"球形练习",ko:"패턴 실습"},
 resetLayout:{en:"Reset Layout",zh:"重新摆球",ko:"다시 배치"},
@@ -2097,8 +2182,8 @@ aimRAria:{en:"Fine aim right, tiny step (E key on PC). Hold longer to move faste
 on:{en:"On",zh:"开",ko:"켜짐"},
 off:{en:"Off",zh:"关",ko:"꺼짐"},
 spinQuick:{en:"Quick English",zh:"快速选点",ko:"당점 빠른 선택"},
-spinFollowBtn:{en:"Follow",zh:"推杆",ko:"밀어"},
-spinDrawBtn:{en:"Draw",zh:"拉杆",ko:"끌어"},
+spinFollowBtn:{en:"Follow",zh:"推杆",ko:"밀어치기"},
+spinDrawBtn:{en:"Draw",zh:"拉杆",ko:"끌어치기"},
 spinLeftBtn:{en:"Left spin",zh:"左塞",ko:"좌회전"},
 spinRightBtn:{en:"Right spin",zh:"右塞",ko:"우회전"},
 spinCenterBtn:{en:"Center",zh:"中心",ko:"중심"},
@@ -2110,6 +2195,13 @@ retryBtn:{en:"Again",zh:"重来",ko:"다시"},
 retryAria:{en:"Go back to the position you just shot and shoot again",zh:"回到刚才击球的球形再打",ko:"방금 친 포지션으로 돌아가 다시 치기"},
 retryStatus:{en:"Back to the position you just shot — tip starts at center",zh:"已回到刚才击球的球形 — 击球点从中心开始",ko:"방금 친 포지션으로 돌아왔습니다 — 당점은 중앙부터 다시 잡으세요"},
 retryNoShot:{en:"No shot yet, so the layout stays — tip reset to center",zh:"还没有击球，球形不变 — 击球点已回到中心",ko:"아직 친 샷이 없어 포지션은 그대로입니다 — 당점은 중앙으로 맞췄습니다"},
+replayLabel:{en:"Good-shot replay",zh:"好球回放",ko:"굿샷 리플레이"},
+replaySkip:{en:"Skip",zh:"跳过",ko:"스킵"},
+replayStatus:{en:"Good-shot replay — press Skip to move on right away",zh:"好球回放 — 按跳过可立即继续",ko:"굿샷 리플레이 — 스킵을 누르면 바로 넘어갑니다"},
+luckyAction:{en:"LUCKY!",zh:"幸运！",ko:"럭키!"},
+luckyBanner:{en:"Lucky shot! {score} pts",zh:"幸运球！{score} 分",ko:"행운샷! {score}점"},
+luckySubKiss:{en:"Lucky! The kiss opened the way",zh:"幸运！吻球打开了路线",ko:"럭키! 키스가 길을 열어 줬어요"},
+luckySubMiscue:{en:"Lucky! Scored even after the miscue",zh:"幸运！滑杆后居然得分",ko:"럭키! 미스큐에도 득점했어요"},
 eduTitle:{en:"Billiards Lessons",zh:"台球教学",ko:"당구 교육자료"},
 close:{en:"Close",zh:"关闭",ko:"닫기"},
 eduTabRules:{en:"3-Cushion Rules",zh:"三库规则",ko:"3쿠션 규칙"},
@@ -2159,7 +2251,7 @@ chatSwapToYt:{en:"YouTube",zh:"YouTube",ko:"유튜브"},
 chatSwapAria:{en:"Swap the bottom window between chat and YouTube",zh:"切换底部窗口：聊天与 YouTube",ko:"하단 창을 채팅과 유튜브로 바꾸기"},
 winDefault:{en:"Victory!",zh:"胜利！",ko:"승리!"},
 rematch:{en:"Rematch",zh:"再来一局",ko:"다시 대결"},
-howto1:{en:"<b>Direction</b> : drag · tap a target ball",zh:"<b>方向</b> : 拖动 · 点击目标球",ko:"<b>방향</b> : 드래그 · 대상 공 클릭"},
+howto1:{en:"<b>Direction</b> : drag · tap an object ball",zh:"<b>方向</b> : 拖动 · 点击目标球",ko:"<b>방향</b> : 드래그 · 적구 클릭"},
 howto2:{en:"<b>Fine aim</b> : wheel up / down",zh:"<b>微调</b> : 滚轮上下",ko:"<b>미세조정</b> : 휠 위아래"},
 howto3:{en:"<b>Tip</b> : WASD · drag the tip ball",zh:"<b>击球点</b> : WASD · 拖动击球点球",ko:"<b>당점</b> : WASD · 당점 공 드래그"},
 howto4:{en:"<b>Zoom</b> : right-click drag",zh:"<b>缩放</b> : 右键拖动",ko:"<b>확대·축소</b> : 우클릭 드래그"},
@@ -2246,7 +2338,7 @@ clothFast:{en:"Fast",zh:"快",ko:"빠름"},
 clothSlow:{en:"Slow",zh:"慢",ko:"느림"},
 clothNormal:{en:"Normal",zh:"普通",ko:"보통"},
 condChip:{en:"Cushion {cushion}% · Cloth {cloth} {pct}%",zh:"库边 {cushion}% · 台呢{cloth} {pct}%",ko:"쿠션 {cushion}% · 천 {cloth} {pct}%"},
-condTitle:{en:"Today's table condition — cushion rebound {cushion}%, cloth {cloth} (friction {pct}%)",zh:"今日球台状态 — 库边弹性 {cushion}%，台呢{cloth}（摩擦 {pct}%）",ko:"오늘의 테이블 컨디션 — 쿠션 탄성 {cushion}%, 천 {cloth}(마찰 {pct}%)"},
+condTitle:{en:"Today's table condition — cushion rebound {cushion}%, cloth {cloth} (friction {pct}%)",zh:"今日球台状态 — 库边弹性 {cushion}%，台呢{cloth}（摩擦 {pct}%）",ko:"오늘의 테이블 컨디션 — 쿠션 탄성 {cushion}%, 라샤(천) {cloth}(마찰 {pct}%)"},
 lagFoul:{en:"Foul",zh:"犯规",ko:"파울"},
 lagGap:{en:"{cm}cm from the cushion",zh:"距库 {cm}cm",ko:"쿠션에서 {cm}cm"},
 lagBanner:{en:"Lag Shot",zh:"争先球",ko:"뱅킹샷"},
@@ -2273,7 +2365,7 @@ turnStatus:{en:"{name} to shoot",zh:"轮到{name}击球",ko:"{name} 차례"},
 equalInning:{en:" — equalizing inning chance!",zh:" — 追平局机会！",ko:" — 후구(동등 이닝) 기회!"},
 breakFirst:{en:" — hit the red ball first on the break",zh:" — 开球先击红球",ko:" — 초구는 빨간 공을 먼저 맞히세요"},
 aiReading:{en:" — AI is reading the table…",zh:" — AI 正在看球路…",ko:" — AI가 길을 읽는 중…"},
-dragHint:{en:" — tap a target ball or drag on the table to set the direction",zh:" — 点击目标球或在球台上拖动确定方向",ko:" — 대상 공을 클릭하거나 테이블을 드래그해 방향을 정하세요"},
+dragHint:{en:" — tap an object ball or drag on the table to set the direction",zh:" — 点击目标球或在球台上拖动确定方向",ko:" — 적구를 클릭하거나 테이블을 드래그해 방향을 정하세요"},
 miscue:{en:"Miscue!",zh:"滑杆！",ko:"미스큐!"},
 miscueSub:{en:"The tip was too close to the edge and slipped off",zh:"击球点太靠边缘，球杆滑开了",ko:"당점이 너무 가장자리라 큐가 빗맞았습니다"},
 miscueStatus:{en:"{name} miscued — edge tip positions can slip",zh:"{name}滑杆 — 边缘击球点可能打滑",ko:"{name} 미스큐 — 가장자리 당점에서는 확률적으로 빗맞습니다"},
@@ -2281,8 +2373,8 @@ lagShotStatus:{en:"{name} lags — the distance to the cushion is measured when 
 shotStatus:{en:"{name}'s shot — 3+ cushions before the second object ball",zh:"{name}击球 — 碰到第二目标球前至少三库",ko:"{name}의 샷 — 두 번째 적구까지 쿠션 3번 이상"},
 scoredBanner:{en:"Scored! {score} pts",zh:"得分！{score} 分",ko:"득점! {score}점"},
 scoredSub:{en:"{cushion} cushions · run of {run}",zh:"{cushion} 库 · 连得 {run} 分",ko:"쿠션 {cushion}회 · {run}연속 득점"},
-garakBanner:{en:"Bank shot! +2 · {score} pts",zh:"先库得分！+2 · {score} 分",ko:"가락 득점! +2점 · {score}점"},
-garakSub:{en:"Cushion first · {cushion} cushions · run of {run}",zh:"先碰库 · {cushion} 库 · 连得 {run} 分",ko:"쿠션 먼저 · 쿠션 {cushion}회 · {run}연속 득점"},
+bankBanner:{en:"Bank shot! +2 · {score} pts",zh:"先库得分！+2 · {score} 分",ko:"빈 쿠션치기 득점! +2점 · {score}점"},
+bankSub:{en:"Bank shot · {cushion} cushions · run of {run}",zh:"先库球 · {cushion} 库 · 连得 {run} 分",ko:"빈 쿠션치기 · 쿠션 {cushion}회 · {run}연속 득점"},
 missBanner:{en:"Miss",zh:"未得分",ko:"실패"},
 missMiscue:{en:"Miscue — the tip slipped at an edge position",zh:"滑杆 — 边缘击球点打滑",ko:"미스큐 — 가장자리 당점에서 큐가 빗맞았습니다"},
 missBreak:{en:"The break shot must hit the red ball first",zh:"开球必须先击红球",ko:"초구는 빨간 공을 먼저 맞혀야 합니다"},
@@ -2384,11 +2476,11 @@ badgeAvg100:{en:"AVG 1.000",zh:"平均 1.000",ko:"에버리지 1.000 인증"},
 badgeHigh5:{en:"High run 5",zh:"连得 5",ko:"하이런 5"},
 badgeHigh7:{en:"High run 7",zh:"连得 7",ko:"하이런 7"},
 badgeHigh10:{en:"High run 10",zh:"连得 10",ko:"하이런 10"},
-badgeBank:{en:"Bank shot",zh:"翻袋得分",ko:"뱅크샷 득점"},
-badgeGarak:{en:"Cushion-first 2 pts",zh:"先库两分",ko:"가락 2점"},
-tagBank:{en:"Bank shot",zh:"翻袋",ko:"뱅크샷"},
-tagBank2:{en:"Two-cushion bank",zh:"两库翻袋",ko:"투쿠션 뱅크"},
-tagBank3:{en:"Three-cushion bank",zh:"三库翻袋",ko:"쓰리쿠션 뱅크"},
+badgeBank:{en:"Bank shot",zh:"先库球得分",ko:"빈 쿠션치기 득점"},
+badgeBank2:{en:"Bank shot 2 pts",zh:"先库球两分",ko:"빈 쿠션치기 2점"},
+tagBank:{en:"Bank shot",zh:"先库球",ko:"빈 쿠션치기"},
+tagBank2:{en:"Two-cushion bank shot",zh:"两库先库球",ko:"2쿠션 빈 쿠션치기"},
+tagBank3:{en:"Three-cushion bank shot",zh:"三库先库球",ko:"3쿠션 빈 쿠션치기"},
 tagGrand:{en:"Grand tour",zh:"大回转",ko:"대회전"},
 tagThin:{en:"Thin hit",zh:"薄球",ko:"얇은 두께"},
 tagFull:{en:"Full hit",zh:"正撞",ko:"정면 두께"},
@@ -2443,7 +2535,7 @@ var DT=1/180;
 /* AI 난이도는 초보·중수·고수·마스터 네 단계로 나누고, 각 단계 안을
    다시 1·2·3단계로 나눈다(모두 12단계). 2단계가 종전 실력이고
    1단계는 조금 쉽게, 3단계는 조금 어렵게 친다.
-   초보는 가락 남발을 줄이고(아래 탐색에서 직접 길 우선) 오차·실수를
+   초보는 빈 쿠션치기 남발을 줄이고(아래 탐색에서 직접 길 우선) 오차·실수를
    조금 줄여 에버리지를 살짝 올렸다 */
 var DIFFS=[
   [ /* 초보 */
@@ -2596,7 +2688,7 @@ function ballById(balls,id){for(var i=0;i<balls.length;i++)if(balls[i].id===id)r
 var FRIC_A=42,FRIC_B=0.075; // 천 마찰 dv/dt=-(FRIC_A+FRIC_B·v)·cloth
 function shotSpeedOf(pwr){return 90+Math.pow(pwr,1.08)*1660;}
 function newShot(cueId,angle,pwr,sx,sy){
-  return {cueId:cueId,cushion:0,cushionBeforeFirst:null,hits:{},judged:false,scored:false,firstHit:false,
+  return {cueId:cueId,cushion:0,cushionBeforeFirst:null,hits:{},judged:false,scored:false,firstHit:false,kiss:false,
     spinX:sx,spinY:sy,spinX0:sx,spinY0:sy,dirx:Math.cos(angle),diry:Math.sin(angle),
     speed:shotSpeedOf(pwr),armed:{l:true,r:true,t:true,b:true},events:null,minDist:{},cushionSides:[]};
 }
@@ -2620,6 +2712,8 @@ function resolveBallHit(balls,shot,a,c,nx,ny,rvn){
   var preCue=null,other=null;
   if(shot&&a.id===shot.cueId){preCue={vx:a.vx,vy:a.vy};other=c;}
   if(shot&&c.id===shot.cueId){preCue={vx:c.vx,vy:c.vy};other=a;}
+  /* 적구끼리 부딪히는 키스는 판정 전에 일어났을 때만 기록한다(행운샷 판정용) */
+  if(shot&&a.id!==shot.cueId&&c.id!==shot.cueId&&!shot.judged)shot.kiss=true;
   var imp=-(1+0.96)*rvn/2;
   a.vx-=imp*nx;a.vy-=imp*ny;c.vx+=imp*nx;c.vy+=imp*ny;
   if(shot&&shot.events)shot.events.push({type:"ball",speed:-rvn,x:(a.x+c.x)/2,y:(a.y+c.y)/2});
@@ -2837,7 +2931,7 @@ function aiEval(angle,power,sx,sy,dt,full){
 }
 function* refineShotGen(start,budget,bankPenalty){
   // pattern search over angle / spinX / power / spinY at full physics rate
-  // bankPenalty가 있으면 쿠션 먼저 맞히는 길(가락)을 그만큼 깎아 본다
+  // bankPenalty가 있으면 쿠션 먼저 맞히는 길(빈 쿠션치기)을 그만큼 깎아 본다
   function val(r){return r.value-(r.bank?(bankPenalty||0):0);}
   var cur=aiEval(start.angle,start.power,start.spinX,start.spinY);
   var steps=[0.5*Math.PI/180,0.34,0.13,0.34],used=1;
@@ -2941,9 +3035,9 @@ function* aiChooseShotGen(){
       yield;
     }
   }
-  /* 초보 AI는 가락(쿠션 먼저)을 남발하지 않게, 쿠션 먼저 맞히는 길은
+  /* 초보 AI는 빈 쿠션치기(쿠션 먼저)를 남발하지 않게, 쿠션 먼저 맞히는 길은
      직접 길보다 뒤로 미뤄서 후보를 고른다. 직접 득점 길이 없을 때만
-     가락이 앞에 온다 */
+     빈 쿠션치기가 앞에 온다 */
   var bankPenalty=cfg.diff===0?600:0;
   coarse.sort(function(a,b){
     return (b.value-(b.bank?bankPenalty:0))-(a.value-(a.bank?bankPenalty:0));
@@ -2974,7 +3068,7 @@ function* aiChooseShotGen(){
       if(r.width<0.2)r=yield* widenWindowGen(r); // 좁은 코스는 초보도 넓혀 본다
       scored.push(r);
       // 각도를 흔들어도 들어가는 넓은 코스를 우선하므로 후보를 몇 개 모아 비교한다
-      // 초보는 가락 길에서 바로 멈추지 않고 직접 길을 더 찾아본다
+      // 초보는 빈 쿠션치기 길에서 바로 멈추지 않고 직접 길을 더 찾아본다
       if(cfg.diff===0&&!r.bank&&(r.width||0)>=0.3)break;
       if(cfg.diff===1&&(scored.length>=4||(r.width||0)>=0.45))break;
       if(cfg.diff===2&&scored.length>=4)break;
@@ -2992,8 +3086,8 @@ function* aiChooseShotGen(){
         return (b.width*1000+b.position*0.3)-(a.width*1000+a.position*0.3);
       });
     }else{
-      /* 초보는 가락 득점보다 직접 득점을 먼저 고른다. 가락 코스가
-         훨씬 넓을 때만 가락이 이긴다 */
+      /* 초보는 빈 쿠션치기 득점보다 직접 득점을 먼저 고른다. 빈 쿠션치기 코스가
+         훨씬 넓을 때만 빈 쿠션치기가 이긴다 */
       scored.sort(function(a,b){
         var wa=a.width-(cfg.diff===0&&a.bank?0.25:0);
         var wb=b.width-(cfg.diff===0&&b.bank?0.25:0);
@@ -3028,7 +3122,7 @@ function* aiChooseShotGen(){
       return !r.scored&&r.hits>=1&&!r.breakFoul&&
         (!G.breakPending||r.firstHitId==="red");
     });
-    if(cfg.diff===0){ // 초보 실수 샷도 가락 길은 피한다
+    if(cfg.diff===0){ // 초보 실수 샷도 빈 쿠션치기 길은 피한다
       var direct=partial.filter(function(r){return !r.bank;});
       if(direct.length)partial=direct;
     }
@@ -3372,9 +3466,14 @@ function fitBallBox(){
   else if(diff<0)targetH=boxR.height+diff-(capped?aspectH-dockR.height:0);
   var label=box.querySelector(".spinlabel");
   var labelH=label?label.offsetHeight:0;
+  /* 오른쪽 열이 화면 아래로 넘치면 공 칸을 그만큼 줄여
+     당구대 하단·아래 버튼이 잘리지 않게 한다 */
+  var overflow=Math.max(leftBottom,dockR.bottom)-
+    gameEl.getBoundingClientRect().bottom;
+  if(overflow>0)targetH-=overflow;
   /* 칸 최소 높이는 공 최소 지름+인포+여백, 최대는 과하게
      늘어나지 않게 막는다 */
-  targetH=clamp(targetH,72+labelH+31,460);
+  targetH=clamp(targetH,56+labelH+24,460);
   /* 공 지름: 너비는 앞 공과 뒤 1적구가 좌우로 다 삐져나와도
      칸 안에 들어가는 (칸 너비-20)/2까지, 높이는 인포와
      위아래 여백을 뺀 칸 높이까지 키운다 */
@@ -3395,12 +3494,18 @@ function fitCanvas(){
   if(!wrapEl)return;
   var aw=wrapEl.clientWidth,ah=wrapEl.clientHeight;
   if(aw<10||ah<10)return; // 메뉴 화면 등 숨겨진 동안에는 건드리지 않는다
-  var scale=Math.min(aw/CW,ah/CH);
+  /* PC·태블릿 가로: 테이블 아래 버튼 줄(치는 방법·다시/치기)
+     자리를 먼저 비워 두고 캔버스를 맞춘다. 높이가 빠듯해도
+     당구대 하단과 버튼이 겹치거나 화면 밖으로 잘리지 않는다 */
+  var pcLand=window.matchMedia(
+    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches;
+  var availH=pcLand?Math.max(120,ah-56):ah;
+  var scale=Math.min(aw/CW,availH/CH);
   var w=Math.max(50,Math.floor(CW*scale)),h=Math.max(27,Math.floor(CH*scale));
   /* PC 가로: 캔버스 아래 남는 높이를 재서 치는 방법·다시/치기를
      화면 맨 아래가 아니라 테이블 바로 아래 좌·우 끝에 붙인다 */
   var gameEl=$("game");
-  if(gameEl)gameEl.style.setProperty("--tablegap",Math.max(0,ah-h-62)+"px");
+  if(gameEl)gameEl.style.setProperty("--tablegap",Math.max(0,ah-h-56)+"px");
   /* 하단 미디어 공간 위치가 바뀌면 유튜브·모바일 채팅 자리도 함께 맞춘다 */
   if(typeof updateDockRect==="function")updateDockRect();
   fitBallBox();
@@ -3539,7 +3644,7 @@ function drawParticles(){
    방향까지(AI가 칠 때 정한 길을 보여 주는 범위), c2=두 번째
    쿠션에서 튕기는 선까지, c1=첫 번째 쿠션에서 튕기는 선까지,
    none=가이드 없음.
-   대전에서는 초보 전체·중수 투쿠션·고수 원쿠션·마스터 없음으로
+   대전에서는 초보 전체·중수 2쿠션·고수 1쿠션·마스터 없음으로
    보이고, AI전은 AI 단계로, 사람·온라인전은 내 수지로 정한다.
    연습·패턴·4구는 언제나 전체가 보인다 */
 function guideTier(){
@@ -3686,8 +3791,8 @@ function drawGuide(cue){
   // 선 자체가 실제 큐 속도로 갈 수 있는 만큼 길어졌다 짧아진다.
   // 게이지가 왕복하면 선 끝이 길 위를 오가며 길이가 변한다.
   // 최대 범위는 가이드 단계(guideTier)가 정한다: 연습은 길의 끝까지,
-  // full2는 두 번째 공을 맞은 뒤 꺾이는 방향까지, c2는 투쿠션,
-  // c1은 원쿠션에서 튕기는 방향까지. AI가 칠 때는 단계와 무관하게
+  // full2는 두 번째 공을 맞은 뒤 꺾이는 방향까지, c2는 2쿠션,
+  // c1은 1쿠션에서 튕기는 방향까지. AI가 칠 때는 단계와 무관하게
   // full2로 정한 길을 보여 준다.
   // 연습·full2는 치기를 누르기 전 처음 조준할 때 길 전체(full2는
   // 두 번째 공 뒤 방향까지)를 먼저 보여 주고, 게이지를 올리는
@@ -3717,7 +3822,7 @@ function drawGuide(cue){
   if(fullRouteGuide&&!G.lag&&(aiThinking||(!charging&&!pullMode)))actualSpeed=speed;
   var hitIds={},cushions=0,ballHits=0,baseStubLeft=-1,stubFresh=true;
   /* 기본 가이드가 끝나는 쿠션 번호: 첫 공 앞 쿠션 수 + 다음 쿠션.
-     빈쿠션 3번까지는 기본 구간에 넣고, 그보다 먼 공이나 닿는 공이
+     빈 쿠션치기 3번까지는 기본 구간에 넣고, 그보다 먼 공이나 닿는 공이
      없으면 첫 쿠션에서 튕기는 방향까지가 기본이다 */
   var contact=firstContact(cue);
   var baseCushion=(contact&&contact.cushions<=3)?contact.cushions+1:1;
@@ -3882,7 +3987,7 @@ function drawGuide(cue){
     cushionReflect(actualGv,side,spin);
     actualSpeed=Math.hypot(actualGv.vx,actualGv.vy);
     var isBaseCushion=cushions===baseCushion;
-    /* 단계별 끝 쿠션: c2는 투쿠션, c1은 원쿠션이되 기본 쿠션(첫 공을
+    /* 단계별 끝 쿠션: c2는 2쿠션, c1은 1쿠션이되 기본 쿠션(첫 공을
        맞힌 뒤 다음 쿠션)이 그보다 뒤면 기본 쿠션까지 간다. 연습은
        끝까지, full2는 두 번째 공 맞은 뒤 방향까지라 쿠션 수로는
        끊지 않는다(종료는 길의 끝·두 번째 공이 정한다) */
@@ -5305,6 +5410,13 @@ function shoot(angle,pwr,sx,sy){
   if(G.four){shot.four=true;shot.oppId=cueIdOf(1-G.turn);}
   if(G.breakPending){shot.mustFirst="red";G.breakPending=false;}
   G.shot=shot;G.phase="moving";
+  /* 굿샷 리플레이용 녹화: 연습·AI 대련·두 사람 대련에서만 궤적을 남긴다.
+     기본은 스킵이라 평소에는 재생하지 않고, 굿샷일 때만 endShot에서 튼다 */
+  if(replayEligible()){
+    shot.replayT0=performance.now();shot.replayPwr=pwr;
+    shot.replayFrames=[{t:0,balls:G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y};})}];
+    shot.replayEvents=[];
+  }
   var cue=ballById(G.balls,cueId);
   cue.vx=shot.dirx*shot.speed;cue.vy=shot.diry*shot.speed;
   strikeSound(pwr,miscue);
@@ -5323,15 +5435,124 @@ function shoot(angle,pwr,sx,sy){
   if(cfg.mode==="online"&&NET.role==="host"&&typeof netBroadcastState==="function")
     netBroadcastState();
 }
+/* ================= 굿샷 리플레이 =================
+   연습(혼자 연습·패턴 실습)·AI 대련·두 사람 대련에서만 쓴다.
+   4구와 온라인 대결은 제외한다. 기본은 스킵이라 평소 샷은 그냥
+   넘어가고, 굿샷일 때만 득점 배너 뒤에 한 번 재생한다.
+   재생 중 스킵 버튼을 누르면 최종 배치로 바로 돌아가 이어서 진행한다 */
+var REPLAY=null;
+function replayEligible(){
+  return !!G&&!G.four&&!G.lag&&
+    (G.practice||cfg.mode==="practice"||cfg.mode==="ai"||cfg.mode==="human");
+}
+function isGoodShot(shot,scored){
+  if(!scored||!replayEligible())return false;
+  if(G.practice)return true; // 패턴 실습 성공은 그 자체로 굿샷
+  return (shot.cushionBeforeFirst||0)>0||      // 빈 쿠션치기 득점
+    shot.cushion>=5||                          // 대회전급 길
+    G.run>=3||                                 // 3연속 이상 득점
+    (shot.firstThick!==undefined&&shot.firstThick<=0.35); // 얇은 두께 득점
+}
+/* 행운샷: 키스가 길을 열어 득점했거나, 미스큐에도 득점한 샷 */
+function isLuckyShot(shot,scored){
+  return !!scored&&!!(shot.kiss||shot.miscue);
+}
+var luckyTimer=null;
+function showLuckyAction(){
+  var el=$("luckyAction");if(!el)return;
+  el.classList.remove("show");
+  void el.offsetWidth; // 애니메이션을 처음부터 다시 튼다
+  el.classList.add("show");
+  clearTimeout(luckyTimer);
+  luckyTimer=setTimeout(function(){el.classList.remove("show");},1750);
+  /* 클로버 반짝임과 짧은 차임으로만 축하한다(화면 흔들림 없음) */
+  if(G){
+    var cue=ballById(G.balls,cueIdOf(G.turn));
+    if(cue){
+      spawnParticles(cue.x,cue.y,900,"#7ee787");
+      spawnParticles(cue.x,cue.y,700,"#ffd65a");
+    }
+  }
+  if(soundOn&&audioCtx){
+    [880,1174.66,1567.98].forEach(function(f,i){
+      setTimeout(function(){
+        if(soundOn&&audioCtx)sfxPartial(f,0.10,0.28,"sine");
+      },i*115);
+    });
+  }
+}
+function hideReplayBar(){$("replayBar").classList.add("hidden");}
+function cancelGoodShotReplay(){
+  if(REPLAY){REPLAY.done=true;REPLAY=null;}
+  hideReplayBar();
+}
+function startGoodShotReplay(shot,token,proceed){
+  var frames=shot.replayFrames,events=shot.replayEvents||[];
+  var finalBalls=G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y};});
+  var lastT=frames[frames.length-1].t;
+  /* 너무 길면 압축해 최대 4.5초, 짧으면 살짝 느리게 보여 준다 */
+  var dur=clamp(lastT*1.15,1200,4500);
+  REPLAY={token:token,frames:frames,events:events,finalBalls:finalBalls,
+    dur:dur,lastT:Math.max(lastT,1),proceed:proceed,done:false,
+    waitUntil:performance.now()+900,playT0:0,evIdx:0,struck:false,pwr:shot.replayPwr||0.5};
+  G.phase="replay";
+  $("replayBar").classList.remove("hidden");
+  setStatus(tr("replayStatus"));
+  updateUI();
+  requestAnimationFrame(replayFrame);
+}
+function finishGoodShotReplay(){
+  var r=REPLAY;if(!r||r.done)return;
+  r.done=true;REPLAY=null;hideReplayBar();
+  if(!G||G.token!==r.token)return; // 메뉴로 나갔거나 새 경기가 시작됐으면 버린다
+  r.finalBalls.forEach(function(fb){
+    var b=ballById(G.balls,fb.id);
+    if(b){b.x=fb.x;b.y=fb.y;b._rx=fb.x;b._ry=fb.y;b.vx=0;b.vy=0;}
+  });
+  G.phase="judging";
+  draw();
+  r.proceed();
+}
+function replayFrame(now){
+  var r=REPLAY;if(!r||r.done)return;
+  if(!G||G.token!==r.token){cancelGoodShotReplay();return;}
+  if(now<r.waitUntil){requestAnimationFrame(replayFrame);return;} // 득점 배너를 먼저 보여 준다
+  if(!r.playT0){
+    r.playT0=now;
+    $("banner").classList.remove("show");
+    if(!r.struck){r.struck=true;strikeSound(r.pwr,false);}
+  }
+  var t=(now-r.playT0)/r.dur*r.lastT;
+  if(t>=r.lastT){finishGoodShotReplay();return;}
+  var frames=r.frames,i=0;
+  while(i<frames.length-2&&frames[i+1].t<t)i++;
+  var a=frames[i],b=frames[i+1];
+  var k=b.t>a.t?clamp((t-a.t)/(b.t-a.t),0,1):0;
+  a.balls.forEach(function(ab,j){
+    var ball=ballById(G.balls,ab.id),bb=b.balls[j];
+    if(ball&&bb){
+      ball.x=ab.x+(bb.x-ab.x)*k;
+      ball.y=ab.y+(bb.y-ab.y)*k;
+      ball._rx=ball.x;ball._ry=ball.y;
+    }
+  });
+  while(r.evIdx<r.events.length&&r.events[r.evIdx].t<=t){
+    var ev=r.events[r.evIdx++];
+    clickSound(ev.speed,ev.type==="cushion");
+  }
+  draw();
+  requestAnimationFrame(replayFrame);
+}
+$("replaySkipBtn").addEventListener("click",function(){finishGoodShotReplay();});
 function endShot(){
   if(G.lag){endLagShot();return;}
   var shot=G.shot,team=G.teams[G.turn],other=G.teams[1-G.turn];
   var scored=shot.scored;
   var fourFoul=!!(G.four&&shot.fourFoul);
-  /* 가락: 대련에서 적구보다 쿠션을 먼저 맞히고 3쿠션으로 득점하면
+  /* 빈 쿠션치기(Bank shot): 대련에서 적구보다 쿠션을 먼저 맞히고 3쿠션으로 득점하면
      사람·AI·상대 누구든 2점이다. 혼자 연습·패턴 실습은 종전대로 1점 */
-  var garak=scored&&!G.solo&&!G.practice&&(shot.cushionBeforeFirst||0)>0;
-  var points=scored?(garak?2:1):0;
+  var bankShot=scored&&!G.solo&&!G.practice&&(shot.cushionBeforeFirst||0)>0;
+  var points=scored?(bankShot?2:1):0;
   var token=G.token;
   if(scored){
     team.score+=points;G.run+=points;
@@ -5342,11 +5563,14 @@ function endShot(){
   }
   updateUI();updateChips();
   var msg,sub="";
+  var lucky=isLuckyShot(shot,scored);
   if(scored){
-    msg=garak?tr("garakBanner",{score:team.score}):tr("scoredBanner",{score:team.score});
-    sub=garak?tr("garakSub",{cushion:shot.cushion,run:G.run})
+    msg=lucky?tr("luckyBanner",{score:team.score})
+      :bankShot?tr("bankBanner",{score:team.score}):tr("scoredBanner",{score:team.score});
+    sub=bankShot?tr("bankSub",{cushion:shot.cushion,run:G.run})
       :G.four?tr("fourScoredSub",{run:G.run})
       :tr("scoredSub",{cushion:shot.cushion,run:G.run});
+    if(lucky)sub=tr(shot.miscue?"luckySubMiscue":"luckySubKiss")+" · "+sub;
     /* 기술 태그와 하이런 알림을 득점 배너에 함께 띄운다 (4구는 쿠션 태그 제외) */
     var tags=G.four?[]:shotTags(shot);
     if(tags.length)sub+=" · "+tags.map(function(t){return "["+t+"]";}).join(" ");
@@ -5363,7 +5587,7 @@ function endShot(){
       if(G.run>=7&&earnBadge("badgeHigh7"))newBadges.push("badgeHigh7");
       if(G.run>=10&&earnBadge("badgeHigh10"))newBadges.push("badgeHigh10");
       if(!G.four&&(shot.cushionBeforeFirst||0)>0&&earnBadge("badgeBank"))newBadges.push("badgeBank");
-      if(garak&&earnBadge("badgeGarak"))newBadges.push("badgeGarak");
+      if(bankShot&&earnBadge("badgeBank2"))newBadges.push("badgeBank2");
       newBadges.forEach(function(k){
         sub+=" · "+tr("badgeEarned",{name:tr(k)});
       });
@@ -5383,9 +5607,10 @@ function endShot(){
       hits<2?tr("missHits",{n:hits}):
       tr("missCushion",{n:shot.cushion});
   }
-  showBanner(msg,sub);
+  showBanner(msg,sub,lucky);
+  if(lucky)showLuckyAction();
 
-  setTimeout(function(){
+  var proceedAfterShot=function(){
     if(!G||G.token!==token)return;
     if(G.solo){
       G.solo.shots++;
@@ -5475,7 +5700,11 @@ function endShot(){
       return;
     }
     passTurn();
-  },1250);
+  };
+  /* 기본은 스킵: 굿샷일 때만 리플레이를 틀고, 그 외에는 바로 진행한다 */
+  if(isGoodShot(shot,scored)&&shot.replayFrames&&shot.replayFrames.length>10)
+    startGoodShotReplay(shot,token,proceedAfterShot);
+  else setTimeout(proceedAfterShot,1250);
 
   function continueRun(){
     if(cfg.size===2)team.playerIdx=1-team.playerIdx; // scotch doubles: partner continues
@@ -5658,9 +5887,9 @@ function updateAIAnim(now){
   }
 }
 var bannerTimer=null;
-function showBanner(msg,sub){
+function showBanner(msg,sub,lucky){
   if(cfg.mode==="online"&&NET.role==="host"&&NET.connected&&
-     typeof netSend==="function")netSend({t:"banner",msg:msg,sub:sub||""});
+     typeof netSend==="function")netSend({t:"banner",msg:msg,sub:sub||"",lucky:!!lucky});
   /* 온라인 상대가 보낸 문구도 HTML로 해석하지 않고 글자로만 표시한다 */
   var box=$("bannerMsg");box.textContent=msg||"";
   if(sub){var sm=document.createElement("small");sm.textContent=sub;box.appendChild(sm);}
@@ -6142,7 +6371,7 @@ function aimAt(p){
   var cue=ballById(G.balls,cueIdOf(G.turn));
   if(Math.hypot(p.x-cue.x,p.y-cue.y)>14)aimAngle=Math.atan2(p.y-cue.y,p.x-cue.x);
 }
-/* 대상 공을 클릭(터치)하면 드래그 없이 바로 그 공 쪽으로 방향이 간다.
+/* 적구를 클릭(터치)하면 드래그 없이 바로 그 공 쪽으로 방향이 간다.
    핸드폰에서는 공이 작아 손가락이 닿을 만큼 판정 범위를 넓히고,
    가장 가까운 공을 고른다. 이어서 드래그하면 그 방향에서 두께를
    미세하게 맞출 수 있다. 뱅킹샷에서는 상대 공을 맞히면 파울이라
@@ -6411,7 +6640,7 @@ canvas.addEventListener("pointerdown",function(e){
   }
   if(!canAim())return;
   var p=canvasPoint(e);
-  aimAtClickedBall(p); // 대상 공을 눌렀으면 바로 그 공 쪽으로 방향을 돌린다
+  aimAtClickedBall(p); // 적구를 눌렀으면 바로 그 공 쪽으로 방향을 돌린다
   setAimLocked(false);
   markThicknessAdjusting();
   gesture={id:e.pointerId,px:p.px,py:p.py,aim:aimAngle,mode:"undecided",point:p,startPower:power,
@@ -6775,6 +7004,7 @@ function backToMenu(intentional){
   document.body.classList.remove("online-game");
   document.body.classList.remove("chat-swap-on");
   if(typeof netDisconnect==="function"&&(NET.peer||NET.connected))netDisconnect();
+  if(typeof cancelGoodShotReplay==="function")cancelGoodShotReplay();
   G=null;charging=false;pullMode=false;gesture=null;aiAnim=null;resetCueSpeed();resetView();
   document.body.classList.remove("practice-mode");
   $("confirmOverlay").classList.add("hidden");
@@ -6941,6 +7171,8 @@ function loop(now){
       if(G.shot.events.length){
         G.shot.events.forEach(function(ev){
           clickSound(ev.speed,ev.type==="cushion");
+          if(G.shot.replayEvents)
+            G.shot.replayEvents.push({t:now-G.shot.replayT0,speed:ev.speed,type:ev.type});
           if(ev.type==="ball"&&ev.speed>680)
             spawnParticles(ev.x,ev.y,ev.speed,"#f5eeda");
         });
@@ -6957,6 +7189,9 @@ function loop(now){
       b._rx=p.x+(b.x-p.x)*alpha;
       b._ry=p.y+(b.y-p.y)*alpha;
     });
+    if(G.shot&&G.shot.replayFrames&&G.shot.replayFrames.length<900)
+      G.shot.replayFrames.push({t:now-G.shot.replayT0,
+        balls:G.balls.map(function(b){return {id:b.id,x:b._rx,y:b._ry};})});
     updateChips();
     if(cfg.mode==="online"&&NET.role==="host"&&typeof netMaybeBroadcast==="function")
       netMaybeBroadcast(now);
@@ -6980,7 +7215,7 @@ function loop(now){
     updateAimChips();
     /* 가만히 조준 중일 때는 같은 그림을 매 프레임 다시 그리지 않는다.
        핸드폰 발열·배터리·메모리 부담을 줄여 중간에 튕기는 일을 막는다. */
-    var moving=G.phase==="moving"||charging||aiAnim||gesture||particles.length>0;
+    var moving=G.phase==="moving"||G.phase==="replay"||charging||aiAnim||gesture||particles.length>0;
     var sig=moving?"":(aimAngle.toFixed(5)+"|"+power.toFixed(3)+"|"+spinX.toFixed(3)+"|"+
       spinY.toFixed(3)+"|"+view.zoom.toFixed(3)+"|"+view.cx.toFixed(1)+"|"+view.cy.toFixed(1)+"|"+
       G.phase+"|"+G.turn+"|"+guideOn+"|"+cushionLabelOn+"|"+canvas.width+"|"+
@@ -6998,22 +7233,22 @@ rules:
 "<h3>3쿠션 캐롬이란?</h3>"+
 "<p>포켓(구멍)이 없는 캐롬 테이블에서 공 3개 — 내 수구(흰 공 또는 노란 공), 상대 공, 빨간 공 — 로 겨루는 종목입니다. "+
 "수구가 <b>두 적구를 모두</b> 맞히되, <b>두 번째 적구에 닿는 순간까지 쿠션을 3번 이상</b> 맞히면 1점 득점합니다. 적구를 맞히는 순서는 상관없고, "+
-"적구를 맞히기 전에 쿠션을 먼저 도는 <b>빈쿠션</b>도 인정됩니다.</p>"+
+"적구를 맞히기 전에 쿠션을 먼저 도는 <b>빈 쿠션치기</b>도 인정됩니다.</p>"+
 "<h3>득점 판정의 핵심</h3>"+
 "<ul><li>판정은 <b>두 번째 적구에 처음 닿는 순간</b>까지의 쿠션 횟수로 결정됩니다. 그 순간 쿠션이 3회 미만이면, 이후에 쿠션을 더 돌고 다시 맞혀도 득점이 아닙니다.</li>"+
 "<li>같은 쿠션을 다시 맞히는 것도 횟수에 포함됩니다. 다만 쿠션에 붙어 구르며 스치는 것은 한 번으로 셉니다.</li>"+
 "<li>적구끼리 부딪히는 <b>키스</b>는 파울이 아닙니다. 다만 키스 때문에 길이 막히면 득점이 어려워집니다.</li>"+
 "<li>득점하면 계속 치고(연속 득점 = 하이런), 실패하면 차례가 상대에게 넘어갑니다.</li>"+
-"<li><b>가락</b> — 대련에서는 적구보다 <b>쿠션을 먼저 맞히고</b> 3쿠션으로 득점하면 누구든 <b>2점</b>입니다. 연습에서는 종전대로 1점입니다.</li></ul>"+
+"<li><b>빈 쿠션치기</b>(영어 Bank shot) — 대련에서는 적구보다 <b>쿠션을 먼저 맞히고</b> 3쿠션으로 득점하면 누구든 <b>2점</b>입니다. 연습에서는 종전대로 1점입니다.</li></ul>"+
  "<h3>뱅킹샷과 초구·후구</h3>"+
 "<p>경기 시작 전 <b>뱅킹샷(라구)</b>으로 선공(공수권)을 정합니다. 양쪽이 단쿠션을 향해 쳐서 반대 단쿠션을 맞혀 돌아온 공이 "+
 "출발 쿠션에 더 가깝게 붙은 쪽이 선공입니다. 장쿠션에 닿거나 상대 공을 맞히면 파울로 선공을 내줍니다. "+
 "수구는 흰 공과 노란 공 중 골라 쓸 수 있습니다.</p>"+
 "<p>경기 시작 배치는 정해진 스팟에 공을 놓습니다. 빨간 공은 풋 스팟, 두 수구는 헤드 쪽에 놓이며, 초구는 빨간 공을 먼저 맞혀야 합니다. "+
-"먼저 목표 점수에 도달해도 경기가 바로 끝나지 않습니다. 후공에게 <b>동등 이닝(후구)</b> 기회가 주어지고, 동점이면 연장전으로 이어집니다. 선공·후공의 유불리를 없애는 규칙입니다.</p>"+
+"먼저 목표 점수에 도달해도 경기가 바로 끝나지 않습니다. 후공에게 <b>후구(동등 이닝)</b> 기회가 주어지고, 동점이면 연장전으로 이어집니다. 선공·후공의 유불리를 없애는 규칙입니다.</p>"+
 "<h3>팀전 방식</h3>"+
 "<ul><li><b>2:2 스카치 더블</b> — 한 팀 두 명이 샷을 번갈아 칩니다. 득점하면 파트너가 이어서 치므로, 다음 공 배치를 파트너가 치기 좋게 남기는 포지션 플레이가 중요합니다.</li>"+
-"<li><b>3:3 · 4:4 로테이션</b> — 이닝마다 다음 선수가 나옵니다. 한 이닝 안에서는 같은 선수가 연속 득점을 이어갑니다.</li></ul>"+
+"<li><b>3:3 · 4:4 이닝 로테이션</b> — 이닝마다 다음 선수가 나옵니다. 한 이닝 안에서는 같은 선수가 연속 득점을 이어갑니다.</li></ul>"+
 "<h3>기록 읽는 법</h3>"+
 "<ul><li><b>에버리지</b> = 총득점 ÷ 이닝 수. 실력을 가늠하는 대표 지표입니다. 동호인은 0.5 안팎, 고수는 1.0 이상, 세계 정상급은 2.0을 넘기도 합니다.</li>"+
 "<li><b>하이런</b> = 한 이닝 최다 연속 득점.</li></ul>",
@@ -7036,8 +7271,8 @@ patterns:
 "<tr><td class='term'>앞돌리기</td><td>제1적구를 맞힌 뒤 가까운 쿠션부터 돌려 제2적구로</td><td>가장 기본이 되는 길. 두께와 회전으로 분리각을 조절합니다.</td></tr>"+
 "<tr><td class='term'>옆돌리기</td><td>제1적구를 맞힌 뒤 옆 쿠션을 이용해 크게 돌아오기</td><td>제2적구가 테이블 반대편에 있을 때. 회전을 충분히 실어야 합니다.</td></tr>"+
 "<tr><td class='term'>뒤돌리기</td><td>제1적구를 얇게 맞혀 수구를 뒤쪽 쿠션으로 보내기</td><td>얇은 두께가 핵심. 두껍게 맞으면 수구가 죽어 버립니다.</td></tr>"+
-"<tr><td class='term'>빗겨치기</td><td>제1적구를 아주 얇게 스쳐 수구의 방향을 거의 그대로 유지</td><td>쿠션을 먼저 도는 빈쿠션과 조합하면 길이 넓어집니다.</td></tr>"+
-"<tr><td class='term'>횡단</td><td>긴 쿠션-짧은 쿠션-긴 쿠션으로 테이블을 가로질러 이동</td><td>제2적구가 반대편 긴 쿠션 근처에 있을 때 쓰는 길입니다.</td></tr>"+
+"<tr><td class='term'>빗겨치기</td><td>제1적구를 아주 얇게 스쳐 수구의 방향을 거의 그대로 유지</td><td>쿠션을 먼저 도는 빈 쿠션치기와 조합하면 길이 넓어집니다.</td></tr>"+
+"<tr><td class='term'>횡단샷</td><td>긴 쿠션-짧은 쿠션-긴 쿠션으로 테이블을 가로질러 이동</td><td>제2적구가 반대편 긴 쿠션 근처에 있을 때 쓰는 길입니다.</td></tr>"+
 "<tr><td class='term'>대회전</td><td>쿠션 4~5개를 크게 돌아 제2적구에 도착</td><td>힘이 많이 필요하고 회전이 끝까지 살아 있어야 합니다. 화려하지만 확률은 낮습니다.</td></tr></table>"+
 "<h3>길 고르는 순서</h3>"+
 "<ul><li>제2적구의 위치를 먼저 봅니다. 수구가 마지막에 어디로 와야 하는지가 정해져야 길이 보입니다.</li>"+
@@ -7047,7 +7282,7 @@ patterns:
 system:
 "<h3>입사각 · 반사각의 기하 원리</h3>"+
 "<p>모든 시스템의 출발점은 <b>입사각 = 반사각</b>입니다. 쿠션에 수직인 법선을 기준으로, 들어온 각도와 나가는 각도가 같습니다. "+
-"다만 실제 공은 쿠션 고무에 눌렸다 튀어나오므로 <b>강하게 칠수록 반사각이 좁아지고(shortening)</b>, 회전이 실리면 순회전은 각을 넓히고(2팁 기준 약 12~16도 확장) 역회전은 좁힙니다. "+
+"다만 실제 공은 쿠션 고무에 눌렸다 튀어나오므로 <b>강하게 칠수록 반사각이 좁아지고(쇼트닝, shortening)</b>, 회전이 실리면 순회전은 각을 넓히고(2팁 기준 약 12~16도 확장) 역회전은 좁힙니다. "+
 "이 게임의 물리와 조준 가이드도 이 보정을 그대로 적용합니다.</p>"+
 "<svg viewBox='0 0 640 240' style='width:100%;height:auto;display:block;margin:10px 0' role='img' aria-label='입사각과 반사각 도면'>"+
 "<rect x='30' y='30' width='580' height='180' rx='12' fill='#175d96'/>"+
@@ -7060,14 +7295,14 @@ system:
 "<g fill='#ffffff' font-size='16' font-weight='800' text-anchor='middle'>"+
 "<text x='252' y='132'>입사각</text><text x='388' y='132'>반사각</text>"+
 "<text x='320' y='50'>법선</text><text x='320' y='228'>쿠션</text></g></svg>"+
-"<div class='formula'>무회전: 입사각 = 반사각 · 순회전 2팁: 반사각 12~16도 확장 · 강타: 반사각 좁아짐(shortening)</div>"+
+"<div class='formula'>무회전: 입사각 = 반사각 · 순회전 2팁: 반사각 12~16도 확장 · 강타: 반사각 좁아짐(쇼트닝)</div>"+
 "<h3>다이아몬드 숫자 읽는 법</h3>"+
 "<ul><li>긴 쿠션(장쿠션)은 <b>8칸</b>, 짧은 쿠션(단쿠션)은 <b>4칸</b>으로 나뉘고, 레일 위 흰 점이 다이아몬드(포인트)입니다.</li>"+
 "<li>계산에서는 <b>한 칸 = 10</b>으로 읽고 코너를 <b>50</b>으로 잡는 방식이 널리 쓰입니다. 점 자체가 아니라, 점을 쿠션 고무 쪽으로 수직으로 내린 지점이 기준입니다.</li>"+
 "<li>수구수는 수구 뒤쪽 레일에서, 1쿠션수는 처음 맞힐 쿠션에서, 3쿠션수는 세 번째로 닿을 쿠션에서 읽습니다. 이 게임 가이드에서는 쿠션에 닿는 지점마다 다이아몬드 숫자가 표시됩니다.</li></ul>"+
 "<h3>파이브앤하프(다이아몬드) 시스템</h3>"+
 "<p>쿠션 위 다이아몬드(포인트)마다 숫자를 매겨, 계산으로 조준점을 찾는 대표적인 시스템입니다. "+
-"빈쿠션으로 쿠션을 먼저 도는 샷에서 특히 위력을 발휘합니다.</p>"+
+"빈 쿠션치기로 쿠션을 먼저 도는 샷에서 특히 위력을 발휘합니다.</p>"+
  "<div class='formula'>파이브앤하프: N3 = N수구 − N1쿠션 &nbsp;(즉 N1쿠션 = N수구 − N3)</div>"+
 "<p>기준 당점은 <b>상단 순회전 2팁</b>입니다. 입사각이 큰 <b>고각</b>에서는 도착수가 계산보다 짧아지므로 <b>−2.5 보정</b>을 적용합니다. "+
 "시스템 값은 어디까지나 기준선이고, 회전·속도·테이블 컨디션에 따라 실제 도착 지점은 어긋납니다.</p>"+
@@ -7105,7 +7340,7 @@ system:
 "<p>회전 없이 상단 당점으로 칠 때 쓰는 가장 단순한 계산법입니다. 반대편 장쿠션의 <b>출발수의 절반</b> 지점을 겨냥하면 수구가 코너 부근으로 돌아옵니다.</p>"+
 "<div class='formula'>하프: N3 = (N수구 ÷ 2) − N1쿠션 &nbsp;(예: N수구 40, N1쿠션 20 → N3 = 0 코너)</div>"+
 "<ul><li>기준은 <b>무회전 · 상단 당점 · 중간 세기</b>입니다. 여기서 회전을 더하면 도착 지점이 회전 방향으로 이동하는데, 그 이동량을 재는 것이 파이브앤하프 같은 고급 시스템의 출발점입니다.</li>"+
-"<li>빈쿠션 길의 감을 잡는 연습으로 좋습니다. 같은 출발에서 회전만 바꿔 도착 지점이 몇 포인트 움직이는지 확인해 보세요.</li></ul>"+
+"<li>빈 쿠션치기 길의 감을 잡는 연습으로 좋습니다. 같은 출발에서 회전만 바꿔 도착 지점이 몇 포인트 움직이는지 확인해 보세요.</li></ul>"+
 "<h3>기하학 평행선 원리</h3>"+
 "<p>같은 각도로 출발한 공의 궤적은 서로 <b>평행</b>합니다. 그래서 출발 위치가 다이아몬드 한 칸 이동하면 도착 위치도 한 칸 이동합니다. "+
 "시스템 공식이 덧셈·뺄셈으로 성립하는 이유가 이 평행 이동입니다.</p>"+
@@ -7141,37 +7376,130 @@ spin:
 
 glossary:
 "<h3>용어 사전</h3>"+
-"<table><tr><th>용어</th><th>뜻</th></tr>"+
-"<tr><td class='term'>수구</td><td>내가 치는 공. 흰 공 또는 노란 공</td></tr>"+
-"<tr><td class='term'>적구</td><td>맞혀야 하는 공. 제1적구와 제2적구(빨간 공 포함)</td></tr>"+
-"<tr><td class='term'>쿠션</td><td>테이블 가장자리의 고무 벽. 맞으면 반사됩니다</td></tr>"+
-"<tr><td class='term'>캐롬</td><td>포켓 없이 공끼리 맞히는 당구 종목 전체</td></tr>"+
-"<tr><td class='term'>빈쿠션</td><td>적구를 맞히기 전에 쿠션부터 도는 샷</td></tr>"+
-"<tr><td class='term'>키스</td><td>적구끼리 부딪혀 길이 막히는 현상. 파울은 아닙니다</td></tr>"+
+"<p>게임에서 쓰는 당구 용어를 모두 모았습니다. 화면·안내·학습 자료의 용어는 이 사전을 기준으로 맞춥니다. 특히 적구보다 쿠션을 먼저 도는 샷은 한국어로 <b>빈 쿠션치기</b>, 영어로 <b>Bank shot</b>이라고 합니다.</p>"+
+"<h3>공과 테이블</h3>"+
+"<table class='gloss'><tr><th>용어</th><th>뜻</th></tr>"+
+"<tr><td class='term'>캐롬</td><td>포켓(구멍)이 없는 테이블에서 공끼리 맞혀 겨루는 당구 종목 전체</td></tr>"+
+"<tr><td class='term'>3쿠션</td><td>수구가 두 적구를 모두 맞히되, 제2적구에 닿기 전까지 쿠션을 3번 이상 맞혀야 득점하는 캐롬 종목</td></tr>"+
+"<tr><td class='term'>4구</td><td>빨간 공 2개를 모두 맞히면 득점하는 종목. 이 게임에서는 흰 공과 노란 공이 번갈아 칩니다</td></tr>"+
+"<tr><td class='term'>수구</td><td>내가 큐로 치는 공. 흰 공 또는 노란 공 중 하나를 고릅니다</td></tr>"+
+"<tr><td class='term'>적구</td><td>수구로 맞혀야 하는 공. 제1적구와 제2적구를 합쳐 부르는 말</td></tr>"+
+"<tr><td class='term'>제1적구</td><td>수구가 처음 맞히는 적구</td></tr>"+
+"<tr><td class='term'>제2적구</td><td>수구가 마지막으로 맞혀야 하는 적구. 이 공에 처음 닿는 순간까지의 쿠션 횟수로 득점이 판정됩니다</td></tr>"+
+"<tr><td class='term'>상대 공</td><td>상대의 수구. 3쿠션에서는 적구 중 하나이고, 4구에서는 맞히면 파울입니다</td></tr>"+
+"<tr><td class='term'>빨간 공</td><td>3쿠션의 적구 중 하나. 초구에서는 반드시 먼저 맞혀야 합니다</td></tr>"+
+"<tr><td class='term'>쿠션</td><td>테이블 가장자리의 고무 벽. 공이 맞으면 반사됩니다</td></tr>"+
+"<tr><td class='term'>장쿠션</td><td>테이블의 긴 쪽 쿠션. 다이아몬드 8칸으로 나뉩니다</td></tr>"+
+"<tr><td class='term'>단쿠션</td><td>테이블의 짧은 쪽 쿠션. 다이아몬드 4칸으로 나뉩니다</td></tr>"+
+"<tr><td class='term'>레일</td><td>쿠션 바깥쪽의 나무 틀. 다이아몬드(포인트)가 표시돼 있습니다</td></tr>"+
+"<tr><td class='term'>다이아몬드(포인트)</td><td>레일 위의 조준 표시. 시스템 계산의 기준점이며 한 칸을 10으로 읽습니다</td></tr>"+
+"<tr><td class='term'>쿠션 숫자</td><td>가이드가 쿠션에 닿는 지점마다 표시하는 다이아몬드 숫자</td></tr>"+
+"<tr><td class='term'>헤드 스팟</td><td>초구 배치에서 상대 공을 놓는 헤드 쪽 기준점</td></tr>"+
+"<tr><td class='term'>풋 스팟</td><td>초구 배치에서 빨간 공을 놓는 풋 쪽 기준점</td></tr>"+
+"<tr><td class='term'>라샤(천)</td><td>테이블에 깔린 천. 마찰과 공의 구름을 결정합니다</td></tr>"+
+"<tr><td class='term'>테이블 컨디션</td><td>그날의 쿠션 탄성과 라샤(천) 상태. 반사각과 구르는 거리에 영향을 줍니다</td></tr>"+
+"</table>"+
+"<h3>경기 진행과 기록</h3>"+
+"<table class='gloss'><tr><th>용어</th><th>뜻</th></tr>"+
+"<tr><td class='term'>뱅킹샷(라구)</td><td>경기 전에 선공(공수권)을 정하는 샷. 반대 단쿠션을 맞혀 돌아온 공이 출발 쿠션에 더 가깝게 붙은 쪽이 선공입니다</td></tr>"+
+"<tr><td class='term'>선공</td><td>먼저 치는 쪽. 초구를 칩니다</td></tr>"+
+"<tr><td class='term'>후공</td><td>나중에 치는 쪽. 선공이 먼저 목표 점수에 닿으면 후구 기회가 주어집니다</td></tr>"+
+"<tr><td class='term'>공수권</td><td>선공으로 칠 권리. 뱅킹샷으로 정합니다</td></tr>"+
+"<tr><td class='term'>초구</td><td>경기의 첫 샷. 정해진 배치에서 빨간 공을 먼저 맞혀야 합니다</td></tr>"+
+"<tr><td class='term'>이닝</td><td>한 선수가 치는 차례 한 번. 득점하면 이어서 치고, 실패하면 이닝이 끝납니다</td></tr>"+
+"<tr><td class='term'>득점</td><td>규칙대로 공을 맞혀 점수를 얻는 것</td></tr>"+
+"<tr><td class='term'>연속 득점</td><td>한 이닝에서 쉬지 않고 이어서 득점하는 것</td></tr>"+
+"<tr><td class='term'>하이런</td><td>한 이닝에서 기록한 최다 연속 득점</td></tr>"+
+"<tr><td class='term'>에버리지</td><td>총득점 ÷ 이닝 수. 실력을 가늠하는 대표 지표입니다</td></tr>"+
+"<tr><td class='term'>수지</td><td>실력을 숫자로 나타낸 등급. 이 게임에서는 AI 난이도와 승급의 기준입니다</td></tr>"+
+"<tr><td class='term'>목표 점수</td><td>먼저 도달하면 승부에 가까워지는 점수. 후구 규칙 때문에 바로 끝나지는 않습니다</td></tr>"+
+"<tr><td class='term'>후구(동등 이닝)</td><td>선공이 먼저 목표 점수에 닿았을 때 후공에게 주는 같은 이닝 수의 기회</td></tr>"+
+"<tr><td class='term'>연장전</td><td>후구까지 마쳐도 동점일 때 이어서 치는 승부</td></tr>"+
+"<tr><td class='term'>파울</td><td>규칙 위반. 뱅킹샷에서 장쿠션이나 상대 공을 맞히는 것, 4구에서 상대 공을 맞히는 것 등</td></tr>"+
+"<tr><td class='term'>기권패</td><td>경기 중 나가거나 포기해 패배로 기록되는 것</td></tr>"+
+"<tr><td class='term'>개인전</td><td>1:1로 겨루는 방식</td></tr>"+
+"<tr><td class='term'>팀전</td><td>2:2·3:3·4:4처럼 팀을 이뤄 겨루는 방식</td></tr>"+
+"<tr><td class='term'>스카치 더블</td><td>2:2에서 파트너와 샷을 번갈아 치는 방식. 득점하면 파트너가 이어서 칩니다</td></tr>"+
+"<tr><td class='term'>이닝 로테이션</td><td>3:3·4:4에서 이닝마다 다음 선수가 나오는 방식</td></tr>"+
+"<tr><td class='term'>수비</td><td>득점이 어려울 때 상대가 치기 어렵게 공을 남기는 샷</td></tr>"+
+"<tr><td class='term'>포지션</td><td>득점한 뒤 다음 샷을 치기 좋게 공 배치를 남기는 것</td></tr>"+
+"</table>"+
+"<h3>샷과 길</h3>"+
+"<table class='gloss'><tr><th>용어</th><th>뜻</th></tr>"+
+"<tr><td class='term'>빈 쿠션치기</td><td>적구를 맞히기 전에 쿠션을 먼저 도는 샷. 영어로 Bank shot이라고 합니다. 대련에서 빈 쿠션치기로 3쿠션 득점하면 2점입니다</td></tr>"+
+"<tr><td class='term'>2쿠션 빈 쿠션치기 · 3쿠션 빈 쿠션치기</td><td>제1적구를 맞히기 전에 쿠션을 2번·3번 먼저 도는 빈 쿠션치기</td></tr>"+
+"<tr><td class='term'>앞돌리기</td><td>제1적구를 맞힌 뒤 가까운 쿠션부터 돌려 제2적구로 가는 가장 기본적인 길</td></tr>"+
+"<tr><td class='term'>옆돌리기</td><td>제1적구를 맞힌 뒤 옆 쿠션을 이용해 크게 돌아오는 길</td></tr>"+
+"<tr><td class='term'>뒤돌리기</td><td>제1적구를 얇게 맞혀 수구를 뒤쪽 쿠션으로 보내는 길</td></tr>"+
+"<tr><td class='term'>빗겨치기</td><td>제1적구를 아주 얇게 스쳐 수구의 방향을 거의 그대로 유지하는 길</td></tr>"+
+"<tr><td class='term'>횡단샷</td><td>장쿠션-단쿠션-장쿠션으로 테이블을 가로질러 이동하는 길</td></tr>"+
+"<tr><td class='term'>대회전</td><td>쿠션 4~5개를 크게 돌아 제2적구에 도착하는 길</td></tr>"+
+ "<tr><td class='term'>키스</td><td>적구끼리 부딪히는 현상. 파울은 아니며, 길이 막히기도 하지만 행운샷으로 이어지기도 합니다</td></tr>"+
+"<tr><td class='term'>길</td><td>수구가 쿠션과 적구를 거쳐 제2적구까지 가는 경로. 길을 읽는다고 표현합니다</td></tr>"+
+ "<tr><td class='term'>가이드</td><td>조준 방향과 쿠션 반사 경로를 보여 주는 보조선. 수지가 오르면 짧아지거나 사라집니다</td></tr>"+
+"<tr><td class='term'>굿샷</td><td>빈 쿠션치기 득점, 쿠션 5회 이상의 대회전급 길, 3연속 이상 득점, 얇은 두께 득점, 패턴 실습 성공처럼 특히 잘 친 샷</td></tr>"+
+ "<tr><td class='term'>행운샷</td><td>키스가 길을 열어 득점했거나 미스큐에도 득점한, 운이 따른 샷. 럭키 액션이 나옵니다</td></tr>"+
+"<tr><td class='term'>리플레이</td><td>방금 친 샷을 다시 보여 주는 재생. 연습·AI 대련·두 사람 대련에서 굿샷일 때만 나옵니다</td></tr>"+
+"<tr><td class='term'>스킵</td><td>리플레이를 건너뛰고 바로 다음 진행으로 넘어가는 것. 기본은 스킵이라 평소 샷은 리플레이 없이 넘어갑니다</td></tr>"+
+"</table>"+
+"<h3>당점·두께·회전</h3>"+
+"<table class='gloss'><tr><th>용어</th><th>뜻</th></tr>"+
 "<tr><td class='term'>당점</td><td>큐 팁이 수구에 닿는 지점</td></tr>"+
-"<tr><td class='term'>두께</td><td>적구를 얼마나 겹쳐 맞히는가</td></tr>"+
-"<tr><td class='term'>분리각</td><td>충돌 후 수구와 적구가 갈라지는 각도</td></tr>"+
-"<tr><td class='term'>끌어치기 / 밀어치기</td><td>하단 당점으로 뒤로 끌기 / 상단 당점으로 앞으로 밀기</td></tr>"+
-"<tr><td class='term'>횡단 / 대회전</td><td>테이블을 가로지르는 길 / 쿠션을 크게 도는 길</td></tr>"+
-"<tr><td class='term'>이닝</td><td>한 선수가 치는 차례 한 번. 실패하면 이닝이 끝납니다</td></tr>"+
-"<tr><td class='term'>하이런</td><td>한 이닝 최다 연속 득점</td></tr>"+
-"<tr><td class='term'>에버리지</td><td>총득점 ÷ 이닝 수. 실력 지표</td></tr>"+
-"<tr><td class='term'>후구</td><td>선공이 먼저 목표에 닿았을 때 후공에게 주는 동등 이닝</td></tr>"+
-"<tr><td class='term'>스카치 더블</td><td>2:2에서 파트너와 샷을 번갈아 치는 방식</td></tr>"+
-"<tr><td class='term'>포지션</td><td>득점 후 다음 샷을 치기 좋게 공을 남기는 것</td></tr>"+
+"<tr><td class='term'>상단 당점</td><td>수구 위쪽을 치는 당점. 전진 회전이 실립니다</td></tr>"+
+"<tr><td class='term'>하단 당점</td><td>수구 아래쪽을 치는 당점. 역회전이 실립니다</td></tr>"+
+"<tr><td class='term'>중심 당점</td><td>수구 중심을 치는 당점. 회전이 없어 움직임이 가장 예측하기 쉽습니다</td></tr>"+
+"<tr><td class='term'>밀어치기</td><td>상단 당점으로 쳐서 적구를 맞힌 뒤에도 수구가 앞으로 나아가게 하는 샷</td></tr>"+
+"<tr><td class='term'>끌어치기</td><td>하단 당점으로 쳐서 적구를 맞힌 뒤 수구가 뒤로 끌려오게 하는 샷</td></tr>"+
+"<tr><td class='term'>좌회전 · 우회전</td><td>수구의 왼쪽·오른쪽을 쳐서 옆 회전을 주는 것. 쿠션 반사각이 넓어지거나 좁아집니다</td></tr>"+
+"<tr><td class='term'>순회전</td><td>진행 방향과 같은 쪽으로 도는 회전. 쿠션 반사각을 넓힙니다</td></tr>"+
+"<tr><td class='term'>역회전</td><td>진행 방향과 반대쪽으로 도는 회전. 쿠션 반사각을 좁히거나 수구를 뒤로 끕니다</td></tr>"+
+"<tr><td class='term'>무회전</td><td>회전을 주지 않은 상태. 입사각과 반사각이 같아지는 기준입니다</td></tr>"+
+"<tr><td class='term'>강한 회전</td><td>당점을 가장자리에 가깝게 잡아 회전을 많이 실은 상태</td></tr>"+
+"<tr><td class='term'>두께</td><td>적구를 얼마나 겹쳐 맞히는가. 8분의 몇으로 표현합니다</td></tr>"+
+"<tr><td class='term'>정면 두께</td><td>적구를 정면으로 맞히는 두께(8/8). 수구의 힘이 적구로 넘어갑니다</td></tr>"+
+"<tr><td class='term'>얇은 두께</td><td>적구를 얇게 스치는 두께. 수구가 원래 방향을 유지합니다</td></tr>"+
+"<tr><td class='term'>삐짐</td><td>두께를 잡았을 때 적구 옆으로 삐져나와 보이는 수구의 비율</td></tr>"+
+"<tr><td class='term'>분리각</td><td>충돌한 뒤 수구와 적구가 갈라지는 각도</td></tr>"+
+"<tr><td class='term'>고스트 볼</td><td>적구를 맞히는 순간 수구가 있을 자리. 조준의 기준점입니다</td></tr>"+
+"<tr><td class='term'>미스큐</td><td>당점이 너무 가장자리라 큐 팁이 미끄러져 빗맞는 것(헛침)</td></tr>"+
+"</table>"+
+"<h3>시스템과 계산</h3>"+
+"<table class='gloss'><tr><th>용어</th><th>뜻</th></tr>"+
+"<tr><td class='term'>시스템</td><td>다이아몬드 숫자를 계산해 조준점을 찾는 방법</td></tr>"+
+"<tr><td class='term'>파이브앤하프</td><td>대표적인 다이아몬드 시스템. 3쿠션수 = 수구수 − 1쿠션수로 계산합니다</td></tr>"+
+"<tr><td class='term'>하프 시스템</td><td>무회전 상단 당점으로 칠 때 쓰는 단순한 계산법. 반대편 장쿠션의 출발수 절반 지점을 겨냥합니다</td></tr>"+
+"<tr><td class='term'>입사각</td><td>쿠션에 들어가는 각도. 쿠션에 수직인 법선을 기준으로 잽니다</td></tr>"+
+"<tr><td class='term'>반사각</td><td>쿠션에서 튀어나오는 각도. 무회전이면 입사각과 같습니다</td></tr>"+
+"<tr><td class='term'>법선</td><td>쿠션에 수직으로 그은 기준선</td></tr>"+
+"<tr><td class='term'>출발수(수구수)</td><td>수구가 있는 위치를 다이아몬드 숫자로 읽은 값</td></tr>"+
+"<tr><td class='term'>1쿠션수</td><td>처음 맞힐 쿠션의 조준 지점을 다이아몬드 숫자로 읽은 값</td></tr>"+
+"<tr><td class='term'>3쿠션수</td><td>세 번째로 닿을 쿠션 위치를 다이아몬드 숫자로 읽은 값</td></tr>"+
+"<tr><td class='term'>도착수</td><td>제2적구가 있는 쪽, 수구가 도착해야 할 위치의 숫자</td></tr>"+
+"<tr><td class='term'>고각</td><td>입사각이 큰 상태. 도착수가 계산보다 짧아져 보정이 필요합니다</td></tr>"+
+"<tr><td class='term'>보정</td><td>회전·속도·테이블 컨디션 때문에 생기는 어긋남을 계산값에 더하거나 빼는 것</td></tr>"+
+"<tr><td class='term'>쇼트닝</td><td>강하게 칠수록 쿠션 반사각이 좁아지는 현상</td></tr>"+
+"<tr><td class='term'>평행선 원리</td><td>같은 각도로 출발한 궤적은 서로 평행하다는 원리. 시스템 공식이 덧셈·뺄셈으로 성립하는 이유입니다</td></tr>"+
+"<tr><td class='term'>거울법</td><td>쿠션 너머로 테이블을 접어 펼친다고 생각해 꺾이는 길을 직선으로 찾는 방법</td></tr>"+
+"</table>"+
+"<h3>장비와 자세</h3>"+
+"<table class='gloss'><tr><th>용어</th><th>뜻</th></tr>"+
+"<tr><td class='term'>큐</td><td>공을 치는 막대</td></tr>"+
+"<tr><td class='term'>팁</td><td>큐 끝에 붙은 가죽 부분. 수구에 직접 닿습니다</td></tr>"+
+"<tr><td class='term'>초크</td><td>팁에 발라 미스큐를 막고 회전을 전달하는 가루</td></tr>"+
+"<tr><td class='term'>그립</td><td>큐를 잡는 손의 힘과 방식. 이 게임에서는 부드럽게·표준·묵직하게로 조절합니다</td></tr>"+
+"<tr><td class='term'>큐 속도</td><td>큐가 수구에 닿는 순간의 속도. 세기와 함께 공 속도를 정합니다</td></tr>"+
+"<tr><td class='term'>세기</td><td>샷의 힘. 추천 세기는 패턴 실습에 퍼센트로 표시됩니다</td></tr>"+
 "<tr><td class='term'>스트로크</td><td>큐를 앞뒤로 움직여 공을 치는 동작</td></tr>"+
 "<tr><td class='term'>브리지</td><td>큐를 받치는 손 모양</td></tr>"+
-"<tr><td class='term'>팔로우스루</td><td>임팩트 후 큐가 따라 나가는 마무리 동작</td></tr>"+
-"<tr><td class='term'>다이아몬드</td><td>쿠션 위의 조준 표시. 시스템 계산의 기준점</td></tr>"+
-"<tr><td class='term'>라샤</td><td>테이블 천. 마찰과 구름을 결정합니다</td></tr>"+
-"<tr><td class='term'>초크</td><td>팁에 발라 미끄러짐(헛침)을 막는 가루</td></tr></table>",
+"<tr><td class='term'>팔로우스루</td><td>임팩트한 뒤 큐가 자연스럽게 따라 나가는 마무리 동작</td></tr>"+
+"</table>",
 
 gear:
 "<h3>장비 상식</h3>"+
 "<ul><li><b>테이블</b> — 국제 규격 캐롬 테이블은 경기 면이 2.84m × 1.42m로 가로가 세로의 정확히 두 배입니다. 포켓이 없고 쿠션은 천연 고무를 씁니다.</li>"+
 "<li><b>공</b> — 지름 약 61.5mm, 무게 약 205~220g으로 포켓볼보다 크고 무겁습니다. 흰 공·노란 공·빨간 공 세 개를 씁니다.</li>"+
 "<li><b>큐</b> — 캐롬 큐는 보통 142cm 안팎, 무게 480~540g. 팁 지름은 11~12mm 정도가 일반적입니다.</li>"+
-"<li><b>팁과 초크</b> — 팁이 닳으면 당점이 정확히 실리지 않습니다. 매 샷 초크를 바르는 것은 헛침(미스큐) 방지와 회전 전달을 위해서입니다.</li>"+
+"<li><b>팁과 초크</b> — 팁이 닳으면 당점이 정확히 실리지 않습니다. 매 샷 초크를 바르는 것은 미스큐(헛침) 방지와 회전 전달을 위해서입니다.</li>"+
 "<li><b>라샤(천)</b> — 새 천일수록 공이 잘 미끄러지고 쿠션 반응이 예민합니다. 대회에서는 천 상태에 맞춰 힘을 조절합니다.</li></ul>"+
 "<h3>예절과 상식</h3>"+
 "<ul><li>상대가 치는 동안에는 시야에 들어가지 않게 비켜 서고, 조용히 기다립니다.</li>"+
@@ -7180,14 +7508,14 @@ gear:
 "<li>3쿠션은 세계선수권이 열리는 정식 종목으로, 한국 선수들이 세계 정상급에서 활약하는 종목이기도 합니다.</li></ul>"+
 "<h3>실력 올리는 연습법</h3>"+
 "<ul><li>같은 배치를 반복해 치며 두께와 당점의 감각을 몸에 익히기</li>"+
-"<li>빈쿠션 시스템 샷을 숫자 계산과 함께 연습하기</li>"+
+"<li>빈 쿠션치기 시스템 샷을 숫자 계산과 함께 연습하기</li>"+
 "<li>득점뿐 아니라 다음 배치(포지션)까지 생각하며 치기</li>"+
 "<li>자신의 에버리지를 기록해 변화를 확인하기</li></ul>"
 };
 var EDU_EN={
 rules:"<h3>What is 3-cushion carom?</h3>"+
 "<p>Played on a pocketless carom table with three balls — your cue ball (white or yellow), the opponent's ball, and the red ball. "+
-"Score one point when your cue ball hits <b>both object balls</b> and touches <b>at least three cushions before reaching the second object ball</b>. The order of the object balls doesn't matter, and going to the cushions first (a <b>rail-first</b> shot) also counts.</p>"+
+"Score one point when your cue ball hits <b>both object balls</b> and touches <b>at least three cushions before reaching the second object ball</b>. The order of the object balls doesn't matter, and going to the cushions first (a <b>bank shot</b>) also counts.</p>"+
 "<h3>How scoring is judged</h3>"+
 "<ul><li>The count is decided at the moment the cue ball <b>first reaches the second object ball</b>. Fewer than three cushions by then means no point, even if it hits again later.</li>"+
 "<li>Hitting the same cushion again counts. Rolling along a cushion counts once.</li>"+
@@ -7219,7 +7547,7 @@ patterns:"<h3>Pattern drill layouts</h3>"+
 "<tr><td class='term'>Natural Angle</td><td>After the 1st object, take the nearest cushion first to the 2nd object</td><td>The basic route. Control the separation angle with thickness and spin.</td></tr>"+
 "<tr><td class='term'>Side Angle</td><td>After the 1st object, swing wide around the side cushion</td><td>When the 2nd object is across the table. Load enough spin.</td></tr>"+
 "<tr><td class='term'>Reverse Angle</td><td>Hit the 1st object thin and send the cue ball to the cushion behind</td><td>Thin thickness is everything; too thick and the cue ball dies.</td></tr>"+
-"<tr><td class='term'>Thin Cut</td><td>Graze the 1st object so the cue ball keeps its direction</td><td>Combine with rail-first routes to widen your options.</td></tr>"+
+"<tr><td class='term'>Thin Cut</td><td>Graze the 1st object so the cue ball keeps its direction</td><td>Combine with bank-shot routes to widen your options.</td></tr>"+
 "<tr><td class='term'>Cross Table</td><td>Long – short – long cushion across the table</td><td>For a 2nd object near the far long cushion.</td></tr>"+
 "<tr><td class='term'>Grand Tour</td><td>Around 4–5 cushions to the 2nd object</td><td>Needs power and spin that lasts. Spectacular, but low percentage.</td></tr></table>"+
 "<h3>Choosing a route</h3>"+
@@ -7235,7 +7563,7 @@ system:"<h3>Angle in = angle out</h3>"+
 "<li>In calculation, <b>one diamond = 10</b> and the corner is <b>50</b>. The reference point is where the sight projects down to the cushion rubber.</li>"+
 "<li>Read the cue-ball number from the rail behind it, the 1st-cushion number where you first aim, and the 3rd-cushion number where the ball should arrive. The guide in this game shows diamond numbers at each cushion contact.</li></ul>"+
 "<h3>The Five &amp; Half (diamond) system</h3>"+
-"<p>The classic system for finding your aim point by calculation, especially powerful on rail-first shots.</p>"+
+"<p>The classic system for finding your aim point by calculation, especially powerful on bank shots.</p>"+
 "<div class='formula'>Five &amp; Half: N3 = Ncue − N1 &nbsp;(so N1 = Ncue − N3)</div>"+
 "<p>The reference tip is <b>high with two tips of running english</b>. At steep approach angles the arrival comes up short, so apply a <b>−2.5 correction</b>. System values are a baseline; spin, speed, and table condition shift the real arrival.</p>"+
 "<div class='formula'>Example: cue 50 − 1st cushion 30 = 3rd cushion 20</div>"+
@@ -7253,7 +7581,7 @@ system:"<h3>Angle in = angle out</h3>"+
 "<p>The simplest calculation, for a high tip with no side spin: aim at <b>half the start number</b> on the opposite long rail and the cue ball returns near the corner.</p>"+
 "<div class='formula'>Half: N3 = (Ncue ÷ 2) − N1 &nbsp;(e.g. cue 40, 1st cushion 20 → N3 = 0, the corner)</div>"+
 "<ul><li>Reference: <b>no side spin · high tip · medium power</b>. Adding spin shifts the arrival in the spin direction — measuring that shift is where advanced systems begin.</li>"+
-"<li>Good practice for rail-first feel: from the same start, change only the spin and watch how many points the arrival moves.</li></ul>"+
+"<li>Good practice for bank-shot feel: from the same start, change only the spin and watch how many points the arrival moves.</li></ul>"+
 "<h3>The parallel-line principle</h3>"+
 "<p>Paths launched at the same angle stay <b>parallel</b>. Move the start by one diamond and the arrival moves by one diamond — which is why system formulas are simple addition and subtraction.</p>"+
 "<div class='formula'>Parallel principle: Δcue = Δ1st cushion (with the arrival fixed)</div>"+
@@ -7274,30 +7602,123 @@ spin:"<h3>Tip position — where you strike the ball</h3>"+
 "<li>A natural <b>follow-through</b> after impact delivers the spin fully.</li>"+
 "<li><b>Accurate tip position</b> comes before power; hitting harder changes reflection angles and breaks your calculation.</li></ul>",
 glossary:"<h3>Glossary</h3>"+
-"<table><tr><th>Term</th><th>Meaning</th></tr>"+
-"<tr><td class='term'>Cue ball</td><td>The ball you strike: white or yellow</td></tr>"+
-"<tr><td class='term'>Object ball</td><td>A ball you must hit: the 1st and 2nd objects (red included)</td></tr>"+
-"<tr><td class='term'>Cushion</td><td>The rubber rail around the table; balls reflect off it</td></tr>"+
+"<p>Every billiards term used in the game, in one place. The screens, messages, and lessons all follow this glossary. In particular, a shot that takes cushions before any object ball is a <b>bank shot</b> in English and <b>빈 쿠션치기</b> in Korean.</p>"+
+"<h3>Balls and table</h3>"+
+"<table class='gloss'><tr><th>Term</th><th>Meaning</th></tr>"+
 "<tr><td class='term'>Carom</td><td>Pocketless billiards played ball-to-ball</td></tr>"+
-"<tr><td class='term'>Rail first</td><td>Hitting cushions before any object ball</td></tr>"+
-"<tr><td class='term'>Kiss</td><td>Object balls colliding and blocking the path; not a foul</td></tr>"+
+"<tr><td class='term'>3-cushion</td><td>A carom game: hit both object balls with at least three cushions before the 2nd object ball to score</td></tr>"+
+"<tr><td class='term'>4-ball</td><td>Hit both red balls to score. In this game the white and yellow balls alternate</td></tr>"+
+"<tr><td class='term'>Cue ball</td><td>The ball you strike with the cue: white or yellow</td></tr>"+
+"<tr><td class='term'>Object ball</td><td>A ball the cue ball must hit: the 1st and 2nd object balls together</td></tr>"+
+"<tr><td class='term'>1st object ball</td><td>The first object ball the cue ball contacts</td></tr>"+
+"<tr><td class='term'>2nd object ball</td><td>The last object ball to hit. Cushions are counted up to the moment of first contact with it</td></tr>"+
+"<tr><td class='term'>Opponent's ball</td><td>The opponent's cue ball. An object ball in 3-cushion; hitting it is a foul in 4-ball</td></tr>"+
+"<tr><td class='term'>Red ball</td><td>One of the object balls in 3-cushion. The break shot must hit it first</td></tr>"+
+"<tr><td class='term'>Cushion</td><td>The rubber rail around the table; balls reflect off it</td></tr>"+
+"<tr><td class='term'>Long cushion</td><td>The long side of the table, divided into 8 diamonds</td></tr>"+
+"<tr><td class='term'>Short cushion</td><td>The short side of the table, divided into 4 diamonds</td></tr>"+
+"<tr><td class='term'>Rail</td><td>The wooden frame outside the cushion, marked with diamonds (sights)</td></tr>"+
+"<tr><td class='term'>Diamond (sight)</td><td>Aim marks on the rail; reference points for systems, read as 10 per diamond</td></tr>"+
+"<tr><td class='term'>Cushion numbers</td><td>Diamond numbers the guide shows at each cushion contact</td></tr>"+
+"<tr><td class='term'>Head spot</td><td>Reference point at the head end where the opponent's ball is placed for the break</td></tr>"+
+"<tr><td class='term'>Foot spot</td><td>Reference point at the foot end where the red ball is placed for the break</td></tr>"+
+"<tr><td class='term'>Cloth</td><td>The table cloth; it sets friction and roll</td></tr>"+
+"<tr><td class='term'>Table condition</td><td>The day's cushion rebound and cloth state; it shifts reflection angles and roll distance</td></tr>"+
+"</table>"+
+"<h3>Match flow and records</h3>"+
+"<table class='gloss'><tr><th>Term</th><th>Meaning</th></tr>"+
+"<tr><td class='term'>Lag shot</td><td>The shot before the match that decides who breaks: finish closest to the starting cushion after hitting the far short cushion</td></tr>"+
+"<tr><td class='term'>Player to break</td><td>The side that shoots first and takes the break shot</td></tr>"+
+"<tr><td class='term'>Second player</td><td>The side that shoots second; gets the equalizing inning if the breaker reaches the target first</td></tr>"+
+"<tr><td class='term'>Right to break</td><td>The right to shoot first, decided by the lag shot</td></tr>"+
+"<tr><td class='term'>Break shot</td><td>The opening shot from the set layout; it must hit the red ball first</td></tr>"+
+"<tr><td class='term'>Inning</td><td>One player's turn. Score to keep shooting; a miss ends the inning</td></tr>"+
+"<tr><td class='term'>Point</td><td>Scoring by hitting the balls as the rules require</td></tr>"+
+"<tr><td class='term'>Run</td><td>Consecutive points scored within one inning</td></tr>"+
+"<tr><td class='term'>High run</td><td>The most consecutive points in one inning</td></tr>"+
+"<tr><td class='term'>Average (AVG)</td><td>Total points ÷ innings; the standard measure of skill</td></tr>"+
+"<tr><td class='term'>Level</td><td>A number rating skill; in this game it sets AI difficulty and promotion</td></tr>"+
+"<tr><td class='term'>Target score</td><td>The score that brings a player close to winning; the equalizer rule means the match does not end at once</td></tr>"+
+"<tr><td class='term'>Equalizing inning</td><td>The same number of innings given to the second player when the breaker reaches the target first</td></tr>"+
+"<tr><td class='term'>Extra innings</td><td>Play continued when the score is still tied after the equalizer</td></tr>"+
+"<tr><td class='term'>Foul</td><td>A rule violation, such as hitting a long cushion or the opponent's ball on the lag, or the opponent's ball in 4-ball</td></tr>"+
+"<tr><td class='term'>Forfeit loss</td><td>Losing by leaving or giving up during a match</td></tr>"+
+"<tr><td class='term'>Singles</td><td>1:1 play</td></tr>"+
+"<tr><td class='term'>Team match</td><td>Play in teams, such as 2:2, 3:3, or 4:4</td></tr>"+
+"<tr><td class='term'>Scotch doubles</td><td>2:2 format alternating shots with your partner; after a point your partner shoots next</td></tr>"+
+"<tr><td class='term'>Inning rotation</td><td>In 3:3 and 4:4, the next player comes in each inning</td></tr>"+
+"<tr><td class='term'>Defense</td><td>Leaving the balls hard for the opponent when scoring is unlikely</td></tr>"+
+"<tr><td class='term'>Position play</td><td>Leaving a good layout for the next shot after scoring</td></tr>"+
+"</table>"+
+"<h3>Shots and routes</h3>"+
+"<table class='gloss'><tr><th>Term</th><th>Meaning</th></tr>"+
+"<tr><td class='term'>Bank shot</td><td>Hitting cushions before any object ball. In Korean it is 빈 쿠션치기. In a match, a 3-cushion point scored with a bank shot is worth 2 points</td></tr>"+
+"<tr><td class='term'>Two-cushion / three-cushion bank shot</td><td>A bank shot that takes two or three cushions before the 1st object ball</td></tr>"+
+"<tr><td class='term'>Natural angle</td><td>After the 1st object ball, take the nearest cushion first to the 2nd object ball; the basic route</td></tr>"+
+"<tr><td class='term'>Side angle</td><td>After the 1st object ball, swing wide around the side cushion</td></tr>"+
+"<tr><td class='term'>Reverse angle</td><td>Hit the 1st object ball thin and send the cue ball to the cushion behind</td></tr>"+
+"<tr><td class='term'>Thin cut</td><td>Graze the 1st object ball so the cue ball keeps almost the same direction</td></tr>"+
+"<tr><td class='term'>Cross table</td><td>Long cushion – short cushion – long cushion across the table</td></tr>"+
+"<tr><td class='term'>Grand tour</td><td>A route around 4–5 cushions to the 2nd object ball</td></tr>"+
+ "<tr><td class='term'>Kiss</td><td>Object balls colliding; not a foul. It can block the path, or open the way to a lucky shot</td></tr>"+
+"<tr><td class='term'>Route</td><td>The path the cue ball takes through cushions and object balls to the 2nd object ball</td></tr>"+
+ "<tr><td class='term'>Aim guide</td><td>The helper line showing aim direction and cushion reflections; it shortens or disappears as your level rises</td></tr>"+
+"<tr><td class='term'>Good shot</td><td>An especially fine shot: a bank-shot point, a grand-tour route of five or more cushions, a run of three or more, a thin-thickness point, or a completed pattern drill</td></tr>"+
+ "<tr><td class='term'>Lucky shot</td><td>A fortunate point: a kiss opened the way, or the shot scored even after a miscue. It triggers the lucky action</td></tr>"+
+"<tr><td class='term'>Replay</td><td>Playing the shot you just took again. It appears only for good shots in practice, AI matches, and two-player matches</td></tr>"+
+"<tr><td class='term'>Skip</td><td>Skipping the replay and moving straight on. Skipping is the default, so ordinary shots pass without a replay</td></tr>"+
+"</table>"+
+"<h3>Tip, thickness, and spin</h3>"+
+"<table class='gloss'><tr><th>Term</th><th>Meaning</th></tr>"+
 "<tr><td class='term'>Tip position</td><td>Where the cue tip strikes the cue ball</td></tr>"+
-"<tr><td class='term'>Thickness</td><td>How much of the object ball you overlap</td></tr>"+
+"<tr><td class='term'>High tip</td><td>Striking above center, loading forward roll</td></tr>"+
+"<tr><td class='term'>Low tip</td><td>Striking below center, loading backspin</td></tr>"+
+"<tr><td class='term'>Center tip</td><td>Striking the center; no spin and the most predictable motion</td></tr>"+
+"<tr><td class='term'>Follow shot</td><td>A high-tip shot that carries the cue ball forward after contact</td></tr>"+
+"<tr><td class='term'>Draw shot</td><td>A low-tip shot that pulls the cue ball back after contact</td></tr>"+
+"<tr><td class='term'>Left / right spin</td><td>Side spin from striking the left or right of the cue ball; it widens or narrows the reflection angle</td></tr>"+
+"<tr><td class='term'>Running english</td><td>Spin turning with the direction of travel; it widens the cushion reflection angle</td></tr>"+
+"<tr><td class='term'>Reverse english</td><td>Spin turning against the direction of travel; it narrows the reflection angle or pulls the cue ball back</td></tr>"+
+"<tr><td class='term'>No spin</td><td>No english applied; the baseline where angle in equals angle out</td></tr>"+
+"<tr><td class='term'>Strong english</td><td>A tip position near the edge loading heavy spin</td></tr>"+
+"<tr><td class='term'>Thickness</td><td>How much of the object ball you overlap, expressed in eighths</td></tr>"+
+"<tr><td class='term'>Full thickness</td><td>Hitting the object ball full (8/8); the cue ball's energy transfers to it</td></tr>"+
+"<tr><td class='term'>Thin thickness</td><td>Grazing the object ball thin; the cue ball keeps its direction</td></tr>"+
+"<tr><td class='term'>Showing</td><td>How much of the cue ball shows beside the object ball at the chosen thickness</td></tr>"+
 "<tr><td class='term'>Separation angle</td><td>The angle between cue ball and object ball after contact</td></tr>"+
-"<tr><td class='term'>Draw / Follow</td><td>Low tip to pull back / high tip to push forward</td></tr>"+
-"<tr><td class='term'>Cross / Grand tour</td><td>Across the table / around many cushions</td></tr>"+
-"<tr><td class='term'>Inning</td><td>One player's turn; a miss ends it</td></tr>"+
-"<tr><td class='term'>High run</td><td>Most consecutive points in one inning</td></tr>"+
-"<tr><td class='term'>Average</td><td>Total points ÷ innings; the skill index</td></tr>"+
-"<tr><td class='term'>Equalizer</td><td>The equalizing inning given when the breaker reaches the target first</td></tr>"+
-"<tr><td class='term'>Scotch doubles</td><td>2:2 format alternating shots with your partner</td></tr>"+
-"<tr><td class='term'>Position</td><td>Leaving the balls well for the next shot</td></tr>"+
+"<tr><td class='term'>Ghost ball</td><td>Where the cue ball will be at the moment of contact; the aim reference</td></tr>"+
+"<tr><td class='term'>Miscue</td><td>The tip slipping off because the tip position was too close to the edge</td></tr>"+
+"</table>"+
+"<h3>Systems and calculation</h3>"+
+"<table class='gloss'><tr><th>Term</th><th>Meaning</th></tr>"+
+"<tr><td class='term'>System</td><td>Finding the aim point by calculating diamond numbers</td></tr>"+
+"<tr><td class='term'>Five & Half</td><td>The classic diamond system: 3rd-cushion number = cue-ball number − 1st-cushion number</td></tr>"+
+"<tr><td class='term'>Half system</td><td>A simple calculation for a high tip with no side spin: aim at half the start number on the opposite long rail</td></tr>"+
+"<tr><td class='term'>Angle of incidence</td><td>The angle entering the cushion, measured from the normal</td></tr>"+
+"<tr><td class='term'>Angle of reflection</td><td>The angle leaving the cushion; equal to the angle of incidence with no spin</td></tr>"+
+"<tr><td class='term'>Normal</td><td>The reference line perpendicular to the cushion</td></tr>"+
+"<tr><td class='term'>Start number (cue-ball number)</td><td>Your cue ball's position read as a diamond number</td></tr>"+
+"<tr><td class='term'>1st-cushion number</td><td>The aim point on the first cushion read as a diamond number</td></tr>"+
+"<tr><td class='term'>3rd-cushion number</td><td>The position of the third cushion contact read as a diamond number</td></tr>"+
+"<tr><td class='term'>Arrival number</td><td>The number where the cue ball should arrive, on the 2nd object ball's side</td></tr>"+
+"<tr><td class='term'>Steep angle</td><td>A large angle of incidence; arrival comes up short of the calculation and needs correction</td></tr>"+
+"<tr><td class='term'>Correction</td><td>Adding to or subtracting from the system value for spin, speed, and table condition</td></tr>"+
+"<tr><td class='term'>Shortening</td><td>Harder shots reflecting at a narrower angle off the cushion</td></tr>"+
+"<tr><td class='term'>Parallel-line principle</td><td>Paths launched at the same angle stay parallel; why system formulas are addition and subtraction</td></tr>"+
+"<tr><td class='term'>Mirror method</td><td>Unfolding the table across the cushion so the bent path becomes a straight line</td></tr>"+
+"</table>"+
+"<h3>Gear and stance</h3>"+
+"<table class='gloss'><tr><th>Term</th><th>Meaning</th></tr>"+
+"<tr><td class='term'>Cue</td><td>The stick used to strike the ball</td></tr>"+
+"<tr><td class='term'>Tip</td><td>The leather piece at the end of the cue that contacts the cue ball</td></tr>"+
+"<tr><td class='term'>Chalk</td><td>Powder applied to the tip to prevent miscues and transfer spin</td></tr>"+
+"<tr><td class='term'>Grip</td><td>How the cue hand holds and powers the cue; soft, standard, or firm in this game</td></tr>"+
+"<tr><td class='term'>Cue speed</td><td>The cue's speed at impact; with power it sets the ball speed</td></tr>"+
+"<tr><td class='term'>Power</td><td>Shot strength; pattern drills show a suggested power in percent</td></tr>"+
 "<tr><td class='term'>Stroke</td><td>The cueing motion that strikes the ball</td></tr>"+
 "<tr><td class='term'>Bridge</td><td>The hand shape supporting the cue</td></tr>"+
-"<tr><td class='term'>Follow-through</td><td>The cue continuing after impact</td></tr>"+
-"<tr><td class='term'>Diamond</td><td>Rail sights; reference points for systems</td></tr>"+
-"<tr><td class='term'>Cloth</td><td>The table cloth; sets friction and roll</td></tr>"+
-"<tr><td class='term'>Chalk</td><td>Powder on the tip preventing miscues</td></tr></table>",
+"<tr><td class='term'>Follow-through</td><td>The cue continuing naturally after impact</td></tr>"+
+"</table>",
 gear:"<h3>Gear basics</h3>"+
 "<ul><li><b>Table</b> — an international carom table's playing surface is 2.84m × 1.42m, exactly twice as long as wide, with no pockets and natural-rubber cushions.</li>"+
 "<li><b>Balls</b> — about 61.5mm across and 205–220g, larger and heavier than pool balls: white, yellow, and red.</li>"+
@@ -7311,7 +7732,7 @@ gear:"<h3>Gear basics</h3>"+
 "<li>3-cushion is a world-championship discipline, and Korean players compete at the very top level.</li></ul>"+
 "<h3>Practice that raises your game</h3>"+
 "<ul><li>Repeat the same layout to groove thickness and tip position.</li>"+
-"<li>Practice rail-first system shots with the numbers.</li>"+
+"<li>Practice bank-shot system shots with the numbers.</li>"+
 "<li>Play for the next position, not just the point.</li>"+
 "<li>Record your average and watch it change.</li></ul>"
 };
@@ -7324,7 +7745,7 @@ rules:"<h3>什么是三库开伦？</h3>"+
 "<li>重复碰同一条库也计数；沿库滚动只算一次。</li>"+
 "<li>目标球相撞（<b>吻球</b>）不犯规，但可能挡住路线。</li>"+
 "<li>得分可继续击球（连续得分称连得），失误则换人。</li>"+
-"<li><b>先库得分</b>——对练中<b>先碰库再碰目标球</b>并完成三库得分时，任何人得 <b>2 分</b>。练习中仍为 1 分。</li></ul>"+
+"<li><b>先库球</b>（英文 Bank shot）——对练中<b>先碰库再碰目标球</b>并完成三库得分时，任何人得 <b>2 分</b>。练习中仍为 1 分。</li></ul>"+
 "<h3>争先、开球与追平局</h3>"+
 "<p>比赛前用<b>争先球</b>决定先手：双方击向对面短库，停得离出发库最近者先手。碰到长库或对手的球算犯规。母球可选白球或黄球。</p>"+
 "<p>开球摆位固定，开球必须先击红球。先达到目标分数不会立刻结束：对方获得<b>追平局</b>机会，平局则进入加赛。</p>"+
@@ -7405,30 +7826,123 @@ spin:"<h3>击球点——打球的哪个位置</h3>"+
 "<li>撞击后自然的<b>送杆</b>能把旋转完全送出。</li>"+
 "<li><b>准确的击球点</b>先于力度；打太用力会改变反射角，让计算失效。</li></ul>",
 glossary:"<h3>术语表</h3>"+
-"<table><tr><th>术语</th><th>含义</th></tr>"+
-"<tr><td class='term'>母球</td><td>你击打的球：白球或黄球</td></tr>"+
-"<tr><td class='term'>目标球</td><td>必须击中的球：第一、第二目标球（含红球）</td></tr>"+
-"<tr><td class='term'>库边</td><td>球台边缘的橡胶墙，球会反弹</td></tr>"+
+"<p>游戏中用到的台球术语都在这里。画面、提示与教学资料都以本表为准。特别是先碰库再碰目标球的打法，中文叫<b>先库球</b>，英文叫 <b>Bank shot</b>。</p>"+
+"<h3>球与球台</h3>"+
+"<table class='gloss'><tr><th>术语</th><th>含义</th></tr>"+
 "<tr><td class='term'>开伦</td><td>无袋、球碰球的台球项目总称</td></tr>"+
-"<tr><td class='term'>先库球</td><td>先碰库再碰目标球的打法</td></tr>"+
-"<tr><td class='term'>吻球</td><td>目标球相撞挡住路线；不犯规</td></tr>"+
-"<tr><td class='term'>击球点</td><td>杆头碰到母球的位置</td></tr>"+
-"<tr><td class='term'>厚薄</td><td>与目标球重叠多少</td></tr>"+
-"<tr><td class='term'>分离角</td><td>撞击后母球与目标球分开的角度</td></tr>"+
-"<tr><td class='term'>拉杆 / 推杆</td><td>低点击球点向后拉 / 高点击球点向前推</td></tr>"+
-"<tr><td class='term'>横台 / 大回转</td><td>横穿球台的路线 / 大范围绕库的路线</td></tr>"+
-"<tr><td class='term'>轮局</td><td>一位选手的一次回合；失误即结束</td></tr>"+
+"<tr><td class='term'>三库</td><td>母球击中两个目标球，且在碰到第二目标球之前至少碰三次库才得分的开伦项目</td></tr>"+
+"<tr><td class='term'>四球</td><td>击中两个红球得分。本游戏中白球与黄球轮流击球</td></tr>"+
+"<tr><td class='term'>母球</td><td>你用球杆击打的球：白球或黄球</td></tr>"+
+"<tr><td class='term'>目标球</td><td>母球必须击中的球，第一与第二目标球的合称</td></tr>"+
+"<tr><td class='term'>第一目标球</td><td>母球最先碰到的目标球</td></tr>"+
+"<tr><td class='term'>第二目标球</td><td>最后必须击中的目标球。以首次碰到它之前的碰库次数判定得分</td></tr>"+
+"<tr><td class='term'>对手的球</td><td>对手的母球。在三库中是目标球之一，在四球中击中算犯规</td></tr>"+
+"<tr><td class='term'>红球</td><td>三库的目标球之一。开球必须先击红球</td></tr>"+
+"<tr><td class='term'>库边</td><td>球台边缘的橡胶墙，球会反弹</td></tr>"+
+"<tr><td class='term'>长库</td><td>球台的长边，分 8 格菱形标记</td></tr>"+
+"<tr><td class='term'>短库</td><td>球台的短边，分 4 格菱形标记</td></tr>"+
+"<tr><td class='term'>台边</td><td>库边外侧的木框，上面有菱形标记</td></tr>"+
+"<tr><td class='term'>菱形标记</td><td>台边上的瞄准标记；系统计算的基准点，一格按 10 读</td></tr>"+
+"<tr><td class='term'>库边数字</td><td>引导在每个碰库点显示的菱形数字</td></tr>"+
+"<tr><td class='term'>头点</td><td>开球摆位中放对手球的头部基准点</td></tr>"+
+"<tr><td class='term'>尾点</td><td>开球摆位中放红球的尾部基准点</td></tr>"+
+"<tr><td class='term'>台呢</td><td>球台呢面；决定摩擦和滚动</td></tr>"+
+"<tr><td class='term'>球台状态</td><td>当天的库边弹性和台呢状态；影响反射角和滚动距离</td></tr>"+
+"</table>"+
+"<h3>比赛进程与成绩</h3>"+
+"<table class='gloss'><tr><th>术语</th><th>含义</th></tr>"+
+"<tr><td class='term'>争先球</td><td>比赛前决定先手的击球：击中对面短库后，停得离出发库最近者先手</td></tr>"+
+"<tr><td class='term'>先手</td><td>先击球的一方，负责开球</td></tr>"+
+"<tr><td class='term'>后手</td><td>后击球的一方；先手先达目标分数时获得追平局机会</td></tr>"+
+"<tr><td class='term'>先手权</td><td>先击球的权利，由争先球决定</td></tr>"+
+"<tr><td class='term'>开球</td><td>固定摆位下的第一杆，必须先击红球</td></tr>"+
+"<tr><td class='term'>轮局</td><td>一位选手的一次回合。得分可继续击球，失误则本轮结束</td></tr>"+
+"<tr><td class='term'>得分</td><td>按规则击中球获得分数</td></tr>"+
+"<tr><td class='term'>连得</td><td>一轮内连续得分</td></tr>"+
 "<tr><td class='term'>最高连得</td><td>一轮内最多连续得分</td></tr>"+
-"<tr><td class='term'>平均分</td><td>总得分 ÷ 轮局数；实力指标</td></tr>"+
-"<tr><td class='term'>追平局</td><td>先手先达目标时给后手的同等轮局机会</td></tr>"+
-"<tr><td class='term'>轮替双打</td><td>2:2 中与搭档轮流击球的方式</td></tr>"+
+"<tr><td class='term'>平均分</td><td>总得分 ÷ 轮局数；衡量实力的代表指标</td></tr>"+
+"<tr><td class='term'>水平</td><td>用数字表示的实力等级；本游戏中决定 AI 难度与晋升</td></tr>"+
+"<tr><td class='term'>目标分数</td><td>先达到便接近胜利的分数；因追平规则，比赛不会立刻结束</td></tr>"+
+"<tr><td class='term'>追平局</td><td>先手先达目标分数时，给后手的同等轮局机会</td></tr>"+
+"<tr><td class='term'>加赛</td><td>追平局后仍平局时继续进行的比赛</td></tr>"+
+"<tr><td class='term'>犯规</td><td>违反规则，如争先时碰长库或对手的球、四球中击中对方球</td></tr>"+
+"<tr><td class='term'>弃权负</td><td>比赛中途退出或放弃而记为负</td></tr>"+
+"<tr><td class='term'>单打</td><td>1:1 对战</td></tr>"+
+"<tr><td class='term'>团体赛</td><td>2:2、3:3、4:4 等组队对战</td></tr>"+
+"<tr><td class='term'>轮替双打</td><td>2:2 中与搭档轮流击球；得分后由搭档接着打</td></tr>"+
+"<tr><td class='term'>轮局轮换</td><td>3:3、4:4 中每轮换下一位选手</td></tr>"+
+"<tr><td class='term'>防守</td><td>难以得分时把球留在对手难打的位置</td></tr>"+
 "<tr><td class='term'>走位</td><td>得分后把球留在利于下一杆的位置</td></tr>"+
+"</table>"+
+"<h3>击球与路线</h3>"+
+"<table class='gloss'><tr><th>术语</th><th>含义</th></tr>"+
+"<tr><td class='term'>先库球</td><td>先碰库再碰目标球的打法，英文 Bank shot。对练中以先库球完成三库得分得 2 分</td></tr>"+
+"<tr><td class='term'>两库先库球 · 三库先库球</td><td>碰到第一目标球之前先碰两库、三库的先库球</td></tr>"+
+"<tr><td class='term'>顺向球</td><td>击中第一目标球后先走最近的库去第二目标球；最基本的路线</td></tr>"+
+"<tr><td class='term'>侧向球</td><td>击中第一目标球后绕侧库大范围回来</td></tr>"+
+"<tr><td class='term'>反向球</td><td>薄击第一目标球，把母球送向后方库</td></tr>"+
+"<tr><td class='term'>薄切球</td><td>极薄擦过第一目标球，母球方向几乎不变</td></tr>"+
+"<tr><td class='term'>横台球</td><td>长库—短库—长库横穿球台的路线</td></tr>"+
+"<tr><td class='term'>大回转</td><td>绕 4~5 库到达第二目标球的路线</td></tr>"+
+ "<tr><td class='term'>吻球</td><td>目标球相撞；不犯规。可能挡住路线，也可能带来幸运球</td></tr>"+
+"<tr><td class='term'>路线</td><td>母球经库边与目标球到达第二目标球的路径</td></tr>"+
+ "<tr><td class='term'>瞄准引导</td><td>显示瞄准方向与库边反射的辅助线；水平升高后变短或消失</td></tr>"+
+"<tr><td class='term'>好球</td><td>特别出色的一杆：先库球得分、五库以上的大回转路线、三连得以上、薄厚得分，或完成球形练习</td></tr>"+
+ "<tr><td class='term'>幸运球</td><td>靠运气得分的一杆：吻球打开了路线，或滑杆后居然得分。会触发幸运动画</td></tr>"+
+"<tr><td class='term'>回放</td><td>把刚打的一杆再播放一次。只在练习、AI 对战、双人对战打出好球时出现</td></tr>"+
+"<tr><td class='term'>跳过</td><td>跳过回放直接继续。默认就是跳过，普通击球不回放直接继续</td></tr>"+
+"</table>"+
+"<h3>击球点、厚薄与旋转</h3>"+
+"<table class='gloss'><tr><th>术语</th><th>含义</th></tr>"+
+"<tr><td class='term'>击球点</td><td>杆头碰到母球的位置</td></tr>"+
+"<tr><td class='term'>高击球点</td><td>打母球上部，带前进旋转</td></tr>"+
+"<tr><td class='term'>低击球点</td><td>打母球下部，带逆旋转</td></tr>"+
+"<tr><td class='term'>中心击球点</td><td>打母球中心；无旋转，运动最可预测</td></tr>"+
+"<tr><td class='term'>推杆</td><td>高点击球点使母球撞击后继续向前</td></tr>"+
+"<tr><td class='term'>拉杆</td><td>低点击球点使母球撞击后被拉回</td></tr>"+
+"<tr><td class='term'>左塞 · 右塞</td><td>打母球左侧或右侧的侧旋；使反射角变宽或变窄</td></tr>"+
+"<tr><td class='term'>顺塞</td><td>与行进方向同向的旋转；使库边反射角变宽</td></tr>"+
+"<tr><td class='term'>逆塞</td><td>与行进方向反向的旋转；使反射角变窄或把母球拉回</td></tr>"+
+"<tr><td class='term'>无旋转</td><td>不加侧旋的状态；入射角等于反射角的基准</td></tr>"+
+"<tr><td class='term'>强侧旋</td><td>击球点靠近边缘、旋转很强的状态</td></tr>"+
+"<tr><td class='term'>厚薄</td><td>与目标球重叠多少，以八分之几表示</td></tr>"+
+"<tr><td class='term'>正撞厚度</td><td>正撞目标球的厚度（8/8）；母球能量传给目标球</td></tr>"+
+"<tr><td class='term'>薄厚</td><td>薄擦目标球的厚度；母球保持原方向</td></tr>"+
+"<tr><td class='term'>露出</td><td>所选厚薄下母球在目标球旁露出的比例</td></tr>"+
+"<tr><td class='term'>分离角</td><td>撞击后母球与目标球分开的角度</td></tr>"+
+"<tr><td class='term'>虚拟球</td><td>撞击瞬间母球所在的位置；瞄准基准</td></tr>"+
+"<tr><td class='term'>滑杆</td><td>击球点太靠边缘，杆头打滑打偏</td></tr>"+
+"</table>"+
+"<h3>系统与计算</h3>"+
+"<table class='gloss'><tr><th>术语</th><th>含义</th></tr>"+
+"<tr><td class='term'>系统</td><td>用菱形数字计算瞄准点的方法</td></tr>"+
+"<tr><td class='term'>五半系统</td><td>经典菱形系统：第三库数 = 母球数 − 第一库数</td></tr>"+
+"<tr><td class='term'>半系统</td><td>无侧旋、高击球点时的简单算法：瞄准对面长库出发数一半的位置</td></tr>"+
+"<tr><td class='term'>入射角</td><td>进入库边的角度，以垂线为基准测量</td></tr>"+
+"<tr><td class='term'>反射角</td><td>离开库边的角度；无旋转时等于入射角</td></tr>"+
+"<tr><td class='term'>垂线（法线）</td><td>与库边垂直的基准线</td></tr>"+
+"<tr><td class='term'>出发数（母球数）</td><td>母球位置读成的菱形数字</td></tr>"+
+"<tr><td class='term'>第一库数</td><td>第一库瞄准点读成的菱形数字</td></tr>"+
+"<tr><td class='term'>第三库数</td><td>第三次碰库位置读成的菱形数字</td></tr>"+
+"<tr><td class='term'>到达数</td><td>第二目标球一侧、母球应到达位置的数字</td></tr>"+
+"<tr><td class='term'>大入射角</td><td>入射角很大的状态；到达会比计算偏短，需要修正</td></tr>"+
+"<tr><td class='term'>修正</td><td>因旋转、速度和球台状态，在系统值上加减调整</td></tr>"+
+"<tr><td class='term'>反射角缩短</td><td>打得越用力，库边反射角越窄的现象</td></tr>"+
+"<tr><td class='term'>平行线原理</td><td>相同角度出发的轨迹彼此平行；系统公式能用加减法的原因</td></tr>"+
+"<tr><td class='term'>镜像法</td><td>把球台沿库边展开，把折线变成直线来找路线</td></tr>"+
+"</table>"+
+"<h3>装备与姿势</h3>"+
+"<table class='gloss'><tr><th>术语</th><th>含义</th></tr>"+
+"<tr><td class='term'>球杆</td><td>击球用的杆</td></tr>"+
+"<tr><td class='term'>杆头</td><td>球杆末端的皮头，直接碰到母球</td></tr>"+
+"<tr><td class='term'>巧克粉</td><td>涂在杆头防止滑杆并传递旋转的粉末</td></tr>"+
+"<tr><td class='term'>握杆</td><td>握杆手握杆与发力的方式；本游戏中有柔和、标准、扎实三档</td></tr>"+
+"<tr><td class='term'>球杆速度</td><td>撞击瞬间球杆的速度；与力度一起决定母球速度</td></tr>"+
+"<tr><td class='term'>力度</td><td>击球力量；球形练习以百分比给出建议力度</td></tr>"+
 "<tr><td class='term'>出杆</td><td>球杆前后运动击球的动作</td></tr>"+
 "<tr><td class='term'>手架</td><td>支撑球杆的手形</td></tr>"+
-"<tr><td class='term'>送杆</td><td>撞击后球杆跟进的收尾动作</td></tr>"+
-"<tr><td class='term'>菱形标记</td><td>库边上的瞄准标记；系统计算的基准点</td></tr>"+
-"<tr><td class='term'>台呢</td><td>球台呢面；决定摩擦和滚动</td></tr>"+
-"<tr><td class='term'>巧克粉</td><td>涂在杆头防止滑杆的粉末</td></tr></table>",
+"<tr><td class='term'>送杆</td><td>撞击后球杆自然跟进的收尾动作</td></tr>"+
+"</table>",
 gear:"<h3>装备常识</h3>"+
 "<ul><li><b>球台</b>——国际规格开伦球台比赛面为 2.84m × 1.42m，长恰好是宽的两倍，无袋，库边用天然橡胶。</li>"+
 "<li><b>球</b>——直径约 61.5mm、重约 205~220g，比落袋球更大更重：白球、黄球、红球三颗。</li>"+
@@ -8529,6 +9043,7 @@ function netOnData(data){
     var msg=String(data.msg||"").slice(0,120);
     var sub=String(data.sub||"").slice(0,200);
     if(msg)showBanner(msg,sub); /* showBanner가 글자로만 표시한다 */
+    if(data.lucky&&typeof showLuckyAction==="function")showLuckyAction();
   }else if(data.t==="status"&&NET.role==="guest"){
     if(G&&G.phase==="aim"&&G.turn!==NET.myTeam)return; /* 대기 문구 유지 */
     setStatus(String(data.text||"").slice(0,160));
