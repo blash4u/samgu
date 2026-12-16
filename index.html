@@ -636,6 +636,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .practiceinfo{flex:none;text-align:center;color:var(--muted);font-weight:700;
   font-size:clamp(10.5px,3vw,13px);line-height:1.35;padding:0 4px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 치는 방법 버튼은 PC 가로 화면에서만 테이블 좌측 아래에 나온다 */
+.howtoshootbtn{display:none}
 .practicegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
 .practicecard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
 .practicecard h4{margin:0 0 6px;font-size:16px}
@@ -997,8 +999,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #diffSeg button small{display:block}
 }
 /* PC·태블릿 가로 화면: 당구대는 왼쪽, 점수판·공·미세 조정·그립·
-   큐 속도·다시/치기·유튜브는 모두 오른쪽 열에 쌓는다. 흰색 인포는
-   테이블 상단에, 검정 인포는 테이블 아래쪽 공간에 붙인다.
+   큐 속도·유튜브·다시/치기는 모두 오른쪽 열에 쌓고, 다시/치기는
+   오른쪽 열 맨 아래(우측 하단)에 둔다. 검정 인포는 테이블 상단
+   흰색 인포 안에 두 번째 줄로 함께 넣는다.
    메인 화면과 세로·핸드폰 배치는 그대로다 */
 @media (orientation:landscape) and (min-width:1400px){
   .wrap{max-width:1920px;padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
@@ -1007,24 +1010,39 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 @media (orientation:landscape) and (min-width:921px) and (min-height:561px){
   body.in-game .wrap{max-width:none;padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   body.ticker-on.in-game .wrap{padding-top:50px}
-  /* 왼쪽 열: 제목·나가기 줄, 테이블 상단에 붙는 흰색 인포, 당구대,
-     테이블 아래쪽 공간에 붙는 검정 인포 순서다.
+  /* 왼쪽 열: 제목·나가기 줄, 테이블 상단에 붙는 흰색 인포(검정
+     인포를 두 번째 줄로 품는다), 당구대 순서다. 검정 인포가
+     테이블 아래에서 빠진 만큼 당구대가 아래 끝까지 걸쳐 커진다.
      오른쪽 열: 점수판, 공(당점), 공 아래 두께, 당점 빠른 선택,
-     미세 조정, 그립·큐 속도, 다시/치기, 유튜브·라이브 순서로 쌓는다.
-     공은 오른쪽 열에 조작부가 들어간 만큼 약간 줄여 둘레에 여백을 둔다.
-     당구대는 오른쪽 열의 공·두께·빠른 선택·조작부 행들을 가로질러
-     걸쳐 있어, 흰색·검정 인포가 테이블 위아래에 바로 붙는다 */
+     그립·큐 속도, 유튜브·라이브, 다시/치기 순서로 쌓아
+     다시/치기가 우측 하단 맨 아래에 온다. 미세 조정 버튼은
+     없고, 치는 방법 버튼이 테이블 좌측 아래에 있다.
+     공은 오른쪽 열에 조작부가 들어간 만큼 약간 줄여 둘레에 여백을 둔다 */
   #game{display:grid;
     grid-template-columns:minmax(0,1fr) clamp(320px,24vw,384px);
-    grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto minmax(0,auto) auto;
     column-gap:8px;row-gap:5px}
   #game .layout,#game .tablecol,#game .controls,
   #game .controls .side-left,#game .controls .side-right{display:contents}
   #game .tablenotice{display:none}
-  #game .tablewrap{grid-column:1;grid-row:3/span 6;min-height:0;min-width:0}
-  #game .centerball,#game .finectl,#game .shootrow,
+  /* 당구대는 인포 상자 바로 아래에 붙이고, 남는 높이는 아래쪽에 둔다 */
+  #game .tablewrap{grid-column:1;grid-row:3/span 7;min-height:0;min-width:0;align-items:flex-start}
+  #game .centerball,#game .shootrow,
   #game .sliders,#game .spinquickctl,#game .practiceinfo{
     background:var(--panel);border:1px solid var(--line);border-radius:16px}
+  /* PC에서는 미세 조정 버튼을 없앤다. 미세 조정은 마우스 휠과
+     Q/E 키로 하고, 그 안내는 테이블 좌측 아래 치는 방법 버튼 안에
+     조작법 전체와 함께 들어 있다 */
+  #game .finectl{display:none}
+  #game .howtoshootbtn{grid-column:1;grid-row:9;align-self:end;justify-self:start;
+    display:inline-flex;align-items:center;gap:7px;position:relative;z-index:3;
+    min-height:42px;padding:9px 18px;border-radius:999px;
+    border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+    font-weight:900;font-size:14.5px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  #game .howtoshootbtn::before{content:"?";display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border-radius:50%;background:var(--accent);color:#2a1c00;
+    font-size:13px;font-weight:900;line-height:1}
+  #game .howtoshootbtn:hover,#game .howtoshootbtn:active{border-color:var(--accent)}
   /* 오른쪽 열: 점수판 아래 공(당점). 조작부가 오른쪽으로 들어온
      만큼 공을 약간 줄여 상자 안에 여백이 남게 한다 */
   #game .centerball{grid-column:2;grid-row:2/span 2;--ball:clamp(104px,min(16.5dvh,10.5vw),148px);
@@ -1034,18 +1052,11 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   /* 공 아래 인포는 오른쪽 열 너비를 다 써서 한 줄로만 나온다 */
   #game .centerball .spinlabel{font-size:11.5px;width:100%;max-width:100%;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* 오른쪽 열 조작부: 미세 조정(6행) · 그립·큐 속도(7행) ·
-     다시/치기(8행). 오른쪽 열 너비에 맞춰 높이를 조금씩 줄인다 */
-  #game .finectl{grid-column:2;grid-row:6;display:flex;flex-direction:column;
-    gap:5px;padding:7px 10px;min-width:0}
-  #game .finectl h3{font-size:12px;margin:0}
-  /* PC 키보드 안내: Q/E 미세 조정 · 방향키 ←→ 큐 방향, WASD 당점 */
-  #game .finectl h3::after{content:" · Q/E · ←→";color:var(--muted);font-weight:700}
+  /* 오른쪽 열 조작부: 그립·큐 속도(7행) · 유튜브(8행) ·
+     다시/치기(9행, 우측 하단 맨 아래). 미세 조정 버튼은 없고
+     6행은 비어 접힌다. 오른쪽 열 너비에 맞춰 높이를 줄인다 */
   #game .spinquickctl h3::after{content:" · WASD";color:var(--muted);font-weight:700}
-  #game .fineaim{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  #game .fineaim button{min-height:40px}
-  #game .fineaim button b{font-size:17px}
-  #game .shootrow{grid-column:2;grid-row:8;padding:7px;align-items:stretch}
+  #game .shootrow{grid-column:2;grid-row:9;padding:7px;align-items:stretch;align-self:end}
   #game .shootbtn{min-height:52px;font-size:20px}
   #game .retrybtn{min-height:52px;padding:8px 12px}
   body.practice-mode #game .shootbtn{padding:8px 2px;font-size:18px}
@@ -1058,7 +1069,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .sb-actions .livebtn,#game .sb-actions .bgmbtn,#game .sb-actions .nexttrackbtn{min-height:28px;padding:3px 9px;font-size:11.5px}
   #game .sb-actions .gearbtn{width:28px;height:28px;min-height:28px}
   /* 점수판 상자를 풀어 점수 부분은 오른쪽 열 맨 위에 두고,
-     검정 인포(상태줄)는 테이블 아래쪽 공간에 붙인다 */
+     검정 인포(상태줄)는 흰색 인포 안 두 번째 줄로 넣는다 */
   #game .scoreboard{display:contents}
   #game .scoreboard::after{display:none}
   #game .sb-main{grid-column:2;grid-row:1;gap:6px;padding:7px 10px;color:#e8edf2;
@@ -1074,19 +1085,24 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .midinfo .inning{font-size:clamp(15px,2.2dvh,19px);white-space:nowrap}
   #game .midinfo .target{font-size:13px}
   #game .midinfo .mode{font-size:11px}
-  /* 검정 인포: 조작부가 빠져나간 테이블 아래쪽 공간, 테이블
-     바로 아래 행에 위쪽으로 붙여 둔다 */
-  #game .statusbar{grid-column:1;grid-row:9;align-self:start;margin:0;padding:6px 12px;
-    min-height:0;font-size:12.5px;flex-wrap:nowrap;color:#e8edf2;
+  /* 검정 인포: 테이블 아래에 따로 두지 않고, 흰색 인포와 같은
+     칸(2행)의 아래쪽에 얹어 흰색 인포 안 두 번째 줄이 되게 한다.
+     흰색 인포는 아래 여백(padding-bottom)으로 이 줄 자리를 비워
+     두 줄이 겹치지 않는다 */
+  #game .statusbar{grid-column:1;grid-row:2;align-self:end;margin:0 6px 6px;padding:6px 12px;
+    min-height:36px;font-size:12.5px;flex-wrap:nowrap;color:#e8edf2;
     background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
-    border:1px solid #39434e;border-radius:14px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.35)}
+    border:1px solid #39434e;border-radius:10px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
   #game #statusText{flex:1 1 auto}
   #game .statusbar .chip{display:block}
+  /* 연습이 아니어서 흰색 인포가 없을 때는 검정 인포 한 줄만
+     테이블 위에 남는다(빈 흰 줄을 만들지 않는다) */
+  #game:has(.practiceinfo.hidden) .statusbar{margin:0;align-self:stretch}
   /* 두께·삐짐은 오른쪽 공 바로 아래에 둔다 */
   #game .thickread{grid-column:2;grid-row:4;font-size:13px;min-height:34px;
     padding:6px 10px;border-radius:12px}
-  /* 그립·큐 속도는 오른쪽 열에서 미세 조정과 다시/치기 사이에 둔다 */
+  /* 그립·큐 속도는 오른쪽 열에서 미세 조정 아래에 둔다 */
   #game .sliders{grid-column:2;grid-row:7;display:flex;flex-direction:column;
     justify-content:center;gap:4px;padding:7px 10px;min-width:0}
   #game .sliders .ctlhead h3{margin:0;font-size:12px}
@@ -1097,23 +1113,25 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .spinquickctl h3{font-size:12px;margin:0 0 4px}
   #game .spinpresets{grid-template-columns:repeat(5,1fr);gap:5px}
   #game .spinpresets button{min-height:clamp(28px,3.6dvh,34px);padding:3px 2px;font-size:12px;white-space:nowrap}
-  /* 흰색 인포: 테이블 바로 위 행의 아래쪽에 붙여 테이블 상단과
-     간격이 벌어지지 않게 한다 */
-  #game .practiceinfo{grid-column:1;grid-row:2;align-self:end;padding:7px 12px;font-size:12.5px;
+  /* 흰색 인포: 테이블 바로 위 행에 붙이고, 아래 여백에 검정
+     인포 줄이 들어가 두 줄짜리 한 상자가 된다. 첫 줄은 흰색
+     인포 문구, 두 번째 줄은 검정 인포(상태·각도·포인트 칩)다 */
+  #game .practiceinfo{grid-column:1;grid-row:2;align-self:stretch;padding:7px 12px 48px;font-size:12.5px;
     display:flex;align-items:center;line-height:1.5;text-align:left;
     white-space:normal;overflow:visible;text-overflow:clip}
-  /* 흰색 인포는 테이블 상단에, 검정 인포는 테이블 아래에 붙는다.
-     테이블 위에 겹쳐 얹지 않으며, 인포 줄이 커지면 테이블이 그만큼
-     줄어든다 */
+  /* 인포 상자는 테이블 상단에 붙는다. 테이블 위에 겹쳐 얹지
+     않으며, 인포 줄이 커지면 테이블이 그만큼 줄어든다 */
   #game .sb-main,#game .statusbar,#game .thickread,#game .practiceinfo{
     position:relative;z-index:2}
+  /* 검정 인포 줄은 흰색 인포 상자 위에 얹히므로 한 단계 위다 */
+  #game .statusbar{z-index:3}
   #game .sb-main,#game .thickread{align-self:stretch}
   #game .tablewrap{z-index:0}
-  /* 오른쪽 아래 유튜브 창: 다시/치기 아래 마지막 행. 영상 비율(16:9)에
+  /* 유튜브 창: 그립·큐 속도 아래, 다시/치기 위 행. 영상 비율(16:9)에
      높이를 딱 맞춰 위아래 검은 여백을 없애되, 오른쪽 열이 화면보다
-     길어지면 남은 행 높이까지만 쓴다. 라이브는 채널·안내까지
-     들어가야 해서 남은 높이를 채운다 */
-  #game .mediadock{grid-column:2;grid-row:9;display:block;width:100%;height:auto;
+     길어지면 이 창이 먼저 줄어 다시/치기(우측 하단)를 밀어내지
+     않는다. 라이브는 채널·안내까지 들어가야 해서 남은 높이를 채운다 */
+  #game .mediadock{grid-column:2;grid-row:8;display:block;width:100%;height:auto;
     margin:0;min-height:0;max-height:100%;align-self:start;aspect-ratio:16/9}
   body.live-dock #game .mediadock{height:auto;min-height:0;align-self:stretch;aspect-ratio:auto}
   body.yt-dock #game .mediadock{height:auto;min-height:0}
@@ -1132,8 +1150,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 @media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:700px){
   #game{row-gap:4px}
   #game .centerball{--ball:clamp(88px,min(15dvh,9.5vw),116px);padding:5px 8px}
-  #game .finectl{padding:6px 10px;gap:4px}
-  #game .fineaim button{min-height:36px}
+  #game .howtoshootbtn{min-height:38px;padding:7px 15px;font-size:13.5px}
   #game .shootrow{padding:6px}
   #game .shootbtn,#game .retrybtn{min-height:46px}
   #game .sb-main{padding:5px 10px}
@@ -1142,8 +1159,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .sliders{padding:6px 10px;gap:3px}
   #game .spinquickctl{padding:6px 10px}
   #game .spinpresets button{min-height:26px}
-  #game .practiceinfo{padding:6px 12px}
-  #game .statusbar{padding:5px 12px}
+  #game .practiceinfo{padding:6px 12px 44px}
+  #game .statusbar{margin:0 5px 5px;padding:5px 12px;min-height:34px}
+  #game:has(.practiceinfo.hidden) .statusbar{margin:0}
   #game .medialabel{display:none}
 }
 /* 태블릿 세로 화면: 모바일 세로 배치 그대로, 공과 버튼만 화면에 맞게 키운다 */
@@ -1345,6 +1363,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <div class="banner" id="banner"><div class="msg" id="bannerMsg"></div></div>
         </div>
         <div class="practiceinfo hidden" id="practiceBar"><span id="practiceTip"></span></div>
+        <!-- PC 가로 화면 전용: 테이블 좌측 아래에서 치는 방법(조작법 전체)을 연다 -->
+        <button class="howtoshootbtn" id="howtoShootBtn" data-i18n="shootHowBtn">치는 방법</button>
       </div>
 
       <aside class="controls" aria-label="조작 메뉴" data-i18n-aria="controlsAria">
@@ -1538,18 +1558,17 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
       <p data-i18n-html="howto3">테이블은 <b>마우스 오른쪽 버튼을 누른 채 위쪽이나 오른쪽으로 끌면 확대, 아래쪽이나 왼쪽으로 끌면 축소</b>되고
         두 손가락 핀치로도 화면 가득 찰 때까지 크게 확대할 수 있으며 확대한 채로도 조준·발사가 됩니다.
         확대 중 화면 이동은 두 손가락을 함께 끌거나 마우스 가운데 버튼, Shift+끌기로 합니다.</p>
-      <p data-i18n-html="howto4"><b>미세 조정 버튼은 항상 가장 잘게</b> 움직입니다.
-        ◀ ▶ 한 번에 0.002°씩 가장 조금 움직이고,
-        <b>오래 누르고 있을수록 점점 빠르게 연속으로</b> 움직입니다. 손을 떼는 순간 그 방향으로 고정되어 튀지 않습니다.
-        치기는 오른쪽 아래 큰 버튼으로 합니다. PC에서는 <b>WASD로 당점 위치</b>를,
-        <b>Q·E로 미세 조정</b>을, <b>방향키 ←→로 테이블 위 큐 방향</b>을 조절하며,
-        키를 누르고 있으면 점점 빠르게 움직입니다. <b>테이블 위에서 마우스 휠을 굴리면 미세 조정</b>됩니다.
-        위로 굴리면 ◀ 방향, 아래로 굴리면 ▶ 방향으로 굴린 만큼만 아주 조금씩 움직입니다.</p>
+      <p data-i18n-html="howto4"><b>PC에서는 테이블 위에서 마우스 휠을 굴려 미세 조정</b>합니다.
+        위로 굴리면 ◀ 방향, 아래로 굴리면 ▶ 방향으로 굴린 만큼만 아주 조금씩 움직이고,
+        <b>Q·E 키</b>로도 한 번에 0.002°씩 가장 잘게 움직이며 오래 누를수록 점점 빠르게 연속으로 움직입니다.
+        <b>WASD로 당점 위치</b>를, <b>방향키 ←→로 테이블 위 큐 방향</b>을 조절합니다.
+        치기는 오른쪽 아래 큰 버튼으로 합니다. 모바일에서는 ◀ ▶ 미세 조정 버튼을 한 번에 0.002°씩,
+        오래 누르고 있을수록 점점 빠르게 연속으로 움직여 조절합니다.</p>
       <p data-i18n-html="howto5">당점 공 <b>뒤에는 1적구</b>가 있어 좌우로 삐져나온 부분만 보입니다.
         많이 삐져나올수록 얇은 두께이고, 정면에 가까울수록 뒤 공이 중앙 공에 가려집니다.
         두께를 조절하는 동안에는 앞 공이 반투명해져 겹친 정도가 그대로 보입니다.</p>
       <p data-i18n-html="howto6">대전 방식에서 <b>혼자 연습하기</b>를 고르면 상대 없이 실패해도 계속 칠 수 있고,
-        목표·득점·시도·성공률·하이런은 <b>당구대 아래</b>에 표시되고, <b>초기 배치·랜덤 배치</b>는 설정(톱니바퀴) 안에 있습니다.
+        목표·득점·시도·성공률·하이런은 <b>인포란</b>에 표시되고, <b>초기 배치·랜덤 배치</b>는 설정(톱니바퀴) 안에 있습니다.
         경기 시작 전에는 <b>뱅킹샷</b>으로 선공을 정합니다 — 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 가깝게 붙인 쪽이 선공입니다. AI전에서는 AI 뱅킹샷 오차가 크고 판정도 플레이어에게 조금 너그럽습니다.
         2:2는 스카치 더블, 3:3·4:4는 이닝 로테이션이며 후구 기회가 주어집니다.</p>
     </div>
@@ -1726,6 +1745,7 @@ guideNone:{en:"No Guide",zh:"无引导",ko:"가이드 없음"},
 guideTitleOn:{en:"Toggle aim guide",zh:"开关瞄准引导",ko:"조준 가이드 켜기/끄기"},
 guideTitleOff:{en:"No guide at Advanced and Master level",zh:"高级和大师级别不显示引导",ko:"고수·마스터에서는 가이드가 표시되지 않습니다"},
 howto:{en:"How to Play",zh:"操作说明",ko:"조작법"},
+shootHowBtn:{en:"How to Shoot",zh:"击球方法",ko:"치는 방법"},
 soundOn:{en:"Sound On",zh:"声音开",ko:"소리 켜짐"},
 soundOff:{en:"Sound Off",zh:"声音关",ko:"소리 꺼짐"},
 restart:{en:"Restart",zh:"重新开始",ko:"처음부터"},
@@ -1747,9 +1767,9 @@ rematch:{en:"Rematch",zh:"再来一局",ko:"다시 대결"},
 howto1:{en:"<b>Drag on the table to set the direction, then release to lock it.</b> The cue-speed gauge starts at the far left: hold <b>Shoot</b> and it fills to the right, then comes back to the left and keeps going back and forth; release at the speed you want. Dragging on the table only aims — shooting is only with the Shoot button. While the aim is on a ball it moves finely, and once it starts to slip past the ball's edge it gradually moves faster. Set the tip position on the tip-position ball.",zh:"<b>在球台上拖动确定方向，松开即锁定。</b>球杆速度计量条默认在最左侧：按住<b>击球</b>时向右填充，到头后会再回到左侧来回往复，在想要的速度松开即可。在球台上拖动只用于瞄准，击球只能用击球按钮。瞄准线在球上时移动细腻，开始滑出球的外缘后会逐渐加快。在击球点球上调节击球点。",ko:"테이블을 <b>드래그해 방향을 정하고 놓으면 고정</b>됩니다. 큐 속도 게이지는 제일 좌측이 기본값이라, <b>치기</b>를 누르고 있으면 오른쪽으로 차오르다 끝에 닿으면 다시 왼쪽으로 돌아오며 왕복하고, 원하는 속도에서 놓으면 그 힘으로 발사됩니다. 테이블 드래그는 조준만 하고, 발사는 치기 버튼으로만 합니다. 공에 맞는 구간에서는 미세하게 움직이고, 공 외곽으로 빠지기 시작하면 점점 더 빠르게 움직입니다. 당점 공 안에서 당점을 조절하세요."},
 howto2:{en:"The basic aim guide always shows <b>the first object ball and the rebound direction off the next cushion</b>; beyond that, <b>the line itself grows longer and shorter with cue speed</b>, showing only as far as the ball can travel. In <b>practice</b> the whole route is shown first when you start aiming; at <b>Beginner</b> level in AI matches the guide goes to the direction after hitting the second object ball, and at <b>Intermediate</b> to the rebound direction off the second cushion. At <b>Advanced and Master</b> there is no cushion guide. Aiming also shows <b>the ghost ball overlap and thickness (e.g. 1/2)</b>.",zh:"瞄准引导的基本范围是<b>第一目标球以及下一库的反弹方向</b>；再往后，<b>引导线本身会随杆速变长或变短</b>，只显示球能走到的距离。<b>练习</b>时开始瞄准先显示整条路线；AI 对战<b>入门</b>时显示到击中第二个目标球后的方向，<b>中级</b>时到第二库的反弹方向。<b>高级和大师</b>没有库边引导。瞄准时还会显示<b>虚拟球的重叠程度和厚薄（如 1/2）</b>。",ko:"조준 가이드의 기본은 <b>첫 번째 공을 맞힌 뒤 다음 쿠션에서 튕기는 방향까지</b>이며, 그 너머로는 <b>큐 속도에 따라 선이 길어졌다 짧아졌다</b> 하며 갈 수 있는 만큼만 표시됩니다. <b>연습</b>에서는 처음 조준할 때 길 전체를 먼저 보여 주고, AI 대결 <b>입문</b>에서는 두 번째 공을 맞은 뒤 꺾이는 방향까지 알려 주며, <b>중수</b>에서는 투쿠션에서 튕기는 방향까지가 최대 범위이고, <b>고수·마스터</b>에서는 쿠션 가이드가 없습니다. 조준하면 <b>고스트 볼이 적구와 겹치는 정도와 두께(예: 1/2 두께)</b>가 표시됩니다."},
 howto3:{en:"Zoom the table by <b>holding the right mouse button and dragging up or right to zoom in, down or left to zoom out</b>, or with a two-finger pinch, until it fills the screen; you can still aim and shoot while zoomed. To pan while zoomed, drag with two fingers, the middle mouse button, or Shift+drag.",zh:"在球台上<b>按住鼠标右键向上或向右拖动放大，向下或向左拖动缩小</b>，也可用双指捏合把球台放大到满屏，放大时也能瞄准和击球。放大后移动画面：双指一起拖动，或用鼠标中键、Shift+拖动。",ko:"테이블은 <b>마우스 오른쪽 버튼을 누른 채 위쪽이나 오른쪽으로 끌면 확대, 아래쪽이나 왼쪽으로 끌면 축소</b>되고 두 손가락 핀치로도 화면 가득 찰 때까지 크게 확대할 수 있으며 확대한 채로도 조준·발사가 됩니다. 확대 중 화면 이동은 두 손가락을 함께 끌거나 마우스 가운데 버튼, Shift+끌기로 합니다."},
-howto4:{en:"The <b>two fine aim buttons, ◀ and ▶, always move in the smallest step</b>: 0.002° per tap, and <b>holding them moves continuously, faster the longer you hold</b>. Releasing keeps that direction without jumping. Shoot with the large button at the bottom right. On PC, <b>WASD moves the tip position</b>, <b>Q/E fine-aims</b>, and the <b>←/→ arrow keys turn the cue direction</b> on the table; holding a key moves faster the longer you hold it. <b>Rolling the mouse wheel over the table fine-aims</b>: roll up for the ◀ direction, down for ▶, moving only a tiny amount for how much you roll.",zh:"<b>微调按钮只有 ◀ ▶ 两个，始终以最小步进移动</b>：每次 0.002°，<b>按住越久移动越快</b>。松手时方向保持不变，不会跳动。用右下方的大按钮击球。PC 上 <b>WASD 移动击球点</b>，<b>Q/E 微调</b>，<b>←/→ 方向键转动球台上的球杆方向</b>；按住按键越久移动越快。<b>在球台上滚动鼠标滚轮可微调</b>：向上滚是 ◀ 方向，向下滚是 ▶ 方向，滚多少就极细地移动多少。",ko:"<b>미세 조정 버튼은 ◀ ▶ 두 개만 있고 항상 가장 작은 움직임</b>으로 움직입니다. 한 번에 0.002°씩 움직이고, <b>오래 누르고 있을수록 점점 빠르게 연속으로</b> 움직입니다. 손을 떼는 순간 그 방향으로 고정되어 튀지 않습니다. 치기는 오른쪽 아래 큰 버튼으로 합니다. PC에서는 <b>WASD로 당점 위치</b>를, <b>Q·E로 미세 조정</b>을, <b>방향키 ←→로 테이블 위 큐 방향</b>을 조절하며, 키를 누르고 있으면 점점 빠르게 움직입니다. <b>테이블 위에서 마우스 휠을 굴리면 미세 조정</b>됩니다. 위로 굴리면 ◀ 방향, 아래로 굴리면 ▶ 방향으로 굴린 만큼만 아주 조금씩 움직입니다."},
+howto4:{en:"<b>On PC, roll the mouse wheel over the table to fine-aim</b>: roll up for the ◀ direction, down for ▶, moving only a tiny amount for how much you roll. The <b>Q/E keys</b> also fine-aim in the smallest 0.002° steps, faster the longer you hold them. <b>WASD moves the tip position</b> and the <b>←/→ arrow keys turn the cue direction</b>. Shoot with the large button at the bottom right. On mobile, use the ◀ ▶ fine-aim buttons: 0.002° per tap, continuous and faster the longer you hold.",zh:"<b>PC 上在球台上滚动鼠标滚轮即可微调</b>：向上滚是 ◀ 方向，向下滚是 ▶ 方向，滚多少就极细地移动多少。<b>Q/E 键</b>也能以每次 0.002° 的最小步进微调，按住越久移动越快。<b>WASD 移动击球点</b>，<b>←/→ 方向键转动球杆方向</b>。用右下方的大按钮击球。手机上使用 ◀ ▶ 微调按钮：每次 0.002°，按住越久连续移动越快。",ko:"<b>PC에서는 테이블 위에서 마우스 휠을 굴려 미세 조정</b>합니다. 위로 굴리면 ◀ 방향, 아래로 굴리면 ▶ 방향으로 굴린 만큼만 아주 조금씩 움직이고, <b>Q·E 키</b>로도 한 번에 0.002°씩 가장 잘게 움직이며 오래 누를수록 점점 빠르게 연속으로 움직입니다. <b>WASD로 당점 위치</b>를, <b>방향키 ←→로 테이블 위 큐 방향</b>을 조절합니다. 치기는 오른쪽 아래 큰 버튼으로 합니다. 모바일에서는 ◀ ▶ 미세 조정 버튼을 한 번에 0.002°씩, 오래 누르고 있을수록 점점 빠르게 연속으로 움직여 조절합니다."},
 howto5:{en:"Behind the tip-position ball sits the <b>1st object ball</b>; only the part peeking out on each side is visible. The more it peeks out, the thinner the hit; near full-ball it is hidden behind the front ball. While you adjust the thickness, the front ball turns translucent so the overlap shows through. The thickness readout goes down to 1/32 and grazing contact, with decimal percentages.",zh:"击球点球的<b>后面是第一目标球</b>，只能看到左右露出的部分。露出越多打得越薄；接近正撞时它会被前面的球挡住。调整厚薄时，前面的球会变半透明，重叠程度一目了然。厚薄显示细到 1/32 和擦边接触，并带小数百分比。",ko:"당점 공 <b>뒤에는 1적구</b>가 있어 좌우로 삐져나온 부분만 보입니다. 많이 삐져나올수록 얇은 두께이고, 정면에 가까울수록 뒤 공이 중앙 공에 가려집니다. 두께를 조절하는 동안에는 앞 공이 반투명해져 겹친 정도가 그대로 보입니다. 두께 표시는 1/32 두께와 스치는 접촉까지 소수점 %로 보여 줍니다."},
-howto6:{en:"Choose <b>Solo Practice</b> to keep shooting without an opponent, your target, score, attempts, success rate and high run show <b>under the table</b>, and <b>initial / random layouts</b> are in Settings (gear icon). Before a match, a <b>lag shot</b> decides who breaks: hit the far short cushion and bring your ball closest to the starting cushion. Against the AI, its lag error is larger and judging is a little generous to you. 2:2 is scotch doubles, 3:3 and 4:4 rotate by inning, and an equalizing inning is given.",zh:"选择<b>单人练习</b>可没有对手一直击球，目标、得分、尝试、成功率和最高连得显示在<b>球台下方</b>，<b>初始摆球·随机摆球</b>在设置（齿轮图标）里。比赛前用<b>争先球</b>决定先手：击中对面短库后，让球停得离出发库最近。对 AI 时其争先误差较大，判定也对玩家稍宽容。2:2 为轮替双打，3:3·4:4 按轮局轮换，并有追平局机会。",ko:"대전 방식에서 <b>혼자 연습하기</b>를 고르면 상대 없이 실패해도 계속 칠 수 있고, 목표·득점·시도·성공률·하이런은 <b>당구대 아래</b>에 표시되고, <b>초기 배치·랜덤 배치</b>는 설정(톱니바퀴) 안에 있습니다. 경기 시작 전에는 <b>뱅킹샷</b>으로 선공을 정합니다 — 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 가깝게 붙인 쪽이 선공입니다. AI전에서는 AI 뱅킹샷 오차가 크고 판정도 플레이어에게 조금 너그럽습니다. 2:2는 스카치 더블, 3:3·4:4는 이닝 로테이션이며 후구 기회가 주어집니다."},
+howto6:{en:"Choose <b>Solo Practice</b> to keep shooting without an opponent, your target, score, attempts, success rate and high run show <b>under the table</b>, and <b>initial / random layouts</b> are in Settings (gear icon). Before a match, a <b>lag shot</b> decides who breaks: hit the far short cushion and bring your ball closest to the starting cushion. Against the AI, its lag error is larger and judging is a little generous to you. 2:2 is scotch doubles, 3:3 and 4:4 rotate by inning, and an equalizing inning is given.",zh:"选择<b>单人练习</b>可没有对手一直击球，目标、得分、尝试、成功率和最高连得显示在<b>球台下方</b>，<b>初始摆球·随机摆球</b>在设置（齿轮图标）里。比赛前用<b>争先球</b>决定先手：击中对面短库后，让球停得离出发库最近。对 AI 时其争先误差较大，判定也对玩家稍宽容。2:2 为轮替双打，3:3·4:4 按轮局轮换，并有追平局机会。",ko:"대전 방식에서 <b>혼자 연습하기</b>를 고르면 상대 없이 실패해도 계속 칠 수 있고, 목표·득점·시도·성공률·하이런은 <b>인포란</b>에 표시되고, <b>초기 배치·랜덤 배치</b>는 설정(톱니바퀴) 안에 있습니다. 경기 시작 전에는 <b>뱅킹샷</b>으로 선공을 정합니다 — 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 가깝게 붙인 쪽이 선공입니다. AI전에서는 AI 뱅킹샷 오차가 크고 판정도 플레이어에게 조금 너그럽습니다. 2:2는 스카치 더블, 3:3·4:4는 이닝 로테이션이며 후구 기회가 주어집니다."},
 bgmOn:{en:"BGM On",zh:"音乐开",ko:"BGM 켜짐"},
 bgmOff:{en:"BGM Off",zh:"音乐关",ko:"BGM 꺼짐"},
 bgmStateOff:{en:"Jazz BGM off",zh:"爵士音乐已关",ko:"재즈 BGM 꺼짐"},
@@ -2139,10 +2159,18 @@ function miscueProb(pwr,sx,sy){
 }
 function ballById(balls,id){for(var i=0;i<balls.length;i++)if(balls[i].id===id)return balls[i];return null;}
 
+/* 힘 세분화: 게이지 힘(pwr 0~1)을 공 초기 속도로 바꾸는 곡선과
+   천 마찰을 한곳에서 정한다. 최고 힘(속도 1750)에서 순회전을 준
+   대회전 궤적은 쿠션 8개(테이블 두 바퀴)를 돌고 멈추도록 맞췄고,
+   적구를 얇게 맞혀 속도가 95%로 줄어도 두 바퀴가 나온다.
+   힘 구간별 주행 거리는 30% 약 1850 · 50% 약 3000 · 70% 약 3750 ·
+   100% 약 4400단위로 고르게 늘어난다(대회전 궤적 시뮬레이션 기준) */
+var FRIC_A=42,FRIC_B=0.075; // 천 마찰 dv/dt=-(FRIC_A+FRIC_B·v)·cloth
+function shotSpeedOf(pwr){return 90+Math.pow(pwr,1.08)*1660;}
 function newShot(cueId,angle,pwr,sx,sy){
   return {cueId:cueId,cushion:0,cushionBeforeFirst:null,hits:{},judged:false,scored:false,firstHit:false,
     spinX:sx,spinY:sy,spinX0:sx,spinY0:sy,dirx:Math.cos(angle),diry:Math.sin(angle),
-    speed:90+Math.pow(pwr,1.12)*1360,armed:{l:true,r:true,t:true,b:true},events:null,minDist:{},cushionSides:[]};
+    speed:shotSpeedOf(pwr),armed:{l:true,r:true,t:true,b:true},events:null,minDist:{},cushionSides:[]};
 }
 
 /* ================= physics (shared by game + AI simulation) =================
@@ -2177,7 +2205,7 @@ function stepPhysicsOnce(balls,shot,dt){
   for(i=0;i<balls.length;i++){b=balls[i];
     var sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy);
     if(sp>0){
-      var ns=sp-(60+0.10*sp)*TABLE_COND.cloth*dt;
+      var ns=sp-(FRIC_A+FRIC_B*sp)*TABLE_COND.cloth*dt;
       /* 멈춤 문턱을 낮춰 마지막에 툭 끊기지 않고 살살 굴러 멈추게 한다 */
       if(ns<2.6){b.vx=0;b.vy=0;}else{b.vx*=ns/sp;b.vy*=ns/sp;}
       b.x+=b.vx*dt;b.y+=b.vy*dt;
@@ -2327,7 +2355,8 @@ function simulate(ballsIn,cueId,angle,pwr,sx,sy,full,dt,mustFirst){
   var cue=ballById(balls,cueId);
   shot.trackMin=true;shot.cueRef=cue;
   cue.vx=shot.dirx*shot.speed;cue.vy=shot.diry*shot.speed;
-  var steps=0,maxSteps=Math.round((full?9:7)/dt);
+  /* 최고 힘 공은 약 10.5초까지 구르므로 상한을 그보다 길게 잡는다 */
+  var steps=0,maxSteps=Math.round((full?14:11)/dt);
   while(steps<maxSteps){
     stepPhysics(balls,shot,dt);steps++;
     if(shot.judged&&!full)break;
@@ -2336,7 +2365,7 @@ function simulate(ballsIn,cueId,angle,pwr,sx,sy,full,dt,mustFirst){
       // early exit: cue ball cannot physically reach an unhit object ball
       var v=Math.sqrt(cue.vx*cue.vx+cue.vy*cue.vy);
       if(v<270){
-        var stopDist=10*v-6000*Math.log(1+v/600),dmin=1e9,omax=0,i,b;
+        var stopDist=(v/FRIC_B-(FRIC_A/(FRIC_B*FRIC_B))*Math.log(1+FRIC_B*v/FRIC_A))/TABLE_COND.cloth,dmin=1e9,omax=0,i,b;
         for(i=0;i<balls.length;i++){b=balls[i];if(b.id===cueId)continue;
           var os=Math.sqrt(b.vx*b.vx+b.vy*b.vy);if(os>omax)omax=os;
           if(!shot.hits[b.id]){var dd=Math.sqrt(dist2(cue,b));if(dd<dmin)dmin=dd;}
@@ -2988,7 +3017,8 @@ function guideLabel(text,x,y){
 }
 function guideReach(speed){
   // 천 마찰로 공이 멈추기까지 굴러가는 거리 (물리 모델과 같은 식)
-  return Math.max(0,(10*speed-6000*Math.log(1+speed/600))/TABLE_COND.cloth);
+  return Math.max(0,(speed/FRIC_B-(FRIC_A/(FRIC_B*FRIC_B))*
+    Math.log(1+FRIC_B*speed/FRIC_A))/TABLE_COND.cloth);
 }
 /* 기본 가이드의 방향 계산용 최소 속도. 큐 속도가 제일 좌측 기본값이어도
    첫 번째 공과 다음 쿠션에서 튕기는 방향까지는 항상 보여야 하므로,
@@ -3001,24 +3031,29 @@ function guideBaseSpeed(speed){return Math.max(speed,GUIDE_BASE_SPEED);}
    하고, 실제로 그리는 선의 길이는 실제 큐 속도로 갈 수 있는
    만큼만으로 끊는다. 게이지가 왕복하면 선이 길어졌다 짧아진다 */
 var GUIDE_FULL_SPEED=900;
-/* 거리 dist를 굴러간 뒤의 속도. 물리의 마찰 dv/dt=-(60+0.1v)·cloth를
-   거리로 바꿔 적분한 식이라, 쿠션에 닿을 때 속도가 실제 샷과 같다.
-   이 감소를 빼고 처음 속도로 반사를 계산하면 쿠션 뒤 방향이 어긋나
-   표시 두께와 실제 맞는 두께가 달라진다. */
+/* 거리 dist를 굴러간 뒤의 속도. 물리의 마찰
+   dv/dt=-(FRIC_A+FRIC_B·v)·cloth를 거리로 바꿔 적분한 식이라,
+   쿠션에 닿을 때 속도가 실제 샷과 같다. 이 감소를 빼고 처음
+   속도로 반사를 계산하면 쿠션 뒤 방향이 어긋나 표시 두께와
+   실제 맞는 두께가 달라진다. */
+function fricDistFn(v){
+  return v/FRIC_B-(FRIC_A/(FRIC_B*FRIC_B))*Math.log(v+FRIC_A/FRIC_B);
+}
 function decayedSpeed(speed,dist){
   if(speed<=0||dist<=0)return Math.max(0,speed);
   if(dist>=guideReach(speed))return 0;
-  var target=(10*speed-6000*Math.log(speed+600))-dist*TABLE_COND.cloth;
+  var target=fricDistFn(speed)-dist*TABLE_COND.cloth;
   var lo=0,hi=speed;
   for(var i=0;i<40;i++){
     var mid=(lo+hi)/2;
-    if(10*mid-6000*Math.log(mid+600)<target)lo=mid;else hi=mid;
+    if(fricDistFn(mid)<target)lo=mid;else hi=mid;
   }
   return (lo+hi)/2;
 }
 /* 속도가 speed0에서 speed1로 줄어드는 동안 걸린 시간 (회전 감소용) */
 function decayTime(speed0,speed1){
-  return (10/TABLE_COND.cloth)*Math.log((speed0+600)/(Math.max(0,speed1)+600));
+  return (1/(FRIC_B*TABLE_COND.cloth))*
+    Math.log((speed0+FRIC_A/FRIC_B)/(Math.max(0,speed1)+FRIC_A/FRIC_B));
 }
 /* 쿠션을 튕긴 뒤 방향 구간의 표시 길이. 힘이 약해도 방향은 보이게
    최소 44는 그리고, 게이지가 차오를수록 118까지 길어진다. 실제
@@ -3089,7 +3124,7 @@ function drawGuide(cue){
      기준 속도로 받쳐 준다), actualSpeed는 실제 큐 속도라 선의
      길이를 정한다. baseStubLeft는 기본 쿠션을 튕긴 뒤 방향을
      보여 주는 구간으로, 처음 닿을 때 힘에 따라 길이를 정한다 */
-  var actualSpeed=90+Math.pow(power,1.12)*1360;
+  var actualSpeed=shotSpeedOf(power);
   var speed=fullRouteGuide?Math.max(actualSpeed,GUIDE_FULL_SPEED)
     :guideBaseSpeed(actualSpeed),spin=spinX,follow=spinY;
   /* 처음 조준할 때(게이지를 올리기 전)는 큐 속도가 제일 좌측
@@ -3299,7 +3334,7 @@ function firstContact(cue){
   var px=cue.x,py=cue.y,spin=spinX,travel=0;
   /* 기본 가이드와 같은 최소 속도로 방향을 계산한다. 큐 속도가
      제일 좌측 기본값이어도 쿠션을 거친 첫 공 두께가 무너지지 않는다 */
-  var speed=guideBaseSpeed(90+Math.pow(power,1.12)*1360);
+  var speed=guideBaseSpeed(shotSpeedOf(power));
   for(var step=0;step<7;step++){
     var tx=dirx>0.0001?(PW-BR-px)/dirx:(dirx<-0.0001?(BR-px)/dirx:1e9);
     var ty=diry>0.0001?(PH-BR-py)/diry:(diry<-0.0001?(BR-py)/diry:1e9);
@@ -5189,9 +5224,13 @@ function resetCueSpeed(){
 var grip=0.75;
 function gripLabel(g){return g<0.55?tr("gripSoft"):(g<=0.9?tr("gripStd"):tr("gripFirm"));}
 function transferOf(g){return 1.16+0.14*g;}
-function ballSpeedOf(p){return 0.4+7.5*Math.pow(p,1.15);}
-function cueSpeedOf(p){return clamp(ballSpeedOf(p)/transferOf(grip),0.35,6.8);}
-function powerFromBallSpeed(v){return clamp(Math.pow(Math.max(0,v-0.4)/7.5,1/1.15),0.02,1);}
+/* 표시 속도는 실제 물리 속도와 같은 값이다(테이블 1000단위=2.84m).
+   최고 힘에서 공 속도는 약 5.0m/s로, 대회전 두 바퀴가 나오는 세기다 */
+function ballSpeedOf(p){return shotSpeedOf(p)*2.84/1000;}
+function cueSpeedOf(p){return clamp(ballSpeedOf(p)/transferOf(grip),0.3,4.6);}
+function powerFromBallSpeed(v){
+  return clamp(Math.pow(Math.max(0,v*1000/2.84-90)/1660,1/1.08),0.02,1);
+}
 function powerFromCueSpeed(v){return powerFromBallSpeed(v*transferOf(grip));}
 function syncPowerUI(){
   var vc=cueSpeedOf(power),vb=ballSpeedOf(power);
@@ -5207,9 +5246,10 @@ function syncPowerUI(){
   gauge.classList.toggle("charging",charging);
   gauge.classList.toggle("live",charging||pullMode);
   $("gripOut").textContent=gripLabel(grip)+" "+grip.toFixed(2);
-  $("cueOut").textContent=vc.toFixed(1)+"m/s";
+  $("cueOut").textContent=vc.toFixed(2)+"m/s";
+  /* 세기는 소수 한 자리까지 보여 줘 힘 단계를 잘게 나눠 고를 수 있게 한다 */
   $("powerRelation").innerHTML=tr("powerRelation",{grip:gripLabel(grip),
-    vc:vc.toFixed(1),vb:vb.toFixed(1),power:Math.round(power*100)});
+    vc:vc.toFixed(2),vb:vb.toFixed(2),power:(power*100).toFixed(1)});
   updateSpinLabel();
 }
 $("gripRange").addEventListener("input",function(){
@@ -5474,7 +5514,7 @@ function aimBallExcess(){
   var cue=ballById(G.balls,cueIdOf(G.turn));
   var dirx=Math.cos(aimAngle),diry=Math.sin(aimAngle);
   var px=cue.x,py=cue.y,spin=spinX,minExcess=Infinity;
-  var speed=guideBaseSpeed(90+Math.pow(power,1.12)*1360);
+  var speed=guideBaseSpeed(shotSpeedOf(power));
   for(var step=0;step<7;step++){
     var tx=dirx>0.0001?(PW-BR-px)/dirx:(dirx<-0.0001?(BR-px)/dirx:1e9);
     var ty=diry>0.0001?(PH-BR-py)/diry:(diry<-0.0001?(BR-py)/diry:1e9);
@@ -5877,6 +5917,11 @@ $("howtoBtn").addEventListener("click",function(){
   closeSettings();
   $("howtoOverlay").classList.remove("hidden");
 });
+/* PC 테이블 좌측 아래 치는 방법 버튼: 조작법 전체(마우스 휠 미세
+   조정·키보드·가이드·두께·뱅킹샷까지)를 그대로 연다 */
+$("howtoShootBtn").addEventListener("click",function(){
+  $("howtoOverlay").classList.remove("hidden");
+});
 $("howtoClose").addEventListener("click",function(){$("howtoOverlay").classList.add("hidden");});
 $("howtoOverlay").addEventListener("click",function(e){
   if(e.target===this)this.classList.add("hidden");
@@ -6047,8 +6092,10 @@ function loop(now){
   updateAIAnim(now);
   if(charging&&canAim()){
     /* 큐 속도 게이지는 누르고 있는 동안 커졌다 작아졌다 왕복한다.
-       오른쪽 끝에 닿으면 왼쪽으로 돌아오고, 제일 좌측에 닿으면 다시 차오른다 */
-    power+=chargeDir*dt*0.72;
+       오른쪽 끝에 닿으면 왼쪽으로 돌아오고, 제일 좌측에 닿으면 다시 차오른다.
+       차오르는 속도를 늦춰(약 2초에 최고 힘) 힘 단계를 잘게 골라
+       원하는 주행 거리에서 놓을 수 있게 한다 */
+    power+=chargeDir*dt*0.48;
     if(power>=1){power=2-power;chargeDir=-1;}
     else if(power<=CUE_DEFAULT_POWER){power=2*CUE_DEFAULT_POWER-power;chargeDir=1;}
     power=clamp(power,CUE_DEFAULT_POWER,1);
