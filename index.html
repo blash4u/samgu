@@ -123,13 +123,15 @@ button{min-height:40px;cursor:pointer}
 .ytplayer .ytclose{position:absolute;z-index:2;top:4px;right:4px;width:26px;height:26px;min-height:26px;padding:0;
   border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.65);color:#fff;
   font-size:14px;line-height:1;display:none;align-items:center;justify-content:center}
-/* 다음 곡 버튼은 유튜브 창 위에 직접 얹어 창만 봐도 바로 보이게 한다.
-   닫기(✕) 왼쪽에 붙이고, 창이 도크/설정창에 보일 때만 나타난다 */
-.ytplayer .ytnext{position:absolute;z-index:2;top:4px;right:38px;display:none;
+/* 이전 곡·다음 곡 버튼은 유튜브 창 위에 직접 얹어 창만 봐도 바로
+   보이게 한다. 닫기(✕) 왼쪽에 이전 곡, 다음 곡 순서로 나란히 붙이고,
+   창이 도크/설정창에 보일 때만 나타난다 */
+.ytplayer .ytcontrols{position:absolute;z-index:2;top:4px;right:38px;display:none;gap:6px}
+.ytplayer .ytprev,.ytplayer .ytnext{
   min-height:26px;padding:3px 10px;font-size:12px;
   border-color:rgba(232,200,126,.85);background:rgba(8,11,16,.78);color:#f4d98f;
   box-shadow:0 2px 10px rgba(0,0,0,.55)}
-.ytplayer .ytnext:disabled{opacity:.75}
+.ytplayer .ytprev:disabled,.ytplayer .ytnext:disabled{opacity:.75}
 .ytplayerslot{width:100%;aspect-ratio:21/9;border-radius:12px;background:#000}
 /* 게임 중: 미디어 공간 상자 안에 21:9로 고정되어 위아래 검은 띠를 잘라 낸다 */
 body.yt-dock .ytplayer:not(.hidden){left:var(--ytx);right:auto;bottom:auto;
@@ -138,14 +140,14 @@ body.yt-dock .ytplayer:not(.hidden){left:var(--ytx);right:auto;bottom:auto;
   border:1px solid rgba(201,164,92,.55);border-radius:14px;
   box-shadow:0 18px 50px rgba(0,0,0,.6)}
 body.yt-dock .ytplayer .ytclose{display:flex}
-body.yt-dock .ytplayer .ytnext{display:inline-flex}
+body.yt-dock .ytplayer .ytcontrols{display:flex}
 /* 설정창이 열려 있으면 도크보다 설정창 안 슬롯 자리가 우선이다 */
 body.yt-in-settings .ytplayer:not(.hidden){left:var(--ytsetx);right:auto;bottom:auto;
   top:var(--ytsety);width:var(--ytsetw);height:var(--ytseth);
   opacity:1;pointer-events:auto;
   border:1px solid var(--line);border-radius:12px;box-shadow:none}
 body.yt-in-settings .ytplayer .ytclose{display:flex}
-body.yt-in-settings .ytplayer .ytnext{display:inline-flex}
+body.yt-in-settings .ytplayer .ytcontrols{display:flex}
 .ytbox{display:flex;flex-direction:column;gap:8px}
 .ytbox input{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);
   background:var(--panel2);color:var(--ink);min-height:48px}
@@ -1009,8 +1011,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 /* PC·태블릿 가로 화면: 당구대는 왼쪽, 점수판·공·그립·큐 속도·
    유튜브는 오른쪽 열에 쌓는다. 우측 메뉴(점수판) 상단은 좌측
    테이블 위 인포와 같은 높이에 맞추고, 다시/치기는 오른쪽 열이
-   아니라 테이블 우측 하단에 둔다. 인포는 검정 박스 없이 흰색
-   계열 글자로 통일하고 박스 자체도 없앤다.
+   아니라 테이블 우측 하단에 둔다. 좌측 인포칸은 우측 득점판과
+   같은 높이·같은 디자인(검은 보드)으로 맞춘다.
    메인 화면과 세로·핸드폰 배치는 그대로다 */
 @media (orientation:landscape) and (min-width:1400px){
   .wrap{max-width:1920px;padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
@@ -1028,7 +1030,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      공은 오른쪽 열에 조작부가 들어간 만큼 약간 줄여 둘레에 여백을 둔다 */
   #game{display:grid;
     grid-template-columns:minmax(0,1fr) clamp(320px,24vw,384px);
-    grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto minmax(0,auto) auto;
+    grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr) auto;
     column-gap:8px;row-gap:5px}
   #game .layout,#game .tablecol,#game .controls,
   #game .controls .side-left,#game .controls .side-right{display:contents}
@@ -1053,9 +1055,13 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     font-size:13px;font-weight:900;line-height:1}
   #game .howtoshootbtn:hover,#game .howtoshootbtn:active{border-color:var(--accent)}
   /* 오른쪽 열: 인포와 같은 높이의 점수판 아래 공(당점).
-     조작부가 오른쪽으로 들어온 만큼 공을 약간 줄여 여백을 둔다 */
-  #game .centerball{grid-column:2;grid-row:3;--ball:clamp(104px,min(16.5dvh,10.5vw),148px);
-    padding:8px 10px;gap:3px;justify-content:center}
+     공 칸은 공과 아래 인포가 들어가는 높이까지만 줄여 빈 여백을
+     없애고, 그만큼 아래 조작부·유튜브가 위로 올라와 오른쪽 열
+     전체 높이가 좌측 테이블 높이에 맞는다. 남는 세로 공간은
+     유튜브 아래 여백(8행)이 받는다 */
+  #game .centerball{grid-column:2;grid-row:3;align-self:start;
+    --ball:clamp(104px,min(16.5dvh,10.5vw),148px);
+    padding:6px 10px;gap:3px;justify-content:center}
   #game .ballstage{width:calc(var(--ball)*1.62)}
   #game .centerball .balltitle{display:none}
   /* 공 아래 인포는 오른쪽 열 너비를 다 써서 한 줄로만 나온다 */
@@ -1098,20 +1104,23 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .midinfo .inning{font-size:clamp(15px,2.2dvh,19px);white-space:nowrap}
   #game .midinfo .target{font-size:13px}
   #game .midinfo .mode{font-size:11px}
-  /* 인포 두 번째 줄(상태·각도·포인트): 검정 박스를 없애고
-     첫 줄과 같은 흰색 계열 글자로 통일한다. 박스·테두리·칩
-     배경 없이 글자만 테이블 위에 둔다 */
-  #game .statusbar{grid-column:1;grid-row:2;align-self:end;margin:0 0 10px;padding:2px;
-    min-height:24px;font-size:12.5px;flex-wrap:nowrap;color:var(--ink);
+  /* 인포 두 번째 줄(상태·각도·포인트)은 좌측 인포칸(첫 줄이
+     그린 득점판 디자인 박스) 안쪽 아래에 얹힌다 */
+  #game .statusbar{grid-column:1;grid-row:2;align-self:end;margin:0 14px 9px;padding:0;
+    min-height:24px;font-size:12.5px;flex-wrap:nowrap;color:#dbe5ee;
     background:none;border:none;border-radius:0;box-shadow:none}
-  #game #statusText{flex:1 1 auto;color:var(--ink)}
+  #game #statusText{flex:1 1 auto;color:#dbe5ee}
   #game .statusbar .chip{display:block;background:none;border:none;
-    padding:0 2px;color:var(--muted)}
-  #game .statusbar .chip.hit{background:none;border:none;color:#2f9e6e}
-  #game .statusbar .chip.warn{background:none;border:none;color:var(--red)}
-  /* 연습이 아니어서 첫 줄 인포가 없을 때는 상태 한 줄만
-     테이블 바로 위에 남는다 */
-  #game:has(.practiceinfo.hidden) .statusbar{margin:0;align-self:end}
+    padding:0 2px;color:#aeb9c4}
+  #game .statusbar .chip.hit{background:none;border:none;color:#3dff8e}
+  #game .statusbar .chip.warn{background:none;border:none;color:#ff7a7e}
+  /* 연습이 아니어서 첫 줄 인포가 없을 때는 상태줄이 인포칸
+     전체를 차지해 득점판과 같은 디자인으로 나온다 */
+  #game:has(.practiceinfo.hidden) .statusbar{margin:0;align-self:stretch;
+    padding:9px 14px;color:#e8edf2;
+    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
+    border:1px solid #39434e;border-radius:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
   /* 두께·삐짐은 오른쪽 공 바로 아래에, 검정 박스 없이
      다른 인포와 같은 흰색 계열 글자로만 둔다 */
   #game .thickread{grid-column:2;grid-row:4;font-size:13px;min-height:26px;
@@ -1127,16 +1136,20 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .spinquickctl h3{font-size:12px;margin:0 0 4px}
   #game .spinpresets{grid-template-columns:repeat(5,1fr);gap:5px}
   #game .spinpresets button{min-height:clamp(28px,3.6dvh,34px);padding:3px 2px;font-size:12px;white-space:nowrap}
-  /* 인포 첫 줄: 테이블 바로 위 행에 박스 없이 글자만 둔다.
-     아래 여백은 두 번째 줄(상태) 자리다. 우측 점수판과 같은
-     행이라 두 쪽 상단 높이가 맞는다 */
-  #game .practiceinfo{grid-column:1;grid-row:2;align-self:start;
-    margin-top:10px;padding:2px 2px 30px;font-size:12.5px;color:var(--ink);
-    background:none;border:none;border-radius:0;
+  /* 좌측 인포칸: 우측 득점판과 같은 행에서 같은 높이로 늘어나고
+     디자인(검은 보드·테두리·둥근 모서리·그림자)도 득점판과
+     똑같이 맞춘다. 아래쪽 안쪽 여백은 두 번째 줄(상태) 자리다 */
+  #game .practiceinfo{grid-column:1;grid-row:2;align-self:stretch;
+    margin:0;padding:9px 14px 36px;font-size:12.5px;color:#e8edf2;
+    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
+    border:1px solid #39434e;border-radius:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35);
     display:block;line-height:1.5;text-align:left;
     white-space:normal;overflow:visible;text-overflow:clip}
-  #game .sb-main,#game .statusbar,#game .thickread,#game .practiceinfo{
-    position:relative;z-index:2}
+  #game .sb-main,#game .thickread{position:relative;z-index:2}
+  /* 인포칸 박스(첫 줄)가 상태줄(두 번째 줄)을 덮지 않게 층을 나눈다 */
+  #game .practiceinfo{position:relative;z-index:1}
+  #game .statusbar{position:relative;z-index:2}
   #game .sb-main,#game .thickread{align-self:stretch}
   #game .tablewrap{z-index:0}
   /* 유튜브 창: 그립·큐 속도 아래 행. 영상 비율(16:9)에
@@ -1170,9 +1183,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .sliders{padding:6px 10px;gap:3px}
   #game .spinquickctl{padding:6px 10px}
   #game .spinpresets button{min-height:26px}
-  #game .practiceinfo{padding:2px 2px 28px}
-  #game .statusbar{margin:0;padding:2px;min-height:22px}
-  #game:has(.practiceinfo.hidden) .statusbar{margin:0}
+  #game .practiceinfo{padding:7px 12px 32px}
+  #game .statusbar{margin:0 12px 7px;padding:0;min-height:22px}
+  #game:has(.practiceinfo.hidden) .statusbar{margin:0;padding:7px 12px}
   #game .medialabel{display:none}
 }
 /* 태블릿 세로 화면: 모바일 세로 배치 그대로, 공과 버튼만 화면에 맞게 키운다 */
@@ -1232,7 +1245,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <span data-i18n="feat3">혼자 연습 · 랜덤 배치</span>
           <span data-i18n="feat4">시스템 교육자료 · 패턴 실습</span>
         </div>
-        <p class="hero-foot"><span class="note" aria-hidden="true">♪</span><span id="bgmState">재즈 BGM은 게임에 들어가면 재생됩니다</span><button class="nexttrackbtn" id="nextTrackBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></p>
+        <p class="hero-foot"><span class="note" aria-hidden="true">♪</span><span id="bgmState">재즈 BGM은 게임에 들어가면 재생됩니다</span><button class="nexttrackbtn" id="prevTrackBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn" id="nextTrackBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></p>
       </div>
     </div>
 
@@ -1328,7 +1341,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
         <button class="bgmbtn" id="bgmBtnGame" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnGameLabel">BGM 켜짐</span>
         </button>
-        <button class="nexttrackbtn" id="nextTrackBtnGame" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button>
+        <button class="nexttrackbtn" id="prevTrackBtnGame" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn" id="nextTrackBtnGame" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button>
       </span>
     </div>
     <div class="scoreboard" aria-label="점수판" data-i18n-aria="scoreboardAria">
@@ -1551,7 +1564,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      취급되지 않는다. 위치는 설정창 슬롯 / 게임 미디어 공간으로 옮긴다 -->
 <div class="ytplayer hidden" id="ytPlayerBox">
   <div class="ytframe" id="ytFrame"></div>
-  <button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button>
+  <span class="ytcontrols"><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></span>
   <button class="ytclose" id="ytCloseBtn" aria-label="유튜브 BGM 끄기" title="유튜브 BGM 끄기" data-i18n-aria="ytClose" data-i18n-title="ytClose">✕</button>
 </div>
 
@@ -1944,6 +1957,7 @@ miscueRisk:{en:" · Miscue risk {pct}%",zh:" · 滑杆风险 {pct}%",ko:" · 미
 continueMatch:{en:"Match continues",zh:"比赛继续",ko:"계속 대결합니다"},
 continueMatchSub:{en:"The opponent declined the restart",zh:"对手拒绝了重新开始",ko:"상대방이 처음부터 다시 치기를 거절했습니다"},
 nextTrack:{en:"Next track",zh:"下一首",ko:"다음 곡"},
+prevTrack:{en:"Previous track",zh:"上一首",ko:"이전 곡"},
 ytLabel:{en:"YouTube BGM",zh:"YouTube 背景音乐",ko:"유튜브 BGM"},
 ytApply:{en:"Apply",zh:"应用",ko:"적용"},
 ytHint:{en:"Applying a link plays it as BGM instead of the built-in music once you enter a game; the main screen stays silent. In game the YouTube video shows in the media space at the bottom. Clear the link and apply to return to the built-in BGM.",zh:"应用链接后，进入游戏时将播放 YouTube 音乐代替内置音乐，主画面保持安静。游戏中 YouTube 画面会显示在下方的媒体空间。清空链接并应用即可恢复内置音乐。",ko:"링크를 적용하면 게임에 들어갔을 때 내장 BGM 대신 유튜브 음원이 재생되고, 메인 화면에서는 소리가 나지 않습니다. 게임 중에는 유튜브 화면이 아래쪽 미디어 공간에 나옵니다. 링크를 지우고 적용하면 내장 BGM으로 돌아옵니다."},
@@ -4019,7 +4033,8 @@ function syncBgmUI(){
     :(bgmPlaying&&audioCtx&&audioCtx.state==="running")
       ?(bgmTrack+1)+". "+BGM_TRACKS[bgmTrack].title
     :tr("bgmStateReady");
-  ["nextTrackBtn","nextTrackBtnGame","ytNextBtn"].forEach(function(id){
+  ["nextTrackBtn","nextTrackBtnGame","ytNextBtn",
+   "prevTrackBtn","prevTrackBtnGame","ytPrevBtn"].forEach(function(id){
     var b=$(id);if(b)b.disabled=!!ytVideoId&&!maandooActive&&!ytListId;
   });
   var mp=$("maandooPlayBtn"),mn=$("maandooNextBtn"),mnow=$("maandooNow");
@@ -4072,12 +4087,14 @@ var MAANDOO_TRACKS=[
 {title:"내게 사랑이 뭐냐고 물어본다면",artist:"로이킴",id:"MEp_Qhj7MHc"}
 ];
 var maandooActive=false,maandooIdx=0,maandooErrors=0;
-function nextBgmTrack(){
-  if(maandooActive){playMaandoo(maandooIdx+1);return;}
-  if(ytVideoId){if(ytListId)ytCommand("nextVideo");return;}
+function nextBgmTrack(){stepBgmTrack(1);}
+function prevBgmTrack(){stepBgmTrack(-1);}
+function stepBgmTrack(dir){
+  if(maandooActive){playMaandoo(maandooIdx+dir);return;}
+  if(ytVideoId){if(ytListId)ytCommand(dir>0?"nextVideo":"previousVideo");return;}
   var wasPlaying=bgmPlaying;
   stopBuiltInBgm();
-  bgmTrack=(bgmTrack+1)%BGM_TRACKS.length;
+  bgmTrack=((bgmTrack+dir)%BGM_TRACKS.length+BGM_TRACKS.length)%BGM_TRACKS.length;
   bgmBarInTrack=0;
   if(wasPlaying||(bgmOn&&soundOn))startBgm();
   syncBgmUI();
@@ -6763,6 +6780,9 @@ document.querySelectorAll("[data-lang]").forEach(function(b){
 $("nextTrackBtn").addEventListener("click",nextBgmTrack);
 $("nextTrackBtnGame").addEventListener("click",nextBgmTrack);
 $("ytNextBtn").addEventListener("click",nextBgmTrack);
+$("prevTrackBtn").addEventListener("click",prevBgmTrack);
+$("prevTrackBtnGame").addEventListener("click",prevBgmTrack);
+$("ytPrevBtn").addEventListener("click",prevBgmTrack);
 $("maandooPlayBtn").addEventListener("click",function(){
   if(maandooActive)clearYouTubeBgm(); /* 내장 BGM으로 복귀 */
   else{maandooErrors=0;playMaandoo(maandooIdx);}
