@@ -59,7 +59,7 @@ button{min-height:40px;cursor:pointer}
   background:linear-gradient(180deg,rgba(5,8,12,.62) 0%,rgba(5,8,12,.08) 34%,rgba(5,8,12,.18) 55%,rgba(5,8,12,.88) 100%),
              linear-gradient(90deg,rgba(5,8,12,.35),transparent 55%)}
 .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.hero-badge{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--brass2);
+.hero-badge{font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--brass2);
   border:1px solid rgba(232,200,126,.55);border-radius:999px;padding:6px 11px;
   background:rgba(8,11,16,.55);backdrop-filter:blur(4px);white-space:nowrap}
 .bgmbtn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 13px;border-radius:999px;
@@ -82,6 +82,43 @@ button{min-height:40px;cursor:pointer}
   border:1px solid rgba(232,200,126,.55);background:rgba(8,11,16,.62);color:var(--brass2);backdrop-filter:blur(4px)}
 .gearbtn svg{width:20px;height:20px;display:block}
 .gearbtn:hover,.gearbtn:active{border-color:var(--brass2);color:#fff}
+/* 혜택: 메인 화면에서 한눈에 보이는 금색 버튼 */
+.benefitbtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;
+  border-radius:999px;border:1px solid #8a6d33;flex:none;white-space:nowrap;
+  background:linear-gradient(180deg,#f6dd9a,#e3bc67 55%,#c9a45c);color:#241a05;
+  font-weight:900;font-size:14.5px;letter-spacing:.02em;
+  box-shadow:0 6px 18px rgba(201,164,92,.45),inset 0 1px 0 rgba(255,255,255,.7);
+  animation:benefitpulse 2.6s ease-in-out infinite}
+.benefitbtn svg{width:17px;height:17px;display:block;flex:none}
+.benefitbtn:hover,.benefitbtn:active{filter:brightness(1.07)}
+@keyframes benefitpulse{
+  0%,100%{box-shadow:0 6px 18px rgba(201,164,92,.45),0 0 0 0 rgba(232,200,126,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+  50%{box-shadow:0 6px 18px rgba(201,164,92,.45),0 0 0 7px rgba(232,200,126,0),inset 0 1px 0 rgba(255,255,255,.7)}}
+@media (prefers-reduced-motion:reduce){.benefitbtn{animation:none}}
+@media (max-width:560px){.benefitbtn{min-height:34px;padding:6px 12px;font-size:13.5px}}
+@media (orientation:landscape) and (max-height:560px){
+  .benefitbtn{min-height:32px;padding:5px 10px;font-size:12.5px;gap:4px}
+  .benefitbtn svg{width:15px;height:15px}}
+/* 혜택 창 목록 */
+.benefitnow{padding:12px 14px;border-radius:13px;margin-bottom:12px;
+  background:linear-gradient(180deg,rgba(201,164,92,.20),rgba(201,164,92,.07));
+  border:1px solid rgba(201,164,92,.45)}
+.benefitnow .bnow-title{font-weight:900;font-size:16px}
+.benefitnow .bnow-sub{margin-top:3px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.benefitrow{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;
+  border-bottom:1px solid var(--line)}
+.benefitrow:last-child{border-bottom:none}
+.benefiticon{flex:none;width:38px;height:38px;border-radius:11px;display:flex;
+  align-items:center;justify-content:center;color:#8a6d33;
+  background:linear-gradient(180deg,#f6dd9a,#e3bc67);border:1px solid #8a6d33}
+.benefiticon svg{width:20px;height:20px;display:block}
+.benefitmain{flex:1;min-width:0}
+.benefitmain h3{margin:0 0 3px;font-size:15.5px}
+.benefitmain p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.benefitstate{flex:none;font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);white-space:nowrap;margin-top:2px}
+.benefitstate.done{border-color:rgba(46,160,90,.6);color:#1e7a46;background:rgba(46,160,90,.10)}
+.benefitstate.ing{border-color:rgba(201,164,92,.7);color:#8a6d33;background:rgba(201,164,92,.14)}
 .hero-copy{margin-top:auto}
 .hero-balls{display:flex;gap:7px;margin-bottom:12px}
 .mball{width:20px;height:20px;border-radius:50%;display:inline-block;box-shadow:inset -4px -5px 7px rgba(0,0,0,.35), inset 3px 4px 6px rgba(255,255,255,.55)}
@@ -274,6 +311,31 @@ body.ticker-on .wrap{padding-top:50px}
 .profilecard .pbar i{display:block;height:100%;border-radius:999px;
   background:linear-gradient(90deg,#c9a45c,#e8c87e);transition:width .4s ease}
 .profilecard .pnext{margin-top:5px;font-size:11.5px;color:var(--club-muted);font-weight:700}
+/* 순위표: 내 기록과 만난 상대들의 에버리지·하이런 비교 */
+.rankcard{margin-top:10px;padding:11px 14px;border:1px solid var(--club-line);
+  border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+.rankhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rankhead h3{margin:0;font-size:15.5px;font-weight:900;color:#fdf6e3}
+.ranksub{font-size:11.5px;color:var(--club-muted);font-weight:700}
+.ranktabs{margin-left:auto;display:flex;gap:5px}
+.ranktabs button{min-height:32px;padding:4px 12px;border-radius:999px;font-weight:900;font-size:12.5px;
+  border:1.5px solid rgba(255,255,255,.16);background:var(--club-panel2);color:var(--club-muted)}
+.ranktabs button.on{border-color:var(--brass);color:#fff;
+  background:linear-gradient(180deg,rgba(201,164,92,.30),rgba(201,164,92,.13))}
+.ranktable{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.ranktable th{padding:5px 6px;text-align:right;font-size:11px;font-weight:900;
+  color:var(--club-muted);border-bottom:1px solid var(--club-line);white-space:nowrap}
+.ranktable th:nth-child(1),.ranktable td:nth-child(1){text-align:center;width:34px}
+.ranktable th:nth-child(2),.ranktable td:nth-child(2){text-align:left}
+.ranktable td{padding:6px;text-align:right;color:#e6dcc4;white-space:nowrap;
+  border-bottom:1px solid rgba(255,255,255,.05);font-variant-numeric:tabular-nums}
+.ranktable td.rid{font-family:"Share Tech Mono","Noto Sans KR",monospace;font-size:12.5px;
+  white-space:normal;word-break:break-all;line-height:1.35}
+.ranktable tr.me td{background:rgba(201,164,92,.16);color:#fff;font-weight:900}
+.ranktable tr.me td:first-child{border-radius:8px 0 0 8px}
+.ranktable tr.me td:last-child{border-radius:0 8px 8px 0}
+.ranktable .rno{font-family:"Share Tech Mono",monospace;font-weight:700;color:var(--brass2)}
+.rankempty{margin:9px 2px 2px;font-size:12.5px;line-height:1.55;color:var(--club-muted)}
 .seg button:disabled{opacity:.42;cursor:not-allowed}
 .seg button:disabled:hover{border-color:rgba(255,255,255,.14)}
 .winreward{margin:12px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.75;
@@ -321,6 +383,21 @@ body.ticker-on .wrap{padding-top:50px}
   border:1.5px solid rgba(255,255,255,.18);background:var(--club-panel2);color:var(--club-ink);font-weight:800}
 .onlineaccount input:focus,.onlinerow input:focus{outline:none;border-color:var(--brass)}
 .onlineuid{font-family:"Share Tech Mono",monospace;font-size:11.5px;color:var(--club-muted);white-space:nowrap}
+.onlineidrow{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 11px;border-radius:11px;
+  border:1px solid rgba(232,200,126,.45);background:rgba(8,11,16,.45)}
+.onlineidrow.opp{border-color:rgba(120,220,160,.55);background:rgba(20,60,40,.35)}
+.onlineidrow.hidden{display:none}
+.onlineidlabel{font-size:12px;font-weight:900;color:var(--brass2);white-space:nowrap}
+.onlineidrow.opp .onlineidlabel{color:#8fe3b0}
+.onlineidvalue{font-family:"Share Tech Mono","Noto Sans KR",monospace;font-size:16px;font-weight:700;
+  color:#fdf6e3;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.onlineidcopy{margin-left:auto;flex:none;min-height:32px;padding:4px 11px;border-radius:999px;font-weight:900;font-size:12.5px;
+  border:1px solid rgba(232,200,126,.6);background:transparent;color:var(--brass2);white-space:nowrap}
+.onlineoppstate{margin-left:auto;flex:none;font-size:12px;font-weight:900;color:#8fe3b0;white-space:nowrap}
+.onlinerandom{width:100%;min-height:48px;font-size:16.5px;letter-spacing:.03em}
+.onlinerandom.cancel{background:linear-gradient(180deg,#5a2e2e,#3d1f1f);color:#ffd9d9;border-color:rgba(255,150,150,.55)}
+.onlineor{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;color:var(--club-muted);white-space:nowrap}
+.onlineor::before,.onlineor::after{content:"";flex:1;height:1px;background:var(--club-line)}
 .onlinerow{display:flex;gap:7px;min-width:0}
 .onlinerow input{flex:1;min-width:0;min-height:42px;padding:8px 10px;border-radius:11px;text-align:center;
   border:1.5px solid rgba(255,255,255,.18);background:var(--club-panel2);color:#fff;
@@ -1251,6 +1328,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
       <div class="hero-top">
         <span class="hero-badge">THREE-CUSHION CAROM</span>
         <div class="hero-actions">
+          <button class="benefitbtn" id="benefitBtn" aria-haspopup="dialog" aria-label="혜택 보기" title="혜택" data-i18n-aria="benefitAria" data-i18n-title="benefit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg><span data-i18n="benefit">혜택</span></button>
           <button class="livebtn" id="liveBtnMenu" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
           <button class="gearbtn" id="settingsBtnMenu" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
           <button class="bgmbtn" id="bgmBtn" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
@@ -1276,6 +1354,17 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     <div class="menu-setup">
       <div class="setup-head"><h2 data-i18n="setupTitle">경기 설정</h2><span>MATCH SETUP</span></div>
       <div class="profilecard" id="profileCard" aria-live="polite"></div>
+      <div class="rankcard" id="rankCard">
+        <div class="rankhead">
+          <h3 data-i18n="rankTitle">순위표</h3>
+          <span class="ranksub" data-i18n="rankSub">이 기기에서 만난 상대와 비교 · AI전·온라인전 기준</span>
+          <span class="ranktabs" role="tablist">
+            <button type="button" id="rankTabAvg" class="on" data-i18n="rankAvg">에버리지</button>
+            <button type="button" id="rankTabHigh" data-i18n="rankHigh">하이런</button>
+          </span>
+        </div>
+        <div id="rankBody"></div>
+      </div>
 
       <div class="field">
         <span class="flabel"><span class="step">01</span><span data-i18n="modeLabel">대전 방식</span></span>
@@ -1284,7 +1373,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <button data-mode="four" data-i18n-html="modeFour">4구 연습하기<small>빨간 공 2개 모두 맞히기</small></button>
           <button data-mode="ai" data-i18n-html="modeAiBtn">AI와 겨루기<small>혼자서 컴퓨터 상대</small></button>
           <button data-mode="human" data-i18n-html="modeHuman">사람과 겨루기<small>같은 기기에서 번갈아</small></button>
-          <button data-mode="online" class="online-mode-btn" data-i18n-html="modeOnline">온라인 대결<small>방 코드로 다른 기기 사람과 1:1</small></button>
+          <button data-mode="online" class="online-mode-btn" data-i18n-html="modeOnline">온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small></button>
         </div>
       </div>
 
@@ -1317,13 +1406,24 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
       </div>
 
       <div class="field hidden" id="onlineField">
-        <span class="flabel"><span class="step">03</span><span data-i18n="onlineLabel">온라인 방</span></span>
+        <span class="flabel"><span class="step">03</span><span data-i18n="onlineLabel">온라인 대결</span></span>
         <div class="onlinebox">
           <div class="onlineaccount">
-            <span class="onlineacctlabel" data-i18n="onlineAccount">익명 계정</span>
+            <span class="onlineacctlabel" data-i18n="onlineNickLabel">닉네임</span>
             <input id="onlineNick" maxlength="12" autocomplete="off" spellcheck="false" aria-label="온라인 닉네임" data-i18n-aria="onlineNickAria" placeholder="닉네임" data-i18n-ph="onlineNickPh">
-            <span class="onlineuid" id="onlineUid"></span>
           </div>
+          <div class="onlineidrow">
+            <span class="onlineidlabel" data-i18n="onlineMyId">내 아이디</span>
+            <strong class="onlineidvalue" id="onlineMyId"></strong>
+            <button type="button" class="onlineidcopy" id="onlineCopyIdBtn" data-i18n="onlineCopyId">아이디 복사</button>
+          </div>
+          <div class="onlineidrow opp hidden" id="onlineOppRow">
+            <span class="onlineidlabel" data-i18n="onlineOppId">상대 아이디</span>
+            <strong class="onlineidvalue" id="onlineOppId"></strong>
+            <span class="onlineoppstate" data-i18n="onlineOppConnected">연결됨</span>
+          </div>
+          <button type="button" class="onlinebtn primary onlinerandom" id="onlineRandomBtn" data-i18n="onlineRandom">랜덤 매칭</button>
+          <div class="onlineor"><span data-i18n="onlineOrRoom">또는 방 코드로 친구와</span></div>
           <div class="onlinerow">
             <button type="button" class="onlinebtn primary" id="onlineCreateBtn" data-i18n="onlineCreate">방 만들기</button>
             <input id="onlineCodeInput" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="방 코드 입력" data-i18n-aria="onlineCodeAria" placeholder="방 코드" data-i18n-ph="onlineCodePh">
@@ -1334,7 +1434,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
             <button type="button" class="onlinecopy" id="onlineCopyBtn" data-i18n="onlineCopy">코드 복사</button>
           </div>
           <p class="onlinestatus" id="onlineStatus" aria-live="polite"></p>
-          <p class="onlinehint" data-i18n="onlineHint">방을 만든 뒤 코드를 상대에게 알려 주세요. 상대가 온라인 대결에서 코드를 입력하면 같은 경기에 들어옵니다. 닉네임과 기기 ID는 이 기기에 저장되는 익명 계정으로 구분됩니다.</p>
+          <p class="onlinehint" data-i18n="onlineHint">랜덤 매칭은 지금 기다리는 상대와 자동으로 연결돼요. 내 아이디는 닉네임#XXXX 형태이며 이 기기에 저장돼요. 상대 아이디도 연결되면 위에 표시되고, 경기 중 점수판에도 양쪽 아이디가 나와요. 방 코드는 아는 사람과 칠 때 쓰세요.</p>
         </div>
       </div>
 
@@ -1543,6 +1643,14 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   <div class="liveresize" id="liveResize" aria-hidden="true"></div>
 </div>
 
+<!-- ======= 혜택: 수지 승급·AI 해금·인증 마크·순위표 기록 ======= -->
+<div class="overlay hidden" id="benefitOverlay">
+  <div class="sheet" style="max-width:520px" role="dialog" aria-label="혜택" data-i18n-aria="benefit">
+    <header><h2 data-i18n="benefit">혜택</h2><button class="close" id="benefitClose" data-i18n="close">닫기</button></header>
+    <div class="body" id="benefitBody"></div>
+  </div>
+</div>
+
 <!-- ======= 설정: 메인에서는 조작법·당구 교육자료만, 경기 중에는 가이드·소리·처음부터·메뉴로까지 ======= -->
 <div class="overlay hidden" id="settingsOverlay">
   <div class="sheet" style="max-width:420px" role="dialog" aria-label="설정" data-i18n-aria="settings">
@@ -1675,9 +1783,43 @@ modePractice:{en:"Solo Practice<small>Keep shooting, no opponent</small>",zh:"�
 modeFour:{en:"4-Ball Practice<small>Hit both red balls</small>",zh:"四球练习<small>击中两个红球</small>",ko:"4구 연습하기<small>빨간 공 2개 모두 맞히기</small>"},
 modeAiBtn:{en:"Vs AI<small>Play against the computer</small>",zh:"对战 AI<small>与电脑对战</small>",ko:"AI와 겨루기<small>혼자서 컴퓨터 상대</small>"},
 modeHuman:{en:"Vs Player<small>Take turns on one device</small>",zh:"真人对战<small>在同一设备轮流击球</small>",ko:"사람과 겨루기<small>같은 기기에서 번갈아</small>"},
-modeOnline:{en:"Online Versus<small>1:1 with a room code</small>",zh:"在线对战<small>用房间代码 1:1 对战</small>",ko:"온라인 대결<small>방 코드로 다른 기기 사람과 1:1</small>"},
-onlineLabel:{en:"Online Room",zh:"在线房间",ko:"온라인 방"},
-onlineAccount:{en:"Anonymous account",zh:"匿名账号",ko:"익명 계정"},
+modeOnline:{en:"Online Versus<small>Random match or room code 1:1</small>",zh:"在线对战<small>随机匹配·房间代码 1:1</small>",ko:"온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small>"},
+onlineLabel:{en:"Online Versus",zh:"在线对战",ko:"온라인 대결"},
+onlineNickLabel:{en:"Nickname",zh:"昵称",ko:"닉네임"},
+onlineMyId:{en:"My ID",zh:"我的 ID",ko:"내 아이디"},
+onlineOppId:{en:"Opponent ID",zh:"对手 ID",ko:"상대 아이디"},
+onlineCopyId:{en:"Copy ID",zh:"复制 ID",ko:"아이디 복사"},
+onlineOppConnected:{en:"Connected",zh:"已连接",ko:"연결됨"},
+onlineRandom:{en:"Random Match",zh:"随机匹配",ko:"랜덤 매칭"},
+onlineRandomCancel:{en:"Cancel Matching",zh:"取消匹配",ko:"매칭 취소"},
+onlineRandomDone:{en:"Matched",zh:"已匹配",ko:"매칭 완료"},
+onlineOrRoom:{en:"Or play a friend with a room code",zh:"或用房间代码与好友对战",ko:"또는 방 코드로 친구와"},
+rankTitle:{en:"Rankings",zh:"排行榜",ko:"순위표"},
+rankSub:{en:"You vs opponents met on this device · AI & online matches",zh:"与本机遇到过的对手比较 · AI 与在线比赛",ko:"이 기기에서 만난 상대와 비교 · AI전·온라인전 기준"},
+rankAvg:{en:"Average",zh:"平均",ko:"에버리지"},
+rankHigh:{en:"High Run",zh:"最高连得",ko:"하이런"},
+rankColRank:{en:"Rank",zh:"名次",ko:"순위"},
+rankColId:{en:"ID",zh:"ID",ko:"아이디"},
+rankColRecord:{en:"W-L",zh:"胜-负",ko:"전적"},
+rankMe:{en:"me",zh:"我",ko:"나"},
+benefit:{en:"Rewards",zh:"奖励",ko:"혜택"},
+benefitAria:{en:"View rewards",zh:"查看奖励",ko:"혜택 보기"},
+benefitNow:{en:"My level {n} · {title}",zh:"我的水平 {n} · {title}",ko:"내 수지 {n} · {title}"},
+benefitNowSub:{en:"{rp}/100 RP to level {next} · Career AVG {avg} · High run {high}",zh:"距水平 {next} 还差 {rp}/100 RP · 总平均 {avg} · 最高连得 {high}",ko:"수지 {next}까지 {rp}/100 RP · 통산 에버리지 {avg} · 하이런 {high}"},
+benefitNowMax:{en:"Top level reached · Career AVG {avg} · High run {high}",zh:"已达最高水平 · 总平均 {avg} · 最高连得 {high}",ko:"최고 수지 달성 · 통산 에버리지 {avg} · 하이런 {high}"},
+benefitSujiT:{en:"Level up & titles",zh:"水平晋升与称号",ko:"수지 승급과 칭호"},
+benefitSujiD:{en:"Finish AI matches to earn RP and climb from level 18 to 40. Your title rises from Club player to Pro class.",zh:"完成 AI 比赛获得 RP，水平从 18 升至 40，称号从俱乐部球手升至职业级。",ko:"AI전을 마치면 RP를 받아 수지 18에서 40까지 오르고, 칭호도 동호인에서 프로급까지 올라갑니다."},
+benefitAiT:{en:"Stronger AI unlocked",zh:"解锁更强的 AI",ko:"강한 AI 해금"},
+benefitAiD:{en:"Beat Intermediate (or reach level 20) to unlock Advanced; beat Advanced (or reach level 25) to unlock Master.",zh:"战胜中级（或水平 20）解锁高级；战胜高级（或水平 25）解锁大师。",ko:"중수를 이기거나 수지 20이 되면 고수, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다."},
+benefitBadgeT:{en:"Badges",zh:"认证徽章",ko:"인증 마크"},
+benefitBadgeD:{en:"Earn badges for AVG 0.500 / 0.800 / 1.000, high runs of 5 / 7 / 10, bank shots, and cushion-first scores.",zh:"平均 0.500 / 0.800 / 1.000、最高连得 5 / 7 / 10、翻袋得分、先库得分均可获得徽章。",ko:"에버리지 0.500·0.800·1.000, 하이런 5·7·10, 뱅크샷, 가락 득점으로 인증 마크를 받습니다."},
+benefitRankT:{en:"Ranking record",zh:"排行榜记录",ko:"순위표 기록"},
+benefitRankD:{en:"Your ID, average, and high run are recorded and compared with opponents you meet in online matches.",zh:"你的 ID、平均和最高连得会被记录，并与在线对战中遇到的对手比较。",ko:"내 아이디·에버리지·하이런이 기록돼 온라인에서 만난 상대와 순위표에서 비교됩니다."},
+benefitDone:{en:"Unlocked",zh:"已解锁",ko:"해금됨"},
+benefitIng:{en:"In progress",zh:"进行中",ko:"진행 중"},
+benefitLocked:{en:"Locked",zh:"未解锁",ko:"잠김"},
+benefitBadgeCount:{en:"{n} earned",zh:"已获得 {n} 个",ko:"{n}개 획득"},
+rankEmpty:{en:"No opponent records yet. Play an online match (random or room code) and your opponent's ID, average, and high run will be added here.",zh:"尚无对手记录。进行在线对战（随机或房间代码）后，对手的 ID、平均和最高连得会记录在这里。",ko:"아직 상대 기록이 없어요. 온라인 대결(랜덤 매칭·방 코드)을 하면 상대 아이디와 에버리지·하이런이 여기에 쌓여요."},
 onlineNickAria:{en:"Online nickname",zh:"在线昵称",ko:"온라인 닉네임"},
 onlineNickPh:{en:"Nickname",zh:"昵称",ko:"닉네임"},
 onlineDefaultName:{en:"Player {code}",zh:"选手 {code}",ko:"선수 {code}"},
@@ -1688,13 +1830,20 @@ onlineCodePh:{en:"CODE",zh:"代码",ko:"방 코드"},
 onlineRoomCode:{en:"Room code",zh:"房间代码",ko:"방 코드"},
 onlineCopy:{en:"Copy Code",zh:"复制代码",ko:"코드 복사"},
 onlineCopied:{en:"Copied",zh:"已复制",ko:"복사됨"},
-onlineHint:{en:"Create a room and tell your opponent the code. They enter it under Online Versus to join the same match. Your nickname and device ID identify this device's anonymous account.",zh:"创建房间后把代码告诉对方。对方在在线对战中输入代码即可加入同一场比赛。昵称和设备 ID 用于区分这台设备的匿名账号。",ko:"방을 만든 뒤 코드를 상대에게 알려 주세요. 상대가 온라인 대결에서 코드를 입력하면 같은 경기에 들어옵니다. 닉네임과 기기 ID는 이 기기에 저장되는 익명 계정으로 구분됩니다."},
-onlineIdle:{en:"Create a room, or join with a code from your opponent.",zh:"创建房间，或用对方的代码加入。",ko:"방을 만들거나, 상대에게 받은 코드로 참가하세요."},
+onlineHint:{en:"Random Match connects you automatically with someone waiting now. Your ID looks like Nickname#XXXX and is saved on this device. Your opponent's ID appears above once connected, and both IDs show on the scoreboard during the match. Use a room code to play someone you know.",zh:"随机匹配会自动连接正在等待的对手。你的 ID 形如昵称#XXXX，保存在这台设备上。连接后上方会显示对手 ID，比赛记分牌上也会显示双方 ID。与熟人对战请用房间代码。",ko:"랜덤 매칭은 지금 기다리는 상대와 자동으로 연결돼요. 내 아이디는 닉네임#XXXX 형태이며 이 기기에 저장돼요. 상대 아이디도 연결되면 위에 표시되고, 경기 중 점수판에도 양쪽 아이디가 나와요. 방 코드는 아는 사람과 칠 때 쓰세요."},
+onlineIdle:{en:"Press Random Match to connect with a waiting opponent, or create a room / join with a code.",zh:"按随机匹配即可连接等待中的对手，也可以创建房间或用代码加入。",ko:"랜덤 매칭을 누르면 기다리는 상대와 바로 연결돼요. 방을 만들거나 코드로 참가할 수도 있어요."},
+onlineSearching:{en:"Looking for an opponent… if someone is waiting, you'll connect right away.",zh:"正在寻找对手…有人等待时立即连接。",ko:"상대를 찾는 중… 기다리는 사람이 있으면 바로 연결돼요."},
+onlineWaitingRandom:{en:"Waiting for an opponent… you'll connect automatically when someone presses Random Match.",zh:"等待对手中…有人按随机匹配时自动连接。",ko:"상대를 기다리는 중… 다른 사람이 랜덤 매칭을 누르면 자동으로 연결돼요."},
+onlineMatchedHost:{en:"Matched with {id}! Press Start Match.",zh:"已与 {id} 匹配！请按开始比赛。",ko:"{id}님과 매칭됐어요! 경기 시작을 누르세요."},
+onlineMatchedGuest:{en:"Matched with {id}. Waiting for the match to start.",zh:"已与 {id} 匹配。等待比赛开始。",ko:"{id}님과 매칭됐어요. 경기 시작을 기다리세요."},
+onlineMatchCancelled:{en:"Matching cancelled.",zh:"已取消匹配。",ko:"매칭을 취소했어요."},
+onlineOppLeftWaiting:{en:"Your opponent left. Waiting for another opponent…",zh:"对手已离开。等待其他对手…",ko:"상대가 나갔어요. 다른 상대를 기다리는 중…"},
+onlineOppLeftSearching:{en:"Your opponent left. Looking for another opponent…",zh:"对手已离开。正在寻找其他对手…",ko:"상대가 나갔어요. 다른 상대를 찾는 중…"},
 onlineCreating:{en:"Creating room…",zh:"正在创建房间…",ko:"방을 만드는 중…"},
 onlineWaitingGuest:{en:"Waiting for your opponent — tell them code {code}.",zh:"等待对手加入 — 请告诉对方代码 {code}。",ko:"상대 입장 대기 중 — 코드 {code}를 알려 주세요."},
 onlineJoining:{en:"Joining room {code}…",zh:"正在加入房间 {code}…",ko:"{code} 방에 참가하는 중…"},
-onlineJoinedHost:{en:"{name} joined! Press Start Match.",zh:"{name} 已加入！请按开始比赛。",ko:"{name}님 입장! 경기 시작을 누르세요."},
-onlineJoinedGuest:{en:"Connected to host {name}. Waiting for the match to start.",zh:"已连接房主 {name}。等待比赛开始。",ko:"방장 {name}님과 연결됐어요. 경기 시작을 기다리세요."},
+onlineJoinedHost:{en:"{id} joined! Press Start Match.",zh:"{id} 已加入！请按开始比赛。",ko:"{id}님 입장! 경기 시작을 누르세요."},
+onlineJoinedGuest:{en:"Connected to host {id}. Waiting for the match to start.",zh:"已连接房主 {id}。等待比赛开始。",ko:"방장 {id}님과 연결됐어요. 경기 시작을 기다리세요."},
 onlineConnected:{en:"Connected. Waiting for your opponent's name…",zh:"已连接。等待对手昵称…",ko:"연결됐어요. 상대 닉네임을 기다리는 중…"},
 onlineErrLib:{en:"Could not load the online connection. Check your network and try again.",zh:"无法加载在线连接。请检查网络后重试。",ko:"온라인 연결을 불러오지 못했어요. 네트워크를 확인하고 다시 시도해 주세요."},
 onlineErrCode:{en:"Enter the 6-character room code.",zh:"请输入 6 位房间代码。",ko:"6자리 방 코드를 입력해 주세요."},
@@ -1706,6 +1855,7 @@ onlineDisconnected:{en:"The connection to your opponent was lost.",zh:"与对手
 onlineWaitTurn:{en:"{name} to shoot — please wait",zh:"轮到 {name} 击球 — 请等待",ko:"{name}님 차례 — 기다리세요"},
 titleOnline:{en:"Online vs {name}",zh:"在线对战 {name}",ko:"{name}님과 온라인 대결"},
 modeOnlineLabel:{en:"Online 1:1 · Room {code}",zh:"在线 1:1 · 房间 {code}",ko:"온라인 1:1 · 방 {code}"},
+modeRandomLabel:{en:"Online 1:1 · Random match",zh:"在线 1:1 · 随机匹配",ko:"온라인 1:1 · 랜덤 매칭"},
 startOnlineWait:{en:"Waiting for opponent",zh:"等待对手连接",ko:"상대 연결 대기"},
 startOnlineGuest:{en:"Waiting for host to start",zh:"等待房主开始",ko:"호스트 시작 대기 중"},
 onlineRematchReq:{en:"Request Rematch",zh:"请求再战",ko:"재대결 요청"},
@@ -2066,7 +2216,8 @@ function playerLabel(code){
   if(kind==="player")return tr("playerN",{n:v});
   if(kind==="opp")return tr("oppN",{n:v});
   if(kind==="ai")return tr("aiName",{diff:diffName(+v)});
-  if(kind==="net")return v;
+  if(kind==="net"){var bar=v.lastIndexOf("|");
+    return bar>0?v.slice(0,bar)+"#"+v.slice(bar+1):v;}
   if(kind==="pat")return patName(v);
   return code;
 }
@@ -2091,7 +2242,11 @@ var cfg={mode:"practice",diff:1,size:1,target:10,myBall:"white"};
 var NET={peer:null,conn:null,role:null,code:null,connected:false,connecting:false,
   myTeam:null,opp:null,account:null,lastSeen:0,lastAimSent:"",lastBroadcast:0,
   suppressLeave:false,intentional:false,overShown:false,rematchPending:false,
-  interp:{},joinTimer:null,createTries:0};
+  interp:{},joinTimer:null,createTries:0,
+  /* 랜덤 매칭: matchmaking은 찾는/기다리는 중, randomMatch는 이번 경기가 랜덤 매칭임 */
+  matchmaking:false,randomMatch:false,matchPhase:null,matchSlot:null,
+  matchGen:0,matchTimer:null,probeTimer:null,matchConns:[],matchResolve:null,
+  matchNotice:null};
 var G=null; // game
 /* ================= 명예·기록 보상 (블래쉬 설계 1단계) =================
    게임머니 대신 에버리지·하이런·수지 승급으로 보상한다.
@@ -5027,6 +5182,13 @@ function endShot(){
 }
 function finishGame(winner){
   G.phase="over";G.winner=winner;updateUI();
+  /* 순위표 기록: AI전·온라인전 완료 경기를 내 통산에 쌓고,
+     온라인 상대 기록도 함께 갱신한다(한 경기 한 번만) */
+  if((cfg.mode==="ai"||cfg.mode==="online")&&!G.rankCounted&&
+     typeof rankRecordMatch==="function"){
+    G.rankCounted=true;
+    rankRecordMatch(winner);
+  }
   var w=G.teams[winner],l=G.teams[1-winner];
   $("winTitle").textContent=tr("winTitle",{names:playerLabels(w.players)});
   $("winDetail").textContent=tr("winDetail",{a:G.teams[0].score,b:G.teams[1].score,
@@ -5284,7 +5446,8 @@ function updateUI(){
     cfg.mode==="ai"?tr("titleAi"):
     cfg.mode==="online"?tr("titleOnline",{name:playerLabel(G.teams[NET.myTeam===1?0:1].players[0])}):
     tr("titleHuman",{name:playerLabels(G.teams[1].players)});
-  var modeText=cfg.mode==="online"?tr("modeOnlineLabel",{code:NET.code||""}):
+  var modeText=cfg.mode==="online"?(NET.randomMatch?tr("modeRandomLabel")
+      :tr("modeOnlineLabel",{code:NET.code||""})):
     cfg.mode==="ai"?tr("modeAi",{diff:diffName(cfg.diff)}):
     cfg.mode==="four"?tr("fourTitle"):
     cfg.mode==="practice"?tr("soloTitle"):
@@ -6055,6 +6218,69 @@ function closeSettings(){
   $("settingsBtnMenu").setAttribute("aria-expanded","false");
   syncLiveDockClass(); // 닫힌 뒤 유튜브·라이브 화면이 도크 자리에 정확히 뜬다
 }
+
+/* ---------- 혜택 창: 승급·해금·인증 마크·순위표와 내 현황 ---------- */
+function benefitIcon(path){
+  return '<span class="benefiticon" aria-hidden="true">'+
+    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="'+path+'"/></svg></span>';
+}
+function syncBenefitUI(){
+  var body=$("benefitBody");if(!body)return;
+  var next=SUJI_LADDER[profile.sujiIdx+1];
+  var rec=(typeof RANK!=="undefined"&&RANK.me)?RANK.me:null;
+  var avgVal=rec?(rec.innings?rec.points/rec.innings:0):careerAvg();
+  var highVal=rec?Math.max(rec.high,profile.bestHigh):profile.bestHigh;
+  var nowSub=next
+    ?tr("benefitNowSub",{rp:profile.rp,next:next,
+        avg:avgVal.toFixed(3),high:highVal})
+    :tr("benefitNowMax",{avg:avgVal.toFixed(3),high:highVal});
+  var unlocked=unlockedDiff();
+  var badgeCount=Object.keys(profile.badges).length;
+  var rows=[
+    {icon:"M12 3l7 7h-4.2v8h-5.6v-8H5z", /* 승급 화살표 */
+     title:tr("benefitSujiT"),desc:tr("benefitSujiD"),
+     state:next?tr("benefitIng"):tr("benefitDone"),
+     cls:next?"ing":"done"},
+    {icon:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3.2a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6zm0 3.4a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z",
+     title:tr("benefitAiT"),desc:tr("benefitAiD"),
+     state:unlocked>=3?tr("benefitDone")
+       :(unlocked>=2?tr("benefitIng"):tr("benefitLocked")),
+     cls:unlocked>=3?"done":(unlocked>=2?"ing":"")},
+    {icon:"M12 2.6l2.35 5.6 6.05.55-4.55 4 1.4 5.9L12 15.5l-5.25 3.15 1.4-5.9-4.55-4 6.05-.55z",
+     title:tr("benefitBadgeT"),desc:tr("benefitBadgeD"),
+     state:tr("benefitBadgeCount",{n:badgeCount}),
+     cls:badgeCount>0?"ing":""},
+    {icon:"M4 20V10h3.6v10zm6.2 0V4h3.6v16zm6.2 0v-7H20v7z",
+     title:tr("benefitRankT"),desc:tr("benefitRankD"),
+     state:(rec&&rec.matches>0)?tr("benefitIng"):tr("benefitLocked"),
+     cls:(rec&&rec.matches>0)?"ing":""}
+  ];
+  body.innerHTML=
+    '<div class="benefitnow"><div class="bnow-title">'+
+      escapeHtml(tr("benefitNow",{n:profileSuji(),title:profileTitle()}))+
+      '</div><div class="bnow-sub">'+escapeHtml(nowSub)+"</div></div>"+
+    rows.map(function(r){
+      return '<div class="benefitrow">'+benefitIcon(r.icon)+
+        '<div class="benefitmain"><h3>'+escapeHtml(r.title)+"</h3><p>"+
+        escapeHtml(r.desc)+"</p></div>"+
+        '<span class="benefitstate '+r.cls+'">'+escapeHtml(r.state)+
+        "</span></div>";
+    }).join("");
+}
+$("benefitBtn").addEventListener("click",function(){
+  syncBenefitUI();
+  $("benefitOverlay").classList.remove("hidden");
+});
+$("benefitClose").addEventListener("click",function(){
+  $("benefitOverlay").classList.add("hidden");
+});
+$("benefitOverlay").addEventListener("click",function(e){
+  if(e.target===this)this.classList.add("hidden");
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!$("benefitOverlay").classList.contains("hidden"))
+    $("benefitOverlay").classList.add("hidden");
+});
 $("settingsBtn").addEventListener("click",function(){openSettings(false);});
 $("settingsBtnMenu").addEventListener("click",function(){openSettings(true);});
 $("howtoBtn").addEventListener("click",function(){
@@ -6817,6 +7043,7 @@ function applyLanguage(lang){
     el.placeholder=tr(el.getAttribute("data-i18n-ph"));
   });
   if(typeof netSyncUI==="function")netSyncUI();
+  if(typeof syncRankingUI==="function")syncRankingUI();
   document.querySelectorAll("[data-lang]").forEach(function(b){
     var on=b.getAttribute("data-lang")===LANG;
     b.classList.toggle("on",on);
@@ -6982,15 +7209,22 @@ syncBgmUI(); // 메인에서는 BGM을 재생하지 않는다 — 게임에 들�
 </script>
 <script>
 /* ================= 온라인 대결 =================
-   방 코드로 두 기기를 직접 연결한다(WebRTC, PeerJS 중계로 접속만 맺고
-   경기 데이터는 기기끼리 주고받는다). 판정은 호스트(방장) 기기가 맡고,
-   게스트는 조준·샷을 보내고 공 움직임과 결과를 받아 본다.
+   방 코드 또는 랜덤 매칭으로 두 기기를 직접 연결한다(WebRTC, PeerJS
+   중계로 접속만 맺고 경기 데이터는 기기끼리 주고받는다). 판정은 호스트
+   (방장) 기기가 맡고, 게스트는 조준·샷을 보내고 공 움직임과 결과를
+   받아 본다.
    본인 구분은 기기별 익명 계정: 처음 열 때 기기 ID를 만들어 이 기기에
-   저장하고, 닉네임과 함께 상대에게 보여 준다. 비밀번호·이메일은 없다. */
+   저장하고, 아이디(닉네임#기기ID 뒤 4자리)를 상대에게 보여 준다.
+   비밀번호·이메일은 없다.
+   랜덤 매칭은 서버 없이 대기 슬롯으로 맞춘다: 먼저 대기 슬롯들을
+   훑어 기다리는 사람이 있으면 게스트로 들어가고, 없으면 빈 슬롯을
+   차지해 호스트로 기다린다. 동시에 기다리게 된 경우 높은 슬롯이
+   낮은 슬롯을 주기적으로 확인해 게스트로 들어가므로 둘이 엇갈려
+   계속 기다리는 일이 없다. */
 var NET_PREFIX="samgu3gu-";
 var NET_ACCOUNT_KEY="samgu-anon-account-v1";
 function netSanitizeName(name){
-  name=String(name||"").replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim().slice(0,12);
+  name=String(name||"").replace(/[<>&"'`\\#|]/g,"").replace(/\s+/g," ").trim().slice(0,12);
   return name;
 }
 function netUidSuffix(uid){
@@ -7014,31 +7248,201 @@ function netLoadAccount(){
 }
 NET.account=netLoadAccount();
 function netMyName(){return NET.account.name;}
+/* 아이디 표기: 닉네임#기기ID뒤4자리. 같은 닉네임끼리도 구분된다 */
+function netDisplayId(name,uid){return name+"#"+netUidSuffix(uid);}
+function netMyId(){return netDisplayId(netMyName(),NET.account.uid);}
+function netOppId(){return NET.opp?netDisplayId(NET.opp.name,NET.opp.uid):"";}
+
+/* ---------- 순위표 ----------
+   내 통산 기록과, 온라인에서 만난 상대들의 기록을 이 기기에 모아
+   에버리지·하이런으로 비교한다. 상대 기록은 연결할 때 hello로 서로
+   주고받고, 경기가 끝나면 그 경기 결과까지 반영한다.
+   기준은 AI전·온라인전 완료 경기다(연습·같은 기기 대전 제외). */
+var RANK_KEY="samgu-rankings-v1";
+var rankTab="avg";
+function rankBlank(){return {points:0,innings:0,high:0,matches:0,wins:0};}
+function rankClean(r){
+  var o=rankBlank();
+  if(!r||typeof r!=="object")return o;
+  ["points","innings","high","matches","wins"].forEach(function(k){
+    var v=Math.floor(+r[k]);
+    o[k]=isFinite(v)&&v>0?Math.min(v,1000000):0;
+  });
+  if(o.wins>o.matches)o.wins=o.matches;
+  if(o.high>1000)o.high=1000;
+  return o;
+}
+function rankLoad(){
+  try{
+    var raw=localStorage.getItem(RANK_KEY);
+    if(raw){
+      var d=JSON.parse(raw),opps={};
+      if(d&&d.opps&&typeof d.opps==="object"){
+        Object.keys(d.opps).slice(0,200).forEach(function(k){
+          var e=d.opps[k];
+          if(e&&typeof e.id==="string"&&e.id){
+            var c=rankClean(e);c.id=e.id.slice(0,24);
+            c.lastAt=+e.lastAt||0;opps[k]=c;
+          }
+        });
+      }
+      return {me:rankClean(d&&d.me),opps:opps};
+    }
+  }catch(e){}
+  return {me:rankBlank(),opps:{}};
+}
+var RANK=rankLoad();
+function rankSave(){
+  try{localStorage.setItem(RANK_KEY,JSON.stringify(RANK));}catch(e){}
+}
+function rankAvg(r){return r.innings?r.points/r.innings:0;}
+function rankMyRecord(){
+  var m=RANK.me;
+  return {points:m.points,innings:m.innings,high:m.high,
+    matches:m.matches,wins:m.wins};
+}
+function rankAddMatch(rec,team,won){
+  rec.points+=team.score;
+  rec.innings+=Math.max(1,team.innings);
+  if(team.high>rec.high)rec.high=team.high;
+  rec.matches++;
+  if(won)rec.wins++;
+}
+/* 경기 종료 시 finishGame이 부른다 */
+function rankRecordMatch(winner){
+  var myIdx=cfg.mode==="online"?NET.myTeam:0;
+  if(myIdx===null||myIdx===undefined||!G||!G.teams[myIdx])return;
+  rankAddMatch(RANK.me,G.teams[myIdx],winner===myIdx);
+  if(cfg.mode==="online"&&NET.opp&&NET.opp.uid&&
+     NET.opp.uid!==NET.account.uid){
+    var key=netUidSuffix(NET.opp.uid);
+    var e=RANK.opps[key]||rankBlank();
+    rankAddMatch(e,G.teams[1-myIdx],winner!==myIdx);
+    e.id=netOppId();e.lastAt=Date.now();
+    RANK.opps[key]=e;
+  }
+  rankSave();
+  syncRankingUI();
+}
+/* 상대가 hello로 보낸 통산 기록을 순위표에 반영한다.
+   상대 기기의 기록이 기준이며, 경기 수로 최신 여부를 가린다 */
+function rankUpsertOpp(opp,rec){
+  if(!opp||!opp.uid||opp.uid===NET.account.uid)return;
+  var key=netUidSuffix(opp.uid);
+  var e=RANK.opps[key];
+  var clean=rec?rankClean(rec):null;
+  if(!e){
+    e=clean||rankBlank();
+  }else if(clean&&clean.matches>=e.matches){
+    clean.high=Math.max(clean.high,e.high);
+    e=clean;
+  }
+  e.id=netDisplayId(opp.name,opp.uid);
+  e.lastAt=Date.now();
+  RANK.opps[key]=e;
+  rankSave();
+  syncRankingUI();
+}
+function syncRankingUI(){
+  var body=$("rankBody");if(!body||!NET.account)return;
+  $("rankTabAvg").classList.toggle("on",rankTab==="avg");
+  $("rankTabHigh").classList.toggle("on",rankTab==="high");
+  var rows=[{id:netMyId(),me:true,rec:RANK.me}];
+  Object.keys(RANK.opps).forEach(function(k){
+    rows.push({id:RANK.opps[k].id,me:false,rec:RANK.opps[k]});
+  });
+  rows.sort(function(a,b){
+    var d=rankTab==="avg"
+      ?(rankAvg(b.rec)-rankAvg(a.rec))||(b.rec.high-a.rec.high)
+      :(b.rec.high-a.rec.high)||(rankAvg(b.rec)-rankAvg(a.rec));
+    return d||(b.rec.matches-a.rec.matches);
+  });
+  var shown=rows.slice(0,10);
+  var myPos=rows.findIndex(function(r){return r.me;});
+  if(myPos>=10)shown.push(rows[myPos]); /* 내 순위는 항상 보이게 */
+  var html='<table class="ranktable"><thead><tr>'+
+    "<th>"+escapeHtml(tr("rankColRank"))+"</th>"+
+    "<th>"+escapeHtml(tr("rankColId"))+"</th>"+
+    "<th>"+escapeHtml(tr("rankAvg"))+"</th>"+
+    "<th>"+escapeHtml(tr("rankHigh"))+"</th>"+
+    "<th>"+escapeHtml(tr("rankColRecord"))+"</th>"+
+    "</tr></thead><tbody>";
+  shown.forEach(function(r){
+    var pos=rows.indexOf(r)+1;
+    html+='<tr'+(r.me?' class="me"':"")+">"+
+      '<td class="rno">'+pos+"</td>"+
+      '<td class="rid" title="'+escapeHtml(r.id)+'">'+escapeHtml(r.id)+
+        (r.me?" ("+escapeHtml(tr("rankMe"))+")":"")+"</td>"+
+      "<td>"+rankAvg(r.rec).toFixed(3)+"</td>"+
+      "<td>"+r.rec.high+"</td>"+
+      "<td>"+r.rec.wins+"-"+(r.rec.matches-r.rec.wins)+"</td></tr>";
+  });
+  html+="</tbody></table>";
+  if(rows.length<2)
+    html+='<p class="rankempty">'+escapeHtml(tr("rankEmpty"))+"</p>";
+  body.innerHTML=html;
+}
 function netSetStatus(text){$("onlineStatus").textContent=text;}
 function netSyncUI(){
   if(!NET.account)return;
   var nick=$("onlineNick");
   if(document.activeElement!==nick)nick.value=NET.account.name;
-  $("onlineUid").textContent="ID "+netUidSuffix(NET.account.uid);
-  $("onlineRoomRow").classList.toggle("hidden",!(NET.code&&NET.role==="host"&&NET.peer));
+  $("onlineMyId").textContent=netMyId();
+  $("onlineOppRow").classList.toggle("hidden",!NET.opp);
+  if(NET.opp)$("onlineOppId").textContent=netOppId();
+  $("onlineRoomRow").classList.toggle("hidden",
+    !(NET.code&&NET.role==="host"&&NET.peer&&!NET.randomMatch));
   if(NET.code)$("onlineRoomCode").textContent=NET.code;
   var busy=!!NET.peer||NET.connecting;
   $("onlineCreateBtn").disabled=busy;
   $("onlineJoinBtn").disabled=busy;
   $("onlineCodeInput").disabled=busy;
+  /* 랜덤 매칭 버튼: 찾는/기다리는 중에는 취소 버튼이 된다 */
+  var rbtn=$("onlineRandomBtn");
+  if(NET.matchmaking){
+    rbtn.disabled=false;
+    rbtn.classList.add("cancel");
+    rbtn.textContent=tr("onlineRandomCancel");
+  }else if(NET.connected){
+    rbtn.disabled=true;
+    rbtn.classList.remove("cancel");
+    rbtn.textContent=tr(NET.randomMatch?"onlineRandomDone":"onlineRandom");
+  }else{
+    rbtn.disabled=busy;
+    rbtn.classList.remove("cancel");
+    rbtn.textContent=tr("onlineRandom");
+  }
   /* 게스트는 수구·목표 점수를 방장 설정으로 받는다 */
   var guestLocked=NET.connected&&NET.role==="guest";
   document.querySelectorAll("#ballSeg button,#targetSeg button").forEach(function(b){
     b.disabled=guestLocked;
   });
-  if(!NET.peer&&!NET.connecting)netSetStatus(tr("onlineIdle"));
+  /* 상태 문구: 로비에서만 현재 단계에 맞게 다시 쓴다(경기 중에는 건드리지 않음).
+     오류 문구는 끊기 뒤에 따로 쓰이므로 여기서 덮이지 않는다 */
+  var inLobby=$("game").classList.contains("hidden");
+  if(inLobby){
+    if(NET.matchmaking){
+      netSetStatus(tr(NET.matchNotice||
+        (NET.matchPhase==="waiting"?"onlineWaitingRandom":"onlineSearching")));
+    }else if(NET.connected&&NET.opp){
+      netSetStatus(tr(NET.randomMatch
+        ?(NET.role==="host"?"onlineMatchedHost":"onlineMatchedGuest")
+        :(NET.role==="host"?"onlineJoinedHost":"onlineJoinedGuest"),
+        {id:netOppId()}));
+    }else if(NET.peer&&NET.role==="host"&&!NET.connected&&NET.code){
+      netSetStatus(tr("onlineWaitingGuest",{code:NET.code}));
+    }else if(!NET.peer&&!NET.connecting){
+      netSetStatus(tr("onlineIdle"));
+    }
+  }
   syncStartBtn();
 }
 function netSend(obj){
   if(NET.conn&&NET.conn.open){try{NET.conn.send(obj);}catch(e){}}
 }
 function netSendHello(){
-  netSend({t:"hello",uid:NET.account.uid,name:netMyName()});
+  netSend({t:"hello",uid:NET.account.uid,name:netMyName(),
+    rec:rankMyRecord()});
 }
 function netSendLobby(){
   if(cfg.mode==="online"&&NET.role==="host"&&NET.connected)
@@ -7063,19 +7467,36 @@ function netGenCode(){
   for(var i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
   return code;
 }
+function netMatchClearTimers(){
+  if(NET.matchTimer){clearTimeout(NET.matchTimer);NET.matchTimer=null;}
+  if(NET.probeTimer){clearTimeout(NET.probeTimer);NET.probeTimer=null;}
+}
+function netMatchCloseAttempts(keep){
+  NET.matchConns.forEach(function(c){
+    if(c!==keep){try{c.close();}catch(e){}}
+  });
+  NET.matchConns=keep?[keep]:[];
+  NET.matchResolve=null;
+}
 function netDisconnect(){
   NET.intentional=true;
+  NET.matchGen++; /* 진행 중이던 매칭 콜백을 모두 무효로 만든다 */
+  netMatchClearTimers();
+  netMatchCloseAttempts(null);
   if(NET.joinTimer){clearTimeout(NET.joinTimer);NET.joinTimer=null;}
   if(NET.conn){try{NET.conn.close();}catch(e){}}
   if(NET.peer){try{NET.peer.destroy();}catch(e){}}
   NET.peer=null;NET.conn=null;NET.role=null;NET.code=null;
   NET.connected=false;NET.connecting=false;NET.myTeam=null;NET.opp=null;
   NET.rematchPending=false;NET.overShown=false;NET.interp={};
+  NET.matchmaking=false;NET.randomMatch=false;NET.matchPhase=null;
+  NET.matchSlot=null;NET.matchNotice=null;
   netSyncUI();
   setTimeout(function(){NET.intentional=false;},400);
 }
 function netOppGone(messageKey){
   var inGame=!!G&&cfg.mode==="online"&&!$("game").classList.contains("hidden");
+  if(!inGame&&(NET.randomMatch||NET.matchmaking)&&netMatchOppLeftLobby())return;
   NET.suppressLeave=true;
   if(inGame){
     showBanner(tr(messageKey),"");
@@ -7088,14 +7509,18 @@ function netOppGone(messageKey){
 }
 function netBindConn(conn){
   NET.conn=conn;
-  conn.on("open",function(){
+  var opened=false;
+  function onOpen(){
+    if(opened)return;opened=true;
     NET.connected=true;NET.connecting=false;NET.lastSeen=Date.now();
     if(NET.joinTimer){clearTimeout(NET.joinTimer);NET.joinTimer=null;}
     netSendHello();
     netSendLobby();
-    netSetStatus(tr("onlineConnected"));
+    if(!NET.opp)netSetStatus(tr("onlineConnected"));
     netSyncUI();
-  });
+  }
+  conn.on("open",onOpen);
+  if(conn.open)onOpen(); /* 랜덤 매칭 게스트는 이미 열린 연결을 넘겨받는다 */
   conn.on("data",function(data){NET.lastSeen=Date.now();netOnData(data);});
   conn.on("close",function(){
     if(NET.intentional)return;
@@ -7104,6 +7529,24 @@ function netBindConn(conn){
   conn.on("error",function(){
     if(!NET.intentional&&NET.conn===conn&&!NET.connected)
       netOppGone("onlineDisconnected");
+  });
+}
+/* 호스트 피어에 들어오는 연결 처리(방 코드·랜덤 대기 슬롯 공통).
+   이미 상대가 있으면 full을 보내 돌려보낸다 */
+function netBindHostPeer(peer){
+  peer.on("connection",function(conn){
+    if(NET.conn||NET.role!=="host"){
+      conn.on("open",function(){
+        try{conn.send({t:"full"});}catch(e){}
+        setTimeout(function(){try{conn.close();}catch(e){}},350);
+      });
+      return;
+    }
+    /* 상대가 들어왔으니 낮은 슬롯 확인(프로브)은 멈춘다 */
+    if(NET.probeTimer){clearTimeout(NET.probeTimer);NET.probeTimer=null;}
+    netMatchCloseAttempts(null);
+    if(NET.matchmaking)NET.randomMatch=true;
+    netBindConn(conn);
   });
 }
 function netPeerError(err){
@@ -7120,10 +7563,10 @@ function netPeerError(err){
   netDisconnect();
   netSetStatus(tr(type==="peer-unavailable"?"onlineErrNotFound":"onlineErrGeneric"));
 }
-function netNewPeer(id){
+function netNewPeer(id,errFn){
   var peer=id?new Peer(id,{debug:0}):new Peer({debug:0});
   NET.peer=peer;
-  peer.on("error",netPeerError);
+  peer.on("error",errFn||netPeerError);
   peer.on("disconnected",function(){
     if(NET.peer===peer&&!peer.destroyed){try{peer.reconnect();}catch(e){}}
   });
@@ -7145,16 +7588,7 @@ function netCreateRoom(retry){
       netSyncUI();
       netSetStatus(tr("onlineWaitingGuest",{code:NET.code}));
     });
-    peer.on("connection",function(conn){
-      if(NET.conn){ /* 이미 두 명이 찬 방 */
-        conn.on("open",function(){
-          try{conn.send({t:"full"});}catch(e){}
-          setTimeout(function(){try{conn.close();}catch(e){}},350);
-        });
-        return;
-      }
-      netBindConn(conn);
-    });
+    netBindHostPeer(peer);
   });
 }
 function netJoinRoom(){
@@ -7178,6 +7612,206 @@ function netJoinRoom(){
     });
   });
 }
+
+/* ---------- 랜덤 매칭 ----------
+   대기 슬롯(samgu3gu-match-0..5)을 훑어 기다리는 호스트가 있으면
+   게스트로 들어가고, 없으면 빈 슬롯을 차지해 호스트로 기다린다.
+   상대가 실제로 받아 준 경우에만 호스트가 hello를 보내므로, hello를
+   받은 연결만 매칭으로 확정한다(full을 받은 연결은 이미 찬 슬롯이다).
+   동시에 기다리게 된 두 사람은 높은 슬롯 쪽이 낮은 슬롯을 주기적으로
+   확인해 게스트로 들어가며 맞붙는다. */
+var NET_MATCH_SLOTS=6;
+function netMatchSlotId(i){return NET_PREFIX+"match-"+i;}
+function netMatchAlive(gen){
+  return gen===NET.matchGen&&NET.matchmaking&&cfg.mode==="online";
+}
+function netMatchFail(key){
+  netDisconnect();
+  netSetStatus(tr(key));
+}
+function netRandomMatch(){
+  if(NET.peer||NET.connecting)return;
+  ensureAudio();
+  NET.matchmaking=true;NET.randomMatch=false;NET.matchNotice=null;
+  NET.matchPhase="searching";NET.connecting=true;
+  var gen=++NET.matchGen;
+  netSyncUI();
+  netLoadPeerLib(function(ok){
+    if(gen!==NET.matchGen)return;
+    if(!ok){NET.matchmaking=false;NET.connecting=false;NET.matchPhase=null;
+      netSyncUI();netSetStatus(tr("onlineErrLib"));return;}
+    if(cfg.mode!=="online"){NET.matchmaking=false;NET.connecting=false;
+      NET.matchPhase=null;netSyncUI();return;}
+    netMatchScan(gen);
+  });
+}
+function netMatchCancel(){
+  if(!NET.matchmaking)return;
+  netDisconnect();
+  netSetStatus(tr("onlineMatchCancelled"));
+}
+/* 슬롯들을 한꺼번에 찔러 보고, hello를 먼저 보낸 호스트와 맞붙는다 */
+function netMatchTrySlots(gen,peer,slots,onNone){
+  var pending=slots.length,done=false;
+  NET.matchConns=[];
+  function resolveOne(){
+    if(done)return;
+    pending--;
+    if(pending<=0){done=true;netMatchClearTimers();onNone();}
+  }
+  NET.matchResolve=function(slot){
+    var a=NET.matchConns[slots.indexOf(slot)];
+    if(a&&!a._matchResolved){a._matchResolved=true;resolveOne();}
+  };
+  slots.forEach(function(slot,idx){
+    var conn;
+    try{conn=peer.connect(netMatchSlotId(slot),{reliable:true});}
+    catch(e){NET.matchConns[idx]=null;resolveOne();return;}
+    NET.matchConns[idx]=conn;
+    conn.on("data",function(data){
+      if(done||!netMatchAlive(gen))return;
+      if(data&&data.t==="hello"){
+        done=true;netMatchClearTimers();
+        netMatchMatchedAsGuest(conn,data);
+      }else if(data&&data.t==="full"){
+        if(!conn._matchResolved){conn._matchResolved=true;
+          try{conn.close();}catch(e){}
+          resolveOne();}
+      }
+    });
+    conn.on("close",function(){
+      if(!conn._matchResolved){conn._matchResolved=true;resolveOne();}
+    });
+    conn.on("error",function(){
+      if(!conn._matchResolved){conn._matchResolved=true;resolveOne();}
+    });
+  });
+  /* 응답 없는 슬롯이 있어도 여기서 끊고 다음 단계로 간다.
+     늦게 나타난 상대는 대기 중 프로브로 다시 맞붙는다 */
+  NET.matchTimer=setTimeout(function(){
+    if(done||!netMatchAlive(gen))return;
+    done=true;onNone();
+  },5000);
+}
+function netMatchScan(gen){
+  if(!netMatchAlive(gen))return;
+  NET.role=null;NET.myTeam=null;NET.code=null;NET.matchSlot=null;
+  NET.matchPhase="searching";NET.connecting=true;
+  netSyncUI();
+  var peer=netNewPeer(null,function(err){
+    netMatchPeerError(gen,err);
+  });
+  peer.on("open",function(){
+    if(!netMatchAlive(gen))return;
+    var slots=[];
+    for(var i=0;i<NET_MATCH_SLOTS;i++)slots.push(i);
+    netMatchTrySlots(gen,peer,slots,function(){
+      if(netMatchAlive(gen))netMatchClaim(gen,0);
+    });
+  });
+}
+/* 빈 대기 슬롯을 차지해 호스트로 기다린다 */
+function netMatchClaim(gen,slot){
+  if(!netMatchAlive(gen))return;
+  netMatchClearTimers();
+  netMatchCloseAttempts(null);
+  if(NET.peer){try{NET.peer.destroy();}catch(e){}}
+  NET.peer=null;NET.conn=null;NET.connected=false;NET.opp=null;
+  if(slot>=NET_MATCH_SLOTS){
+    /* 슬롯이 모두 찼다(대기·경기 중). 잠시 뒤 다시 훑는다 */
+    NET.role=null;NET.myTeam=null;NET.matchSlot=null;
+    NET.matchPhase="searching";NET.connecting=true;
+    netSyncUI();
+    NET.matchTimer=setTimeout(function(){
+      if(netMatchAlive(gen))netMatchScan(gen);
+    },1800);
+    return;
+  }
+  NET.role="host";NET.myTeam=0;NET.code=null;NET.matchSlot=slot;
+  NET.matchPhase="searching";NET.connecting=true;
+  netSyncUI();
+  var peer=netNewPeer(netMatchSlotId(slot),function(err){
+    if(err&&err.type==="unavailable-id"){
+      /* 다른 사람이 먼저 차지한 슬롯이면 다음 슬롯으로 */
+      if(netMatchAlive(gen)&&!NET.connected)netMatchClaim(gen,slot+1);
+      return;
+    }
+    netMatchPeerError(gen,err);
+  });
+  netBindHostPeer(peer);
+  peer.on("open",function(){
+    if(!netMatchAlive(gen))return;
+    NET.matchPhase="waiting";NET.connecting=false;
+    netSyncUI();
+    netMatchScheduleProbe(gen,900+Math.random()*700);
+  });
+}
+function netMatchScheduleProbe(gen,delay){
+  if(NET.probeTimer)clearTimeout(NET.probeTimer);
+  NET.probeTimer=setTimeout(function(){netMatchProbe(gen);},delay);
+}
+/* 나보다 낮은 슬롯에 기다리는 사람이 있으면 게스트로 들어가 맞붙는다.
+   낮은 슬롯은 프로브하지 않으므로 둘이 서로에게 들어가는 일은 없다 */
+function netMatchProbe(gen){
+  if(!netMatchAlive(gen)||NET.connected||NET.conn||
+     NET.role!=="host"||NET.matchSlot===null||NET.matchSlot===0)return;
+  var slots=[];
+  for(var i=0;i<NET.matchSlot;i++)slots.push(i);
+  netMatchTrySlots(gen,NET.peer,slots,function(){
+    if(netMatchAlive(gen)&&!NET.conn)
+      netMatchScheduleProbe(gen,2800);
+  });
+}
+function netMatchMatchedAsGuest(conn,hello){
+  netMatchClearTimers();
+  netMatchCloseAttempts(conn);
+  NET.role="guest";NET.myTeam=1;NET.code=null;
+  NET.randomMatch=true;NET.matchmaking=false;NET.matchPhase=null;
+  NET.matchNotice=null;
+  netBindConn(conn);
+  netOnData(hello); /* 상대 아이디를 확정하고 매칭 완료 문구를 띄운다 */
+}
+/* 매칭 피어 오류: 빈 슬롯 찌르기는 peer-unavailable이 정상 응답이다 */
+function netMatchPeerError(gen,err){
+  if(!netMatchAlive(gen))return;
+  var type=err&&err.type;
+  if(type==="peer-unavailable"){
+    var m=String((err&&err.message)||"").match(/match-(\d+)/);
+    if(m&&NET.matchResolve)NET.matchResolve(+m[1]);
+    return;
+  }
+  if(NET.connected)return;
+  netMatchFail("onlineErrGeneric");
+}
+/* 로비에서 상대가 나갔을 때: 호스트는 같은 슬롯에서 다시 기다리고,
+   게스트는 처음부터 다시 찾는다. 처리했으면 true */
+function netMatchOppLeftLobby(){
+  var hadOpp=!!NET.opp;
+  if(NET.role==="host"&&NET.peer&&NET.matchSlot!==null){
+    if(NET.conn){try{NET.conn.close();}catch(e){}}
+    NET.conn=null;NET.connected=false;NET.opp=null;NET.connecting=false;
+    NET.matchmaking=true;NET.matchPhase="waiting";
+    NET.matchNotice=hadOpp?"onlineOppLeftWaiting":null;
+    netSyncUI();
+    netMatchScheduleProbe(NET.matchGen,1200);
+    return true;
+  }
+  if(NET.role==="guest"){
+    var gen=++NET.matchGen;
+    netMatchClearTimers();
+    netMatchCloseAttempts(null);
+    if(NET.conn){try{NET.conn.close();}catch(e){}}
+    if(NET.peer){try{NET.peer.destroy();}catch(e){}}
+    NET.peer=null;NET.conn=null;NET.connected=false;NET.opp=null;
+    NET.role=null;NET.myTeam=null;NET.code=null;NET.matchSlot=null;
+    NET.matchmaking=true;NET.randomMatch=false;NET.matchPhase="searching";
+    NET.matchNotice="onlineOppLeftSearching";NET.connecting=true;
+    netSyncUI();
+    netMatchScan(gen);
+    return true;
+  }
+  return false;
+}
 function netSyncSegUI(){
   document.querySelectorAll("#targetSeg button").forEach(function(b){
     b.classList.toggle("on",+b.getAttribute("data-target")===cfg.target);
@@ -7191,7 +7825,9 @@ function netHostStart(){
   cfg.size=1;NET.overShown=false;NET.rematchPending=false;
   $("rematchBtn").textContent=tr("rematch");
   var oppName=NET.opp?NET.opp.name:tr("oppN",{n:1});
-  var opts={names:["@net:"+netMyName(),"@net:"+oppName],
+  var oppUid=NET.opp?NET.opp.uid:"";
+  var opts={names:["@net:"+netMyName()+"|"+netUidSuffix(NET.account.uid),
+    "@net:"+oppName+"|"+netUidSuffix(oppUid)],
     hostBall:cfg.myBall,target:cfg.target};
   startGame(opts);
   opts.cond=TABLE_COND;
@@ -7328,12 +7964,14 @@ function netOnData(data){
       tr("onlineDefaultName",{code:netUidSuffix(data.uid)});
     if(String(data.uid||"")===NET.account.uid)name=name+" 2"; /* 같은 기기 다른 탭 구분 */
     NET.opp={uid:String(data.uid||""),name:name};
-    if(!G||$("game").classList.contains("hidden")){
-      netSetStatus(tr(NET.role==="host"?"onlineJoinedHost":"onlineJoinedGuest",
-        {name:name}));
+    rankUpsertOpp(NET.opp,data.rec);
+    if(NET.matchmaking){ /* 랜덤 매칭 확정 */
+      NET.matchmaking=false;NET.matchPhase=null;NET.matchNotice=null;
+      NET.randomMatch=true;
+      netMatchClearTimers();
     }
     netSendLobby();
-    netSyncUI();
+    netSyncUI(); /* 상대 아이디와 매칭/입장 문구를 표시한다 */
   }else if(data.t==="lobby"&&NET.role==="guest"){
     cfg.target=data.target;
     cfg.myBall=data.hostBall==="white"?"yellow":"white";
@@ -7373,6 +8011,10 @@ function netOnData(data){
     NET.rematchPending=false;
     showBanner(tr("continueMatch"),tr("continueMatchSub"));
   }else if(data.t==="full"){
+    var inGameFull=!!G&&cfg.mode==="online"&&
+      !$("game").classList.contains("hidden");
+    if(!inGameFull&&(NET.randomMatch||NET.matchmaking)&&
+       netMatchOppLeftLobby())return;
     netDisconnect();
     netSetStatus(tr("onlineErrFull"));
   }else if(data.t==="leave"){
@@ -7398,6 +8040,9 @@ setInterval(function(){
   NET.lastAimSent=key;
   netSend({t:"aim",angle:aimAngle,spinX:spinX,spinY:spinY,power:power});
 },120);
+$("onlineRandomBtn").addEventListener("click",function(){
+  if(NET.matchmaking)netMatchCancel();else netRandomMatch();
+});
 $("onlineCreateBtn").addEventListener("click",function(){netCreateRoom(false);});
 $("onlineJoinBtn").addEventListener("click",netJoinRoom);
 $("onlineCodeInput").addEventListener("input",function(){
@@ -7414,23 +8059,36 @@ $("onlineNick").addEventListener("change",function(){
   this.value=name;
   if(NET.connected)netSendHello();
   netSyncUI();
+  syncRankingUI();
 });
-$("onlineCopyBtn").addEventListener("click",function(){
-  var btn=this,code=NET.code||"";
+function netCopyText(btn,text,restoreKey){
   function done(){
     btn.textContent=tr("onlineCopied");
-    setTimeout(function(){btn.textContent=tr("onlineCopy");},1400);
+    setTimeout(function(){btn.textContent=tr(restoreKey);},1400);
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(code).then(done,function(){});
+    navigator.clipboard.writeText(text).then(done,function(){});
   }else{
     var ta=document.createElement("textarea");
-    ta.value=code;document.body.appendChild(ta);ta.select();
+    ta.value=text;document.body.appendChild(ta);ta.select();
     try{document.execCommand("copy");done();}catch(e){}
     ta.remove();
   }
+}
+$("onlineCopyBtn").addEventListener("click",function(){
+  netCopyText(this,NET.code||"","onlineCopy");
+});
+$("onlineCopyIdBtn").addEventListener("click",function(){
+  netCopyText(this,netMyId(),"onlineCopyId");
+});
+$("rankTabAvg").addEventListener("click",function(){
+  rankTab="avg";syncRankingUI();
+});
+$("rankTabHigh").addEventListener("click",function(){
+  rankTab="high";syncRankingUI();
 });
 netSyncUI();
+syncRankingUI();
 </script>
 </body>
 </html>
