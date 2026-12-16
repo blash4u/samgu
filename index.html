@@ -169,8 +169,9 @@ button{min-height:40px;cursor:pointer}
   border-color:rgba(232,200,126,.85);background:rgba(8,11,16,.78);color:#f4d98f;
   box-shadow:0 2px 10px rgba(0,0,0,.55)}
 .ytplayer .ytprev:disabled,.ytplayer .ytnext:disabled{opacity:.75}
-.ytplayerslot{width:100%;aspect-ratio:21/9;border-radius:12px;background:#000}
-/* 게임 중: 미디어 공간 상자 안에 21:9로 고정되어 위아래 검은 띠를 잘라 낸다 */
+.ytplayerslot{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}
+/* 게임 중: 미디어 공간 상자 안에 영상 비율(16:9) 그대로 들어가
+   위아래가 잘리지 않는다. 공간이 더 넓으면 좌우 여백이 남는다 */
 body.yt-dock .ytplayer:not(.hidden){left:var(--ytx);right:auto;bottom:auto;
   top:var(--yty);width:var(--ytw);height:var(--yth);
   opacity:1;pointer-events:auto;
@@ -372,8 +373,9 @@ body.ticker-on .wrap{padding-top:50px}
 .startbtn:active{transform:translateY(1px)}
 
 /* ---------- 온라인 대결: 방 코드 + 기기별 익명 계정 ---------- */
-#modeSeg button.online-mode-btn{flex:1 1 100%;border-color:rgba(232,200,126,.65);
-  background:linear-gradient(180deg,rgba(201,164,92,.30),rgba(201,164,92,.13))}
+/* 온라인 대결은 별도 아이콘처럼 강조하지 않고, 겨루기 버튼들
+   아래에 다른 대전 방식과 같은 일반 버튼으로 둔다 */
+#modeSeg button.online-mode-btn{flex:1 1 100%}
 .onlinebox{padding:11px 13px;border:1px solid var(--club-line);border-radius:14px;
   background:linear-gradient(180deg,rgba(201,164,92,.13),rgba(201,164,92,.04));
   display:flex;flex-direction:column;gap:9px}
@@ -725,6 +727,38 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 치는 방법 버튼은 PC 가로 화면에서만 테이블 좌측 아래에 나온다 */
 .howtoshootbtn{display:none}
+/* 온라인 채팅: PC에서는 왼쪽 하단 검은 박스, 모바일에서는
+   하단 유튜브 창과 스왑해 같은 자리에 나온다 */
+.onlinechat{display:none}
+.onlinechat .chathead{display:flex;align-items:center;gap:8px;flex:none;
+  font-size:12px;font-weight:900;color:#f0d48a;letter-spacing:.02em}
+.onlinechat .chatopp{margin-left:auto;min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;
+  font-family:"Share Tech Mono","Noto Sans KR",monospace;
+  font-size:11.5px;font-weight:700;color:#8fe3b0}
+.onlinechat .chatmsgs{flex:1;min-height:0;overflow-y:auto;
+  display:flex;flex-direction:column;gap:2px;padding-right:2px;
+  font-size:13px;line-height:1.45;word-break:break-word;
+  scrollbar-width:thin;scrollbar-color:#39434e transparent}
+.onlinechat .chatempty{color:#8b98a6;font-size:12.5px}
+.onlinechat .chatmsg b{color:#f0d48a;font-weight:900;margin-right:6px}
+.onlinechat .chatmsg.mine b{color:#8fe3b0}
+.onlinechat .chatform{display:flex;gap:6px;flex:none}
+.onlinechat .chatform input{flex:1;min-width:0;min-height:36px;
+  padding:7px 11px;border-radius:10px;border:1px solid #39434e;
+  background:rgba(255,255,255,.06);color:#f2f6fa;font-size:13.5px}
+.onlinechat .chatform input::placeholder{color:#8b98a6}
+.onlinechat .chatform input:focus{outline:none;border-color:#c9a45c}
+.onlinechat .chatform input:disabled{opacity:.45}
+.onlinechat .chatform button{flex:none;min-height:36px;padding:7px 16px;
+  border-radius:10px;border:1px solid #8a6d33;font-weight:900;font-size:13.5px;
+  background:linear-gradient(180deg,#f0d48a,#c9a45c);color:#241a05}
+.onlinechat .chatform button:disabled{opacity:.45;cursor:default}
+/* 모바일 하단 창 스왑 버튼은 모바일 온라인 대전에서만 나온다 */
+.chatswapbtn{display:none}
+/* 온라인 대전 중 나가기 확인: 기권패 안내를 붉게 강조한다 */
+.winbox p.forfeitwarn{color:#ff8589 !important;font-weight:900;line-height:1.55}
+.winbox .row button.forfeitbtn{border-color:rgba(255,122,126,.75);color:#ff9a9e}
 .practicegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
 .practicecard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
 .practicecard h4{margin:0 0 6px;font-size:16px}
@@ -927,7 +961,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   body.live-large{--livedock:clamp(206px,32dvh,300px)}
   /* 영상이 켜졌을 때만 아래 공간이 생기고, 공간이 모자라면
      당구대보다 미디어 공간이 먼저 줄어든다 */
-  body.live-dock .mediadock,body.yt-dock .mediadock{display:block;height:var(--livedock);
+  body.live-dock .mediadock,body.yt-dock .mediadock,
+  body.online-game.in-game .mediadock{display:block;height:var(--livedock);
     flex:0 1 var(--livedock);min-height:0}
   /* 가로에서는 영상 왼쪽, 채널·안내 오른쪽의 하단 바 형태로,
      미디어 공간 상자 안에 정확히 맞춰 고정한다 */
@@ -1109,6 +1144,42 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     grid-template-columns:minmax(0,1fr) clamp(320px,24vw,384px);
     grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr) auto;
     column-gap:8px;row-gap:5px}
+  /* 온라인 대전일 때만 맨 아래 행을 하나 더 열어 왼쪽 하단
+     검은 박스에 상대와 채팅하는 칸을 둔다. 다른 모드에서는
+     행 자체가 없어 테이블 크기가 그대로다 */
+  body.online-game #game{
+    grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr) auto auto}
+  body.online-game #game .onlinechat{grid-column:1;grid-row:10;
+    display:flex;flex-direction:column;gap:6px;
+    width:min(540px,100%);height:122px;padding:8px 10px;
+    position:relative;z-index:3;color:#e8edf2;
+    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
+    border:1px solid #39434e;border-radius:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
+  .onlinechat .chathead{display:flex;align-items:center;gap:8px;flex:none;
+    font-size:12px;font-weight:900;color:#f0d48a;letter-spacing:.02em}
+  .onlinechat .chatopp{margin-left:auto;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;
+    font-family:"Share Tech Mono","Noto Sans KR",monospace;
+    font-size:11.5px;font-weight:700;color:#8fe3b0}
+  .onlinechat .chatmsgs{flex:1;min-height:0;overflow-y:auto;
+    display:flex;flex-direction:column;gap:2px;padding-right:2px;
+    font-size:13px;line-height:1.45;word-break:break-word;
+    scrollbar-width:thin;scrollbar-color:#39434e transparent}
+  .onlinechat .chatempty{color:#8b98a6;font-size:12.5px}
+  .onlinechat .chatmsg b{color:#f0d48a;font-weight:900;margin-right:6px}
+  .onlinechat .chatmsg.mine b{color:#8fe3b0}
+  .onlinechat .chatform{display:flex;gap:6px;flex:none}
+  .onlinechat .chatform input{flex:1;min-width:0;min-height:36px;
+    padding:7px 11px;border-radius:10px;border:1px solid #39434e;
+    background:rgba(255,255,255,.06);color:#f2f6fa;font-size:13.5px}
+  .onlinechat .chatform input::placeholder{color:#8b98a6}
+  .onlinechat .chatform input:focus{outline:none;border-color:var(--brass,#c9a45c)}
+  .onlinechat .chatform input:disabled{opacity:.45}
+  .onlinechat .chatform button{flex:none;min-height:36px;padding:7px 16px;
+    border-radius:10px;border:1px solid #8a6d33;font-weight:900;font-size:13.5px;
+    background:linear-gradient(180deg,#f0d48a,#c9a45c);color:#241a05}
+  .onlinechat .chatform button:disabled{opacity:.45;cursor:default}
   /* 화면이 길어 내용이 상단에 붙으면 버튼 아래에 남는 공간이
      생긴다. 그 빈 띠에 눈이 가지 않도록, 좌측 상단 인포칸과
      같은 검은 보드 색으로 하단 남는 공간을 가린다. 높이는
@@ -1273,6 +1344,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game{row-gap:4px}
   #game .centerball{--ball:clamp(88px,min(15dvh,9.5vw),116px);padding:5px 8px}
   #game .howtoshootbtn{min-height:38px;padding:7px 15px;font-size:13.5px}
+  body.online-game #game .onlinechat{height:100px;padding:7px 9px;gap:5px}
+  .onlinechat .chatmsgs{font-size:12.5px}
+  .onlinechat .chatform input,.onlinechat .chatform button{min-height:32px}
   #game .shootrow{padding:0;width:min(300px,46%)}
   #game .shootbtn,#game .retrybtn{min-height:46px}
   #game .sb-main{padding:5px 10px}
@@ -1288,6 +1362,37 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game:has(.practiceinfo.hidden) .statusbar{margin:0;padding:7px 12px;
     transform:none}
   #game .medialabel{display:none}
+}
+/* 모바일 온라인 대전: 하단 유튜브 창과 채팅창을 스왑한다.
+   채팅은 하단 미디어 공간과 정확히 같은 자리에 겹쳐 나오고,
+   유튜브는 그 아래에서 계속 재생된다. 스왑 버튼은 하단 창
+   왼쪽 위에 떠서 어느 창이든 바로 바꿀 수 있다 */
+@media (orientation:portrait),
+  (orientation:landscape) and (max-width:920px),
+  (orientation:landscape) and (max-height:560px){
+  body.online-game.in-game .chatswapbtn{display:inline-flex;align-items:center;gap:5px;
+    position:fixed;z-index:48;
+    left:calc(var(--dockx,8px) + 6px);top:calc(var(--docky,auto) + 6px);
+    min-height:32px;padding:5px 12px;border-radius:999px;
+    border:1px solid rgba(232,200,126,.75);background:rgba(8,11,16,.85);
+    color:#f4d98f;font-weight:900;font-size:13px;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  .chatswapbtn .chatbadge{display:none;min-width:18px;height:18px;padding:0 5px;
+    border-radius:999px;background:#e5484d;color:#fff;font-size:11px;
+    font-weight:900;line-height:18px;text-align:center}
+  .chatswapbtn .chatbadge.on{display:inline-block}
+  body.online-game.chat-swap-on .onlinechat{display:flex;flex-direction:column;gap:6px;
+    position:fixed;z-index:47;
+    left:var(--dockx,8px);top:var(--docky,auto);
+    width:var(--dockw,calc(100vw - 16px));height:var(--dockh,180px);
+    padding:8px 10px;color:#e8edf2;
+    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
+    border:1px solid #39434e;border-radius:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
+  /* 스왑 버튼이 채팅 제목을 가리지 않게 제목을 오른쪽으로 비킨다 */
+  body.online-game.chat-swap-on .onlinechat .chathead{padding-left:82px;min-height:32px}
+  /* 채팅이 위에 있을 때는 유튜브 창이 채팅을 덮지 않게 아래로 내린다 */
+  body.chat-swap-on .ytplayer{z-index:44;pointer-events:none}
 }
 /* 태블릿 세로 화면: 모바일 세로 배치 그대로, 공과 버튼만 화면에 맞게 키운다 */
 @media (orientation:portrait) and (min-width:921px){
@@ -1306,8 +1411,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   body.in-game .retrybtn{min-height:52px;font-size:16px}
   body.in-game .mediadock{width:100%}
 }
-/* 유튜브 재생 중에는 미디어 공간 높이를 21:9에 맞춰
-   영상 위아래 검정 여백을 잘라 낸다 */
+/* 유튜브 재생 중 하단 공간 높이는 그대로 두고, 영상은 그 안에
+   16:9 전체가 들어가게 맞춘다(좌우 여백이 남아도 잘리지 않게) */
 @media (orientation:portrait){
   body.yt-dock .mediadock{flex:none;aspect-ratio:21/9;height:auto;min-height:0}
 }
@@ -1513,6 +1618,19 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
         <div class="practiceinfo hidden" id="practiceBar"><span id="practiceTip"></span></div>
         <!-- PC 가로 화면 전용: 테이블 좌측 아래에서 치는 방법(조작법 전체)을 연다 -->
         <button class="howtoshootbtn" id="howtoShootBtn" data-i18n="shootHowBtn">치는 방법</button>
+        <!-- PC 온라인 대전 전용: 왼쪽 하단 검은 박스에서 상대와 채팅한다 -->
+        <div class="onlinechat" id="onlineChat" aria-label="온라인 채팅" data-i18n-aria="chatTitle">
+          <div class="chathead"><span data-i18n="chatTitle">채팅</span><span class="chatopp" id="chatOpp"></span></div>
+          <div class="chatmsgs" id="chatMsgs" aria-live="polite">
+            <div class="chatempty" id="chatEmpty" data-i18n="chatEmpty">상대와 채팅을 시작해 보세요.</div>
+          </div>
+          <form class="chatform" id="chatForm">
+            <input id="chatInput" maxlength="200" autocomplete="off" spellcheck="false"
+              aria-label="채팅 메시지 입력" data-i18n-aria="chatInputAria"
+              placeholder="메시지 입력 후 Enter" data-i18n-ph="chatPh" disabled>
+            <button type="submit" id="chatSendBtn" data-i18n="chatSend" disabled>보내기</button>
+          </form>
+        </div>
       </div>
 
       <aside class="controls" aria-label="조작 메뉴" data-i18n-aria="controlsAria">
@@ -1585,6 +1703,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           </div>
         </div>
       </div>
+      <!-- 모바일 온라인 대전 전용: 하단 유튜브 창과 채팅창 스왑 -->
+      <button type="button" class="chatswapbtn" id="chatSwapBtn" aria-pressed="false"
+        aria-label="하단 창을 채팅과 유튜브로 바꾸기" data-i18n-aria="chatSwapAria"><span id="chatSwapLabel" data-i18n="chatSwapToChat">채팅</span><span class="chatbadge" id="chatBadge"></span></button>
     </div>
   </section>
 </div>
@@ -1736,7 +1857,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   <div class="sheet" style="max-width:420px" role="dialog" aria-label="메뉴로 나가기 확인" data-i18n-aria="leaveAria">
     <div class="body winbox">
       <div class="big" style="font-size:24px" data-i18n="leaveAsk">메뉴로 나가시겠어요?</div>
-      <p style="color:var(--muted)" data-i18n="leaveSub">지금 경기는 여기서 끝납니다.</p>
+      <p id="confirmSub" style="color:var(--muted)" data-i18n="leaveSub">지금 경기는 여기서 끝납니다.</p>
       <div class="row">
         <button class="primary" id="confirmStay" data-i18n="keepPlaying">계속 치기</button>
         <button id="confirmLeave" data-i18n="leaveMenu">메뉴로 나가기</button>
@@ -1851,6 +1972,7 @@ onlineErrNotFound:{en:"Room not found. Check the code, and that the host is stil
 onlineErrFull:{en:"That room already has two players.",zh:"该房间已有两名玩家。",ko:"이미 두 명이 들어간 방이에요."},
 onlineErrGeneric:{en:"Online connection failed. Please try again.",zh:"在线连接失败，请重试。",ko:"온라인 연결에 실패했어요. 다시 시도해 주세요."},
 onlineOppLeft:{en:"Your opponent left the match.",zh:"对手已离开比赛。",ko:"상대가 경기에서 나갔어요."},
+onlineOppForfeit:{en:"Your opponent forfeited. The win is recorded for you.",zh:"对手弃权，胜利记在你名下。",ko:"상대가 기권했어요. 승리로 기록됩니다."},
 onlineDisconnected:{en:"The connection to your opponent was lost.",zh:"与对手的连接已断开。",ko:"상대와의 연결이 끊겼어요."},
 onlineWaitTurn:{en:"{name} to shoot — please wait",zh:"轮到 {name} 击球 — 请等待",ko:"{name}님 차례 — 기다리세요"},
 titleOnline:{en:"Online vs {name}",zh:"在线对战 {name}",ko:"{name}님과 온라인 대결"},
@@ -1951,6 +2073,17 @@ leaveSub:{en:"The current match will end here.",zh:"当前比赛将就此结束�
 keepPlaying:{en:"Keep Playing",zh:"继续比赛",ko:"계속 치기"},
 leaveMenu:{en:"Leave to Menu",zh:"返回菜单",ko:"메뉴로 나가기"},
 leaveAria:{en:"Confirm leaving to menu",zh:"确认返回菜单",ko:"메뉴로 나가기 확인"},
+leaveForfeitSub:{en:"Leaving an online match counts as a forfeit loss. Your opponent is recorded as the winner.",zh:"在线对战中途退出将记为弃权负，对手记为获胜。",ko:"온라인 대전 중 나가면 기권패로 기록됩니다. 상대에게는 승리로 기록돼요."},
+leaveForfeitBtn:{en:"Forfeit & Leave",zh:"弃权退出",ko:"기권하고 나가기"},
+chatTitle:{en:"Chat",zh:"聊天",ko:"채팅"},
+chatEmpty:{en:"Say hello to your opponent.",zh:"向对手打个招呼吧。",ko:"상대와 채팅을 시작해 보세요."},
+chatPh:{en:"Type a message, press Enter",zh:"输入消息后按 Enter",ko:"메시지 입력 후 Enter"},
+chatOfflinePh:{en:"Chat opens once you are connected",zh:"连接后可聊天",ko:"상대와 연결되면 채팅할 수 있어요"},
+chatSend:{en:"Send",zh:"发送",ko:"보내기"},
+chatInputAria:{en:"Type a chat message",zh:"输入聊天消息",ko:"채팅 메시지 입력"},
+chatSwapToChat:{en:"Chat",zh:"聊天",ko:"채팅"},
+chatSwapToYt:{en:"YouTube",zh:"YouTube",ko:"유튜브"},
+chatSwapAria:{en:"Swap the bottom window between chat and YouTube",zh:"切换底部窗口：聊天与 YouTube",ko:"하단 창을 채팅과 유튜브로 바꾸기"},
 winDefault:{en:"Victory!",zh:"胜利！",ko:"승리!"},
 rematch:{en:"Rematch",zh:"再来一局",ko:"다시 대결"},
 howto1:{en:"<b>Direction</b> : mouse drag",zh:"<b>方向</b> : 鼠标拖动",ko:"<b>방향</b> : 마우스 조작 (드래그)"},
@@ -3133,6 +3266,8 @@ function fitCanvas(){
      화면 맨 아래가 아니라 테이블 바로 아래 좌·우 끝에 붙인다 */
   var gameEl=$("game");
   if(gameEl)gameEl.style.setProperty("--tablegap",Math.max(0,ah-h-62)+"px");
+  /* 하단 미디어 공간 위치가 바뀌면 유튜브·모바일 채팅 자리도 함께 맞춘다 */
+  if(typeof updateDockRect==="function")updateDockRect();
   fitBallBox();
   var dpr=Math.min(window.devicePixelRatio||1,2);
   var key=w+"x"+h+"@"+dpr;
@@ -4564,12 +4699,11 @@ function updateDockRect(){
   st.setProperty("--docky",r.top+"px");
   st.setProperty("--dockw",r.width+"px");
   st.setProperty("--dockh",r.height+"px");
-  /* 유튜브 화면은 미디어 공간 안에 21:9로 맞춰 가운데에 둔다.
-     안의 iframe은 16:9 그대로라 위아래 검은 띠가 잘려 나간다.
-     PC 오른쪽 열에서는 창 자체가 16:9라 플레이어도 16:9로 맞춰
-     위아래 여백 없이 창을 빈틈없이 채운다(CSS 도크 비율과 동일).
+  /* 유튜브 화면은 영상 비율(16:9) 전체가 미디어 공간 안에
+     들어가게 맞춰 가운데에 둔다. 공간이 영상보다 넓으면 좌우
+     여백이 남고, 높으면 위아래 여백이 남지만 잘리지는 않는다.
      위치·크기를 여기서 재서 넣으므로 CSS calc 나눗셈에 기대지 않는다 */
-  var ytRatio=window.matchMedia("(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches?16/9:21/9;
+  var ytRatio=16/9;
   var yw=Math.min(r.width,r.height*ytRatio),yh=yw/ytRatio;
   st.setProperty("--ytx",(r.left+(r.width-yw)/2)+"px");
   st.setProperty("--yty",(r.top+(r.height-yh)/2)+"px");
@@ -4855,6 +4989,8 @@ function startGame(onlineOpts){
     target:onlineOpts?onlineOpts.target:cfg.target,token:Math.random()
   };
   G.balls=lagBalls();
+  /* PC 온라인 대전에서만 왼쪽 하단 채팅 칸이 열린다 */
+  document.body.classList.toggle("online-game",!!onlineOpts);
   $("menu").classList.add("hidden");
   $("winOverlay").classList.add("hidden");
   $("restartOverlay").classList.add("hidden");
@@ -6308,17 +6444,30 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&!$("settingsOverlay").classList.contains("hidden"))closeSettings();
 });
 /* 메뉴로 나가기: 상단 나가기 버튼과 설정창 메뉴로 버튼이 같은 길을 쓴다.
-   연습은 바로 나가고, 대결 중에는 오터치 한 번으로 경기가 사라지지 않게 확인을 거친다 */
+   연습은 바로 나가고, 대결 중에는 오터치 한 번으로 경기가 사라지지 않게 확인을 거친다.
+   온라인 대전 중 나가면 기권패이므로, 확인창에 그 사실을 분명히 알리고
+   버튼도 기권하고 나가기로 바꾼다 */
+function onlineForfeitActive(){
+  return cfg.mode==="online"&&NET.connected&&NET.myTeam!==null&&
+    !!G&&G.phase!=="over"&&!G.rankCounted;
+}
 function requestLeave(){
   closeSettings();
-  if(G&&G.phase!=="over"&&!G.practice&&!G.solo)$("confirmOverlay").classList.remove("hidden");
-  else backToMenu();
+  if(G&&G.phase!=="over"&&!G.practice&&!G.solo){
+    var forfeit=onlineForfeitActive(),sub=$("confirmSub"),btn=$("confirmLeave");
+    sub.textContent=tr(forfeit?"leaveForfeitSub":"leaveSub");
+    sub.classList.toggle("forfeitwarn",forfeit);
+    btn.textContent=tr(forfeit?"leaveForfeitBtn":"leaveMenu");
+    btn.classList.toggle("forfeitbtn",forfeit);
+    $("confirmOverlay").classList.remove("hidden");
+  }
+  else backToMenu(true);
 }
 $("menuBtn").addEventListener("click",requestLeave);
 $("exitBtn").addEventListener("click",requestLeave);
 $("confirmStay").addEventListener("click",function(){$("confirmOverlay").classList.add("hidden");});
 $("confirmLeave").addEventListener("click",function(){
-  $("confirmOverlay").classList.add("hidden");backToMenu();
+  $("confirmOverlay").classList.add("hidden");backToMenu(true);
 });
 /* 처음부터: AI전·연습은 바로 다시 시작하고, 사람 대결은 상대방이
    승인해야만 지금 대결을 끝내고 뱅킹샷부터 새로 시작한다 */
@@ -6357,16 +6506,26 @@ $("restartOverlay").addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&!$("restartOverlay").classList.contains("hidden"))rejectRestart();
 });
-$("winMenuBtn").addEventListener("click",backToMenu);
+$("winMenuBtn").addEventListener("click",function(){backToMenu(true);});
 $("rematchBtn").addEventListener("click",function(){
   if(cfg.mode==="online"&&typeof netRequestRematch==="function")netRequestRematch();
   else if(cfg.mode==="practice")startSolo();
   else if(cfg.mode==="four")startFour();
   else startGame();
 });
-function backToMenu(){
+function backToMenu(intentional){
+  /* 내가 먼저 나가는 온라인 대전은 기권패로 기록하고 상대에게 알린다.
+     상대가 나갔거나 연결이 끊겨 돌아오는 길(intentional 없음)에서는
+     내 기권으로 기록하지 않는다 */
+  var forfeit=!!intentional&&onlineForfeitActive();
+  if(forfeit){
+    G.rankCounted=true;
+    if(typeof rankRecordMatch==="function")rankRecordMatch(1-NET.myTeam);
+  }
   if(cfg.mode==="online"&&NET.connected&&!NET.suppressLeave&&
-     typeof netSend==="function")netSend({t:"leave"});
+     typeof netSend==="function")netSend({t:"leave",forfeit:forfeit});
+  document.body.classList.remove("online-game");
+  document.body.classList.remove("chat-swap-on");
   if(typeof netDisconnect==="function"&&(NET.peer||NET.connected))netDisconnect();
   G=null;charging=false;pullMode=false;gesture=null;aiAnim=null;resetCueSpeed();resetView();
   document.body.classList.remove("practice-mode");
@@ -7382,6 +7541,78 @@ function syncRankingUI(){
     html+='<p class="rankempty">'+escapeHtml(tr("rankEmpty"))+"</p>";
   body.innerHTML=html;
 }
+/* ---------- 온라인 채팅 ----------
+   PC 가로 화면 왼쪽 하단 검은 박스에서 상대와 주고받는다.
+   경기 데이터와 같은 직접 연결로 보내며, 글자로만 표시해
+   상대가 보낸 내용이 화면 코드로 실행되지 않는다 */
+var chatUnread=0;
+function chatPcLayout(){
+  return window.matchMedia(
+    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches;
+}
+function chatAdd(name,text,mine){
+  var box=$("chatMsgs");if(!box)return;
+  /* 모바일에서 채팅이 접혀 있을 때 온 메시지는 스왑 버튼에 개수로 알린다 */
+  if(!mine&&!chatPcLayout()&&
+     !document.body.classList.contains("chat-swap-on")){
+    chatUnread++;chatSyncUI();
+  }
+  var empty=$("chatEmpty");if(empty)empty.classList.add("hidden");
+  var row=document.createElement("div");
+  row.className="chatmsg"+(mine?" mine":"");
+  var who=document.createElement("b");
+  who.textContent=name;
+  row.appendChild(who);
+  row.appendChild(document.createTextNode(text));
+  box.appendChild(row);
+  while(box.querySelectorAll(".chatmsg").length>50)
+    box.querySelector(".chatmsg").remove();
+  box.scrollTop=box.scrollHeight;
+}
+function chatClear(){
+  chatUnread=0;
+  document.body.classList.remove("chat-swap-on");
+  var box=$("chatMsgs");if(!box)return;
+  box.querySelectorAll(".chatmsg").forEach(function(el){el.remove();});
+  var empty=$("chatEmpty");if(empty)empty.classList.remove("hidden");
+  var input=$("chatInput");if(input)input.value="";
+}
+function chatSyncUI(){
+  var input=$("chatInput"),btn=$("chatSendBtn"),opp=$("chatOpp");
+  if(!input||!btn)return;
+  var on=cfg.mode==="online"&&NET.connected;
+  input.disabled=!on;btn.disabled=!on;
+  input.placeholder=tr(on?"chatPh":"chatOfflinePh");
+  if(opp)opp.textContent=NET.opp?netOppId():"";
+  /* 모바일 스왑 버튼: 지금 유튜브가 보이면 채팅, 채팅이 보이면 유튜브 */
+  var swapOn=document.body.classList.contains("chat-swap-on");
+  var swapBtn=$("chatSwapBtn"),swapLabel=$("chatSwapLabel"),badge=$("chatBadge");
+  if(swapBtn)swapBtn.setAttribute("aria-pressed",swapOn?"true":"false");
+  if(swapLabel)swapLabel.textContent=tr(swapOn?"chatSwapToYt":"chatSwapToChat");
+  if(badge){
+    badge.textContent=chatUnread>9?"9+":String(chatUnread);
+    badge.classList.toggle("on",chatUnread>0&&!swapOn);
+  }
+}
+function chatSwapToggle(){
+  var on=document.body.classList.toggle("chat-swap-on");
+  if(on){
+    chatUnread=0;
+    if(typeof updateDockRect==="function")updateDockRect();
+    var box=$("chatMsgs");
+    if(box)requestAnimationFrame(function(){box.scrollTop=box.scrollHeight;});
+  }
+  chatSyncUI();
+}
+function chatSend(){
+  var input=$("chatInput");if(!input)return;
+  var text=input.value.replace(/\s+/g," ").trim().slice(0,200);
+  if(!text||cfg.mode!=="online"||!NET.connected)return;
+  netSend({t:"chat",text:text});
+  chatAdd(netMyName(),text,true);
+  input.value="";
+  input.focus();
+}
 function netSetStatus(text){$("onlineStatus").textContent=text;}
 function netSyncUI(){
   if(!NET.account)return;
@@ -7436,6 +7667,7 @@ function netSyncUI(){
     }
   }
   syncStartBtn();
+  chatSyncUI();
 }
 function netSend(obj){
   if(NET.conn&&NET.conn.open){try{NET.conn.send(obj);}catch(e){}}
@@ -7500,7 +7732,8 @@ function netOppGone(messageKey){
   NET.suppressLeave=true;
   if(inGame){
     showBanner(tr(messageKey),"");
-    setTimeout(function(){backToMenu();netSetStatus(tr(messageKey));},900);
+    setTimeout(function(){backToMenu();netSetStatus(tr(messageKey));},
+      messageKey==="onlineOppForfeit"?1800:900);
   }else{
     netDisconnect();
     netSetStatus(tr(messageKey));
@@ -7829,7 +8062,9 @@ function netHostStart(){
   var opts={names:["@net:"+netMyName()+"|"+netUidSuffix(NET.account.uid),
     "@net:"+oppName+"|"+netUidSuffix(oppUid)],
     hostBall:cfg.myBall,target:cfg.target};
+  chatClear();
   startGame(opts);
+  chatSyncUI();
   opts.cond=TABLE_COND;
   netSend({t:"start",opts:opts});
   netBroadcastState();
@@ -7839,7 +8074,9 @@ function netGuestStart(opts){
   cfg.myBall=opts.hostBall==="white"?"yellow":"white";
   NET.myTeam=1;NET.overShown=false;NET.rematchPending=false;
   netSyncSegUI();
+  chatClear();
   startGame(opts);
+  chatSyncUI();
 }
 function netRequestRematch(){
   if(cfg.mode!=="online"||!NET.connected)return;
@@ -8017,8 +8254,17 @@ function netOnData(data){
        netMatchOppLeftLobby())return;
     netDisconnect();
     netSetStatus(tr("onlineErrFull"));
+  }else if(data.t==="chat"){
+    var chatText=String(data.text||"").replace(/\s+/g," ").trim().slice(0,200);
+    if(chatText)chatAdd(NET.opp?NET.opp.name:tr("oppN",{n:1}),chatText,false);
   }else if(data.t==="leave"){
-    netOppGone("onlineOppLeft");
+    /* 상대가 기권하고 나가면 내 승리로 기록한다 */
+    if(data.forfeit&&G&&G.phase!=="over"&&!G.rankCounted&&
+       NET.myTeam!==null&&cfg.mode==="online"){
+      G.rankCounted=true;
+      rankRecordMatch(NET.myTeam);
+      netOppGone("onlineOppForfeit");
+    }else netOppGone("onlineOppLeft");
   }
 }
 /* 내 조준을 상대에게 흘려보내고, 연결이 살아 있는지 확인한다 */
@@ -8040,6 +8286,16 @@ setInterval(function(){
   NET.lastAimSent=key;
   netSend({t:"aim",angle:aimAngle,spinX:spinX,spinY:spinY,power:power});
 },120);
+$("chatForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  /* 한글 입력 조합 중 Enter는 글자 확정이라 전송하지 않는다 */
+  if(e.isComposing)return;
+  chatSend();
+});
+$("chatInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&(e.isComposing||e.keyCode===229))e.preventDefault();
+});
+$("chatSwapBtn").addEventListener("click",chatSwapToggle);
 $("onlineRandomBtn").addEventListener("click",function(){
   if(NET.matchmaking)netMatchCancel();else netRandomMatch();
 });
