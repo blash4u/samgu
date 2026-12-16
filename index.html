@@ -184,7 +184,7 @@ button{min-height:40px;cursor:pointer}
    보이게 한다. 닫기(✕) 왼쪽에 이전 곡, 다음 곡 순서로 나란히 붙이고,
    창이 도크/설정창에 보일 때만 나타난다 */
 .ytplayer .ytcontrols{position:absolute;z-index:2;top:4px;right:38px;display:none;gap:6px}
-.ytplayer .ytprev,.ytplayer .ytnext,.ytplayer .ytplay{
+.ytplayer .ytprev,.ytplayer .ytnext,.ytplayer .ytplay,.ytplayer .ytsize{
   min-height:26px;padding:3px 10px;font-size:12px;
   border-color:rgba(232,200,126,.85);background:rgba(8,11,16,.78);color:#f4d98f;
   box-shadow:0 2px 10px rgba(0,0,0,.55)}
@@ -207,6 +207,9 @@ body.yt-in-settings .ytplayer:not(.hidden){left:var(--ytsetx);right:auto;bottom:
   border:1px solid var(--line);border-radius:12px;box-shadow:none}
 body.yt-in-settings .ytplayer .ytclose{display:flex}
 body.yt-in-settings .ytplayer .ytcontrols{display:flex}
+/* 설정창 안에서는 슬롯 크기가 고정이라 확대 버튼을 숨긴다.
+   확대·축소는 게임 중 미디어 공간에서만 라이브 창처럼 동작한다 */
+body.yt-in-settings .ytplayer .ytsize{display:none}
 .ytbox{display:flex;flex-direction:column;gap:8px}
 .ytbox input{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);
   background:var(--panel2);color:var(--ink);min-height:48px}
@@ -242,8 +245,20 @@ body.yt-in-settings .ytplayer .ytcontrols{display:flex}
   border:1.5px solid rgba(255,255,255,.18);background:#1b232e;color:#f2ead9;font-weight:800;font-size:12.5px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #liveWin .livetabs button.on{border-color:#e8c87e;background:rgba(201,164,92,.25);color:#fff}
-#liveWin .liveframe{aspect-ratio:16/9;background:#000}
+#liveWin .liveframe{position:relative;aspect-ratio:16/9;background:#000}
 #liveWin .liveframe iframe{width:100%;height:100%;border:0;display:block}
+/* 다시보기 아이콘: 영상 우측 하단에 항상 떠 있다. 누르면 지난 라이브
+   다시보기를 랜덤으로 재생하고, 다시보기 중이면 금색으로 켜진다 */
+#liveWin .livereplaybtn{position:absolute;right:8px;bottom:8px;z-index:3;
+  display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:6px 11px;
+  border-radius:999px;border:1px solid rgba(232,200,126,.75);
+  background:rgba(8,11,16,.78);color:#f4d98f;font-weight:900;font-size:12.5px;
+  box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:nowrap}
+#liveWin .livereplaybtn svg{width:16px;height:16px;display:block;flex:none}
+#liveWin .livereplaybtn:hover,#liveWin .livereplaybtn:active{border-color:#fff;color:#fff}
+#liveWin .livereplaybtn.on{background:linear-gradient(180deg,#f0d48a,#c9a45c);
+  color:#241a05;border-color:#8a6d33}
+#liveWin .livereplaybtn.on:hover,#liveWin .livereplaybtn.on:active{color:#241a05}
 #liveWin .livefoot{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#141a21}
 #liveWin .livehint{flex:1;min-width:0;margin:0;font-size:11.5px;line-height:1.4;color:#b7ab94}
 #liveWin .livepage{flex:none;color:#e8c87e;font-weight:800;font-size:12.5px;text-decoration:none;
@@ -734,6 +749,44 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
   border-radius:999px;border:1px solid rgba(232,200,126,.55);
   background:rgba(255,255,255,.06);color:#f2ead9;font-weight:900;font-size:13px;white-space:nowrap}
 .mediaytbtn:hover,.mediaytbtn:active{border-color:#e8c87e;color:#fff}
+/* 기본 라이브 화면의 유튜브 검색: LIVE·유튜브 BGM 버튼과 함께 두고,
+   검색하면 이 공간 안에서 결과 목록으로 바뀌어 골라 재생한다 */
+.mediasearch{display:flex;gap:6px;width:min(560px,100%);align-items:stretch}
+.mediasearch input{flex:1;min-width:0;min-height:42px;padding:0 14px;border-radius:999px;
+  border:1.5px solid rgba(232,200,126,.55);background:#141a21;color:#f2ead9;
+  font:inherit;font-size:16px;font-weight:700}
+.mediasearch input::placeholder{color:#b7ab94;font-weight:600}
+.mediasearch input:focus{outline:none;border-color:#e8c87e;
+  box-shadow:0 0 0 3px rgba(201,164,92,.22)}
+.mediasearchbtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;
+  padding:0 17px;border-radius:999px;border:1px solid #8a6d33;
+  background:linear-gradient(180deg,#f0d48a,#c9a45c);color:#241a05;
+  font-weight:900;font-size:14px;white-space:nowrap}
+.mediasearchbtn svg{width:16px;height:16px;flex:none}
+.mediasearchbtn:disabled{opacity:.55;cursor:wait}
+.mediasearchback{display:none;flex:none;width:42px;min-height:42px;padding:0;border-radius:50%;
+  border:1.5px solid rgba(232,200,126,.55);background:rgba(255,255,255,.06);
+  color:#f2ead9;font-size:19px;font-weight:900;line-height:1}
+.mediasearchresults{display:none;width:100%;flex:1;min-height:0;overflow-y:auto;
+  overscroll-behavior:contain;text-align:left;padding-right:2px;scrollbar-width:thin}
+.mediaempty.search-mode{justify-content:flex-start;align-items:stretch;padding:8px;gap:7px}
+.mediaempty.search-mode .medialabel,.mediaempty.search-mode .mediabtns{display:none}
+.mediaempty.search-mode .mediasearch{width:100%}
+.mediaempty.search-mode .mediasearchback{display:block}
+.mediaempty.search-mode .mediasearchresults{display:flex;flex-direction:column;gap:5px}
+.mediasearchstatus{margin:auto;padding:12px;text-align:center;color:#b7ab94;
+  font-size:13px;font-weight:700;line-height:1.55}
+.mediasearchstatus a{display:inline-block;margin-top:7px;color:#e8c87e;font-weight:900;
+  text-decoration:none;border:1px solid rgba(232,200,126,.55);border-radius:999px;
+  padding:6px 12px}
+@media (orientation:portrait) and (max-height:700px),
+  (orientation:landscape) and (max-height:560px){
+  .mediaempty{gap:5px;padding:7px}
+  .mediaempty .medialabel{display:none}
+  .mediasearch input,.mediasearchbtn,.mediasearchback{min-height:36px}
+  .mediasearchback{width:36px}
+  .mediaempty .livebtn,.mediaempty .mediaytbtn{min-height:32px;padding-top:4px;padding-bottom:4px}
+}
 /* 영상이 켜지면 빈 공간 안내를 숨긴다 */
 body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 /* 당구대 위 안내줄: 모바일에서는 상단 상태 문구가 버튼에 눌려 잘리므로
@@ -1640,6 +1693,49 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
   body,.wrap{height:100dvh;height:100svh}
   .sheet{max-height:92dvh;max-height:92svh}
 }
+/* 인게임 유튜브(BGM) 창 높이는 프로 대회 생중계를 확대한 크기와
+   같게 한다. 유튜브 창은 처음부터 확대 크기(body.yt-large)로 나오고,
+   우측 상단 크기 버튼(⤢)을 누르면 라이브 창처럼 게임 안에서
+   확대·축소만 오간다. 유튜브 자체 전체화면 버튼은 꺼 두어
+   게임 밖에서 재생되지 않는다. 방향·기기별 높이는 생중계
+   확대값(body.live-large의 --livedock)과 같은 값을 쓴다 */
+@media (orientation:portrait){
+  /* 폰 세로 확대: 생중계처럼 남은 세로 공간을 전부 채운다 */
+  body.in-game.yt-dock.yt-large .layout{flex:1 1 auto;min-height:0}
+  body.yt-dock.yt-large .mediadock{flex:1 1 auto;aspect-ratio:auto;height:auto;min-height:96px}
+  /* 전체화면 세로에서는 생중계 확대 높이로 고정해 위·아래 여백을 나눈다 */
+  body.is-fullscreen.yt-dock.yt-large .mediadock{flex:0 1 auto;height:clamp(188px,28dvh,272px);min-height:0}
+}
+@media (orientation:portrait) and (min-width:601px){
+  body.yt-dock.yt-large .mediadock{flex:0 1 auto;height:clamp(188px,28dvh,272px);min-height:0}
+  body.yt-dock:not(.yt-large) .mediadock{flex:0 1 auto;aspect-ratio:auto;
+    height:clamp(138px,20dvh,196px);min-height:0}
+}
+@media (orientation:portrait) and (min-width:921px){
+  body.yt-dock.yt-large .mediadock{height:clamp(264px,32dvh,368px)}
+  body.yt-dock:not(.yt-large) .mediadock{height:clamp(196px,24dvh,272px)}
+}
+@media (orientation:landscape){
+  body.yt-dock.yt-large .mediadock{height:clamp(206px,32dvh,300px);
+    flex:0 1 clamp(206px,32dvh,300px)}
+  body.yt-dock:not(.yt-large) .mediadock{height:clamp(148px,23dvh,214px);
+    flex:0 1 clamp(148px,23dvh,214px)}
+}
+@media (orientation:landscape) and (max-height:560px){
+  body.yt-dock.yt-large .mediadock{height:clamp(108px,29dvh,156px);
+    flex:0 1 clamp(108px,29dvh,156px)}
+  body.yt-dock:not(.yt-large) .mediadock{height:clamp(82px,21dvh,112px);
+    flex:0 1 clamp(82px,21dvh,112px)}
+}
+/* PC·태블릿 가로 확대: 생중계 도크처럼 마지막 행이 남는 높이를
+   전부 쓰고 유튜브 창이 그 높이를 채운다(공 칸은 기본 크기로 돌아간다) */
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px){
+  body.yt-dock.yt-large #game{grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr)}
+  body.yt-dock.yt-large.online-game #game{grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr) auto}
+  body.yt-dock.yt-large #game .centerball{align-self:start}
+  body.yt-dock.yt-large #game .mediadock{width:100%;height:auto;min-height:0;
+    align-self:stretch;aspect-ratio:auto}
+}
 </style>
 </head>
 <body>
@@ -1922,8 +2018,14 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
            인게임에서는 항상 아래에 보이고, 당구대가 먼저 최대 크기를
            차지한 뒤 남은 여백만 쓴다 -->
       <div class="mediadock" id="mediaDock">
-        <div class="mediaempty">
+        <div class="mediaempty" id="mediaEmpty">
           <p class="medialabel" data-i18n="mediaEmpty">생중계와 유튜브 화면이 여기에 나옵니다</p>
+          <form class="mediasearch" id="mediaSearchForm" role="search">
+            <button type="button" class="mediasearchback" id="mediaSearchBack" aria-label="검색 결과 닫기" title="검색 결과 닫기" data-i18n-aria="ytSearchBack" data-i18n-title="ytSearchBack">←</button>
+            <input id="mediaSearchInput" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="유튜브 검색어·영상 링크" data-i18n-ph="ytSearchPh" aria-label="유튜브 영상 검색" data-i18n-aria="ytSearchAria">
+            <button type="submit" class="mediasearchbtn" id="mediaSearchBtn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg><span data-i18n="ytSearchBtn">검색</span></button>
+          </form>
+          <div class="mediasearchresults" id="mediaSearchResults" aria-live="polite" aria-label="유튜브 검색 결과" data-i18n-aria="ytSearchResults"></div>
           <div class="mediabtns">
             <button class="livebtn" id="mediaLiveBtn" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
             <button class="mediaytbtn" id="mediaYtBtn" data-i18n="ytLabel">유튜브 BGM</button>
@@ -1983,9 +2085,9 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
     <button data-live="billiardstv">BilliardsTV</button>
     <button data-live="kozoom">Kozoom·UMB</button>
   </div>
-  <div class="liveframe" id="liveFrame"></div>
+  <div class="liveframe" id="liveFrame"><button type="button" class="livereplaybtn" id="liveReplayBtn" aria-pressed="false" aria-label="지난 라이브 다시보기 랜덤 재생" title="지난 라이브 다시보기 랜덤 재생" data-i18n-aria="liveReplayAria" data-i18n-title="liveReplayAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1.8L6.8 6 12 10.2V7a5.5 5.5 0 1 1-5.5 5.5H4.2A7.8 7.8 0 1 0 12 5z"/></svg><span data-i18n="liveReplay">다시보기</span></button></div>
   <div class="livefoot">
-    <p class="livehint" data-i18n="liveHint">생중계가 없을 때는 채널 라이브 페이지에서 일정과 지난 방송을 확인할 수 있습니다.</p>
+    <p class="livehint" data-i18n="liveHint">생중계가 없으면 지난 라이브 다시보기가 랜덤으로 재생됩니다. 우측 하단 다시보기 아이콘을 누르면 다른 다시보기가 랜덤으로 나옵니다.</p>
     <a class="livepage" id="livePageLink" href="https://www.youtube.com/@pbatv/live" target="_blank" rel="noopener" data-i18n="livePage">라이브 페이지 ↗</a>
   </div>
   <div class="liveresize" id="liveResize" aria-hidden="true"></div>
@@ -2044,7 +2146,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
      취급되지 않는다. 위치는 설정창 슬롯 / 게임 미디어 공간으로 옮긴다 -->
 <div class="ytplayer hidden" id="ytPlayerBox">
   <div class="ytframe" id="ytFrame"></div>
-  <span class="ytcontrols"><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytplay" id="ytPlayPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></span>
+  <span class="ytcontrols"><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytplay" id="ytPlayPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button><button class="nexttrackbtn ytsize" id="ytSizeBtn" aria-pressed="true" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize">⤢</button></span>
   <button class="ytclose" id="ytCloseBtn" aria-label="유튜브 BGM 끄기" title="유튜브 BGM 끄기" data-i18n-aria="ytClose" data-i18n-title="ytClose">✕</button>
 </div>
 
@@ -2528,7 +2630,9 @@ maandooStop:{en:"Back to built-in BGM",zh:"恢复内置音乐",ko:"내장 BGM으
 maandooHint:{en:"Plays songs from the latest K-pop chart one after another, and keeps playing when you go back to the menu. Use the play/stop button between the previous and next track buttons to pause or resume. In game the video shows in the media space at the bottom. Only one of the built-in, YouTube, or latest-hits music plays at a time.",zh:"连续播放最新韩国流行音乐榜的歌曲，回到菜单也会继续播放。用上一首与下一首之间的播放/停止按钮暂停或继续。游戏中画面会显示在下方的媒体空间；内置、YouTube 与最新流行音乐不会重叠，只播放一种。",ko:"최신가요 차트의 곡을 이어서 재생하고, 메뉴로 나와도 계속 나옵니다. 이전 곡과 다음 곡 사이의 재생/정지 버튼으로 멈추거나 다시 재생하세요. 게임 중에는 화면이 아래쪽 미디어 공간에 나옵니다. 내장 BGM·유튜브 BGM과는 겹치지 않게 하나만 재생됩니다."},
 liveAria:{en:"Watch pro tournament live streams",zh:"观看职业比赛直播",ko:"프로 대회 생중계 보기"},
 liveTitle:{en:"Pro Tournament LIVE",zh:"职业比赛直播",ko:"프로 대회 생중계"},
-liveHint:{en:"When nothing is live, check the schedule and past streams on the channel live page.",zh:"没有直播时，可在频道直播页面查看日程和往期直播。",ko:"생중계가 없을 때는 채널 라이브 페이지에서 일정과 지난 방송을 확인할 수 있습니다."},
+liveHint:{en:"When nothing is live, past live replays play in random order. Tap the replay icon at the bottom right for another random replay.",zh:"没有直播时，会随机播放往期直播回放。点右下角回放图标可换一段随机回放。",ko:"생중계가 없으면 지난 라이브 다시보기가 랜덤으로 재생됩니다. 우측 하단 다시보기 아이콘을 누르면 다른 다시보기가 랜덤으로 나옵니다."},
+liveReplay:{en:"Replay",zh:"回放",ko:"다시보기"},
+liveReplayAria:{en:"Play a random past live replay",zh:"随机播放往期直播回放",ko:"지난 라이브 다시보기 랜덤 재생"},
 livePage:{en:"Live page ↗",zh:"直播页面 ↗",ko:"라이브 페이지 ↗"},
 liveClose:{en:"Close live window",zh:"关闭直播窗口",ko:"생중계 창 닫기"},
 liveSize:{en:"Resize video window",zh:"调整视频窗口大小",ko:"영상 창 크기 바꾸기"},
@@ -2538,6 +2642,13 @@ liveNow:{en:"LIVE now",zh:"正在直播",ko:"지금 생중계 중"},
 liveAlertHead:{en:"An official tournament is live now!",zh:"官方比赛正在直播！",ko:"공식 대회 생중계가 시작됐어요!"},
 liveWatchNow:{en:"Watch now",zh:"立即观看",ko:"지금 보기"},
 mediaEmpty:{en:"Live streams and YouTube video play here",zh:"直播和 YouTube 画面会出现在这里",ko:"생중계와 유튜브 화면이 여기에 나옵니다"},
+ytSearchPh:{en:"YouTube search or video link",zh:"YouTube 搜索词或视频链接",ko:"유튜브 검색어·영상 링크"},
+ytSearchAria:{en:"Search YouTube videos",zh:"搜索 YouTube 视频",ko:"유튜브 영상 검색"},
+ytSearchBtn:{en:"Search",zh:"搜索",ko:"검색"},
+ytSearchBack:{en:"Close search results",zh:"关闭搜索结果",ko:"검색 결과 닫기"},
+ytSearchResults:{en:"YouTube search results",zh:"YouTube 搜索结果",ko:"유튜브 검색 결과"},
+ytSearchOpen:{en:"Open YouTube search results ↗",zh:"打开 YouTube 搜索结果 ↗",ko:"유튜브 검색 결과 열기 ↗"},
+ytSearchGuide:{en:"Pick a video in the YouTube search window, copy its link, and paste it into this search box to play it here.",zh:"在 YouTube 搜索窗口选好视频，复制链接并粘贴到这个搜索框，即可在这里播放。",ko:"유튜브 검색 창에서 보고 싶은 영상을 고른 뒤, 영상 링크를 복사해 이 검색창에 붙여 넣으면 여기서 재생됩니다."},
 profileSuji:{en:"My level {n}",zh:"我的水平 {n}",ko:"내 수지 {n}"},
 profileSession:{en:"This session",zh:"本次记录",ko:"이번 접속 기록"},
 profileStats:{en:"Career AVG <b>{avg}</b> · Best AVG <b>{best}</b> · High run <b>{high}</b> · <b>{wins}</b>W <b>{losses}</b>L",zh:"总平均 <b>{avg}</b> · 最高平均 <b>{best}</b> · 最高连得 <b>{high}</b> · <b>{wins}</b>胜 <b>{losses}</b>负",ko:"통산 에버리지 <b>{avg}</b> · 최고 에버리지 <b>{best}</b> · 하이런 <b>{high}</b> · <b>{wins}</b>승 <b>{losses}</b>패"},
@@ -4911,6 +5022,9 @@ window.addEventListener("message",function(e){
   if(!data)return;
   /* 라이브 확인용 숨은 플레이어의 메시지는 따로 처리한다 */
   if(liveCheckFrame&&e.source===liveCheckFrame.contentWindow){onLiveCheckMessage(data);return;}
+  /* 생중계·다시보기 창의 메시지도 따로 처리한다(다시보기 랜덤 이동 등) */
+  var liveWinFrame=$("liveFrame").querySelector("iframe");
+  if(liveWinFrame&&e.source===liveWinFrame.contentWindow){onLiveWinMessage(data);return;}
   if(!ytVideoId)return;
   var ytFrameEl=$("ytFrame").querySelector("iframe");
   if(!ytFrameEl||e.source!==ytFrameEl.contentWindow)return;
@@ -4980,10 +5094,14 @@ function loadYouTubeBgm(id,loop){
   bgmOn=true;soundOn=true;bgmArmed=true;bgmUserPaused=false;
   $("soundBtnGame").textContent=tr("soundOn");
   $("ytFrame").innerHTML="";
-  /* playsinline: 모바일에서 전체화면으로 튀지 않고 자리에서 재생한다 */
+  /* playsinline: 모바일에서 전체화면으로 튀지 않고 자리에서 재생한다.
+     fs=0: 유튜브 자체 전체화면 버튼을 꺼 게임 밖에서 재생되지 않게
+     한다. 확대는 라이브 창처럼 게임 안 크기 버튼(⤢)으로만 한다 */
   var frame=makeYtFrame("https://www.youtube.com/embed/"+id+
-    "?autoplay="+((liveOpen||document.hidden)?"0":"1")+(loop?"&loop=1&playlist="+id:"")+(ytListId?"&list="+ytListId:"")+"&rel=0&playsinline=1&enablejsapi=1",
+    "?autoplay="+((liveOpen||document.hidden)?"0":"1")+(loop?"&loop=1&playlist="+id:"")+(ytListId?"&list="+ytListId:"")+"&rel=0&playsinline=1&fs=0&enablejsapi=1",
     "YouTube BGM");
+  frame.removeAttribute("allowfullscreen");
+  frame.setAttribute("allow","autoplay; encrypted-media; picture-in-picture");
   frame.addEventListener("load",function(){
     /* 재생 상태(infoDelivery)를 받기 위한 핸드셰이크 */
     if(frame.contentWindow)
@@ -5020,6 +5138,73 @@ function clearYouTubeBgm(){
   syncBgmUI();syncLiveDockClass();
   if(bgmOn&&soundOn&&!bgmUserPaused)startBgm(); // 내장 BGM으로 복귀 (메뉴에서도 이어진다)
 }
+
+/* ================= 기본 라이브 화면 유튜브 검색 =================
+   LIVE·유튜브 BGM 버튼이 있는 기본 화면에 검색창을 둔다. 검색어는
+   유튜브 검색으로 바로 연결하고, 고른 영상의 링크를 같은 검색창에
+   붙여 넣으면 게임 화면의 미디어 공간에서 재생된다. 유튜브 임베드는
+   검색 결과 목록을 직접 제공하지 않으므로, 검색어 자체는 유튜브에만
+   보낸다. */
+var mediaSearchQuery="",mediaSearchStatus="";
+function renderMediaSearchStatus(kind){
+  mediaSearchStatus=kind;
+  var box=$("mediaSearchResults");box.innerHTML="";
+  var div=document.createElement("div");
+  div.className="mediasearchstatus";
+  div.textContent=tr(kind==="invalid"?"ytInvalid":"ytSearchGuide");
+  if(kind!=="invalid"){
+    div.appendChild(document.createElement("br"));
+    var a=document.createElement("a");
+    a.href="https://www.youtube.com/results?search_query="+
+      encodeURIComponent(mediaSearchQuery);
+    a.target="_blank";a.rel="noopener";a.textContent=tr("ytSearchOpen");
+    div.appendChild(a);
+  }
+  box.appendChild(div);
+}
+function playMediaSearchResult(id){
+  if(!id)return;
+  maandooActive=false;ytListId=null;
+  $("ytInput").value="https://www.youtube.com/watch?v="+id;
+  if(liveOpen)closeLive(true);
+  loadYouTubeBgm(id,false);
+}
+function refreshMediaSearchLanguage(){
+  var empty=$("mediaEmpty");
+  if(!empty||!empty.classList.contains("search-mode")||!mediaSearchStatus)return;
+  renderMediaSearchStatus(mediaSearchStatus);
+}
+function closeMediaSearch(){
+  mediaSearchStatus="";
+  $("mediaEmpty").classList.remove("search-mode");
+  $("mediaSearchResults").innerHTML="";
+}
+$("mediaSearchForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var input=$("mediaSearchInput"),query=input.value.trim();
+  if(!query){input.focus();return;}
+  mediaSearchQuery=query;
+  /* 유튜브 링크를 붙여 넣으면 게임 화면에서 바로 재생한다 */
+  if(/youtube\.com|youtu\.be/i.test(query)){
+    var directId=parseYouTubeId(query);
+    if(directId){playMediaSearchResult(directId);return;}
+    $("mediaEmpty").classList.add("search-mode");
+    renderMediaSearchStatus("invalid");
+    input.blur();return;
+  }
+  $("mediaEmpty").classList.add("search-mode");
+  renderMediaSearchStatus("guide");
+  input.blur();
+  window.open("https://www.youtube.com/results?search_query="+
+    encodeURIComponent(query),"_blank","noopener");
+});
+$("mediaSearchBack").addEventListener("click",closeMediaSearch);
+$("mediaSearchInput").addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("mediaEmpty").classList.contains("search-mode")){
+    e.preventDefault();closeMediaSearch();e.currentTarget.blur();
+  }
+});
+
 /* ================= 프로 대회 생중계 (LIVE) =================
    PBA TV·BilliardsTV·Kozoom(UMB 국제대회) 등 공식 대회 채널의 현재
    생중계를 작은 창으로 본다. 생중계가 없으면 채널 라이브 페이지로
@@ -5033,6 +5218,16 @@ var LIVE_CHANNELS={
     page:"https://tv.kozoom.com/en/all-cue-sports/live"}
 };
 var liveSource="pba",liveLarge=false,liveDockDismissed=false;
+/* 다시보기 상태: 생중계가 없으면 지난 라이브 다시보기(UULV 목록)를
+   랜덤으로 돌린다. liveReplayManual은 우측 하단 다시보기 아이콘으로
+   직접 고른 경우라, 생중계가 시작돼도 멋대로 바꾸지 않는다.
+   liveChecked는 채널별 생중계 확인이 한 번이라도 끝났는지,
+   liveWinPlaying은 지금 창에서 생중계가 실제로 재생 중인지다 */
+var liveShowingReplay=false,liveReplayManual=false,liveReplayRandomized=false;
+var liveChecked={},liveWinPlaying=false;
+/* 유튜브 창 크기는 생중계 확대 크기가 기본이고, 크기 버튼(⤢)으로
+   라이브 창처럼 게임 안에서 확대·축소만 오간다 */
+var ytLarge=true;
 /* 생중계 표시 방식: 메인에서는 별도의 떠 있는 창, 게임 중에는 방향과
    상관없이 하단 인게임 화면(도크)으로 고정되어 버튼을 가리지 않는다.
    게임에 들어갈 때 라이브 팝업이 자동으로 뜨지는 않는다 — 하단 화면의
@@ -5097,6 +5292,9 @@ function syncLiveDockClass(){
   document.body.classList.toggle("yt-in-settings",
     !!ytVideoId&&!$("settingsOverlay").classList.contains("hidden"));
   document.body.classList.toggle("live-large",liveLarge);
+  document.body.classList.toggle("yt-large",ytLarge);
+  var ytSizeBtn=$("ytSizeBtn");
+  if(ytSizeBtn)ytSizeBtn.setAttribute("aria-pressed",ytLarge?"true":"false");
   updateDockRect();
   requestAnimationFrame(function(){updateDockRect();fitCanvas();});
   updateLiveTicker();
@@ -5113,17 +5311,87 @@ function syncLiveBtns(){
     b.setAttribute("aria-pressed",liveOpen?"true":"false");
   });
 }
-function loadLiveSource(key){
+function syncLiveReplayBtn(){
+  var b=$("liveReplayBtn");if(!b)return;
+  b.classList.toggle("on",liveShowingReplay);
+  b.setAttribute("aria-pressed",liveShowingReplay?"true":"false");
+}
+/* forceReplay: 우측 하단 다시보기 아이콘을 눌렀을 때만 true.
+   그 외에는 확인된 생중계가 있으면 생중계를, 확인 결과 생중계가
+   없으면 지난 라이브 다시보기를 랜덤으로 재생한다. 아직 확인 전이면
+   일단 생중계를 열고, 확인이 끝나면 finishLiveCheck가 알맞게 바꾼다 */
+function loadLiveSource(key,forceReplay){
   liveSource=LIVE_CHANNELS[key]?key:"pba";
   var ch=LIVE_CHANNELS[liveSource];
   document.querySelectorAll("#liveWin [data-live]").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-live")===liveSource);
   });
   $("livePageLink").href=ch.page;
-  $("liveFrame").innerHTML="";
-  var frame=makeYtFrame("https://www.youtube.com/embed/live_stream?channel="+ch.channel+
-    "&autoplay=1&playsinline=1&rel=0&enablejsapi=1",ch.name+" LIVE");
-  $("liveFrame").appendChild(frame);
+  var isLive=typeof liveFound!=="undefined"&&!!liveFound[liveSource];
+  liveShowingReplay=!!forceReplay||(!isLive&&!!liveChecked[liveSource]);
+  liveReplayManual=!!forceReplay;
+  liveReplayRandomized=false;liveWinPlaying=false;
+  syncLiveReplayBtn();
+  var frame;
+  if(liveShowingReplay){
+    /* 채널의 지난 라이브 목록(UULV…)을 반복 재생한다. 시작 위치는
+       플레이어 메시지를 받아 랜덤으로 옮긴다(onLiveWinMessage) */
+    frame=makeYtFrame("https://www.youtube.com/embed/videoseries?list=UULV"+
+      ch.channel.slice(2)+
+      "&autoplay=1&playsinline=1&rel=0&enablejsapi=1&loop=1",
+      ch.name+" "+tr("liveReplay"));
+  }else{
+    frame=makeYtFrame("https://www.youtube.com/embed/live_stream?channel="+ch.channel+
+      "&autoplay=1&playsinline=1&rel=0&enablejsapi=1",ch.name+" LIVE");
+  }
+  frame.addEventListener("load",function(){
+    if(frame.contentWindow)
+      frame.contentWindow.postMessage(
+        JSON.stringify({event:"listening",id:"liveWin"}),"https://www.youtube.com");
+  });
+  /* 우측 하단 다시보기 아이콘은 지우지 않고 영상만 갈아 끼운다 */
+  var box=$("liveFrame"),old=box.querySelector("iframe");
+  if(old)old.remove();
+  box.insertBefore(frame,box.firstChild);
+  if(liveShowingReplay){
+    /* 플레이어 메시지가 오지 않아도 랜덤 이동을 한 번 시도한다 */
+    setTimeout(function(){
+      if(liveOpen&&liveShowingReplay&&!liveReplayRandomized&&
+         $("liveFrame").querySelector("iframe")===frame){
+        liveReplayRandomized=true;
+        liveCommand("setShuffle",[true]);
+        liveCommand("nextVideo");
+        liveCommand("playVideo");
+      }
+    },3000);
+  }
+}
+/* 생중계·다시보기 창 플레이어 메시지: 다시보기면 목록 안에서
+   랜덤 위치로 옮기고 셔플을 켜 계속 랜덤으로 돌게 한다.
+   생중계면 실제로 재생 중인지 표시해, 확인이 빗나가도 보고 있는
+   생중계를 다시보기로 멋대로 바꾸지 않게 한다 */
+function onLiveWinMessage(data){
+  if(!liveOpen||data.event!=="infoDelivery"||!data.info)return;
+  if(!liveShowingReplay){
+    var vd=data.info.videoData||{};
+    if(vd.isLive===true||((data.info.playerState===1||data.info.playerState===3)&&vd.video_id))
+      liveWinPlaying=true;
+    return;
+  }
+  if(liveReplayRandomized)return;
+  var list=data.info.playlist;
+  if(list&&list.length>1){
+    liveReplayRandomized=true;
+    liveCommand("setShuffle",[true]);
+    liveCommand("playVideoAt",[Math.floor(Math.random()*list.length)]);
+    liveCommand("playVideo");
+  }else if(data.info.videoData&&data.info.videoData.video_id){
+    /* 목록 길이를 모르면 셔플 후 다음 영상으로 랜덤 이동한다 */
+    liveReplayRandomized=true;
+    liveCommand("setShuffle",[true]);
+    liveCommand("nextVideo");
+    liveCommand("playVideo");
+  }
 }
 function openLive(key){
   if(key)liveSource=key;
@@ -5133,6 +5401,7 @@ function openLive(key){
   hideLiveAlert();
   stopBgm(); /* 생중계 소리와 BGM이 겹치지 않게 BGM은 쉬게 한다 */
   loadLiveSource(liveSource);
+  checkLiveChannels(true); /* 생중계 유무를 바로 다시 확인해 다시보기와 맞춘다 */
   syncLiveBtns();syncBgmUI();syncLiveDockClass();
 }
 function closeLive(keepDockChoice){
@@ -5141,16 +5410,19 @@ function closeLive(keepDockChoice){
   if(!keepDockChoice)liveDockDismissed=true;
   liveOpen=false;
   $("liveWin").classList.add("hidden");
-  $("liveFrame").innerHTML=""; /* 닫으면 영상도 완전히 멈춘다 */
+  var liveFrameEl=$("liveFrame").querySelector("iframe");
+  if(liveFrameEl)liveFrameEl.remove(); /* 닫으면 영상도 완전히 멈춘다(다시보기 아이콘은 남긴다) */
+  liveShowingReplay=false;liveReplayManual=false;liveWinPlaying=false;
+  syncLiveReplayBtn();
   syncLiveBtns();syncLiveDockClass();
   if(bgmOn&&soundOn)startBgm(); /* 보던 BGM으로 복귀 */
   updateLiveTicker();
 }
 function toggleLive(){if(liveOpen)closeLive();else openLive();}
-function liveCommand(func){
+function liveCommand(func,args){
   var frame=$("liveFrame").querySelector("iframe");
   if(frame&&frame.contentWindow)
-    frame.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:[]}),"https://www.youtube.com");
+    frame.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:args||[]}),"https://www.youtube.com");
 }
 /* 창을 왼쪽·위 기준 좌표로 바꿔 두면 이동·크기 조절이 단순해진다 */
 function liveAnchor(){
@@ -5225,6 +5497,7 @@ function finishLiveCheck(isLive,title){
   if(liveCheckTimer){clearTimeout(liveCheckTimer);liveCheckTimer=null;}
   var key=liveCheckKey;
   if(key){
+    liveChecked[key]=true;
     if(isLive){
       var prev=liveFound[key],t=title||"";
       var sig=key+":"+t;
@@ -5237,10 +5510,18 @@ function finishLiveCheck(isLive,title){
         liveAlerted[key]=sig;
         showLiveAlert(key,t);
       }
+      /* 다시보기를 보던 중 생중계가 시작되면 생중계로 바꾼다.
+         다시보기 아이콘으로 직접 고른 경우는 그대로 둔다 */
+      if(liveOpen&&liveSource===key&&liveShowingReplay&&!liveReplayManual)
+        loadLiveSource(key);
     }else{
       delete liveFound[key];
       delete liveAlerted[key]; /* 끝나면 다음 시작 때 다시 알린다 */
       if(liveAlertKey===key)hideLiveAlert();
+      /* 보고 있는 채널에 생중계가 없으면 지난 라이브 다시보기로 바꾼다.
+         실제로 재생 중인 생중계는 확인이 빗나가도 건드리지 않는다 */
+      if(liveOpen&&liveSource===key&&!liveShowingReplay&&!liveWinPlaying)
+        loadLiveSource(key);
     }
   }
   if(liveCheckFrame){liveCheckFrame.remove();liveCheckFrame=null;}
@@ -8242,6 +8523,7 @@ function applyLanguage(lang){
   syncPowerUI(); // 그립·큐 속도·당점 라벨
   var ytErr=$("ytError");
   if(ytErr&&!ytErr.classList.contains("hidden"))ytErr.textContent=tr("ytInvalid");
+  if(typeof refreshMediaSearchLanguage==="function")refreshMediaSearchLanguage();
   if(!$("eduOverlay").classList.contains("hidden"))
     $("eduBody").innerHTML=(EDU_ALL[LANG]||EDU_KO)[eduTab]||EDU_KO[eduTab];
   $("banner").classList.remove("show");
@@ -8288,6 +8570,13 @@ document.querySelectorAll("[data-lang]").forEach(function(b){
 $("nextTrackBtn").addEventListener("click",nextBgmTrack);
 $("nextTrackBtnGame").addEventListener("click",nextBgmTrack);
 $("ytNextBtn").addEventListener("click",nextBgmTrack);
+/* 유튜브 크기 버튼: 라이브 창처럼 게임 안에서만 확대·축소한다.
+   유튜브 자체 전체화면은 꺼 두어 게임 밖으로 나가지 않는다 */
+$("ytSizeBtn").addEventListener("click",function(){
+  ytLarge=!ytLarge;
+  syncLiveDockClass();
+  requestAnimationFrame(fitCanvas);
+});
 $("playPauseBtn").addEventListener("click",togglePlayPauseBgm);
 $("playPauseBtnGame").addEventListener("click",togglePlayPauseBgm);
 $("ytPlayPauseBtn").addEventListener("click",togglePlayPauseBgm);
@@ -8335,6 +8624,11 @@ if(window.ResizeObserver){
 /* 설정창을 스크롤하면 플레이어도 슬롯 자리를 따라 움직인다 */
 document.querySelector("#settingsOverlay .sheet")
   .addEventListener("scroll",updateDockRect,{passive:true});
+/* 우측 하단 다시보기 아이콘: 누를 때마다 지난 라이브 다시보기가
+   랜덤으로 새로 나온다(생중계 중이어도 다시보기로 바꾼다) */
+$("liveReplayBtn").addEventListener("click",function(){
+  loadLiveSource(liveSource,true);
+});
 $("liveSizeBtn").addEventListener("click",function(){
   var w=$("liveWin");liveLarge=!liveLarge;
   document.body.classList.toggle("live-large",liveLarge);
