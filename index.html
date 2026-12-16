@@ -420,7 +420,10 @@ canvas#table{display:block;touch-action:none;cursor:grab;border-radius:clamp(8px
 canvas#table:active{cursor:grabbing}
 /* 테이블 위에는 오버레이 버튼을 얹지 않는다. 미세 조정은 왼쪽 위,
    치기는 오른쪽 아래 엄지 자리에 크게 둔다 */
-.banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s}
+/* 득점 메시지는 테이블(캔버스) 정중앙에 뜬다. PC에서는 테이블 아래
+   빈 공간까지 포함한 wrap 중앙에 맞추면 아래로 치우쳐 보이므로,
+   fitCanvas가 배너 영역을 캔버스 위치·크기에 정확히 맞춘다 */
+.banner{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s}
 .banner.show{opacity:1}
 .banner .msg{background:rgba(10,16,22,.82);color:#fff;font-size:clamp(22px,4.5vw,38px);font-weight:900;
   padding:16px 34px;border-radius:16px;text-align:center;line-height:1.35;border:2px solid rgba(255,255,255,.25)}
@@ -1534,6 +1537,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
         <p class="yterror hidden" id="ytError"></p>
       </div>
       <button id="guideBtn" class="on" data-game-only>가이드 켜짐</button>
+      <button id="cushionLabelBtn" class="on" data-game-only>쿠션 숫자 켜짐</button>
       <button id="eduBtnGame" data-i18n="eduTitle">당구 교육자료</button>
       <button id="howtoBtn" data-i18n="howto">조작법</button>
       <button id="soundBtnGame" data-game-only>소리 켜짐</button>
@@ -1737,6 +1741,9 @@ guideOff:{en:"Guide Off",zh:"引导关",ko:"가이드 꺼짐"},
 guideNone:{en:"No Guide",zh:"无引导",ko:"가이드 없음"},
 guideTitleOn:{en:"Toggle aim guide",zh:"开关瞄准引导",ko:"조준 가이드 켜기/끄기"},
 guideTitleOff:{en:"No guide at Advanced and Master level",zh:"高级和大师级别不显示引导",ko:"고수·마스터에서는 가이드가 표시되지 않습니다"},
+cushionLabelOn:{en:"Cushion Numbers On",zh:"库边数字开",ko:"쿠션 숫자 켜짐"},
+cushionLabelOff:{en:"Cushion Numbers Off",zh:"库边数字关",ko:"쿠션 숫자 꺼짐"},
+cushionLabelTitle:{en:"Toggle the cushion number labels on the table",zh:"开关球台上的库边数字标注",ko:"테이블 안 쿠션 숫자 표시 켜기/끄기"},
 howto:{en:"How to Play",zh:"操作说明",ko:"조작법"},
 shootHowBtn:{en:"How to Shoot",zh:"击球方法",ko:"치는 방법"},
 soundOn:{en:"Sound On",zh:"声音开",ko:"소리 켜짐"},
@@ -2115,7 +2122,7 @@ function shotTags(shot){
   if(Math.abs(shot.spinX0||0)>=0.6)tags.push(tr("tagSpin"));
   return tags;
 }
-var aimAngle=0, power=0.02, /* 큐 속도 기본값은 게이지 제일 좌측 */ spinX=0, spinY=0, guideOn=true, soundOn=true, aimLocked=true;
+var aimAngle=0, power=0.02, /* 큐 속도 기본값은 게이지 제일 좌측 */ spinX=0, spinY=0, guideOn=true, cushionLabelOn=true, soundOn=true, aimLocked=true;
 var charging=false, pullMode=false, pullPx=0, aiAnim=null;
 var audioCtx=null;
 var TABLE_COND={cushion:1,cloth:1}; // 오늘의 테이블 컨디션 (경기마다 랜덤)
@@ -2850,6 +2857,15 @@ var BALL_STYLE={
    표면을 따라 실제로 회전해 이동하므로 미끄러지는 느낌이 사라진다 */
 var BALL_SPOTS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 var lastFitKey="";
+/* 득점 배너 영역을 테이블 캔버스와 정확히 겹쳐, 메시지가
+   테이블 정중앙에 뜨게 한다 */
+function syncBannerRect(){
+  var b=$("banner");if(!b||!canvas)return;
+  b.style.left=canvas.offsetLeft+"px";
+  b.style.top=canvas.offsetTop+"px";
+  b.style.width=canvas.offsetWidth+"px";
+  b.style.height=canvas.offsetHeight+"px";
+}
 function fitCanvas(){
   var wrapEl=$("tableWrap");
   if(!wrapEl)return;
@@ -2863,10 +2879,11 @@ function fitCanvas(){
   if(gameEl)gameEl.style.setProperty("--tablegap",Math.max(0,ah-h-62)+"px");
   var dpr=Math.min(window.devicePixelRatio||1,2);
   var key=w+"x"+h+"@"+dpr;
-  if(key===lastFitKey)return; // 같은 크기면 캔버스를 비우지 않는다 (주소창·회전 이벤트 폭주 방지)
+  if(key===lastFitKey){syncBannerRect();return;} // 같은 크기면 캔버스를 비우지 않는다 (주소창·회전 이벤트 폭주 방지)
   lastFitKey=key;
   canvas.style.width=w+"px";
   canvas.style.height=h+"px";
+  syncBannerRect();
   canvas.width=Math.round(w*dpr);
   canvas.height=Math.round(h*dpr);
   lastDrawSig=""; // 크기가 바뀌었으니 다음 프레임에 다시 그린다
@@ -3004,7 +3021,14 @@ function syncGuideBtn(){
 function hideTableLabels(){
   return window.matchMedia("(max-width: 920px), (orientation: landscape) and (max-height: 560px)").matches;
 }
+function syncCushionLabelBtn(){
+  var btn=$("cushionLabelBtn");if(!btn)return;
+  btn.classList.toggle("on",cushionLabelOn);
+  btn.textContent=cushionLabelOn?tr("cushionLabelOn"):tr("cushionLabelOff");
+  btn.title=tr("cushionLabelTitle");
+}
 function guideLabel(text,x,y){
+  if(!cushionLabelOn)return; // 설정에서 쿠션 숫자를 끄면 글자만 숨긴다 (가이드 선·링은 그대로)
   if(hideTableLabels())return;
   ctx.font="800 "+(12.5/view.zoom)+"px 'Noto Sans KR',sans-serif";ctx.textAlign="center";
   ctx.lineWidth=3.5/view.zoom;ctx.strokeStyle="rgba(8,20,34,.65)";
@@ -6021,6 +6045,10 @@ $("guideBtn").addEventListener("click",function(){
   guideOn=!guideOn;
   syncGuideBtn();
 });
+$("cushionLabelBtn").addEventListener("click",function(){
+  cushionLabelOn=!cushionLabelOn;
+  syncCushionLabelBtn();
+});
 function toggleSound(){
   soundOn=!soundOn;
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
@@ -6154,7 +6182,7 @@ function loop(now){
     var moving=G.phase==="moving"||charging||aiAnim||gesture||particles.length>0;
     var sig=moving?"":(aimAngle.toFixed(5)+"|"+power.toFixed(3)+"|"+spinX.toFixed(3)+"|"+
       spinY.toFixed(3)+"|"+view.zoom.toFixed(3)+"|"+view.cx.toFixed(1)+"|"+view.cy.toFixed(1)+"|"+
-      G.phase+"|"+G.turn+"|"+guideOn+"|"+canvas.width+"|"+
+      G.phase+"|"+G.turn+"|"+guideOn+"|"+cushionLabelOn+"|"+canvas.width+"|"+
       G.balls.map(function(b){return b.x.toFixed(1)+","+b.y.toFixed(1);}).join(";"));
     if(moving||sig!==lastDrawSig){lastDrawSig=sig;draw();}
   }else{
@@ -6670,7 +6698,7 @@ function applyLanguage(lang){
     b.classList.toggle("on",on);
     b.setAttribute("aria-pressed",on?"true":"false");
   });
-  syncTargetField();syncStartBtn();syncBgmUI();syncGuideBtn();updateLiveTicker();
+  syncTargetField();syncStartBtn();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();updateLiveTicker();
   syncProfileUI(); // 내 수지·칭호·AI 해금 표시도 언어를 따라간다
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
   syncPowerUI(); // 그립·큐 속도·당점 라벨
