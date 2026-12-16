@@ -1088,6 +1088,12 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .practiceinfo{grid-column:3/span 3;grid-row:3;padding:8px 12px;font-size:12.5px;
     display:flex;align-items:center;line-height:1.55;text-align:left;
     white-space:normal;overflow:visible;text-overflow:clip}
+  /* 인포(점수판·상태줄·두께·연습 정보)는 나가기 버튼 줄(1행)과
+     테이블(4행부터) 사이 빈 띠인 2·3행에만 둔다. 테이블 위에 겹쳐
+     얹지 않으며, 인포 줄이 커지면 테이블이 그만큼 줄어든다 */
+  #game .sb-main,#game .statusbar,#game .thickread,#game .practiceinfo{
+    position:relative;z-index:2;align-self:stretch}
+  #game .tablewrap{z-index:0}
   /* 오른쪽 아래: 라이브·유튜브 화면이 치기 줄 높이까지 채운다 */
   #game .mediadock{grid-column:6;grid-row:6/span 5;display:block;width:100%;height:auto;
     margin:0;min-height:0;align-self:stretch}
