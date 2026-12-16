@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
+     전체화면 앱으로 열린다 (아이폰 사파리는 전체화면 API가 없어 이 방법이 유일하다) -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SAMGU">
+<meta name="theme-color" content="#0b0f14">
 <!-- 유튜브 임베드는 출처(Referer)가 없으면 "동영상 플레이어 구성 오류"(153)로
      재생을 막는다. 페이지 기본 출처 정책을 유튜브 권장값으로 명시한다 -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -146,8 +153,17 @@ button{min-height:40px;cursor:pointer}
 .nexttrackbtn:hover,.nexttrackbtn:active{border-color:var(--brass2);color:#fff}
 .nexttrackbtn:disabled{opacity:.5;cursor:default}
 /* 전체화면: 브라우저 메뉴에 화면이 잘리지 않게 아이콘 버튼으로 둔다 */
-.fsbtn{padding:5px 7px}
+.fsbtn{padding:5px 10px}
 .fsbtn svg{width:15px;height:15px}
+/* 전체화면이 안 되는 기기(아이폰 사파리 등)에서 홈 화면 추가 방법을 알려 주는 안내 */
+.fshelp{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  transform:translateX(-50%);z-index:90;width:min(430px,calc(100vw - 24px));
+  background:rgba(16,22,31,.97);border:1px solid rgba(232,200,126,.6);border-radius:16px;
+  padding:14px 16px;color:var(--ink);font-size:13.5px;line-height:1.65;
+  box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.fshelp b{color:var(--brass2)}
+.fshelp button{margin-top:10px;width:100%;min-height:38px;border-radius:999px;font-weight:900;
+  border:1px solid rgba(232,200,126,.65);background:rgba(201,164,92,.22);color:#fff}
 .fsbtn[aria-pressed="true"]{background:rgba(201,164,92,.3);color:#fff}
 /* 유튜브 플레이어는 설정창 밖(body 바로 아래)에 둔다. 닫힌 설정창
    안에 숨겨 두면 브라우저·유튜브가 숨은 영상으로 취급해 화면을
@@ -1146,6 +1162,10 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .hero-top{justify-content:flex-end}
   .bgmbtn{min-height:34px;padding:6px 10px;font-size:12.5px}
   .hero-actions{gap:6px}
+  /* 좁은 화면 메뉴에서는 전체화면 글자를 접어 혜택 버튼이 잘리지 않게 한다
+     (게임 화면 상단 버튼은 줄바꿈이 돼 글자를 그대로 둔다) */
+  .hero-actions .fslabel{display:none}
+  .hero-actions .fsbtn{padding:5px 8px}
   .gearbtn{width:34px;height:34px;min-height:34px}
   .gearbtn svg{width:18px;height:18px}
   .menu h1{font-size:clamp(20px,6vw,24px)}
@@ -1572,7 +1592,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 }
 /* 태블릿 브라우저 메뉴가 떠 있을 때는 작은 뷰포트 높이(svh)에
    맞춰, 당구대 하단과 아래 버튼이 메뉴 뒤로 잘리지 않게 한다 */
-@media (orientation:landscape) and (pointer:coarse){
+@media (pointer:coarse){
   body,.wrap{height:100dvh;height:100svh}
   .sheet{max-height:92dvh;max-height:92svh}
 }
@@ -1593,7 +1613,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <button class="bgmbtn" id="bgmBtn" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
             <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnLabel">BGM 켜짐</span>
           </button>
-          <button class="nexttrackbtn fsbtn" id="fsBtnMenu" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button class="nexttrackbtn fsbtn" id="fsBtnMenu" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button>
         </div>
       </div>
       <div class="hero-copy">
@@ -1731,7 +1751,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnGameLabel">BGM 켜짐</span>
         </button>
         <button class="nexttrackbtn" id="prevTrackBtnGame" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn" id="nextTrackBtnGame" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button>
-        <button class="nexttrackbtn fsbtn" id="fsBtnGame" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="nexttrackbtn fsbtn" id="fsBtnGame" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button>
       </span>
     </div>
     <div class="scoreboard" aria-label="점수판" data-i18n-aria="scoreboardAria">
@@ -2061,6 +2081,8 @@ feat4:{en:"System lessons · pattern drills",zh:"系统教学 · 球形练习",k
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
 fullscreen:{en:"Fullscreen",zh:"全屏",ko:"전체화면"},
 fullscreenExit:{en:"Exit fullscreen",zh:"退出全屏",ko:"전체화면 끄기"},
+fullscreenHelp:{en:"<b>This browser does not support fullscreen.</b><br>Tap the browser <b>Share / Menu (⋯)</b> button and choose <b>Add to Home Screen</b>. Opening SAMGU from the home screen icon runs it fullscreen with no address bar.",zh:"<b>此浏览器不支持全屏。</b><br>点浏览器<b>分享 / 菜单 (⋯)</b>，选择<b>添加到主屏幕</b>。从主屏幕图标打开 SAMGU 即可无地址栏全屏运行。",ko:"<b>이 브라우저는 전체화면을 지원하지 않아요.</b><br>브라우저 <b>공유 / 메뉴(⋯)</b> 버튼을 눌러 <b>홈 화면에 추가</b>를 선택하세요. 홈 화면 아이콘으로 열면 주소창 없이 전체화면으로 실행됩니다."},
+fullscreenHelpOk:{en:"Got it",zh:"知道了",ko:"알겠어요"},
 settings:{en:"Settings",zh:"设置",ko:"설정"},
 language:{en:"Language",zh:"语言",ko:"언어"},
 setupTitle:{en:"Match Setup",zh:"比赛设置",ko:"경기 설정"},
@@ -6776,6 +6798,7 @@ function syncStartBtn(){
 
 $("startBtn").addEventListener("click",function(){
   ensureAudio();
+  maybeAutoFullscreen();
   if(cfg.mode==="online"){if(typeof netHostStart==="function")netHostStart();}
   else if(cfg.mode==="practice")startSolo();
   else if(cfg.mode==="four")startFour();
@@ -7062,10 +7085,17 @@ function toggleBgm(){
 }
 $("bgmBtn").addEventListener("click",toggleBgm);
 $("bgmBtnGame").addEventListener("click",toggleBgm);
-/* 전체화면: 브라우저 메뉴·주소창에 화면이 잘리지 않게 페이지 전체를
-   화면에 채운다. 전체화면을 지원하지 않는 기기에서는 버튼을 숨긴다 */
+/* 전체화면: 브라우저 주소창·메뉴에 화면이 가리지 않게 페이지 전체를
+   화면에 채운다. 터치 기기에서는 START를 누를 때 자동으로 들어가고,
+   전체화면 API가 없는 기기(아이폰 사파리 등)에서는 버튼을 숨기지 않고
+   홈 화면에 추가하는 방법을 안내한다 */
+var fsUserOff=false;
 function fsElement(){
   return document.fullscreenElement||document.webkitFullscreenElement||null;
+}
+function fsSupported(){
+  var el=document.documentElement;
+  return !!(el.requestFullscreen||el.webkitRequestFullscreen);
 }
 function syncFsBtns(){
   var on=!!fsElement();
@@ -7074,28 +7104,56 @@ function syncFsBtns(){
     btn.setAttribute("aria-pressed",on?"true":"false");
     btn.setAttribute("aria-label",tr(on?"fullscreenExit":"fullscreen"));
     btn.title=tr(on?"fullscreenExit":"fullscreen");
+    var label=btn.querySelector(".fslabel");
+    if(label)label.textContent=tr(on?"fullscreenExit":"fullscreen");
   });
+}
+function showFsHelp(){
+  var old=document.querySelector(".fshelp");
+  if(old)old.remove();
+  var box=document.createElement("div");
+  box.className="fshelp";
+  box.setAttribute("role","alertdialog");
+  box.innerHTML=tr("fullscreenHelp")+
+    '<button type="button">'+tr("fullscreenHelpOk")+"</button>";
+  box.querySelector("button").addEventListener("click",function(){box.remove();});
+  document.body.appendChild(box);
+  setTimeout(function(){if(box.parentNode)box.remove();},14000);
+}
+function enterFullscreen(manual){
+  var el=document.documentElement;
+  var req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req){if(manual)showFsHelp();return;}
+  try{
+    var p=req.call(el,{navigationUI:"hide"});
+    if(p&&p.catch)p.catch(function(){
+      try{var q=req.call(el);if(q&&q.catch)q.catch(function(){if(manual)showFsHelp();});}
+      catch(e){if(manual)showFsHelp();}
+    });
+  }catch(e){
+    try{req.call(el);}catch(e2){if(manual)showFsHelp();}
+  }
 }
 function toggleFullscreen(){
   if(fsElement()){
+    fsUserOff=true;
     var exit=document.exitFullscreen||document.webkitExitFullscreen;
     if(exit)exit.call(document);
     return;
   }
-  var el=document.documentElement;
-  var req=el.requestFullscreen||el.webkitRequestFullscreen;
-  if(!req)return;
-  try{
-    var p=req.call(el,{navigationUI:"hide"});
-    if(p&&p.catch)p.catch(function(){try{req.call(el);}catch(e){}});
-  }catch(e){try{req.call(el);}catch(e2){}}
+  fsUserOff=false;
+  enterFullscreen(true);
+}
+/* START 클릭은 사용자 동작이라 이 안에서 전체화면 요청이 허용된다.
+   주소창에 가리는 터치 기기에서만, 직접 끈 적이 없을 때만 들어간다 */
+function maybeAutoFullscreen(){
+  if(fsUserOff||fsElement()||!fsSupported())return;
+  if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches)return;
+  enterFullscreen(false);
 }
 (function(){
-  var el=document.documentElement;
-  var supported=!!(el.requestFullscreen||el.webkitRequestFullscreen);
   ["fsBtnMenu","fsBtnGame"].forEach(function(id){
     var btn=$(id);if(!btn)return;
-    if(!supported){btn.classList.add("hidden");return;}
     btn.addEventListener("click",toggleFullscreen);
   });
   document.addEventListener("fullscreenchange",function(){
@@ -8025,7 +8083,7 @@ function applyLanguage(lang){
     b.classList.toggle("on",on);
     b.setAttribute("aria-pressed",on?"true":"false");
   });
-  syncTargetField();syncStartBtn();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();updateLiveTicker();
+  syncTargetField();syncStartBtn();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();updateLiveTicker();syncFsBtns();
   syncProfileUI(); // 내 수지·칭호·AI 해금 표시도 언어를 따라간다
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
   syncPowerUI(); // 그립·큐 속도·당점 라벨
