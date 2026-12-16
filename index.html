@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <!-- 유튜브 임베드는 출처(Referer)가 없으면 "동영상 플레이어 구성 오류"(153)로
      재생을 막는다. 페이지 기본 출처 정책을 유튜브 권장값으로 명시한다 -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -13,27 +13,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#101820; --panel:#18222d; --panel2:#1f2c3a; --ink:#eef3f7; --muted:#9db0c0;
-  --line:#2b3b4c; --accent:#f2b63c; --accent2:#2f9e6e; --red:#e5484d; --blue:#3b82c4;
-  --shadow:0 18px 50px rgba(0,0,0,.45);
+  /* 메인 화면(클럽 테마)과 같은 팔레트를 게임 화면에도 그대로 쓴다 */
+  --bg:#0b0f14; --panel:#141a21; --panel2:#1b232e; --ink:#f2ead9; --muted:#b7ab94;
+  --line:rgba(201,164,92,.28); --accent:#e8c87e; --accent2:#2f9e6e; --red:#e5484d; --blue:#3b82c4;
+  --brass:#c9a45c; --brass2:#e8c87e;
+  --shadow:0 18px 50px rgba(0,0,0,.55);
   /* 인게임 미디어 공간의 실제 위치·크기(JS가 재서 넣는다).
      라이브·유튜브 화면은 이 상자 안에만 고정되어 버튼을 가리지 않는다 */
   --dockx:8px; --docky:62dvh; --dockw:calc(100vw - 16px); --dockh:200px;
   --ytx:8px; --yty:62dvh; --ytw:320px; --yth:180px;
   --ytsetx:8px; --ytsety:62dvh; --ytsetw:320px; --ytseth:180px;
 }
-@media (prefers-color-scheme: light){
-  :root{ --bg:#e8edf1; --panel:#ffffff; --panel2:#f2f5f8; --ink:#16222d; --muted:#5d7182;
-    --line:#d3dde5; --shadow:0 14px 40px rgba(30,50,70,.18); }
-}
-*{box-sizing:border-box}
+/* 메인 화면이 밝은 모드에서도 클럽 테마(검정·황동)인 것처럼
+   게임 화면도 시스템 밝기와 무관하게 같은 색을 유지한다 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
 body{touch-action:manipulation}
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #game{-webkit-user-select:none;user-select:none}
 body{
   font-family:"Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
-  background:radial-gradient(1200px 600px at 50% -10%, rgba(47,158,110,.22), transparent 60%), var(--bg);
+  background:radial-gradient(1200px 600px at 50% -10%, rgba(201,164,92,.16), transparent 60%), linear-gradient(180deg,#10161f 0%,#0b0f14 100%);
   color:var(--ink); height:100dvh; overflow:hidden;
 }
 button,input,select{font:inherit}
@@ -109,7 +109,7 @@ button{min-height:40px;cursor:pointer}
   border-bottom:1px solid var(--line)}
 .benefitrow:last-child{border-bottom:none}
 .benefiticon{flex:none;width:38px;height:38px;border-radius:11px;display:flex;
-  align-items:center;justify-content:center;color:#8a6d33;
+  align-items:center;justify-content:center;color:#241a05;
   background:linear-gradient(180deg,#f6dd9a,#e3bc67);border:1px solid #8a6d33}
 .benefiticon svg{width:20px;height:20px;display:block}
 .benefitmain{flex:1;min-width:0}
@@ -117,8 +117,8 @@ button{min-height:40px;cursor:pointer}
 .benefitmain p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .benefitstate{flex:none;font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;
   border:1px solid var(--line);color:var(--muted);white-space:nowrap;margin-top:2px}
-.benefitstate.done{border-color:rgba(46,160,90,.6);color:#1e7a46;background:rgba(46,160,90,.10)}
-.benefitstate.ing{border-color:rgba(201,164,92,.7);color:#8a6d33;background:rgba(201,164,92,.14)}
+.benefitstate.done{border-color:rgba(120,220,160,.55);color:#8fe3b0;background:rgba(46,160,90,.14)}
+.benefitstate.ing{border-color:rgba(201,164,92,.7);color:#e8c87e;background:rgba(201,164,92,.14)}
 .hero-copy{margin-top:auto}
 .hero-balls{display:flex;gap:7px;margin-bottom:12px}
 .mball{width:20px;height:20px;border-radius:50%;display:inline-block;box-shadow:inset -4px -5px 7px rgba(0,0,0,.35), inset 3px 4px 6px rgba(255,255,255,.55)}
@@ -196,12 +196,14 @@ body.yt-in-settings .ytplayer .ytcontrols{display:flex}
 /* LIVE 버튼과 생중계 창: 메인에서는 별도의 작은 창으로 떠서 머리글을
    끌어 옮기고 오른쪽 아래 모서리를 끌어 크기를 바꾼다. 게임 중에는
    아래쪽 인게임 화면(body.live-dock)으로 고정된다 */
+/* 라이브가 없을 때는 다른 버튼과 같은 차분한 색으로 두고,
+   실제 라이브가 있을 때(.has-live)만 빨갛게 빛난다 */
 .livebtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 12px;border-radius:999px;
-  border:1px solid rgba(255,90,90,.65);background:rgba(20,8,8,.62);color:#ffd9d9;
+  border:1px solid rgba(232,200,126,.55);background:rgba(8,11,16,.62);color:#f2ead9;
   font-weight:900;font-size:13px;letter-spacing:.08em;backdrop-filter:blur(4px);white-space:nowrap;flex:none}
-.livebtn i{width:8px;height:8px;border-radius:50%;background:#ff3b30;flex:none;
-  box-shadow:0 0 8px rgba(255,59,48,.9)}
-.livebtn.on{background:rgba(160,20,20,.75);color:#fff;border-color:#ff8a80}
+.livebtn i{width:8px;height:8px;border-radius:50%;background:#8b98a5;flex:none}
+.livebtn.on{border-color:#e8c87e;color:#fff;background:rgba(201,164,92,.28)}
+.livebtn.has-live i{background:#ff3b30;box-shadow:0 0 8px rgba(255,59,48,.9)}
 .sb-actions .livebtn{min-height:30px;padding:4px 10px;font-size:12px}
 #liveWin{position:fixed;right:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   width:min(360px,78vw);z-index:45;background:#0b0f14;color:#f2ead9;border:1px solid rgba(201,164,92,.55);
@@ -422,9 +424,9 @@ body.ticker-on .wrap{padding-top:50px}
 #game.hidden{display:none}
 
 /* 실제 당구장 디지털 점수판: 검은 보드 + LED 숫자 한 줄, 상태줄은 보드 안에 통합 */
-.scoreboard{flex:none;position:relative;overflow:hidden;color:#e8edf2;
-  background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
-  border:1px solid #39434e;border-radius:14px;padding:6px 12px 6px;
+.scoreboard{flex:none;position:relative;overflow:hidden;color:#f2ead9;
+  background:linear-gradient(180deg,#1b232e 0%,#141a21 55%,#0b0f14 100%);
+  border:1px solid rgba(201,164,92,.45);border-radius:14px;padding:6px 12px 6px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -14px 26px rgba(0,0,0,.55), 0 8px 24px rgba(0,0,0,.35)}
 .scoreboard::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
@@ -432,33 +434,33 @@ body.ticker-on .wrap{padding-top:50px}
 .teamcard{display:flex;align-items:center;gap:14px;min-width:0;padding:3px 12px;border-radius:10px;
   border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);transition:.2s}
 .teamcard.b{flex-direction:row-reverse;text-align:right}
-.teamcard.turn{border-color:rgba(255,196,0,.7);background:rgba(255,196,0,.09);
-  box-shadow:inset 0 0 18px rgba(255,170,0,.18),0 0 14px rgba(255,170,0,.22)}
+.teamcard.turn{border-color:rgba(232,200,126,.75);background:rgba(201,164,92,.14);
+  box-shadow:inset 0 0 18px rgba(201,164,92,.20),0 0 14px rgba(201,164,92,.25)}
 .sb-who{min-width:0;flex:1}
 .teamcard .tname{font-weight:900;font-size:clamp(13px,2.4vmin,17px);display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .teamcard .tname span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .teamcard.b .tname{flex-direction:row-reverse}
-.teamcard .players{color:#aeb9c4;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.teamcard .players .cur{color:#ffd34d;font-weight:900}
-.teamcard .stats{color:#7e8b97;font-size:11.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.teamcard .players{color:#b7ab94;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teamcard .players .cur{color:#e8c87e;font-weight:900}
+.teamcard .stats{color:#b7ab94;font-size:11.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   font-family:"Share Tech Mono","Noto Sans KR",monospace}
 .teamcard .score{font-family:"Share Tech Mono",monospace;font-size:clamp(36px,7.2dvh,56px);
   line-height:.95;min-width:1.15em;text-align:center;letter-spacing:.02em}
-#scoreA{color:#eaf6ff;text-shadow:0 0 6px rgba(180,225,255,.9),0 0 20px rgba(70,170,255,.65)}
-#scoreB{color:#ffc21f;text-shadow:0 0 6px rgba(255,205,60,.9),0 0 20px rgba(255,160,0,.65)}
+#scoreA{color:#fdf6e3;text-shadow:0 0 6px rgba(253,246,227,.85),0 0 20px rgba(201,164,92,.55)}
+#scoreB{color:#e8c87e;text-shadow:0 0 6px rgba(232,200,126,.9),0 0 20px rgba(201,164,92,.65)}
 .midinfo{text-align:center;min-width:124px;padding:0 12px;
   border-left:1px solid rgba(255,255,255,.13);border-right:1px solid rgba(255,255,255,.13)}
 .midinfo .inning{font-family:"Share Tech Mono","Noto Sans KR",monospace;font-weight:700;
-  font-size:clamp(19px,3.6dvh,27px);line-height:1.1;color:#3dff8e;
-  text-shadow:0 0 6px rgba(60,255,140,.85),0 0 16px rgba(30,220,110,.55)}
+  font-size:clamp(19px,3.6dvh,27px);line-height:1.1;color:#e8c87e;
+  text-shadow:0 0 6px rgba(232,200,126,.85),0 0 16px rgba(201,164,92,.55)}
 .midinfo .target{font-size:14.5px;font-weight:900;margin:0;line-height:1.25}
-.midinfo .mode{font-size:11.5px;color:#93a1ad;line-height:1.25;white-space:nowrap}
+.midinfo .mode{font-size:11.5px;color:#b7ab94;line-height:1.25;white-space:nowrap}
 .statusbar{position:relative;z-index:1;display:flex;align-items:center;gap:6px;
   margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.11);
   font-size:13px;font-weight:700;min-height:27px}
-#statusText{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dbe5ee}
+#statusText{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e6dcc4}
 .statusbar .chip{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#aeb9c4}
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#b7ab94}
 .statusbar .chip.hit{color:#fff;background:#1d7a4c;border-color:#2f9e6e}
 .statusbar .chip.warn{color:#fff;background:#a1262b;border-color:#e5484d}
 /* 각도·포인트 칩은 PC 가로 상단 인포란에서만 보여 준다 */
@@ -506,10 +508,10 @@ canvas#table:active{cursor:grabbing}
    fitCanvas가 배너 영역을 캔버스 위치·크기에 정확히 맞춘다 */
 .banner{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s}
 .banner.show{opacity:1}
-.banner .msg{background:rgba(10,16,22,.82);color:#fff;font-size:clamp(22px,4.5vw,38px);font-weight:900;
-  padding:16px 34px;border-radius:16px;text-align:center;line-height:1.35;border:2px solid rgba(255,255,255,.25)}
-.banner .msg small{display:block;font-size:15px;font-weight:600;color:#cfe0ee}
-.controls{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;
+.banner .msg{background:rgba(11,15,20,.88);color:#fdf6e3;font-size:clamp(22px,4.5vw,38px);font-weight:900;
+  padding:16px 34px;border-radius:16px;text-align:center;line-height:1.35;border:2px solid rgba(201,164,92,.55)}
+.banner .msg small{display:block;font-size:15px;font-weight:600;color:#e6dcc4}
+.controls{flex:none;background:linear-gradient(180deg,#161e28 0%,#10161f 100%);border:1px solid rgba(201,164,92,.45);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
   padding:6px clamp(8px,1.6vw,14px);margin:0 auto;width:min(100%,1180px);
   display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
   gap:clamp(6px,1.4vw,14px);align-items:stretch}
@@ -543,10 +545,10 @@ canvas#table:active{cursor:grabbing}
 .langbox .langlabel{font-weight:900;font-size:13px;color:var(--muted);margin:2px 2px 0}
 .settingsgrid button{padding:10px 6px;border-radius:12px;border:1.5px solid var(--line);
   background:var(--panel2);color:var(--ink);font-weight:800;font-size:15px;min-height:48px}
-.settingsgrid button.on{border-color:var(--accent);background:rgba(242,182,60,.15)}
+.settingsgrid button.on{border-color:var(--accent);background:rgba(201,164,92,.15)}
 .settingsgrid button:disabled{opacity:.45;cursor:default}
 .settingsgrid button.wide{grid-column:1/-1}
-.settingsgrid #restartBtn{border-color:rgba(242,182,60,.75)}
+.settingsgrid #restartBtn{border-color:rgba(201,164,92,.75)}
 .controls h3{margin:0 0 3px;font-size:12px;color:var(--muted);white-space:nowrap}
 .ctl{margin-bottom:18px}
 .powerrow{display:flex;align-items:center;gap:10px}
@@ -570,7 +572,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
   transform:translate(-50%,-50%);background:#fff;border:2px solid rgba(20,28,38,.55);
   box-shadow:0 1px 5px rgba(0,0,0,.45);pointer-events:none;transition:left .45s ease}
 .cuegauge.live .cuemarker{transition:none}
-.cuegauge.charging{border-color:var(--accent);box-shadow:0 0 0 2px rgba(242,182,60,.28)}
+.cuegauge.charging{border-color:var(--accent);box-shadow:0 0 0 2px rgba(201,164,92,.28)}
 .spinrow{display:flex;gap:14px;align-items:center}
 /* 중앙 당점 공이 앞을 가리고, 1적구는 그 뒤에서 좌우로 삐져나온
    부분만 보인다. 두 공 중심의 간격은 실제 접촉 간격(조준선과
@@ -594,7 +596,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
 .spinpad svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 /* PC 키보드 WASD로 당점을 움직이는 동안 당점 공 테두리를 밝혀 보여 준다 */
 .spinpad.kbactive{border-color:var(--accent);
-  box-shadow:inset -6px -8px 16px rgba(30,45,70,.20),0 7px 20px rgba(0,0,0,.38),0 0 0 3px rgba(242,182,60,.55)}
+  box-shadow:inset -6px -8px 16px rgba(30,45,70,.20),0 7px 20px rgba(0,0,0,.38),0 0 0 3px rgba(201,164,92,.55)}
 /* 두께를 조절하는 동안 앞 공(중앙 당점 공)을 살짝만 비치게 해
    뒤 1적구가 얼마나 겹쳤는지 보이되, 앞 공 자체는 또렷하게 남긴다 */
 /* 두께 인포는 언제나 한 줄로만 보여 준다(공 이름 없이 두께·삐짐만) */
@@ -611,14 +613,14 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
 .spinpresets{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:1}
 .spinpresets button,.fineaim button,.toolrow button{padding:4px 6px;border-radius:10px;border:1.5px solid var(--line);
   background:var(--panel2);color:var(--ink);font-weight:700;font-size:12.5px}
-.spinpresets button.on{border-color:var(--accent);background:rgba(242,182,60,.15)}
+.spinpresets button.on{border-color:var(--accent);background:rgba(201,164,92,.15)}
 .spinlabel{font-size:12.5px;color:var(--muted);line-height:1.4}
 .fineaim{display:flex;gap:5px}
 .fineaim button{flex:1;min-width:0;min-height:44px;padding:3px 2px;touch-action:none;line-height:1.15;
   -webkit-user-select:none;user-select:none}
 .fineaim button b{display:block;font-size:15px;line-height:1}
 .fineaim button .steplabel{display:block;font-size:10px;color:var(--muted);margin-top:3px}
-.fineaim button:active,.fineaim button.holding{background:rgba(242,182,60,.85);color:#241a05}
+.fineaim button:active,.fineaim button.holding{background:linear-gradient(180deg,#f0d48a,#c9a45c);color:#241a05;border-color:#8a6d33}
 .fineaim button:active .steplabel,.fineaim button.holding .steplabel{color:#241a05}
 /* 넓은 화면: 손 힘·큐 속도를 나란히 놓고 당점 빠른 선택을 3열로 접어
    조작부 높이를 줄이고, 그만큼 테이블을 키운다 */
@@ -629,7 +631,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
   .spinpresets button{min-height:24px}
 }
 .shootbtn{width:100%;min-height:54px;padding:10px;border:none;border-radius:14px;font-size:18px;font-weight:900;
-  background:linear-gradient(180deg,#ffc95e,#eda921);color:#2a1c00;box-shadow:0 8px 22px rgba(237,169,33,.3);user-select:none;-webkit-user-select:none;touch-action:none}
+  background:linear-gradient(180deg,#f0d48a,#c9a45c 55%,#a98343);color:#241a05;border:1px solid #8a6d33;box-shadow:0 8px 22px rgba(201,164,92,.32),inset 0 1px 0 rgba(255,255,255,.65);user-select:none;-webkit-user-select:none;touch-action:none}
 .shootbtn:disabled{opacity:.45;box-shadow:none;cursor:default}
 /* 연습 모드에서는 치기 왼쪽에 다시 버튼이 나란히 선다(다시 / 치기).
    연습이 아닐 때는 다시 버튼이 숨겨져 치기가 종전처럼 한 줄을 다 쓴다 */
@@ -640,11 +642,11 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
   font-size:16px;font-weight:900;display:inline-flex;align-items:center;gap:5px;
   user-select:none;-webkit-user-select:none}
 .retrybtn .retryicon{font-size:19px;line-height:1}
-.retrybtn:hover,.retrybtn:active{border-color:var(--accent);background:rgba(242,182,60,.15)}
+.retrybtn:hover,.retrybtn:active{border-color:var(--accent);background:rgba(201,164,92,.15)}
 .retrybtn:disabled{opacity:.45;cursor:default}
 .toolrow{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
 .toolrow button{flex:1 1 30%}
-.toolrow button.on{border-color:var(--accent);background:rgba(242,182,60,.15)}
+.toolrow button.on{border-color:var(--accent);background:rgba(201,164,92,.15)}
 
 /* 아래쪽 미디어 공간: 라이브·유튜브 화면이 들어가는 자리.
    인게임에서는 항상 아래에 보이고, 당구대가 먼저 최대 크기를 차지한 뒤
@@ -667,7 +669,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .tablenotice{display:none}
 @media (max-width:920px){
   .tablenotice{display:block;flex:none;text-align:center;font-weight:800;
-    font-size:13px;line-height:1.4;color:var(--ink);background:var(--panel);
+    font-size:13px;line-height:1.4;color:var(--ink);background:linear-gradient(180deg,#161e28,#10161f);
     border:1px solid var(--line);border-radius:10px;padding:6px 10px;
     white-space:nowrap;overflow:hidden}
   .tablenotice>span{display:inline-block;max-width:100%;vertical-align:middle}
@@ -694,14 +696,14 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 
 /* ---------- education ---------- */
 .overlay{position:fixed;inset:0;background:rgba(6,10,14,.72);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
-.sheet{background:var(--panel);color:var(--ink);border-radius:18px;max-width:860px;width:100%;max-height:92dvh;
-  display:flex;flex-direction:column;box-shadow:var(--shadow);border:1px solid var(--line)}
+.sheet{background:linear-gradient(180deg,#161e28 0%,#10161f 100%);color:var(--ink);border-radius:18px;max-width:860px;width:100%;max-height:92dvh;
+  display:flex;flex-direction:column;box-shadow:var(--shadow);border:1px solid rgba(201,164,92,.45)}
 .sheet header{display:flex;align-items:center;gap:10px;padding:16px 20px 10px}
 .sheet header h2{margin:0;font-size:21px;font-weight:900;flex:1}
 .sheet .close{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px 16px;font-weight:800}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;padding:0 20px 12px}
 .tabs button{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:13.5px}
-.tabs button.on{border-color:var(--accent);background:rgba(242,182,60,.16)}
+.tabs button.on{border-color:var(--accent);background:rgba(201,164,92,.16)}
 .sheet .body{overflow-y:auto;padding:4px 22px 24px;line-height:1.75;font-size:15px}
 .sheet .body h3{margin:20px 0 6px;font-size:17px}
 .sheet .body h3:first-child{margin-top:4px}
@@ -739,15 +741,15 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .onlinechat .chatmsgs{flex:1;min-height:0;overflow-y:auto;
   display:flex;flex-direction:column;gap:2px;padding-right:2px;
   font-size:13px;line-height:1.45;word-break:break-word;
-  scrollbar-width:thin;scrollbar-color:#39434e transparent}
-.onlinechat .chatempty{color:#8b98a6;font-size:12.5px}
+  scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.45) transparent}
+.onlinechat .chatempty{color:#b7ab94;font-size:12.5px}
 .onlinechat .chatmsg b{color:#f0d48a;font-weight:900;margin-right:6px}
 .onlinechat .chatmsg.mine b{color:#8fe3b0}
 .onlinechat .chatform{display:flex;gap:6px;flex:none}
 .onlinechat .chatform input{flex:1;min-width:0;min-height:36px;
-  padding:7px 11px;border-radius:10px;border:1px solid #39434e;
-  background:rgba(255,255,255,.06);color:#f2f6fa;font-size:13.5px}
-.onlinechat .chatform input::placeholder{color:#8b98a6}
+  padding:7px 11px;border-radius:10px;border:1px solid rgba(201,164,92,.45);
+  background:rgba(255,255,255,.06);color:#fdf6e3;font-size:13.5px}
+.onlinechat .chatform input::placeholder{color:#b7ab94}
 .onlinechat .chatform input:focus{outline:none;border-color:#c9a45c}
 .onlinechat .chatform input:disabled{opacity:.45}
 .onlinechat .chatform button{flex:none;min-height:36px;padding:7px 16px;
@@ -764,8 +766,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .practicecard h4{margin:0 0 6px;font-size:16px}
 .practicecard p{margin:4px 0;font-size:13.5px;color:var(--muted);line-height:1.6}
 .practicecard button{margin-top:10px;width:100%;padding:11px;border:none;border-radius:10px;font-weight:900;
-  background:linear-gradient(180deg,#ffc95e,#eda921);color:#2a1c00}
-.aithink{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(10,16,22,.85);color:#fff;
+  background:linear-gradient(180deg,#f0d48a,#c9a45c 55%,#a98343);color:#241a05;border:1px solid #8a6d33}
+.aithink{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(11,15,20,.88);color:#f2ead9;border:1px solid rgba(201,164,92,.45);
   padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
 .aithink.show{opacity:1}
 .aithink .dots::after{content:"";animation:dots 1.2s steps(4) infinite}
@@ -775,7 +777,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .winbox .big{font-size:clamp(26px,6vw,40px);font-weight:900;margin:8px 0}
 .winbox .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 .winbox .row button{padding:13px 26px;border-radius:12px;font-weight:900;font-size:16px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink)}
-.winbox .row button.primary{background:linear-gradient(180deg,#ffc95e,#eda921);color:#2a1c00;border:none}
+.winbox .row button.primary{background:linear-gradient(180deg,#f0d48a,#c9a45c 55%,#a98343);color:#241a05;border:1px solid #8a6d33}
 
 /* 좁은 화면: 점수판은 한 줄 유지, 부가 정보부터 접는다 */
 @media (max-width:1150px){ #chipCond{display:none} }
@@ -1152,9 +1154,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   body.online-game #game .onlinechat{grid-column:1;grid-row:10;
     display:flex;flex-direction:column;gap:6px;
     width:min(540px,100%);height:122px;padding:8px 10px;
-    position:relative;z-index:3;color:#e8edf2;
-    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
-    border:1px solid #39434e;border-radius:14px;
+    position:relative;z-index:3;color:#f2ead9;
+    background:linear-gradient(180deg,#1b232e 0%,#141a21 55%,#0b0f14 100%);
+    border:1px solid rgba(201,164,92,.45);border-radius:14px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
   .onlinechat .chathead{display:flex;align-items:center;gap:8px;flex:none;
     font-size:12px;font-weight:900;color:#f0d48a;letter-spacing:.02em}
@@ -1165,15 +1167,15 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .onlinechat .chatmsgs{flex:1;min-height:0;overflow-y:auto;
     display:flex;flex-direction:column;gap:2px;padding-right:2px;
     font-size:13px;line-height:1.45;word-break:break-word;
-    scrollbar-width:thin;scrollbar-color:#39434e transparent}
-  .onlinechat .chatempty{color:#8b98a6;font-size:12.5px}
+    scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.45) transparent}
+  .onlinechat .chatempty{color:#b7ab94;font-size:12.5px}
   .onlinechat .chatmsg b{color:#f0d48a;font-weight:900;margin-right:6px}
   .onlinechat .chatmsg.mine b{color:#8fe3b0}
   .onlinechat .chatform{display:flex;gap:6px;flex:none}
   .onlinechat .chatform input{flex:1;min-width:0;min-height:36px;
-    padding:7px 11px;border-radius:10px;border:1px solid #39434e;
-    background:rgba(255,255,255,.06);color:#f2f6fa;font-size:13.5px}
-  .onlinechat .chatform input::placeholder{color:#8b98a6}
+    padding:7px 11px;border-radius:10px;border:1px solid rgba(201,164,92,.45);
+    background:rgba(255,255,255,.06);color:#fdf6e3;font-size:13.5px}
+  .onlinechat .chatform input::placeholder{color:#b7ab94}
   .onlinechat .chatform input:focus{outline:none;border-color:var(--brass,#c9a45c)}
   .onlinechat .chatform input:disabled{opacity:.45}
   .onlinechat .chatform button{flex:none;min-height:36px;padding:7px 16px;
@@ -1190,8 +1192,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     bottom:calc(-8px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     height:calc(max(0px,var(--tablegap,0px) - 8px) + 8px +
       max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
-    border:1px solid #39434e;border-bottom:none;border-radius:14px 14px 0 0;
+    background:linear-gradient(180deg,#1b232e 0%,#141a21 55%,#0b0f14 100%);
+    border:1px solid rgba(201,164,92,.45);border-bottom:none;border-radius:14px 14px 0 0;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
   #game .layout,#game .tablecol,#game .controls,
   #game .controls .side-left,#game .controls .side-right{display:contents}
@@ -1200,7 +1202,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .tablewrap{grid-column:1;grid-row:3/span 7;min-height:0;min-width:0;align-items:flex-start}
   #game .centerball,
   #game .sliders,#game .spinquickctl{
-    background:var(--panel);border:1px solid var(--line);border-radius:16px}
+    background:linear-gradient(180deg,#161e28 0%,#10161f 100%);border:1px solid rgba(201,164,92,.45);border-radius:16px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
   /* PC에서는 미세 조정 버튼을 없앤다. 미세 조정은 마우스 휠과
      Q/E 키로 하고, 그 안내는 테이블 좌측 아래 치는 방법 버튼 안에
      조작법 전체와 함께 들어 있다 */
@@ -1212,7 +1215,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
     font-weight:900;font-size:14.5px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
   #game .howtoshootbtn::before{content:"?";display:inline-flex;align-items:center;justify-content:center;
-    width:20px;height:20px;border-radius:50%;background:var(--accent);color:#2a1c00;
+    width:20px;height:20px;border-radius:50%;background:var(--brass);color:#241a05;
     font-size:13px;font-weight:900;line-height:1}
   #game .howtoshootbtn:hover,#game .howtoshootbtn:active{border-color:var(--accent)}
   /* 오른쪽 열: 인포와 같은 높이의 점수판 아래 공(당점).
@@ -1253,9 +1256,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      높이를 좌측 테이블 위 인포(2행)와 맞춘다 */
   #game .scoreboard{display:contents}
   #game .scoreboard::after{display:none}
-  #game .sb-main{grid-column:2;grid-row:2;align-self:stretch;gap:6px;padding:7px 10px;color:#e8edf2;
-    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
-    border:1px solid #39434e;border-radius:14px;
+  #game .sb-main{grid-column:2;grid-row:2;align-self:stretch;gap:6px;padding:7px 10px;color:#f2ead9;
+    background:linear-gradient(180deg,#1b232e 0%,#141a21 55%,#0b0f14 100%);
+    border:1px solid rgba(201,164,92,.45);border-radius:14px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
   #game .teamcard{gap:6px;padding:4px 7px}
   #game .teamcard .tname{font-size:12.5px;gap:4px}
@@ -1272,19 +1275,19 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      각도·포인트)은 가운데에서 아래로 같은 만큼 비켜 선다 */
   #game .statusbar{grid-column:1;grid-row:2;align-self:center;
     transform:translateY(15px);margin:0 14px;padding:0;
-    min-height:24px;font-size:13px;flex-wrap:nowrap;color:#dbe5ee;
+    min-height:24px;font-size:13px;flex-wrap:nowrap;color:#e6dcc4;
     background:none;border:none;border-radius:0;box-shadow:none}
-  #game #statusText{flex:1 1 auto;color:#c7d3de}
+  #game #statusText{flex:1 1 auto;color:#e6dcc4}
   #game .statusbar .chip{display:block;background:none;border:none;
-    padding:0 2px;font-size:12.5px;color:#aeb9c4}
-  #game .statusbar .chip.hit{background:none;border:none;color:#3dff8e}
+    padding:0 2px;font-size:12.5px;color:#b7ab94}
+  #game .statusbar .chip.hit{background:none;border:none;color:#8fe3b0}
   #game .statusbar .chip.warn{background:none;border:none;color:#ff7a7e}
   /* 연습이 아니어서 첫 줄 인포가 없을 때는 상태줄이 인포칸
      전체를 차지해 득점판과 같은 디자인으로 나온다 */
   #game:has(.practiceinfo.hidden) .statusbar{margin:0;align-self:stretch;
-    transform:none;padding:9px 14px;font-size:14.5px;color:#e8edf2;
-    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
-    border:1px solid #39434e;border-radius:14px;
+    transform:none;padding:9px 14px;font-size:14.5px;color:#f2ead9;
+    background:linear-gradient(180deg,#1b232e 0%,#141a21 55%,#0b0f14 100%);
+    border:1px solid rgba(201,164,92,.45);border-radius:14px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
   /* 두께·삐짐은 오른쪽 공 바로 아래에, 검정 박스 없이
      다른 인포와 같은 흰색 계열 글자로만 둔다 */
@@ -1308,9 +1311,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      줄보다 조금 크게 둔다 */
   #game .practiceinfo{grid-column:1;grid-row:2;align-self:stretch;
     margin:0;padding:8px 14px;font-size:15px;font-weight:800;
-    letter-spacing:-.01em;color:#f2f6fa;
-    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
-    border:1px solid #39434e;border-radius:14px;
+    letter-spacing:-.01em;color:#fdf6e3;
+    background:linear-gradient(180deg,#1b232e 0%,#141a21 55%,#0b0f14 100%);
+    border:1px solid rgba(201,164,92,.45);border-radius:14px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35);
     display:flex;align-items:center;line-height:1.4;text-align:left;
     white-space:normal;overflow:visible;text-overflow:clip}
@@ -1385,9 +1388,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     position:fixed;z-index:47;
     left:var(--dockx,8px);top:var(--docky,auto);
     width:var(--dockw,calc(100vw - 16px));height:var(--dockh,180px);
-    padding:8px 10px;color:#e8edf2;
-    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
-    border:1px solid #39434e;border-radius:14px;
+    padding:8px 10px;color:#f2ead9;
+    background:linear-gradient(180deg,#1b232e 0%,#141a21 55%,#0b0f14 100%);
+    border:1px solid rgba(201,164,92,.45);border-radius:14px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
   /* 스왑 버튼이 채팅 제목을 가리지 않게 제목을 오른쪽으로 비킨다 */
   body.online-game.chat-swap-on .onlinechat .chathead{padding-left:82px;min-height:32px}
@@ -3883,7 +3886,7 @@ function drawThickness(hit){
   ctx.save();
   // 겹치는 부분(렌즈)을 금색으로 채워 두께가 한눈에 보이게 한다
   ctx.beginPath();ctx.arc(b.x,b.y,BR,0,7);ctx.clip();
-  ctx.fillStyle="rgba(242,182,60,.62)";
+  ctx.fillStyle="rgba(201,164,92,.62)";
   ctx.beginPath();ctx.arc(hit.gx,hit.gy,BR,0,7);ctx.fill();
   ctx.restore();
   ctx.save();
