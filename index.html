@@ -82,7 +82,7 @@ button{min-height:40px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.bgmbtn.playing .eq i{animation:none;transform:scaleY(.66)}}
 .bgmbtn.off{color:var(--club-muted);border-color:rgba(255,255,255,.25)}
 .bgmbtn.off .eq i{background:var(--club-muted)}
-.hero-actions{display:flex;align-items:center;gap:6px;flex:none}
+.hero-actions{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
 .hero-badge{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .gearbtn{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
@@ -142,9 +142,9 @@ button{min-height:40px;cursor:pointer}
 .hero-feats{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
 .hero-feats span{font-size:12.5px;font-weight:700;color:var(--club-ink);padding:6px 11px;border-radius:999px;
   border:1px solid rgba(255,255,255,.28);background:rgba(8,11,16,.55);backdrop-filter:blur(4px)}
-.hero-foot{margin-top:18px;font-size:12.5px;color:var(--club-muted);display:flex;align-items:center;gap:8px}
+.hero-foot{margin-top:18px;font-size:12.5px;color:var(--club-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hero-foot .note{color:var(--brass2);font-size:15px}
-#bgmState{font-family:"Share Tech Mono",monospace;font-size:14px;color:var(--club-ink);min-width:0}
+#bgmState{font-family:"Share Tech Mono",monospace;font-size:14px;color:var(--club-ink);min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nexttrackbtn{min-height:32px;padding:5px 12px;border-radius:999px;flex:none;gap:5px;
   display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
   font-weight:900;font-size:12.5px;
@@ -184,11 +184,12 @@ button{min-height:40px;cursor:pointer}
    보이게 한다. 닫기(✕) 왼쪽에 이전 곡, 다음 곡 순서로 나란히 붙이고,
    창이 도크/설정창에 보일 때만 나타난다 */
 .ytplayer .ytcontrols{position:absolute;z-index:2;top:4px;right:38px;display:none;gap:6px}
-.ytplayer .ytprev,.ytplayer .ytnext{
+.ytplayer .ytprev,.ytplayer .ytnext,.ytplayer .ytplay{
   min-height:26px;padding:3px 10px;font-size:12px;
   border-color:rgba(232,200,126,.85);background:rgba(8,11,16,.78);color:#f4d98f;
   box-shadow:0 2px 10px rgba(0,0,0,.55)}
 .ytplayer .ytprev:disabled,.ytplayer .ytnext:disabled{opacity:.75}
+@media (max-width:430px){.ytplayer .ytcontrols{gap:4px}.ytplayer .ytcontrols .nexttrackbtn{padding:3px 7px}.ytplayer .ytcontrols .nexttrackbtn span{display:none}}
 .ytplayerslot{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}
 /* 게임 중: 미디어 공간 상자 안에 영상 비율(16:9) 그대로 들어가
    위아래가 잘리지 않는다. 공간이 더 넓으면 좌우 여백이 남는다 */
@@ -496,7 +497,7 @@ body.ticker-on .wrap{padding-top:50px}
   font-size:clamp(14.5px,4vw,19px);letter-spacing:0;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb-actions{--brass2:#e8c87e;--club-ink:#f2ead9;--club-muted:#b7ab94;
-  display:flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+  display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
 .sb-actions .gearbtn{width:30px;height:30px;min-height:30px}
 .sb-actions .gearbtn svg{width:17px;height:17px}
 .sb-actions .bgmbtn{min-height:30px;padding:4px 10px;font-size:12px;gap:6px}
@@ -510,6 +511,13 @@ body.ticker-on .wrap{padding-top:50px}
   .sb-actions .bgmbtn{min-height:28px;padding:3px 7px;font-size:11.5px;gap:4px}
   .sb-actions .bgmbtn .eq{display:none}
   .sb-actions .nexttrackbtn{min-height:28px;padding:3px 8px;font-size:11.5px}
+  /* 좁은 화면에서는 이전 곡·재생/정지·다음 곡·전체화면을 아이콘만으로
+     줄여 한 줄에 다 들어가게 한다(글자를 두면 우측 끝 아이콘이 잘린다) */
+  .sb-actions .nexttrackbtn{padding:3px 7px}
+  .sb-actions .nexttrackbtn span{display:none}
+  .sb-actions .bgmbtn{padding:3px 6px;font-size:11px}
+  .sb-actions .exitbtn{padding:4px 7px}
+  .sb-actions .livebtn{padding:3px 6px}
 }
 /* 나가기: 연습·AI 대결 어디서든 설정창을 열지 않고 메뉴로 바로 나간다.
    제일 상단 버튼 묶음 맨 앞에, 밝은 화면에서도 확실히 보이게
@@ -543,17 +551,20 @@ canvas#table:active{cursor:grabbing}
 .replaybar button{border:1px solid #8a6d33;border-radius:999px;padding:7px 16px;
   font-weight:900;font-size:13.5px;color:#241a05;cursor:pointer;
   background:linear-gradient(180deg,#f0d48a,#c9a45c)}
-/* 행운샷 럭키 액션: 득점 배너 위쪽에서 네잎클로버가 튀어 오른다.
+/* 행운샷 럭키 액션: 득점 배너 위쪽에서 폭죽이 팡팡 터진다.
    화면 흔들림 같은 효과는 쓰지 않는다 */
 .luckyaction{position:absolute;left:50%;top:16%;transform:translate(-50%,-50%) scale(.6);
   z-index:6;display:flex;align-items:center;gap:10px;pointer-events:none;opacity:0;
   font-size:clamp(26px,5vw,44px);font-weight:900;letter-spacing:.02em;color:#b8f0c0;
-  text-shadow:0 2px 0 #14532d,0 6px 22px rgba(0,0,0,.55);white-space:nowrap}
-.luckyaction .clover{display:inline-flex;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
-.luckyaction .clover svg{width:clamp(34px,6vw,54px);height:auto;display:block}
+  text-shadow:0 2px 0 #7a3b00,0 6px 22px rgba(0,0,0,.55);white-space:nowrap}
+.luckyaction .firework{display:inline-flex;opacity:0;transform:scale(.25);
+  filter:drop-shadow(0 0 10px rgba(255,209,102,.65))}
+.luckyaction .firework svg{width:clamp(52px,9vw,84px);height:auto;display:block}
+.luckyaction .firework.fw2 svg{width:clamp(40px,7vw,64px)}
 .luckyaction.show{animation:luckyPop 1.7s ease-out forwards}
-.luckyaction.show .clover{animation:luckyWiggle 1.7s ease-in-out}
-.luckyaction.show .clover:last-child{animation-direction:reverse}
+.luckyaction.show .firework{animation:fireworkBurst 1.55s ease-out forwards}
+.luckyaction.show .firework.fw2{animation-delay:.16s}
+.luckyaction.show .firework.fw3{animation-delay:.32s}
 @keyframes luckyPop{
   0%{opacity:0;transform:translate(-50%,-30%) scale(.55)}
   16%{opacity:1;transform:translate(-50%,-58%) scale(1.14)}
@@ -562,14 +573,16 @@ canvas#table:active{cursor:grabbing}
   60%{transform:translate(-50%,-50%) scale(1)}
   82%{opacity:1;transform:translate(-50%,-54%) scale(1)}
   100%{opacity:0;transform:translate(-50%,-72%) scale(.96)}}
-@keyframes luckyWiggle{
-  0%,100%{transform:rotate(0deg)}
-  20%{transform:rotate(-18deg) scale(1.12)}
-  45%{transform:rotate(14deg)}
-  70%{transform:rotate(-8deg) scale(1.06)}}
+@keyframes fireworkBurst{
+  0%{opacity:0;transform:scale(.22) rotate(-14deg)}
+  18%{opacity:1;transform:scale(1.12) rotate(3deg)}
+  45%{opacity:1;transform:scale(1.28) rotate(8deg)}
+  78%{opacity:.85;transform:scale(1.42) rotate(12deg)}
+  100%{opacity:0;transform:scale(1.58) rotate(16deg)}}
 @media (prefers-reduced-motion:reduce){
-  .luckyaction.show,.luckyaction.show .clover{animation:none}
-  .luckyaction.show{opacity:1;transform:translate(-50%,-50%)}}
+  .luckyaction.show,.luckyaction.show .firework{animation:none}
+  .luckyaction.show{opacity:1;transform:translate(-50%,-50%)}
+  .luckyaction.show .firework{opacity:1;transform:scale(1)}}
 .controls{flex:none;background:linear-gradient(180deg,#161e28 0%,#10161f 100%);border:1px solid rgba(201,164,92,.45);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
   padding:6px clamp(8px,1.6vw,14px);margin:0 auto;width:min(100%,1180px);
   display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
@@ -1165,7 +1178,17 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   /* 좁은 화면 메뉴에서는 전체화면 글자를 접어 혜택 버튼이 잘리지 않게 한다
      (게임 화면 상단 버튼은 줄바꿈이 돼 글자를 그대로 둔다) */
   .hero-actions .fslabel{display:none}
-  .hero-actions .fsbtn{padding:5px 8px}
+  .hero-actions .fsbtn{padding:5px 7px}
+  /* 상단 아이콘 줄이 두 줄로 접히거나 우측 끝이 잘리지 않게 줄인다 */
+  .hero-actions{gap:5px;flex-wrap:nowrap}
+  .hero-actions .benefitbtn{padding:6px 10px;font-size:13px}
+  .hero-actions .livebtn{min-height:34px;padding:6px 10px;font-size:12.5px}
+  .hero-actions .bgmbtn{padding:6px 8px;font-size:12px}
+  .hero-actions .bgmbtn .eq{display:none}
+  .hero-actions .gearbtn{width:32px;height:32px;min-height:32px}
+  /* 곡 제목은 한 줄, 이전 곡·재생/정지·다음 곡은 다음 줄에 나란히 둔다 */
+  .hero-foot{row-gap:6px}
+  #bgmState{flex:1 1 100%}
   .gearbtn{width:34px;height:34px;min-height:34px}
   .gearbtn svg{width:18px;height:18px}
   .menu h1{font-size:clamp(20px,6vw,24px)}
@@ -1491,6 +1514,29 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
    16:9 전체가 들어가게 맞춘다(좌우 여백이 남아도 잘리지 않게) */
 @media (orientation:portrait){
   body.yt-dock .mediadock{flex:none;aspect-ratio:21/9;height:auto;min-height:0}
+  /* 세로모드(모바일·태블릿 공통)에서는 유튜브 공간 높이가 고정이라
+     아래에만 빈 여백이 남는다. 전체 묶음을 세로 중앙에 둬 위·아래
+     여백이 같아지게 한다(전체화면에서도 마찬가지) */
+  body.in-game.yt-dock #game{justify-content:safe center}
+  body.in-game.yt-dock .layout{flex:0 1 auto;min-height:0;justify-content:safe center}
+  body.in-game.yt-dock .wrap{padding-top:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+/* 태블릿 세로모드에서는 유튜브 도크 여부와 상관없이 게임 화면 전체를
+   세로 중앙에 둔다. 미디어 공간이 남은 높이를 전부 차지해 아래만
+   비어 보이지 않게 높이를 고정하고, 남는 여백은 위·아래로 나눈다 */
+@media (orientation:portrait) and (min-width:601px){
+  body.in-game #game{justify-content:safe center}
+  body.in-game .layout{flex:0 1 auto;min-height:0;justify-content:safe center}
+  body.in-game:not(.yt-dock) .mediadock{flex:0 1 auto;height:var(--livedock);min-height:0;max-height:none}
+  body.in-game .wrap{padding-top:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+/* 전체화면에서는 방향과 상관없이 남는 세로 여백을 위·아래로 나눈다.
+   세로 전체화면(모바일 포함)에서는 태블릿과 같은 중앙 정렬을 쓴다 */
+body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe center}
+@media (orientation:portrait){
+  body.is-fullscreen.in-game .layout{flex:0 1 auto;min-height:0;justify-content:safe center}
+  body.is-fullscreen.in-game:not(.yt-dock) .mediadock{flex:0 1 auto;height:var(--livedock);min-height:0;max-height:none}
+  body.is-fullscreen.in-game .wrap{padding-top:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 @media (orientation:landscape) and (min-width:921px) and (min-height:561px){
   /* 오른쪽 열에서는 유튜브 창 높이를 영상 비율(16:9)에 딱 맞춰
@@ -1625,7 +1671,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <span data-i18n="feat3">혼자 연습 · 랜덤 배치</span>
           <span data-i18n="feat4">시스템 교육자료 · 패턴 실습</span>
         </div>
-        <p class="hero-foot"><span class="note" aria-hidden="true">♪</span><span id="bgmState">재즈 BGM은 게임에 들어가면 재생됩니다</span><button class="nexttrackbtn" id="prevTrackBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn" id="nextTrackBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></p>
+        <p class="hero-foot"><span class="note" aria-hidden="true">♪</span><span id="bgmState">재즈 BGM은 게임에 들어가면 재생됩니다</span><button class="nexttrackbtn" id="prevTrackBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn playpausebtn" id="playPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn" id="nextTrackBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></p>
       </div>
     </div>
 
@@ -1667,7 +1713,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
         <span class="flabel"><span class="step">03</span><span data-i18n="diffLabel">AI 난이도</span></span>
         <div class="seg" id="diffSeg">
           <button data-diff="0" data-i18n-html="diff0Btn">초보 · 수지 8~12<small>가끔 득점 · 가이드 전체</small></button>
-          <button data-diff="1" class="on" data-i18n-html="diff1Btn">중수 · 수지 15~21<small>자주 득점 · 2쿠션 가이드</small></button>
+          <button data-diff="1" class="on" data-i18n-html="diff1Btn">중수 · 수지 15~21<small>자주 득점 · 가이드 전체</small></button>
           <button data-diff="2" data-i18n-html="diff2Btn">고수 · 수지 22~27<small>수비까지 · 1쿠션 가이드</small></button>
           <button data-diff="3" data-i18n-html="diff3Btn">마스터 · 수지 28~33+<small>포지션 계산 · 가이드 없음</small></button>
         </div>
@@ -1748,7 +1794,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
         <button class="bgmbtn" id="bgmBtnGame" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnGameLabel">BGM 켜짐</span>
         </button>
-        <button class="nexttrackbtn" id="prevTrackBtnGame" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn" id="nextTrackBtnGame" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button>
+        <button class="nexttrackbtn" id="prevTrackBtnGame" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn playpausebtn" id="playPauseBtnGame" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn" id="nextTrackBtnGame" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button>
         <button class="nexttrackbtn fsbtn" id="fsBtnGame" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button>
       </span>
     </div>
@@ -1794,7 +1840,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
           <div class="aithink" id="aiThink">AI가 길을 읽는 중<span class="dots"></span></div>
           <div class="banner" id="banner"><div class="msg" id="bannerMsg"></div></div>
           <div class="replaybar hidden" id="replayBar"><span data-i18n="replayLabel">굿샷 리플레이</span><button id="replaySkipBtn" data-i18n="replaySkip">스킵</button></div>
-          <div class="luckyaction" id="luckyAction" aria-hidden="true"><span class="clover"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#35b558" stroke="#14532d" stroke-width="2"><circle cx="22" cy="22" r="13"/><circle cx="42" cy="22" r="13"/><circle cx="22" cy="40" r="13"/><circle cx="42" cy="40" r="13"/></g><path d="M32 38 Q34 52 26 60" fill="none" stroke="#1d7a3a" stroke-width="4" stroke-linecap="round"/></svg></span><span data-i18n="luckyAction">럭키!</span><span class="clover"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#35b558" stroke="#14532d" stroke-width="2"><circle cx="22" cy="22" r="13"/><circle cx="42" cy="22" r="13"/><circle cx="22" cy="40" r="13"/><circle cx="42" cy="40" r="13"/></g><path d="M32 38 Q34 52 26 60" fill="none" stroke="#1d7a3a" stroke-width="4" stroke-linecap="round"/></svg></span></div>
+          <div class="luckyaction" id="luckyAction" aria-hidden="true"><span class="firework fw1" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ffd166"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ff7a9e"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#7ee0c2"/><circle cx="72.0" cy="88.1" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ffd166"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ff7a9e"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#7ee0c2"/><circle cx="11.9" cy="72.0" r="3.2" fill="#7ee0c2"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ffd166"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ff7a9e"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#7ee0c2"/><circle cx="28.0" cy="11.9" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ffd166"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ff7a9e"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#7ee0c2"/><circle cx="88.1" cy="28.0" r="3.2" fill="#7ee0c2"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span data-i18n="luckyAction">럭키!</span><span class="firework fw2" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ff7a9e"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#8ecbff"/><circle cx="72.0" cy="88.1" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ff7a9e"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#8ecbff"/><circle cx="11.9" cy="72.0" r="3.2" fill="#8ecbff"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ff7a9e"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#8ecbff"/><circle cx="28.0" cy="11.9" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ff7a9e"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#8ecbff"/><circle cx="88.1" cy="28.0" r="3.2" fill="#8ecbff"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span class="firework fw3" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#7ee0c2"/><circle cx="94.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#ff9f6e"/><circle cx="72.0" cy="88.1" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#7ee0c2"/><circle cx="50.0" cy="94.0" r="3.2" fill="#7ee0c2"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#ff9f6e"/><circle cx="11.9" cy="72.0" r="3.2" fill="#ff9f6e"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#7ee0c2"/><circle cx="6.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#ff9f6e"/><circle cx="28.0" cy="11.9" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#7ee0c2"/><circle cx="50.0" cy="6.0" r="3.2" fill="#7ee0c2"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#ff9f6e"/><circle cx="88.1" cy="28.0" r="3.2" fill="#ff9f6e"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span></div>
         </div>
         <div class="practiceinfo hidden" id="practiceBar"><span id="practiceTip"></span></div>
         <!-- PC 가로 화면 전용: 테이블 좌측 아래에서 치는 방법(조작법 전체)을 연다 -->
@@ -1998,7 +2044,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      취급되지 않는다. 위치는 설정창 슬롯 / 게임 미디어 공간으로 옮긴다 -->
 <div class="ytplayer hidden" id="ytPlayerBox">
   <div class="ytframe" id="ytFrame"></div>
-  <span class="ytcontrols"><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></span>
+  <span class="ytcontrols"><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytplay" id="ytPlayPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></span>
   <button class="ytclose" id="ytCloseBtn" aria-label="유튜브 BGM 끄기" title="유튜브 BGM 끄기" data-i18n-aria="ytClose" data-i18n-title="ytClose">✕</button>
 </div>
 
@@ -2172,7 +2218,7 @@ ballWhiteBtn:{en:"<span class=\"mball w\" style=\"width:15px;height:15px;vertica
 ballYellowBtn:{en:"<span class=\"mball y\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>Yellow<small>Use the yellow ball</small>",zh:"<span class=\"mball y\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>黄球<small>用黄球作母球</small>",ko:"<span class=\"mball y\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>노란 공<small>노란 공을 내 수구로</small>"},
 diffLabel:{en:"AI Level",zh:"AI 难度",ko:"AI 난이도"},
 diff0Btn:{en:"Beginner · 8–12<small>Scores sometimes · full guide</small>",zh:"初级 · 8~12<small>偶尔得分 · 完整引导</small>",ko:"초보 · 수지 8~12<small>가끔 득점 · 가이드 전체</small>"},
-diff1Btn:{en:"Intermediate · 15–21<small>Scores often · guide to 2nd cushion</small>",zh:"中级 · 15~21<small>经常得分 · 引导至第二库</small>",ko:"중수 · 수지 15~21<small>자주 득점 · 2쿠션 가이드</small>"},
+diff1Btn:{en:"Intermediate · 15–21<small>Scores often · full guide</small>",zh:"中级 · 15~21<small>经常得分 · 完整引导</small>",ko:"중수 · 수지 15~21<small>자주 득점 · 가이드 전체</small>"},
 diff2Btn:{en:"Advanced · 22–27<small>Plays defense · guide to 1st cushion</small>",zh:"高级 · 22~27<small>会防守 · 引导至第一库</small>",ko:"고수 · 수지 22~27<small>수비까지 · 1쿠션 가이드</small>"},
 diff3Btn:{en:"Master · 28–33+<small>Position play · no guide</small>",zh:"大师 · 28~33+<small>计算走位 · 无引导</small>",ko:"마스터 · 수지 28~33+<small>포지션 계산 · 가이드 없음</small>"},
 sub0Btn:{en:"Step 1<small>A bit easier</small>",zh:"1档<small>稍容易</small>",ko:"1단계<small>조금 쉽게</small>"},
@@ -2469,15 +2515,17 @@ continueMatch:{en:"Match continues",zh:"比赛继续",ko:"계속 대결합니다
 continueMatchSub:{en:"The opponent declined the restart",zh:"对手拒绝了重新开始",ko:"상대방이 처음부터 다시 치기를 거절했습니다"},
 nextTrack:{en:"Next track",zh:"下一首",ko:"다음 곡"},
 prevTrack:{en:"Previous track",zh:"上一首",ko:"이전 곡"},
+bgmPlay:{en:"Play",zh:"播放",ko:"재생"},
+bgmPause:{en:"Stop",zh:"停止",ko:"정지"},
 ytLabel:{en:"YouTube BGM",zh:"YouTube 背景音乐",ko:"유튜브 BGM"},
 ytApply:{en:"Apply",zh:"应用",ko:"적용"},
-ytHint:{en:"Applying a link plays it as BGM instead of the built-in music once you enter a game; the main screen stays silent. In game the YouTube video shows in the media space at the bottom. Clear the link and apply to return to the built-in BGM.",zh:"应用链接后，进入游戏时将播放 YouTube 音乐代替内置音乐，主画面保持安静。游戏中 YouTube 画面会显示在下方的媒体空间。清空链接并应用即可恢复内置音乐。",ko:"링크를 적용하면 게임에 들어갔을 때 내장 BGM 대신 유튜브 음원이 재생되고, 메인 화면에서는 소리가 나지 않습니다. 게임 중에는 유튜브 화면이 아래쪽 미디어 공간에 나옵니다. 링크를 지우고 적용하면 내장 BGM으로 돌아옵니다."},
+ytHint:{en:"Applying a link plays it as BGM instead of the built-in music, and it keeps playing when you go back to the menu. Use the play/stop button between the previous and next track buttons to pause or resume. In game the YouTube video shows in the media space at the bottom. Clear the link and apply to return to the built-in BGM.",zh:"应用链接后将播放 YouTube 音乐代替内置音乐，回到菜单也会继续播放。用上一首与下一首之间的播放/停止按钮暂停或继续。游戏中 YouTube 画面会显示在下方的媒体空间。清空链接并应用即可恢复内置音乐。",ko:"링크를 적용하면 내장 BGM 대신 유튜브 음원이 재생되고, 메뉴로 나와도 계속 나옵니다. 이전 곡과 다음 곡 사이의 재생/정지 버튼으로 멈추거나 다시 재생하세요. 게임 중에는 유튜브 화면이 아래쪽 미디어 공간에 나옵니다. 링크를 지우고 적용하면 내장 BGM으로 돌아옵니다."},
 ytInvalid:{en:"That doesn't look like a YouTube link. Paste a youtube.com or youtu.be video link.",zh:"这不像 YouTube 链接。请粘贴 youtube.com 或 youtu.be 的视频链接。",ko:"유튜브 링크가 아닌 것 같습니다. youtube.com 또는 youtu.be 영상 링크를 붙여 넣어 주세요."},
 ytClose:{en:"Turn off YouTube BGM",zh:"关闭 YouTube 音乐",ko:"유튜브 BGM 끄기"},
 maandooLabel:{en:"Latest Hits BGM",zh:"最新流行音乐",ko:"최신가요 BGM"},
 maandooPlay:{en:"Play latest hits",zh:"播放最新流行音乐",ko:"최신가요 재생"},
 maandooStop:{en:"Back to built-in BGM",zh:"恢复内置音乐",ko:"내장 BGM으로 돌아가기"},
-maandooHint:{en:"Plays songs from the latest K-pop chart one after another once you enter a game; the main screen stays silent. In game the video shows in the media space at the bottom. Only one of the built-in, YouTube, or latest-hits music plays at a time.",zh:"进入游戏后连续播放最新韩国流行音乐榜的歌曲，主画面保持安静。游戏中画面会显示在下方的媒体空间；内置、YouTube 与最新流行音乐不会重叠，只播放一种。",ko:"최신가요 차트의 곡을 게임에 들어갔을 때 이어서 재생하고, 메인 화면에서는 소리가 나지 않습니다. 게임 중에는 화면이 아래쪽 미디어 공간에 나옵니다. 내장 BGM·유튜브 BGM과는 겹치지 않게 하나만 재생됩니다."},
+maandooHint:{en:"Plays songs from the latest K-pop chart one after another, and keeps playing when you go back to the menu. Use the play/stop button between the previous and next track buttons to pause or resume. In game the video shows in the media space at the bottom. Only one of the built-in, YouTube, or latest-hits music plays at a time.",zh:"连续播放最新韩国流行音乐榜的歌曲，回到菜单也会继续播放。用上一首与下一首之间的播放/停止按钮暂停或继续。游戏中画面会显示在下方的媒体空间；内置、YouTube 与最新流行音乐不会重叠，只播放一种。",ko:"최신가요 차트의 곡을 이어서 재생하고, 메뉴로 나와도 계속 나옵니다. 이전 곡과 다음 곡 사이의 재생/정지 버튼으로 멈추거나 다시 재생하세요. 게임 중에는 화면이 아래쪽 미디어 공간에 나옵니다. 내장 BGM·유튜브 BGM과는 겹치지 않게 하나만 재생됩니다."},
 liveAria:{en:"Watch pro tournament live streams",zh:"观看职业比赛直播",ko:"프로 대회 생중계 보기"},
 liveTitle:{en:"Pro Tournament LIVE",zh:"职业比赛直播",ko:"프로 대회 생중계"},
 liveHint:{en:"When nothing is live, check the schedule and past streams on the channel live page.",zh:"没有直播时，可在频道直播页面查看日程和往期直播。",ko:"생중계가 없을 때는 채널 라이브 페이지에서 일정과 지난 방송을 확인할 수 있습니다."},
@@ -2576,10 +2624,10 @@ var DIFFS=[
     {sujiNum:"8",  err:0.46,perr:0.080,blunder:0.26, defense:false, position:false},
     {sujiNum:"10", err:0.36,perr:0.060,blunder:0.18, defense:false, position:false},
     {sujiNum:"12", err:0.28,perr:0.048,blunder:0.12, defense:false, position:false}],
-  [ /* 중수 */
-    {sujiNum:"15", err:0.30,perr:0.040,blunder:0.06, defense:false, position:false},
-    {sujiNum:"18", err:0.24,perr:0.030,blunder:0.03, defense:false, position:false},
-    {sujiNum:"21", err:0.18,perr:0.024,blunder:0.018,defense:false, position:false}],
+  [ /* 중수: 에버리지를 조금 낮춰 오차·힘 오차·실수를 조금씩 키웠다 */
+    {sujiNum:"15", err:0.34,perr:0.048,blunder:0.075,defense:false, position:false},
+    {sujiNum:"18", err:0.28,perr:0.038,blunder:0.045,defense:false, position:false},
+    {sujiNum:"21", err:0.22,perr:0.032,blunder:0.03, defense:false, position:false}],
   [ /* 고수 */
     {sujiNum:"22", err:0.14,perr:0.022,blunder:0.012,defense:true,  position:false},
     {sujiNum:"24", err:0.10,perr:0.018,blunder:0.008,defense:true,  position:false},
@@ -2954,6 +3002,7 @@ function simulate(ballsIn,cueId,angle,pwr,sx,sy,full,dt,mustFirst){
   }
   return {scored:shot.scored,hits:hits,cushion:shot.cushion,value:value,angle:angle,power:pwr,
     spinX:sx,spinY:sy,bank:(shot.cushionBeforeFirst||0)>0,position:pos,endBalls:full?balls:null,
+    cushionBeforeFirst:shot.cushionBeforeFirst||0,firstThick:shot.firstThick,
     firstHitId:shot.firstHitId||null,breakFoul:!!shot.breakFoul};
 }
 
@@ -2963,10 +3012,38 @@ function aiEval(angle,power,sx,sy,dt,full){
   return simulate(G.balls,cueIdOf(G.turn),angle,power,sx,sy,full,dt,
     G.breakPending?"red":null);
 }
-function* refineShotGen(start,budget,bankPenalty){
+/* 올바른 길 우선: 적구를 먼저 맞히는 직접 길(앞·옆·뒤돌리기)이 기본이고,
+   쿠션을 먼저 도는 빈 쿠션치기·쿠션을 너무 많이 도는 길·극단적인
+   회전/힘은 그만큼 깎아 본다. 직접 득점 길이 없을 때만 빈 쿠션치기가
+   앞에 오고, 그때도 쿠션을 적게 도는 쪽을 먼저 고른다 */
+function aiRoutePenalty(r){
+  var p=0,before=r.cushionBeforeFirst||0;
+  if(before===1)p+=420;else if(before===2)p+=900;else if(before>=3)p+=1500;
+  if(r.cushion>4)p+=(r.cushion-4)*160;      // 필요 이상 도는 길
+  if(r.hits===0)p+=650;                     // 적구를 아예 못 맞히는 길
+  var sm=Math.sqrt((r.spinX||0)*(r.spinX||0)+(r.spinY||0)*(r.spinY||0));
+  if(sm>0.68)p+=(sm-0.68)*900;              // 극단적인 당점
+  if(r.power>0.86)p+=(r.power-0.86)*1600;   // 과한 힘으로 도는 길
+  if(r.hits>0&&r.firstThick!==undefined){
+    if(r.firstThick<0.16)p+=180;            // 너무 얇은 두께
+    else if(r.firstThick>0.97)p+=120;       // 정면 두께
+  }
+  return p;
+}
+function aiRouteValue(r){return r.value-aiRoutePenalty(r);}
+/* 득점 길 비교용: 각도 여유에서 빈 쿠션·과한 쿠션/회전/힘만큼 깎는다 */
+function aiAdjWidth(r){
+  var w=r.width||0,before=r.cushionBeforeFirst||0;
+  w-=before===1?0.28:(before===2?0.55:(before>=3?0.85:0));
+  if(r.cushion>4)w-=(r.cushion-4)*0.07;
+  var sm=Math.sqrt((r.spinX||0)*(r.spinX||0)+(r.spinY||0)*(r.spinY||0));
+  if(sm>0.68)w-=(sm-0.68)*0.35;
+  if(r.power>0.86)w-=(r.power-0.86)*0.8;
+  return w;
+}
+function* refineShotGen(start,budget){
   // pattern search over angle / spinX / power / spinY at full physics rate
-  // bankPenalty가 있으면 쿠션 먼저 맞히는 길(빈 쿠션치기)을 그만큼 깎아 본다
-  function val(r){return r.value-(r.bank?(bankPenalty||0):0);}
+  function val(r){return aiRouteValue(r);}
   var cur=aiEval(start.angle,start.power,start.spinX,start.spinY);
   var steps=[0.5*Math.PI/180,0.34,0.13,0.34],used=1;
   while(used<budget&&steps[0]>0.02*Math.PI/180){
@@ -3050,7 +3127,7 @@ function* aiChooseShotGen(){
     for(var ti=0;ti<25;ti++){
       var off=-21+ti*1.75;   // 두께 25단계: 아주 얇게부터 정면까지
       var ang=Math.atan2(ob.y+py*off-cueB.y,ob.x+px*off-cueB.x);
-      for(var ci=0;ci<4;ci++){
+      for(var ci=0;ci<combos.length;ci++){
         var cb=combos[ci];
         coarse.push(aiEval(ang,cb[0],cb[1],cb[2]));
       }
@@ -3069,30 +3146,32 @@ function* aiChooseShotGen(){
       yield;
     }
   }
-  /* 초보 AI는 빈 쿠션치기(쿠션 먼저)를 남발하지 않게, 쿠션 먼저 맞히는 길은
-     직접 길보다 뒤로 미뤄서 후보를 고른다. 직접 득점 길이 없을 때만
-     빈 쿠션치기가 앞에 온다 */
-  var bankPenalty=cfg.diff===0?600:0;
-  coarse.sort(function(a,b){
-    return (b.value-(b.bank?bankPenalty:0))-(a.value-(a.bank?bankPenalty:0));
-  });
+  /* 모든 단계에서 직접 길을 먼저 본다. 빈 쿠션치기는 직접 득점 길이
+     없을 때만 앞에 온다 */
+  coarse.sort(function(a,b){return aiRouteValue(b)-aiRouteValue(a);});
   // 2) refine the most promising, mutually distinct lines at full rate
   /* 단계 안 1·2·3단계는 탐색 폭으로도 갈린다: 3단계일수록 후보를
      더 모아 더 오래 찾는다 */
   var maxCand=[7,14,16,18][cfg.diff]+(cfg.sub-1)*2,
       budget=[80,110,130,150][cfg.diff]+(cfg.sub-1)*15;
   var picked=[];
-  for(i=0;i<coarse.length&&picked.length<maxCand;i++){
-    var cand=coarse[i],dup=false;
+  function tryPick(cand){
     for(var j=0;j<picked.length;j++){
       var da=Math.abs(cand.angle-picked[j].angle);
-      if(Math.min(da,Math.PI*2-da)<0.05){dup=true;break;}
+      /* 같은 각도라도 직접 길과 빈 쿠션치기, 회전 방향이 다르면 다른 길이다 */
+      if(Math.min(da,Math.PI*2-da)<0.04&&!!cand.bank===!!picked[j].bank&&
+         Math.sign(cand.spinX||0)===Math.sign(picked[j].spinX||0))return;
     }
-    if(!dup)picked.push(cand);
+    picked.push(cand);
   }
+  /* 후보의 앞부분은 직접 길로 채워, 빈 쿠션치기 후보가 직접 길을 밀어내지 않게 한다 */
+  var directQuota=Math.ceil(maxCand*0.65);
+  for(i=0;i<coarse.length&&picked.length<directQuota;i++)
+    if(!coarse[i].bank)tryPick(coarse[i]);
+  for(i=0;i<coarse.length&&picked.length<maxCand;i++)tryPick(coarse[i]);
   var refined=[],scored=[];
   for(i=0;i<picked.length;i++){
-    var r=yield* refineShotGen(picked[i],budget,bankPenalty);
+    var r=yield* refineShotGen(picked[i],budget);
     refined.push(r);
     if(r.scored){
       var w=yield* scoredWidthGen(r);
@@ -3102,9 +3181,9 @@ function* aiChooseShotGen(){
       if(r.width<0.2)r=yield* widenWindowGen(r); // 좁은 코스는 초보도 넓혀 본다
       scored.push(r);
       // 각도를 흔들어도 들어가는 넓은 코스를 우선하므로 후보를 몇 개 모아 비교한다
-      // 초보는 빈 쿠션치기 길에서 바로 멈추지 않고 직접 길을 더 찾아본다
-      if(cfg.diff===0&&!r.bank&&(r.width||0)>=0.3)break;
-      if(cfg.diff===1&&(scored.length>=4||(r.width||0)>=0.45))break;
+      // 빈 쿠션치기 득점을 먼저 찾았어도 바로 멈추지 않고 직접 길을 더 찾아본다
+      if(cfg.diff===0&&((!r.bank&&(r.width||0)>=0.3)||scored.length>=5))break;
+      if(cfg.diff===1&&((!r.bank&&(r.width||0)>=0.45)||scored.length>=4))break;
       if(cfg.diff===2&&scored.length>=4)break;
     }
   }
@@ -3117,84 +3196,72 @@ function* aiChooseShotGen(){
         yield;
       }
       scored.sort(function(a,b){
-        return (b.width*1000+b.position*0.3)-(a.width*1000+a.position*0.3);
+        return (aiAdjWidth(b)*1000+b.position*0.3)-(aiAdjWidth(a)*1000+a.position*0.3);
       });
     }else{
-      /* 초보는 빈 쿠션치기 득점보다 직접 득점을 먼저 고른다. 빈 쿠션치기 코스가
-         훨씬 넓을 때만 빈 쿠션치기가 이긴다 */
+      /* 직접 득점을 먼저 고른다. 빈 쿠션치기는 코스가 훨씬 넓을 때만 이긴다 */
       scored.sort(function(a,b){
-        var wa=a.width-(cfg.diff===0&&a.bank?0.25:0);
-        var wb=b.width-(cfg.diff===0&&b.bank?0.25:0);
-        return wb-wa;
+        var d=aiAdjWidth(b)-aiAdjWidth(a);
+        return d!==0?d:aiRouteValue(b)-aiRouteValue(a);
       });
     }
     best=scored[0];
   }else{
-    refined.sort(function(a,b){
-      return (b.value-(b.bank?bankPenalty:0))-(a.value-(a.bank?bankPenalty:0));
-    });
+    refined.sort(function(a,b){return aiRouteValue(b)-aiRouteValue(a);});
     best=refined[0]||coarse[0];
     if(diff.defense){
-      // 고수 이상 수비: 득점이 없으면 상대가 치기 어렵게 공을 흩어 놓는다
-      var pool=refined.concat(picked).slice(0,10),defBest=null;
+      /* 고수 이상 수비: 득점이 없어도 이상한 길로 흩어 놓지 않는다.
+         적구를 맞히는 올바른 길 후보 안에서, 다음 배치가 상대에게
+         조금 더 어려운 쪽을 고른다 */
+      var pool=refined.concat(picked).filter(function(r){
+        return r.hits>=1&&(r.cushionBeforeFirst||0)<=1;
+      }).sort(function(a,b){return aiRouteValue(b)-aiRouteValue(a);}).slice(0,10);
+      if(!pool.length)pool=refined.slice(0,10);
+      var defBest=null;
       if(G.breakPending){ // 초구 수비라도 빨간 공을 먼저 맞히는 길만 후보로
         var legal=pool.filter(function(r){return r.firstHitId==="red";});
         if(legal.length)pool=legal;
       }
       for(var pi=0;pi<pool.length;pi++){var r0=pool[pi];
         var full=aiEval(r0.angle,r0.power,r0.spinX,r0.spinY,DT,true);
-        var defScore=-full.position+full.hits*70;
+        var defScore=aiRouteValue(r0)*0.35-full.position*0.45+full.hits*70;
         if(!defBest||defScore>defBest.defScore){full.defScore=defScore;defBest=full;}
         yield;
       }
       if(defBest)best=defBest;
     }
   }
-  // 3) difficulty: occasional blunder + aiming / power error
-  if(Math.random()<diff.blunder){
-    var partial=coarse.filter(function(r){
-      return !r.scored&&r.hits>=1&&!r.breakFoul&&
-        (!G.breakPending||r.firstHitId==="red");
-    });
-    if(cfg.diff===0){ // 초보 실수 샷도 빈 쿠션치기 길은 피한다
-      var direct=partial.filter(function(r){return !r.bank;});
-      if(direct.length)partial=direct;
-    }
-    if(partial.length)best=partial[Math.floor(Math.random()*Math.min(40,partial.length))];
-  }
-  var err=(Math.random()+Math.random()-1)*diff.err*Math.PI/180;
+  // 3) difficulty: 실수는 길 자체를 바꾸지 않고 오차로만 낸다.
+  //    이상한 길로 치는 대신, 올바른 길을 노리다 각도·힘 오차로 빗나간다
+  var blundered=Math.random()<diff.blunder;
+  var errScale=blundered?2.2+Math.random():1;
+  var err=(Math.random()+Math.random()-1)*diff.err*errScale*Math.PI/180;
+  var pwrErr=(Math.random()*2-1)*diff.perr*errScale;
   var result={
     angle:best.angle+err,
-    power:clamp(best.power*(1+(Math.random()*2-1)*diff.perr),0.12,1),
+    power:clamp(best.power*(1+pwrErr),0.12,1),
     spinX:best.spinX||0, spinY:best.spinY||0
   };
-  if(G.breakPending){
-    /* 초구 최종 검증: 오차까지 더한 각도가 빨간 공을 먼저 맞히는지 확인한다.
-       아니면 오차를 빼고, 그래도 아니면 빨간 공을 직접 겨냥한 길 중
-       가장 좋은 것으로 바꾼다. AI가 초구에 다른 공을 먼저 치는 일은 없다. */
+  /* 최종 검증: 오차를 더해도 계획한 길 그대로 가는지 확인한다.
+     첫 적구와 쿠션을 먼저 도는 횟수가 계획과 달라지면 오차를 줄여
+     다시 보고, 그래도 안 되면 계획한 길 그대로 친다.
+     초구에서는 빨간 공을 먼저 맞히는지가 기준이다 */
+  function routeOk(chk){
+    if(G.breakPending)return chk.firstHitId==="red";
+    if(best.hits>=1)
+      return chk.firstHitId===best.firstHitId&&
+        (chk.cushionBeforeFirst||0)===(best.cushionBeforeFirst||0);
+    return true;
+  }
+  for(var vi=0;vi<6;vi++){
     var chk=aiEval(result.angle,result.power,result.spinX,result.spinY);
-    if(chk.firstHitId!=="red"){
-      chk=aiEval(best.angle,best.power,best.spinX,best.spinY);
-      if(chk.firstHitId==="red"){
-        result={angle:best.angle,power:best.power,spinX:best.spinX||0,spinY:best.spinY||0};
-      }else{
-        var cueB2=ballById(G.balls,cueIdOf(G.turn)),redB=ballById(G.balls,"red");
-        var baseA=Math.atan2(redB.y-cueB2.y,redB.x-cueB2.x);
-        var px2=-Math.sin(baseA),py2=Math.cos(baseA),fallback=null;
-        var offs=[-14,-11,-8,-5,0,5,8,11,14];
-        var strokes=[[0.62,0.35,0.45],[0.62,-0.35,0.45],[0.55,0,0.3]];
-        for(var oi2=0;oi2<offs.length;oi2++){
-          var ang2=Math.atan2(redB.y+py2*offs[oi2]-cueB2.y,redB.x+px2*offs[oi2]-cueB2.x);
-          for(var si2=0;si2<strokes.length;si2++){
-            var r2=aiEval(ang2,strokes[si2][0],strokes[si2][1],strokes[si2][2]);
-            if(r2.firstHitId==="red"&&(!fallback||r2.value>fallback.value))fallback=r2;
-          }
-          yield;
-        }
-        if(fallback)result={angle:fallback.angle,power:fallback.power,
-          spinX:fallback.spinX,spinY:fallback.spinY};
-      }
-    }
+    yield;
+    if(routeOk(chk))break;
+    err/=2;pwrErr/=2;
+    result={angle:best.angle+err,power:clamp(best.power*(1+pwrErr),0.12,1),
+      spinX:best.spinX||0,spinY:best.spinY||0};
+    if(vi===5)
+      result={angle:best.angle,power:best.power,spinX:best.spinX||0,spinY:best.spinY||0};
   }
   return result;
 }
@@ -3645,14 +3712,15 @@ function drawParticles(){
    방향까지(AI가 칠 때 정한 길을 보여 주는 범위), c2=두 번째
    쿠션에서 튕기는 선까지, c1=첫 번째 쿠션에서 튕기는 선까지,
    none=가이드 없음.
-   대전에서는 초보 전체·중수 2쿠션·고수 1쿠션·마스터 없음으로
-   보이고, AI전은 AI 단계로, 사람·온라인전은 내 수지로 정한다.
+   대전에서는 유저 중수까지 길이 다 나오고(초보·중수 전체),
+   고수 1쿠션·마스터 없음으로 보인다. AI전은 AI 단계로,
+   사람·온라인전은 내 수지(중수인 22까지 전체)로 정한다.
    연습·패턴·4구는 언제나 전체가 보인다 */
 function guideTier(){
   if(!G||G.practice||G.solo)return "full";
-  if(cfg.mode==="ai")return ["full","c2","c1","none"][cfg.diff]||"c2";
+  if(cfg.mode==="ai")return ["full","full","c1","none"][cfg.diff]||"full";
   var s=profileSuji();
-  return s<=20?"full":s<=25?"c2":s<=30?"c1":"none";
+  return s<=22?"full":s<=25?"c2":s<=30?"c1":"none";
 }
 function guideAllowed(){
   return guideTier()!=="none";
@@ -3686,7 +3754,7 @@ function syncCushionLabelBtn(){
   btn.title=allowed?tr("cushionLabelTitle"):tr("cushionLabelTitleOff");
 }
 function guideLabel(text,x,y){
-  if(!cushionLabelOn||!cushionNumbersAllowed())return; // 숫자를 끄거나 중수 이상이면 글자만 숨긴다 (가이드 선·링은 그대로)
+  if(!cushionLabelOn||!cushionNumbersAllowed())return; // 숫자를 끄거나 고수 이상이면 글자만 숨긴다 (가이드 선·링은 그대로)
   if(hideTableLabels())return;
   ctx.font="800 "+(12.5/view.zoom)+"px 'Noto Sans KR',sans-serif";ctx.textAlign="center";
   ctx.lineWidth=3.5/view.zoom;ctx.strokeStyle="rgba(8,20,34,.65)";
@@ -4410,6 +4478,9 @@ function clickSound(speed,isCushion){
    첫 곡으로 돌아가 반복한다.
    브라우저 정책상 첫 클릭/터치 후에만 재생을 시작한다. */
 var bgmOn=true,bgmPlaying=false,bgmTimer=null,bgmUiTimer=null,bgmNextTime=0;
+/* bgmArmed: 한 번 재생이 시작됐거나 재생 버튼을 눌렀으면 메뉴로 나와도
+   계속 나온다. bgmUserPaused: 재생/정지 버튼으로 직접 멈춘 상태 */
+var bgmArmed=false,bgmUserPaused=false;
 var bgmTrack=0,bgmBarInTrack=0,bgmBeat=60/86,bgmInGame=false;
 var bgmBus=null,bgmGain=null,bgmPianoFlt=null,bgmBassFlt=null,bgmBrushFlt=null,bgmWet=null;
 var BGM_TRACKS=[
@@ -4581,12 +4652,14 @@ function bgmScheduleBar(track,bar,t0){
 /* 기본 볼륨은 잔잔하게 낮춰 둔다. 기본값은 음악 켜짐(bgmOn=true)이라
    게임에 들어가면 바로 재생되고, 끄는 것은 버튼으로만 한다 */
 function bgmSceneGain(){return 0.30;}
-/* BGM은 게임 안에서만 나온다. 메인(메뉴)에서는 어떤 경우에도
-   자동 재생하지 않고, 게임에 들어가면 시작하고 나가면 멈춘다 */
+/* BGM은 게임에 들어가면 시작하고, 메뉴로 나와도 계속 나온다.
+   처음 메뉴에서는 재생 버튼이나 게임 진입 전에는 조용하고,
+   멈추는 것은 재생/정지 버튼·BGM 끄기로만 한다 */
 function setBgmScene(inGame){
   bgmInGame=!!inGame;
-  if(bgmInGame)startBgm();
-  else stopBgm();
+  if(bgmInGame){bgmArmed=true;startBgm();}
+  else if(bgmArmed)startBgm(); /* 메뉴로 나와도 끊기지 않게 이어서 재생 */
+  syncBgmUI();
 }
 function bgmTick(){
   if(!bgmPlaying||!audioCtx)return;
@@ -4613,7 +4686,8 @@ function bgmTick(){
 var liveOpen=false; /* 생중계 창이 열려 있는 동안 BGM은 쉬어 겹치지 않는다 */
 function startBgm(){
   if(document.hidden)return; /* 화면을 벗어난 상태에서는 어떤 경우에도 시작하지 않는다 */
-  if(!bgmInGame||!bgmOn||!soundOn||liveOpen)return;
+  if(!bgmOn||!soundOn||liveOpen||bgmUserPaused)return;
+  if(!bgmInGame&&!bgmArmed)return; /* 처음 메뉴에서는 스스로 시작하지 않는다 */
   if(ytVideoId){
     /* 이미 재생 중이거나 설정창에서 직접 멈춘 상태면 게임 화면을
        눌러도 재생 명령을 다시 보내지 않는다 */
@@ -4658,6 +4732,24 @@ function stopBuiltInBgm(){
   if(bgmWet){try{bgmWet.disconnect();}catch(e){}bgmWet=null;}
   syncBgmUI();
 }
+function isBgmPlaying(){
+  if(ytVideoId)return ytState===1||ytState===3;
+  return bgmPlaying&&!!audioCtx&&audioCtx.state==="running";
+}
+/* 이전 곡과 다음 곡 사이의 재생/정지 버튼: 멈추면 메뉴·게임 어디서든
+   멈춘 채로 있고, 재생하면 그 자리에서 바로 이어서 나온다 */
+function togglePlayPauseBgm(){
+  if(isBgmPlaying()){
+    bgmUserPaused=true;
+    if(ytVideoId){ytUserPaused=true;ytPauseProgrammatic();}
+    stopBuiltInBgm();
+    syncBgmUI();return;
+  }
+  bgmUserPaused=false;ytUserPaused=false;bgmArmed=true;
+  if(!bgmOn)bgmOn=true;
+  if(!soundOn){soundOn=true;$("soundBtnGame").textContent=tr("soundOn");}
+  startBgm();syncBgmUI();
+}
 function syncBgmUI(){
   /* 메인 버튼과 게임 화면 버튼이 같은 상태를 보이게 함께 맞춘다 */
   [["bgmBtn","bgmBtnLabel"],["bgmBtnGame","bgmBtnGameLabel"]].forEach(function(pair){
@@ -4670,13 +4762,29 @@ function syncBgmUI(){
       (!!ytVideoId&&bgmOn&&soundOn&&ytState===1));
     btn.setAttribute("aria-pressed",bgmOn?"true":"false");
   });
-  /* 재생 중 표시는 곡 번호와 곡 제목만 (출처 이름은 표시하지 않는다) */
-  $("bgmState").textContent=!bgmOn?tr("bgmStateOff")
+  /* 재생 중 표시는 곡 번호와 곡 제목만 (출처 이름은 표시하지 않는다).
+     메뉴로 나와도 제목과 실제 재생이 함께 이어진다 */
+  var stateText=!bgmOn?tr("bgmStateOff")
     :maandooActive?((maandooIdx+1)+". "+MAANDOO_TRACKS[maandooIdx].title)
-    :ytVideoId?(ytState===1?"YouTube":tr("bgmStateReady"))
-    :(bgmPlaying&&audioCtx&&audioCtx.state==="running")
+    :ytVideoId?(bgmArmed||ytState===1?"YouTube":tr("bgmStateReady"))
+    :((bgmPlaying&&audioCtx&&audioCtx.state==="running")||bgmArmed)
       ?(bgmTrack+1)+". "+BGM_TRACKS[bgmTrack].title
     :tr("bgmStateReady");
+  if(bgmOn&&bgmUserPaused&&(maandooActive||ytVideoId||bgmArmed))
+    stateText+=" · "+tr("bgmPause");
+  $("bgmState").textContent=stateText;
+  /* 이전 곡과 다음 곡 사이의 재생/정지 버튼은 세 곳 모두 같은 상태를 보인다 */
+  var playing=isBgmPlaying();
+  ["playPauseBtn","playPauseBtnGame","ytPlayPauseBtn"].forEach(function(id){
+    var b=$(id);if(!b)return;
+    var label=playing?tr("bgmPause"):tr("bgmPlay");
+    b.setAttribute("aria-label",label);b.title=label;
+    b.setAttribute("aria-pressed",playing?"true":"false");
+    var icon=b.querySelector(".ppicon");
+    if(icon)icon.setAttribute("d",playing?"M6.5 5.5h4v13h-4zM13.5 5.5h4v13h-4z":"M7 5.5v13l11-6.5z");
+    var text=b.querySelector(".playlabel");
+    if(text)text.textContent=label;
+  });
   ["nextTrackBtn","nextTrackBtnGame","ytNextBtn",
    "prevTrackBtn","prevTrackBtnGame","ytPrevBtn"].forEach(function(id){
     var b=$(id);if(b)b.disabled=!!ytVideoId&&!maandooActive&&!ytListId;
@@ -4734,8 +4842,15 @@ var maandooActive=false,maandooIdx=0,maandooErrors=0;
 function nextBgmTrack(){stepBgmTrack(1);}
 function prevBgmTrack(){stepBgmTrack(-1);}
 function stepBgmTrack(dir){
+  /* 곡을 바꾸는 동작은 재생 의사다. 메뉴에서도 바로 재생된다 */
+  bgmArmed=true;bgmUserPaused=false;ytUserPaused=false;
+  if(!bgmOn)bgmOn=true;
   if(maandooActive){playMaandoo(maandooIdx+dir);return;}
-  if(ytVideoId){if(ytListId)ytCommand(dir>0?"nextVideo":"previousVideo");return;}
+  if(ytVideoId){
+    if(ytListId){ytCommand(dir>0?"nextVideo":"previousVideo");
+      setTimeout(function(){if(ytVideoId&&!bgmUserPaused)ytCommand("playVideo");},350);}
+    syncBgmUI();return;
+  }
   var wasPlaying=bgmPlaying;
   stopBuiltInBgm();
   bgmTrack=((bgmTrack+dir)%BGM_TRACKS.length+BGM_TRACKS.length)%BGM_TRACKS.length;
@@ -4800,10 +4915,10 @@ window.addEventListener("message",function(e){
   if(!ytFrameEl||e.source!==ytFrameEl.contentWindow)return;
   if(data.event==="onError"){
     /* 임베드가 막힌 곡이면 다음 곡으로 건너뛴다 (게임 화면에서만) */
-    if(maandooActive&&maandooErrors<5&&bgmInGame&&!document.hidden&&bgmOn&&soundOn&&!liveOpen){
+    if(maandooActive&&maandooErrors<5&&!document.hidden&&bgmOn&&soundOn&&!liveOpen&&!bgmUserPaused){
       maandooErrors++;
       setTimeout(function(){
-        if(maandooActive&&bgmInGame&&!document.hidden)playMaandoo(maandooIdx+1);
+        if(maandooActive&&!document.hidden&&!bgmUserPaused)playMaandoo(maandooIdx+1);
       },600);}
     return;
   }
@@ -4812,16 +4927,17 @@ window.addEventListener("message",function(e){
   var prev=ytState;ytState=data.info.playerState;
   if(ytState===1){ // 재생 중
     ytUserPaused=false;ytResumeTries=0;ytHasPlayed=true;maandooErrors=0;
-    /* 메뉴·화면 밖·라이브 중·꺼진 상태에서는 재생이 시작돼도 바로 멈춘다.
-       설정창 안에서 직접 누른 재생만 예외로 둔다 */
+    /* 화면 밖·라이브 중·꺼진 상태에서는 재생이 시작돼도 바로 멈춘다.
+       메뉴로 나온 경우는 계속 재생하고, 설정창 안에서 직접 누른
+       재생도 예외로 둔다 */
     var settingsOpenNow=!$("settingsOverlay").classList.contains("hidden");
-    if(document.hidden||liveOpen||(!bgmInGame&&!settingsOpenNow)||
-       (!settingsOpenNow&&(!bgmOn||!soundOn))){
+    if(document.hidden||liveOpen||(!bgmArmed&&!settingsOpenNow)||
+       (!settingsOpenNow&&(!bgmOn||!soundOn||bgmUserPaused))){
       ytPauseProgrammatic();syncBgmUI();return;
     }
   }
-  if(ytState===0&&maandooActive){ // 곡 끝 → 다음 곡 (게임 화면에서만 이어진다)
-    if(bgmInGame&&!document.hidden&&bgmOn&&soundOn&&!liveOpen)playMaandoo(maandooIdx+1);
+  if(ytState===0&&maandooActive){ // 곡 끝 → 다음 곡 (메뉴에서도 이어진다)
+    if(!document.hidden&&bgmOn&&soundOn&&!liveOpen&&!bgmUserPaused)playMaandoo(maandooIdx+1);
     else syncBgmUI();
     return;
   }
@@ -4833,10 +4949,10 @@ window.addEventListener("message",function(e){
     /* 한 번도 재생된 적 없이 멈춘 것은 자동재생 차단이므로,
        사용자가 직접 멈춘 것으로 보지 않고 첫 터치에서 다시 재생한다 */
     if((settingsOpen||ytDockShown)&&ytHasPlayed)ytUserPaused=true;
-    else if(bgmInGame&&!document.hidden&&bgmOn&&soundOn&&!liveOpen&&!ytUserPaused&&(prev===1||prev===3)&&ytResumeTries<5){
+    else if(bgmArmed&&!document.hidden&&bgmOn&&soundOn&&!liveOpen&&!ytUserPaused&&!bgmUserPaused&&(prev===1||prev===3)&&ytResumeTries<5){
       ytResumeTries++;
       setTimeout(function(){
-        if(ytVideoId&&bgmInGame&&!document.hidden&&bgmOn&&soundOn&&!ytUserPaused&&ytState===2)
+        if(ytVideoId&&bgmArmed&&!document.hidden&&bgmOn&&soundOn&&!ytUserPaused&&!bgmUserPaused&&ytState===2)
           ytCommand("playVideo");
       },350);
     }
@@ -4860,12 +4976,12 @@ function playMaandoo(idx){
 function loadYouTubeBgm(id,loop){
   ytVideoId=id;ytState=-1;ytUserPaused=false;ytResumeTries=0;ytHasPlayed=false;
   stopBuiltInBgm(); // 내장 BGM은 멈추고 유튜브로 바꾼다
-  bgmOn=true;soundOn=true;
+  bgmOn=true;soundOn=true;bgmArmed=true;bgmUserPaused=false;
   $("soundBtnGame").textContent=tr("soundOn");
   $("ytFrame").innerHTML="";
   /* playsinline: 모바일에서 전체화면으로 튀지 않고 자리에서 재생한다 */
   var frame=makeYtFrame("https://www.youtube.com/embed/"+id+
-    "?autoplay="+((liveOpen||!bgmInGame||document.hidden)?"0":"1")+(loop?"&loop=1&playlist="+id:"")+(ytListId?"&list="+ytListId:"")+"&rel=0&playsinline=1&enablejsapi=1",
+    "?autoplay="+((liveOpen||document.hidden)?"0":"1")+(loop?"&loop=1&playlist="+id:"")+(ytListId?"&list="+ytListId:"")+"&rel=0&playsinline=1&enablejsapi=1",
     "YouTube BGM");
   frame.addEventListener("load",function(){
     /* 재생 상태(infoDelivery)를 받기 위한 핸드셰이크 */
@@ -4875,10 +4991,10 @@ function loadYouTubeBgm(id,loop){
     /* autoplay 파라미터만으로 시작하지 않는 경우를 대비해, 적용 클릭의
        사용자 활성화가 남아 있는 동안 재생 명령도 함께 보낸다.
        그래도 막히면 첫 터치·클릭에서 startBgm이 다시 재생한다. */
-    if(bgmInGame&&!document.hidden&&bgmOn&&soundOn&&!liveOpen&&!ytUserPaused){
+    if(!document.hidden&&bgmOn&&soundOn&&!liveOpen&&!ytUserPaused&&!bgmUserPaused){
       ytCommand("playVideo");
       setTimeout(function(){
-        if(ytVideoId===id&&bgmInGame&&!document.hidden&&bgmOn&&soundOn&&!liveOpen&&!ytUserPaused&&ytState!==1&&ytState!==3)
+        if(ytVideoId===id&&!document.hidden&&bgmOn&&soundOn&&!liveOpen&&!ytUserPaused&&!bgmUserPaused&&ytState!==1&&ytState!==3)
           ytCommand("playVideo");
       },700);
     }
@@ -4901,7 +5017,7 @@ function clearYouTubeBgm(){
   $("ytPlayerSlot").classList.add("hidden");
   $("ytInput").value="";
   syncBgmUI();syncLiveDockClass();
-  if(bgmOn&&soundOn)startBgm(); // 내장 BGM으로 복귀
+  if(bgmOn&&soundOn&&!bgmUserPaused)startBgm(); // 내장 BGM으로 복귀 (메뉴에서도 이어진다)
 }
 /* ================= 프로 대회 생중계 (LIVE) =================
    PBA TV·BilliardsTV·Kozoom(UMB 국제대회) 등 공식 대회 채널의 현재
@@ -6870,11 +6986,11 @@ function openSettings(fromMenu){
   syncLiveDockClass(); // 유튜브 플레이어를 설정창 안 자리로 옮긴다
 }
 function closeSettings(){
-  if(!bgmInGame)stopBgm(); /* 메인에서는 설정창을 닫으면 BGM도 멈춘다 */
   $("settingsOverlay").classList.add("hidden");
   $("settingsBtn").setAttribute("aria-expanded","false");
   $("settingsBtnMenu").setAttribute("aria-expanded","false");
   syncLiveDockClass(); // 닫힌 뒤 유튜브·라이브 화면이 도크 자리에 정확히 뜬다
+  if(bgmArmed&&!bgmUserPaused)startBgm(); /* 설정창을 닫아도, 메뉴에서도 계속 나온다 */
 }
 
 /* ---------- 혜택 창: 승급·해금·인증 마크·순위표와 내 현황 ---------- */
@@ -7064,8 +7180,8 @@ function backToMenu(intentional){
   $("winOverlay").classList.add("hidden");
   $("menu").classList.remove("hidden");
   window.scrollTo(0,0);
-  /* 메뉴로 나가면 BGM부터 확실히 멈춘다. 라이브를 닫는 closeLive가
-     BGM 복귀를 시도하므로, 순서를 바꿔 두면 메뉴에서 다시 켜지지 않는다 */
+  /* 메뉴로 나가도 듣던 BGM은 계속 나온다. 라이브를 닫으면 closeLive가
+     BGM으로 복귀시키고, 그 복귀도 메뉴에서 이어진다 */
   setBgmScene(false);
   /* 세로모드 도크는 게임 화면 전용이라 메뉴로 나가면 닫는다.
      그 외에는 메뉴에서 별도 창으로, 게임에서 하단 도크로 형태만 바뀐다 */
@@ -7091,7 +7207,7 @@ function toggleSound(){
 $("soundBtnGame").addEventListener("click",toggleSound);
 function toggleBgm(){
   bgmOn=!bgmOn;
-  if(bgmOn){soundOn=true;ytUserPaused=false;$("soundBtnGame").textContent=tr("soundOn");startBgm();}
+  if(bgmOn){soundOn=true;ytUserPaused=false;bgmUserPaused=false;bgmArmed=true;$("soundBtnGame").textContent=tr("soundOn");startBgm();}
   else stopBgm();
   syncBgmUI();
 }
@@ -7111,6 +7227,7 @@ function fsSupported(){
 }
 function syncFsBtns(){
   var on=!!fsElement();
+  document.body.classList.toggle("is-fullscreen",on);
   ["fsBtnMenu","fsBtnGame"].forEach(function(id){
     var btn=$(id);if(!btn)return;
     btn.setAttribute("aria-pressed",on?"true":"false");
@@ -7169,21 +7286,23 @@ function maybeAutoFullscreen(){
     btn.addEventListener("click",toggleFullscreen);
   });
   document.addEventListener("fullscreenchange",function(){
-    syncFsBtns();fitCanvas();
+    syncFsBtns();fitCanvas();updateDockRect();
+    setTimeout(function(){fitCanvas();updateDockRect();},80);
   });
   document.addEventListener("webkitfullscreenchange",function(){
-    syncFsBtns();fitCanvas();
+    syncFsBtns();fitCanvas();updateDockRect();
+    setTimeout(function(){fitCanvas();updateDockRect();},80);
   });
   syncFsBtns();
 })();
-/* BGM은 게임에 들어갈 때 시작한다. 브라우저 정책상 그때 소리가
-   막히면 게임 화면 첫 터치/클릭/키 입력에서 다시 시작한다.
-   메인에서는 startBgm이 아무것도 하지 않으므로 메뉴를 눌러도
-   BGM이 나오지 않고, 끈 상태(bgmOn/soundOn=false)도 그대로 유지된다. */
+/* BGM은 게임에 들어가거나 재생 버튼을 누르면 시작하고, 메뉴로 나와도
+   계속 나온다. 브라우저 정책상 소리가 막히면 첫 터치/클릭/키 입력에서
+   다시 시작한다. 처음 메뉴에서는 startBgm이 스스로 시작하지 않고,
+   끈 상태와 정지 버튼으로 멈춘 상태도 그대로 유지된다. */
 function bgmFirstGesture(e){
   var t=e.target;
-  /* 끄기 버튼을 누르는 동작 자체가 BGM을 켜 버리면 안 된다 */
-  if(t&&t.closest&&t.closest("#bgmBtn,#bgmBtnGame,#soundBtnGame"))return;
+  /* 끄기·정지·곡 바꾸기 버튼을 누르는 동작 자체가 BGM을 켜 버리면 안 된다 */
+  if(t&&t.closest&&t.closest("#bgmBtn,#bgmBtnGame,#soundBtnGame,#playPauseBtn,#playPauseBtnGame,#ytPlayPauseBtn,#prevTrackBtn,#nextTrackBtn,#prevTrackBtnGame,#nextTrackBtnGame,#ytPrevBtn,#ytNextBtn"))return;
   startBgm();
 }
 /* 캡처 단계에서 받아 다른 핸들러가 전파를 멈춰도 첫 동작을 놓치지 않고,
@@ -7210,7 +7329,7 @@ function pauseAllAudioForHidden(){
 function resumeAudioOnVisible(){
   if(document.hidden)return;
   if(liveOpen)liveCommand("playVideo");
-  startBgm(); // 메뉴·꺼짐·라이브 중이면 startBgm 안에서 그대로 반환된다
+  startBgm(); // 처음 메뉴·꺼짐·정지·라이브 중이면 startBgm 안에서 그대로 반환된다
 }
 window.addEventListener("pageshow",resumeAudioOnVisible);
 window.addEventListener("pagehide",pauseAllAudioForHidden);
@@ -8147,6 +8266,9 @@ document.querySelectorAll("[data-lang]").forEach(function(b){
 $("nextTrackBtn").addEventListener("click",nextBgmTrack);
 $("nextTrackBtnGame").addEventListener("click",nextBgmTrack);
 $("ytNextBtn").addEventListener("click",nextBgmTrack);
+$("playPauseBtn").addEventListener("click",togglePlayPauseBgm);
+$("playPauseBtnGame").addEventListener("click",togglePlayPauseBgm);
+$("ytPlayPauseBtn").addEventListener("click",togglePlayPauseBgm);
 $("prevTrackBtn").addEventListener("click",prevBgmTrack);
 $("prevTrackBtnGame").addEventListener("click",prevBgmTrack);
 $("ytPrevBtn").addEventListener("click",prevBgmTrack);
@@ -8252,7 +8374,7 @@ applyLanguage("ko"); // 기본 언어는 한국어
 syncPowerUI();
 setSpin(0,0);
 fitCanvas();
-syncBgmUI(); // 메인에서는 BGM을 재생하지 않는다 — 게임에 들어가면 시작된다
+syncBgmUI(); // 처음 메인에서는 조용하고, 게임에 들어가거나 재생을 누르면 시작해 메뉴에서도 이어진다
 </script>
 <script>
 /* ================= 온라인 대결 =================
