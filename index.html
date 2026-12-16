@@ -1478,7 +1478,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
         <span class="flabel"><span class="step">01</span><span data-i18n="modeLabel">대전 방식</span></span>
         <div class="seg" id="modeSeg">
           <button data-mode="practice" class="on" data-i18n-html="modePractice">혼자 연습하기<small>상대 없이 계속 치기</small></button>
-          <button data-mode="four" data-i18n-html="modeFour">4구 연습하기<small>빨간 공 2개 모두 맞히기</small></button>
+          <button data-mode="four" data-i18n-html="modeFour">4구 치기<small>서로 다른 공 번갈아 · 빨간 공 2개</small></button>
           <button data-mode="ai" data-i18n-html="modeAiBtn">AI와 겨루기<small>혼자서 컴퓨터 상대</small></button>
           <button data-mode="human" data-i18n-html="modeHuman">사람과 겨루기<small>같은 기기에서 번갈아</small></button>
           <button data-mode="online" class="online-mode-btn" data-i18n-html="modeOnline">온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small></button>
@@ -1904,7 +1904,7 @@ language:{en:"Language",zh:"语言",ko:"언어"},
 setupTitle:{en:"Match Setup",zh:"比赛设置",ko:"경기 설정"},
 modeLabel:{en:"Game Mode",zh:"对战方式",ko:"대전 방식"},
 modePractice:{en:"Solo Practice<small>Keep shooting, no opponent</small>",zh:"单人练习<small>没有对手，一直击球</small>",ko:"혼자 연습하기<small>상대 없이 계속 치기</small>"},
-modeFour:{en:"4-Ball Practice<small>Hit both red balls</small>",zh:"四球练习<small>击中两个红球</small>",ko:"4구 연습하기<small>빨간 공 2개 모두 맞히기</small>"},
+modeFour:{en:"4-Ball<small>Alternate cue balls · hit both reds</small>",zh:"四球<small>轮流击球 · 击中两个红球</small>",ko:"4구 치기<small>서로 다른 공 번갈아 · 빨간 공 2개</small>"},
 modeAiBtn:{en:"Vs AI<small>Play against the computer</small>",zh:"对战 AI<small>与电脑对战</small>",ko:"AI와 겨루기<small>혼자서 컴퓨터 상대</small>"},
 modeHuman:{en:"Vs Player<small>Take turns on one device</small>",zh:"真人对战<small>在同一设备轮流击球</small>",ko:"사람과 겨루기<small>같은 기기에서 번갈아</small>"},
 modeOnline:{en:"Online Versus<small>Random match or room code 1:1</small>",zh:"在线对战<small>随机匹配·房间代码 1:1</small>",ko:"온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small>"},
@@ -2135,16 +2135,24 @@ practiceTitlePat:{en:"{name} Drill",zh:"{name}练习",ko:"{name} 실습"},
 practiceTipPat:{en:"{tip} (Suggested power {power}%, attempts {tries} · made {success})",zh:"{tip}（建议力度 {power}%，尝试 {tries} 次 · 成功 {success} 次）",ko:"{tip} (추천 세기 {power}%, 시도 {tries}회 · 성공 {success}회)"},
 practiceStatus:{en:"{name} drill — drag on the table to set the direction, release to lock it. Check the ghost ball.",zh:"{name}练习 — 在球台上拖动确定方向，松开锁定。注意虚拟球位置。",ko:"{name} 실습 — 테이블을 드래그해 방향을 정하고 놓으면 고정됩니다. 고스트 볼을 확인하세요"},
 soloTitle:{en:"Solo Practice",zh:"单人练习",ko:"혼자 연습"},
-fourTitle:{en:"4-Ball Practice",zh:"四球练习",ko:"4구 연습"},
-fourTip:{en:"4-ball · Target {target} · Score {score} · Attempts {shots} · Success {rate}% · High run {high}",zh:"四球 · 目标 {target} 分 · 得分 {score} · 尝试 {shots} · 成功率 {rate}% · 最高连得 {high}",ko:"4구 · 목표 {target}점 · 득점 {score} · 시도 {shots} · 성공률 {rate}% · 하이런 {high}"},
-fourShotStatus:{en:"4-ball shot — hit both red balls (opponent ball is a foul)",zh:"四球击球 — 击中两个红球（击中对方球犯规）",ko:"4구 샷 — 빨간 공 2개를 모두 맞히세요 (상대 공은 파울)"},
-fourInitialStatus:{en:"4-ball — both reds score, opponent ball fouls (-1)",zh:"四球 — 两个红球得分，对方球犯规(-1)",ko:"4구 배치 — 빨간 공 2개 득점, 상대 공 파울(-1점)"},
+fourTitle:{en:"4-Ball Alternating",zh:"四球轮流击球",ko:"4구 번갈아 치기"},
+fourTip:{en:"4-ball · Target {target} · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} to shoot · High run {high}",zh:"四球 · 目标 {target} 分 · {ballA} {scoreA} : {scoreB} {ballB} · 轮到{turnBall} · 最高连得 {high}",ko:"4구 · 목표 {target}점 · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} 차례 · 하이런 {high}"},
+fourShotStatus:{en:"{ball} shooting — hit both red balls (opponent ball is a foul)",zh:"{ball}击球 — 击中两个红球（击中对方球犯规）",ko:"{ball} 샷 — 빨간 공 2개를 모두 맞히세요 (상대 공은 파울)"},
+fourInitialStatus:{en:"{ball} breaks — score to keep shooting; miss or foul passes the turn to the other ball",zh:"{ball}先开球 — 得分继续，失误或犯规换另一球击球",ko:"{ball}부터 시작 — 득점하면 계속 치고, 실패·파울이면 상대 공 차례입니다"},
+fourRandomStatus:{en:"Random layout — {ball} to shoot; miss or foul passes the turn to the other ball",zh:"随机摆球 — 轮到{ball}，失误或犯规换另一球击球",ko:"랜덤 배치 — {ball} 차례, 실패·파울이면 상대 공으로 차례가 넘어갑니다"},
+fourTurnStatus:{en:"{ball} to shoot — hit both red balls",zh:"轮到{ball} — 击中两个红球",ko:"{ball} 차례 — 빨간 공 2개를 모두 맞히세요"},
+fourTurnLabel:{en:"▶ To shoot",zh:"▶ 击球",ko:"▶ 차례"},
+fourWaitLabel:{en:"Waiting",zh:"等待",ko:"대기"},
+fourScoredStatus:{en:"Scored! {ball} keeps shooting · {score} pts · run of {run}",zh:"得分！{ball}继续击球 · {score} 分 · 连得 {run}",ko:"득점! {ball} 계속 칩니다 · {score}점 · {run}연속"},
+fourGoalBanner:{en:"{ball} reached the target of {target}!",zh:"{ball}达到目标 {target} 分！",ko:"{ball} 목표 {target}점 달성!"},
+fourGoalSub:{en:"{ballA} {scoreA} : {scoreB} {ballB} — keep playing",zh:"{ballA} {scoreA} : {scoreB} {ballB} — 可以继续",ko:"{ballA} {scoreA} : {scoreB} {ballB} — 계속 칠 수 있습니다"},
+fourGoalStatus:{en:"{ball} reached {target} pts! Keep shooting",zh:"{ball}达到 {target} 分！继续击球",ko:"{ball} 목표 {target}점 달성! 계속 치세요"},
 fourScoredSub:{en:"Both red balls · run of {run}",zh:"两个红球都击中 · 连得 {run}",ko:"빨간 공 2개 모두 · {run}연속 득점"},
 fourFoulBanner:{en:"Foul! Opponent ball",zh:"犯规！击中对方球",ko:"파울! 상대 공"},
 fourFoulSub:{en:"-1 point · score {score} pts",zh:"-1 分 · 当前 {score} 分",ko:"-1점 · 현재 {score}점"},
-fourFoulStatus:{en:"Foul — hitting the opponent ball costs 1 point. Keep shooting",zh:"犯规 — 击中对方球扣 1 分。继续击球",ko:"파울 — 상대 공을 맞히면 1점 감점입니다. 계속 치세요"},
+fourFoulStatus:{en:"Foul — minus 1 point. Now the {ball} shoots",zh:"犯规 — 扣 1 分。现在轮到{ball}",ko:"파울 — 1점 감점입니다. 이제 {ball} 차례입니다"},
 fourMissSub:{en:"Only {n} red ball(s) hit",zh:"只击中了 {n} 个红球",ko:"빨간 공을 {n}개만 맞혔습니다"},
-fourMissStatus:{en:"Hit both red balls to score — keep shooting",zh:"击中两个红球才能得分 — 继续击球",ko:"빨간 공 2개를 모두 맞혀야 득점입니다 — 계속 치세요"},
+fourMissStatus:{en:"Miss — now the {ball} shoots. Hit both red balls to score",zh:"失误 — 现在轮到{ball}。击中两个红球才能得分",ko:"실패 — 이제 {ball} 차례입니다. 빨간 공 2개를 모두 맞혀야 득점입니다"},
 initialLayout:{en:"Initial Layout",zh:"初始摆球",ko:"초기 배치"},
 randomLayout:{en:"Random Layout",zh:"随机摆球",ko:"랜덤 배치"},
 soloTip:{en:"Target {target} · Scored {score} · Attempts {shots} · Success {rate}% · High run {high}",zh:"目标 {target} 分 · 得分 {score} · 尝试 {shots} · 成功率 {rate}% · 最高连得 {high}",ko:"목표 {target}점 · 득점 {score} · 시도 {shots} · 성공률 {rate}% · 하이런 {high}"},
@@ -2349,6 +2357,7 @@ function playerLabel(code){
   if(code==="@keep")return tr("keep");
   if(code==="@trainee")return tr("trainee");
   var i=code.indexOf(":"),kind=code.slice(1,i),v=code.slice(i+1);
+  if(kind==="ball")return tr("ball_"+v);
   if(kind==="player")return tr("playerN",{n:v});
   if(kind==="opp")return tr("oppN",{n:v});
   if(kind==="ai")return tr("aiName",{diff:diffName(+v)});
@@ -3057,12 +3066,14 @@ function startFour(){startSolo(true);}
 function startSolo(four){
   rollCondition(true); // 연습은 일정한 테이블 컨디션으로
   var otherBall=cfg.myBall==="white"?"yellow":"white";
+  /* 4구는 흰 공·노란 공이 각자 수구를 맡아 번갈아 친다.
+     득점하면 같은 공이 계속 치고, 실패·파울이면 상대 공으로 차례가 넘어간다 */
   G={balls:[],teamBall:[cfg.myBall,otherBall],teams:[
-      {players:["@me"],score:0,innings:0,visits:1,playerIdx:0,high:0},
-      {players:["@keep"],score:0,innings:0,visits:0,playerIdx:0,high:0}],
+      {players:[four?"@ball:"+cfg.myBall:"@me"],score:0,innings:0,visits:1,playerIdx:0,high:0},
+      {players:[four?"@ball:"+otherBall:"@keep"],score:0,innings:0,visits:0,playerIdx:0,high:0}],
     turn:0,first:0,run:0,inning:1,equalizing:false,phase:"aim",shot:null,breakPending:false,
     target:cfg.target,token:Math.random(),four:!!four,
-    solo:{shots:0,goalShown:false,made:0}};
+    solo:{shots:0,goalShown:false,goalShownTeams:[false,false],made:0}};
   $("menu").classList.add("hidden");
   $("winOverlay").classList.add("hidden");
   $("restartOverlay").classList.add("hidden");
@@ -3081,7 +3092,15 @@ function startSolo(four){
 function syncSoloBar(){
   if(!G||!G.solo)return;
   var shots=G.solo.shots,score=G.teams[0].score,made=G.solo.made||0;
-  flowText($("practiceBar"),tr(G.four?"fourTip":"soloTip",
+  if(G.four){
+    flowText($("practiceBar"),tr("fourTip",
+      {target:G.target,ballA:tr("ballShort_"+cueIdOf(0)),scoreA:G.teams[0].score,
+      ballB:tr("ballShort_"+cueIdOf(1)),scoreB:G.teams[1].score,
+      turnBall:tr("ball_"+cueIdOf(G.turn)),
+      high:Math.max(G.teams[0].high,G.teams[1].high)}));
+    return;
+  }
+  flowText($("practiceBar"),tr("soloTip",
     {target:G.target,score:score,shots:shots,
     rate:shots?Math.round(made/shots*100):0,high:G.teams[0].high}));
 }
@@ -3148,8 +3167,9 @@ function placeSoloBalls(kind){
   setSpin(0,0);resetCueSpeed();
   setAimLocked(true);resetView();
   resetChips();updateUI();
-  setStatus(kind==="random"?tr("randomStatus")
-    :G.four?tr("fourInitialStatus"):tr("initialStatus"));
+  setStatus(G.four?tr(kind==="random"?"fourRandomStatus":"fourInitialStatus",
+      {ball:tr("ball_"+cueIdOf(G.turn))})
+    :kind==="random"?tr("randomStatus"):tr("initialStatus"));
 }
 
 /* ================= rendering ================= */
@@ -5162,7 +5182,7 @@ function shoot(angle,pwr,sx,sy){
   }else if(G.lag){
     setStatus(tr("lagShotStatus",{name:currentPlayerName()}));
   }else if(G.four){
-    setStatus(tr("fourShotStatus"));
+    setStatus(tr("fourShotStatus",{ball:tr("ball_"+cueId)}));
   }else{
     setStatus(tr("shotStatus",{name:currentPlayerName()}));
   }
@@ -5237,13 +5257,39 @@ function endShot(){
     if(G.solo){
       G.solo.shots++;
       if(scored)G.solo.made=(G.solo.made||0)+1;
+      if(G.four){
+        /* 4구: 득점하면 같은 공이 계속 치고, 실패·파울이면
+           상대 공(흰 공 ↔ 노란 공)으로 차례가 넘어간다.
+           점수는 공마다 따로 센다 */
+        var shooter=G.turn;
+        team.innings++;
+        if(!scored){G.run=0;G.turn=1-G.turn;}
+        G.phase="aim";G.shot=null;
+        setSpin(0,0); // 당점은 매번 중앙에서 시작한다
+        resetCueSpeed(); // 큐 속도는 제일 좌측 기본값에서 시작한다
+        aimAtNearestRed();
+        setAimLocked(true);
+        var fourGoal=scored&&!G.solo.goalShownTeams[shooter]&&team.score>=G.target;
+        if(fourGoal){
+          G.solo.goalShownTeams[shooter]=true;
+          showBanner(tr("fourGoalBanner",{ball:tr("ball_"+cueIdOf(shooter)),target:G.target}),
+            tr("fourGoalSub",{ballA:tr("ballShort_"+cueIdOf(0)),scoreA:G.teams[0].score,
+              ballB:tr("ballShort_"+cueIdOf(1)),scoreB:G.teams[1].score}));
+        }
+        resetChips();updateUI();
+        setStatus(fourGoal?tr("fourGoalStatus",{ball:tr("ball_"+cueIdOf(shooter)),target:G.target})
+          :fourFoul?tr("fourFoulStatus",{ball:tr("ball_"+cueIdOf(G.turn))})
+          :scored?tr("fourScoredStatus",{ball:tr("ball_"+cueIdOf(G.turn)),score:team.score,run:G.run})
+          :tr("fourMissStatus",{ball:tr("ball_"+cueIdOf(G.turn))}));
+        return;
+      }
       if(!scored)G.run=0;
       G.teams[0].innings=G.solo.shots;
       G.teams[1].score=G.solo.shots; // 오른쪽 점수판은 시도 횟수
       G.turn=0;G.phase="aim";G.shot=null;
       setSpin(0,0); // 당점은 매번 중앙에서 시작한다
       resetCueSpeed(); // 큐 속도는 제일 좌측 기본값에서 시작한다
-      if(G.four)aimAtNearestRed();else aimAtNearestObject();
+      aimAtNearestObject();
       setAimLocked(true);
       var goalReached=scored&&!G.solo.goalShown&&G.teams[0].score>=G.target;
       if(goalReached){
@@ -5253,9 +5299,7 @@ function endShot(){
       }
       resetChips();updateUI();
       setStatus(goalReached?tr("soloGoalStatus",{target:G.target})
-        :fourFoul?tr("fourFoulStatus")
         :scored?tr("soloScoredStatus",{score:G.teams[0].score,run:G.run})
-        :G.four?tr("fourMissStatus")
         :tr("soloMissStatus"));
       return;
     }
@@ -5627,14 +5671,27 @@ function updateUI(){
     $("card"+sfx).className="teamcard "+(ti===0?"a":"b")+(G.turn===ti&&G.phase!=="over"?" turn":"");
   });
   if(G.solo){
-    var shots=G.solo.shots,score=G.teams[0].score;
-    $("tnameA").textContent=tr("ballShort_"+cueIdOf(0));
-    $("statsA").textContent=tr("soloStats",{score:score,high:G.teams[0].high})+
-      (G.run>0?tr("runSuffix",{run:G.run}):"");
-    $("tnameB").textContent=tr("attempts");
-    $("playersB").textContent=tr("keep");
-    var made=G.solo.made||0;
-    $("statsB").textContent=tr("successRate",{rate:shots?Math.round(made/shots*100):0,miss:shots-made});
+    if(G.four){
+      /* 4구 점수판: 양쪽 모두 각 공의 득점·하이런을 보여 주고
+         차례인 쪽 카드가 켜진다 (카드 강조는 위 공통 처리) */
+      [0,1].forEach(function(ti){
+        var sfx=ti===0?"A":"B";
+        $("tname"+sfx).textContent=tr("ballShort_"+cueIdOf(ti));
+        $("players"+sfx).textContent=tr(G.turn===ti?"fourTurnLabel":"fourWaitLabel");
+        $("stats"+sfx).textContent=tr("soloStats",
+          {score:G.teams[ti].score,high:G.teams[ti].high})+
+          (G.turn===ti&&G.run>0?tr("runSuffix",{run:G.run}):"");
+      });
+    }else{
+      var shots=G.solo.shots,score=G.teams[0].score;
+      $("tnameA").textContent=tr("ballShort_"+cueIdOf(0));
+      $("statsA").textContent=tr("soloStats",{score:score,high:G.teams[0].high})+
+        (G.run>0?tr("runSuffix",{run:G.run}):"");
+      $("tnameB").textContent=tr("attempts");
+      $("playersB").textContent=tr("keep");
+      var made=G.solo.made||0;
+      $("statsB").textContent=tr("successRate",{rate:shots?Math.round(made/shots*100):0,miss:shots-made});
+    }
     syncSoloBar();
   }
   $("shootBtn").disabled=!canAim();
@@ -7235,7 +7292,8 @@ function applyLanguage(lang){
     if($("aiThink").classList.contains("show"))syncAiThinkText();
     updateThickRead(G.lag?tr("lagThick"):tr("thickDefault"));
     if(G.phase==="aim"){
-      if(G.solo)setStatus(tr(G.four?"fourMissStatus":"soloMissStatus"));
+      if(G.solo&&G.four)setStatus(tr("fourTurnStatus",{ball:tr("ball_"+cueIdOf(G.turn))}));
+      else if(G.solo)setStatus(tr("soloMissStatus"));
       else if(G.practice)setStatus(tr("practiceStatus",{name:patName(G.practice)}));
       else if(G.lag)setStatus(tr("lagStatus",{name:currentPlayerName()}));
       else setStatus(tr("turnStatus",{name:currentPlayerName()}));
