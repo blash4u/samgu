@@ -1744,6 +1744,8 @@ guideTitleOff:{en:"No guide at Advanced and Master level",zh:"高级和大师级
 cushionLabelOn:{en:"Cushion Numbers On",zh:"库边数字开",ko:"쿠션 숫자 켜짐"},
 cushionLabelOff:{en:"Cushion Numbers Off",zh:"库边数字关",ko:"쿠션 숫자 꺼짐"},
 cushionLabelTitle:{en:"Toggle the cushion number labels on the table",zh:"开关球台上的库边数字标注",ko:"테이블 안 쿠션 숫자 표시 켜기/끄기"},
+cushionLabelNone:{en:"No Cushion Numbers",zh:"无库边数字",ko:"쿠션 숫자 없음"},
+cushionLabelTitleOff:{en:"Cushion numbers are not shown from Intermediate level",zh:"中级起不显示库边数字",ko:"중수부터는 쿠션 숫자가 표시되지 않습니다"},
 howto:{en:"How to Play",zh:"操作说明",ko:"조작법"},
 shootHowBtn:{en:"How to Shoot",zh:"击球方法",ko:"치는 방법"},
 soundOn:{en:"Sound On",zh:"声音开",ko:"소리 켜짐"},
@@ -3007,6 +3009,14 @@ function guideAllowed(){
   if(G.practice)return true;
   return cfg.mode!=="ai"||cfg.diff<=1;
 }
+function cushionNumbersAllowed(){
+  // 쿠션 숫자는 AI 입문까지만. 중수부터는 가이드 선·링만 남기고
+  // 테이블 라벨과 상단 포인트 칩의 숫자는 숨긴다.
+  // 패턴 실습·연습·사람 대결은 난이도와 무관하게 기존처럼 표시한다.
+  if(!G)return true;
+  if(G.practice)return true;
+  return cfg.mode!=="ai"||cfg.diff<1;
+}
 function syncGuideBtn(){
   var btn=$("guideBtn");if(!btn)return;
   var allowed=guideAllowed();
@@ -3023,12 +3033,14 @@ function hideTableLabels(){
 }
 function syncCushionLabelBtn(){
   var btn=$("cushionLabelBtn");if(!btn)return;
-  btn.classList.toggle("on",cushionLabelOn);
-  btn.textContent=cushionLabelOn?tr("cushionLabelOn"):tr("cushionLabelOff");
-  btn.title=tr("cushionLabelTitle");
+  var allowed=cushionNumbersAllowed();
+  btn.disabled=!allowed;
+  btn.classList.toggle("on",allowed&&cushionLabelOn);
+  btn.textContent=!allowed?tr("cushionLabelNone"):(cushionLabelOn?tr("cushionLabelOn"):tr("cushionLabelOff"));
+  btn.title=allowed?tr("cushionLabelTitle"):tr("cushionLabelTitleOff");
 }
 function guideLabel(text,x,y){
-  if(!cushionLabelOn)return; // 설정에서 쿠션 숫자를 끄면 글자만 숨긴다 (가이드 선·링은 그대로)
+  if(!cushionLabelOn||!cushionNumbersAllowed())return; // 숫자를 끄거나 중수 이상이면 글자만 숨긴다 (가이드 선·링은 그대로)
   if(hideTableLabels())return;
   ctx.font="800 "+(12.5/view.zoom)+"px 'Noto Sans KR',sans-serif";ctx.textAlign="center";
   ctx.lineWidth=3.5/view.zoom;ctx.strokeStyle="rgba(8,20,34,.65)";
@@ -5116,7 +5128,7 @@ function updateAimChips(){
   deg=((deg+180)%360+360)%360-180;
   if(Math.abs(deg)<0.05)deg=0;
   var angleText=tr("aimAngleChip",{deg:deg.toFixed(1)});
-  var list=(G.phase==="aim"&&guideOn)?guidePoints.slice(0,3).map(function(pt){
+  var list=(G.phase==="aim"&&guideOn&&cushionNumbersAllowed())?guidePoints.slice(0,3).map(function(pt){
     return tr("cushionPoint",{n:pt.n,val:pt.val});
   }).join(" · "):"";
   var pointText=list?tr("aimPointChip",{list:list}):tr("aimPointChip",{list:"—"});
@@ -5220,6 +5232,7 @@ function updateUI(){
   $("retryBtn").disabled=!canAim();
   document.body.classList.toggle("practice-mode",isPractice);
   syncGuideBtn();
+  syncCushionLabelBtn();
 }
 function escapeHtml(s){
   return s.replace(/[&<>"']/g,function(c){
@@ -6046,6 +6059,7 @@ $("guideBtn").addEventListener("click",function(){
   syncGuideBtn();
 });
 $("cushionLabelBtn").addEventListener("click",function(){
+  if(!cushionNumbersAllowed())return;
   cushionLabelOn=!cushionLabelOn;
   syncCushionLabelBtn();
 });
