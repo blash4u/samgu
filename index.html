@@ -1028,10 +1028,23 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      순서로 쌓는다. 미세 조정 버튼은 없고, 치는 방법 버튼은
      테이블 좌측 하단, 다시/치기는 테이블 우측 하단에 있다.
      공은 오른쪽 열에 조작부가 들어간 만큼 약간 줄여 둘레에 여백을 둔다 */
-  #game{display:grid;
+  #game{display:grid;position:relative;
     grid-template-columns:minmax(0,1fr) clamp(320px,24vw,384px);
     grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr) auto;
     column-gap:8px;row-gap:5px}
+  /* 화면이 길어 내용이 상단에 붙으면 버튼 아래에 남는 공간이
+     생긴다. 그 빈 띠에 눈이 가지 않도록, 좌측 상단 인포칸과
+     같은 검은 보드 색으로 하단 남는 공간을 가린다. 높이는
+     fitCanvas가 재는 --tablegap(버튼 아래 빈 높이)만큼만
+     차지하고, 남는 공간이 없으면 아래 여백만 덮는다 */
+  #game::after{content:"";position:absolute;left:0;right:0;z-index:0;
+    pointer-events:none;
+    bottom:calc(-8px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    height:calc(max(0px,var(--tablegap,0px) - 8px) + 8px +
+      max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
+    border:1px solid #39434e;border-bottom:none;border-radius:14px 14px 0 0;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
   #game .layout,#game .tablecol,#game .controls,
   #game .controls .side-left,#game .controls .side-right{display:contents}
   #game .tablenotice{display:none}
@@ -1105,20 +1118,23 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .midinfo .inning{font-size:clamp(15px,2.2dvh,19px);white-space:nowrap}
   #game .midinfo .target{font-size:13px}
   #game .midinfo .mode{font-size:11px}
-  /* 인포 두 번째 줄(상태·각도·포인트)은 좌측 인포칸(첫 줄이
-     그린 득점판 디자인 박스) 안쪽 아래에 얹힌다 */
-  #game .statusbar{grid-column:1;grid-row:2;align-self:end;margin:0 14px 9px;padding:0;
-    min-height:24px;font-size:12.5px;flex-wrap:nowrap;color:#dbe5ee;
+  /* 인포 두 줄은 박스 위·아래 끝에 따로 붙이지 않고, 박스
+     가운데에 한 묶음으로 모아 줄 간격을 일정하게 둔다.
+     첫 줄(연습 정보)은 가운데에서 위로, 두 번째 줄(상태·
+     각도·포인트)은 가운데에서 아래로 같은 만큼 비켜 선다 */
+  #game .statusbar{grid-column:1;grid-row:2;align-self:center;
+    transform:translateY(15px);margin:0 14px;padding:0;
+    min-height:24px;font-size:13px;flex-wrap:nowrap;color:#dbe5ee;
     background:none;border:none;border-radius:0;box-shadow:none}
-  #game #statusText{flex:1 1 auto;color:#dbe5ee}
+  #game #statusText{flex:1 1 auto;color:#c7d3de}
   #game .statusbar .chip{display:block;background:none;border:none;
-    padding:0 2px;color:#aeb9c4}
+    padding:0 2px;font-size:12.5px;color:#aeb9c4}
   #game .statusbar .chip.hit{background:none;border:none;color:#3dff8e}
   #game .statusbar .chip.warn{background:none;border:none;color:#ff7a7e}
   /* 연습이 아니어서 첫 줄 인포가 없을 때는 상태줄이 인포칸
      전체를 차지해 득점판과 같은 디자인으로 나온다 */
   #game:has(.practiceinfo.hidden) .statusbar{margin:0;align-self:stretch;
-    padding:9px 14px;color:#e8edf2;
+    transform:none;padding:9px 14px;font-size:14.5px;color:#e8edf2;
     background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
     border:1px solid #39434e;border-radius:14px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
@@ -1139,14 +1155,18 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .spinpresets button{min-height:clamp(28px,3.6dvh,34px);padding:3px 2px;font-size:12px;white-space:nowrap}
   /* 좌측 인포칸: 우측 득점판과 같은 행에서 같은 높이로 늘어나고
      디자인(검은 보드·테두리·둥근 모서리·그림자)도 득점판과
-     똑같이 맞춘다. 아래쪽 안쪽 여백은 두 번째 줄(상태) 자리다 */
+     똑같이 맞춘다. 첫 줄 글자는 박스 가운데를 기준으로 위로
+     비켜 서서 두 번째 줄과 한 묶음으로 읽히고, 폰트는 두 번째
+     줄보다 조금 크게 둔다 */
   #game .practiceinfo{grid-column:1;grid-row:2;align-self:stretch;
-    margin:0;padding:9px 14px 36px;font-size:12.5px;color:#e8edf2;
+    margin:0;padding:8px 14px;font-size:15px;font-weight:800;
+    letter-spacing:-.01em;color:#f2f6fa;
     background:linear-gradient(180deg,#20262e 0%,#0a0d11 55%,#05070a 100%);
     border:1px solid #39434e;border-radius:14px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35);
-    display:block;line-height:1.5;text-align:left;
+    display:flex;align-items:center;line-height:1.4;text-align:left;
     white-space:normal;overflow:visible;text-overflow:clip}
+  #game .practiceinfo>span{transform:translateY(-15px);min-width:0}
   #game .sb-main,#game .thickread{position:relative;z-index:2}
   /* 인포칸 박스(첫 줄)가 상태줄(두 번째 줄)을 덮지 않게 층을 나눈다 */
   #game .practiceinfo{position:relative;z-index:1}
@@ -1184,9 +1204,12 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .sliders{padding:6px 10px;gap:3px}
   #game .spinquickctl{padding:6px 10px}
   #game .spinpresets button{min-height:26px}
-  #game .practiceinfo{padding:7px 12px 32px}
-  #game .statusbar{margin:0 12px 7px;padding:0;min-height:22px}
-  #game:has(.practiceinfo.hidden) .statusbar{margin:0;padding:7px 12px}
+  #game .practiceinfo{padding:7px 12px;font-size:14px}
+  #game .practiceinfo>span{transform:translateY(-13px)}
+  #game .statusbar{margin:0 12px;padding:0;min-height:22px;
+    transform:translateY(13px)}
+  #game:has(.practiceinfo.hidden) .statusbar{margin:0;padding:7px 12px;
+    transform:none}
   #game .medialabel{display:none}
 }
 /* 태블릿 세로 화면: 모바일 세로 배치 그대로, 공과 버튼만 화면에 맞게 키운다 */
