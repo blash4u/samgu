@@ -1568,10 +1568,19 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     color:#e8c87e}
   #game:has(.practiceinfo.hidden) .statusbar .chip{display:flex;
     align-items:center;min-height:24px}
-  /* 두께·삐짐은 오른쪽 공 바로 아래에, 검정 박스 없이
-     다른 인포와 같은 흰색 계열 글자로만 둔다 */
+  /* 두께·삐짐은 오른쪽 공 박스 안에 넣어 한 박스로 보이게 한다.
+     글자 위치는 그대로 두고, 공 박스 아래 테두리를 없애고
+     두께 줄이 같은 배경·테두리로 이어받아 박스를 닫는다.
+     행 간격(4~5px) 띠는 ::before가 같은 배경으로 메운다 */
+  #game .centerball{border-bottom:none;border-radius:16px 16px 0 0}
   #game .thickread{grid-column:2;grid-row:4;font-size:13px;min-height:26px;
-    padding:3px 6px;border-radius:0;background:none;border:none;color:var(--ink)}
+    padding:3px 6px;background:#10161f;color:var(--ink);overflow:visible;
+    border:1px solid rgba(201,164,92,.45);border-top:none;
+    border-radius:0 0 16px 16px}
+  #game .thickread::before{content:"";position:absolute;top:-6px;
+    left:-1px;right:-1px;height:6px;background:#10161f;
+    border-left:1px solid rgba(201,164,92,.45);
+    border-right:1px solid rgba(201,164,92,.45)}
   /* 그립·큐 속도는 오른쪽 열에서 미세 조정 아래에 둔다 */
   #game .sliders{grid-column:2;grid-row:7;display:flex;flex-direction:column;
     justify-content:center;gap:4px;padding:7px 10px;min-width:0}
