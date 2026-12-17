@@ -2913,6 +2913,82 @@ body.human-mode.in-game #game{display:flex !important;flex-direction:column}
 /* 인포 메시지(테이블 위 안내줄·점수판 상태줄)는 둘이 치기에서 없앤다 */
 body.human-mode.in-game #game .tablenotice,
 body.human-mode.in-game #game .statusbar{display:none !important}
+/* 둘이 치기 메시지: 당구대 중앙에 한 방향으로 띄우지 않고, 당구대와
+   위·아래 점수판 사이에 각각 띄운다. 위쪽은 마주 앉은 사람이 읽을
+   수 있게 180도 뒤집고, 아래쪽은 그대로 둔다. 절대 배치라 당구대·
+   점수판·제어판 위치는 종전 그대로다 */
+body.human-mode.in-game #game .tablecol{position:relative}
+body.human-mode.in-game #game #banner{display:none}
+.humanmsg{display:none}
+body.human-mode.in-game #game .humanmsg{display:flex;position:absolute;
+  left:50%;z-index:7;width:96%;justify-content:center;
+  pointer-events:none;opacity:0;transition:opacity .25s}
+body.human-mode.in-game #game .humanmsg.show{opacity:1}
+body.human-mode.in-game #game .humanmsg-top{top:2px;
+  transform:translateX(-50%) rotate(180deg)}
+body.human-mode.in-game #game .humanmsg-bottom{bottom:2px;
+  transform:translateX(-50%)}
+body.human-mode.in-game #game .humanmsg .msg{
+  background:rgba(11,15,20,.88);color:#fdf6e3;
+  font-size:clamp(17px,4.6vw,24px);font-weight:900;
+  padding:6px 16px;border-radius:14px;text-align:center;line-height:1.25;
+  word-break:keep-all;border:2px solid rgba(201,164,92,.55)}
+body.human-mode.in-game #game .humanmsg .msg small{display:block;
+  font-size:11.5px;font-weight:600;line-height:1.3;color:#e6dcc4}
+/* 럭키·리플레이 안내도 같은 자리 규칙을 따른다: 원래 것은 아래
+   점수판 쪽, 복제본은 위 점수판 쪽에 뒤집어 둔다 */
+.luckyaction.human-top-lucky,.replaybar.human-top-replay{display:none}
+body.human-mode.in-game #game .luckyaction{top:auto;bottom:66px;
+  font-size:clamp(22px,6vw,34px)}
+body.human-mode.in-game #game .luckyaction .firework svg{
+  width:clamp(36px,9vw,56px)}
+body.human-mode.in-game #game .luckyaction.human-top-lucky{display:flex;
+  top:66px;bottom:auto}
+body.human-mode.in-game #game .luckyaction.human-top-lucky.show{
+  animation-name:luckyPopTop}
+@keyframes luckyPopTop{
+  0%{opacity:0;transform:translate(-50%,30%) rotate(180deg) scale(.55)}
+  16%{opacity:1;transform:translate(-50%,58%) rotate(180deg) scale(1.14)}
+  30%{transform:translate(-50%,46%) rotate(180deg) scale(1)}
+  45%{transform:translate(-50%,56%) rotate(180deg) scale(1.05)}
+  60%{transform:translate(-50%,50%) rotate(180deg) scale(1)}
+  82%{opacity:1;transform:translate(-50%,54%) rotate(180deg) scale(1)}
+  100%{opacity:0;transform:translate(-50%,72%) rotate(180deg) scale(.96)}}
+@media (prefers-reduced-motion:reduce){
+  body.human-mode.in-game #game .luckyaction.human-top-lucky.show{
+    transform:translate(-50%,50%) rotate(180deg)}}
+body.human-mode.in-game #game .replaybar{top:auto;bottom:6px}
+body.human-mode.in-game #game .replaybar.human-top-replay{display:flex;
+  top:6px;bottom:auto;transform:translateX(-50%) rotate(180deg)}
+body.human-mode.in-game #game .replaybar.hidden{display:none}
+/* 둘이 치기 팝업 메시지(승리·목표 달성·나가기 확인·다시 치기 승인)도
+   중앙에 한 방향으로 띄우지 않는다: 원래 창은 화면 아래쪽 절반에,
+   복제본은 위쪽 절반에 180도 뒤집어 각각 띄우고 양쪽 버튼이 모두
+   동작한다. 다른 모드에서는 복제본이 숨고 원래 창이 종전대로
+   화면 전체를 쓴다 */
+.overlay.human-top-overlay{display:none}
+body.human-mode.in-game .overlay.human-split{top:50%}
+body.human-mode.in-game .overlay.human-top-overlay{display:flex;
+  top:0;bottom:50%;transform:rotate(180deg)}
+body.human-mode.in-game .overlay.human-top-overlay.hidden{display:none}
+body.human-mode.in-game .overlay.human-split .sheet,
+body.human-mode.in-game .overlay.human-top-overlay .sheet{
+  max-height:100%}
+body.human-mode.in-game .overlay.human-split .sheet .body,
+body.human-mode.in-game .overlay.human-top-overlay .sheet .body{
+  padding:2px 16px 14px}
+body.human-mode.in-game .overlay.human-split .winbox .big,
+body.human-mode.in-game .overlay.human-top-overlay .winbox .big{
+  font-size:clamp(20px,5vw,28px);margin:4px 0}
+body.human-mode.in-game .overlay.human-split .goalburst,
+body.human-mode.in-game .overlay.human-top-overlay .goalburst{
+  font-size:34px}
+body.human-mode.in-game .overlay.human-split .winbox .row,
+body.human-mode.in-game .overlay.human-top-overlay .winbox .row{
+  margin-top:10px}
+body.human-mode.in-game .overlay.human-split .winbox .row button,
+body.human-mode.in-game .overlay.human-top-overlay .winbox .row button{
+  padding:10px 18px;font-size:15px}
 /* 점수판도 위아래 하나씩: 위쪽은 마주 앉은 사람용으로 뒤집는다 */
 body.human-mode.in-game #game .scoreboard{display:block !important;
   flex:none;width:100%;padding:5px 10px}
@@ -3225,6 +3301,8 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
 
     <div class="layout">
       <div class="tablecol">
+        <!-- 둘이 치기 전용: 위 점수판과 당구대 사이 메시지(뒤집힘) -->
+        <div class="humanmsg humanmsg-top" aria-hidden="true"><div class="msg"></div></div>
         <div class="tablenotice" id="tableNotice" aria-live="polite"><b class="notice-mode" id="noticeMode"></b><span id="tableNoticeText"></span></div>
         <div class="tablewrap" id="tableWrap">
           <canvas id="table" width="1092" height="592" role="img" aria-label="당구대, 드래그해 조준하고 마우스 휠로 미세 조정하며 오른쪽 버튼을 누른 채 끌면 확대·축소됩니다" data-i18n-aria="tableAria"></canvas>
@@ -3233,6 +3311,8 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
           <div class="replaybar hidden" id="replayBar"><span data-i18n="replayLabel">굿샷 리플레이</span><button id="replaySkipBtn" data-i18n="replaySkip">스킵</button></div>
           <div class="luckyaction" id="luckyAction" aria-hidden="true"><span class="firework fw1" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ffd166"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ff7a9e"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#7ee0c2"/><circle cx="72.0" cy="88.1" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ffd166"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ff7a9e"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#7ee0c2"/><circle cx="11.9" cy="72.0" r="3.2" fill="#7ee0c2"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ffd166"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ff7a9e"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#7ee0c2"/><circle cx="28.0" cy="11.9" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ffd166"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ff7a9e"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#7ee0c2"/><circle cx="88.1" cy="28.0" r="3.2" fill="#7ee0c2"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span data-i18n="luckyAction">럭키!</span><span class="firework fw2" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ff7a9e"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#8ecbff"/><circle cx="72.0" cy="88.1" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ff7a9e"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#8ecbff"/><circle cx="11.9" cy="72.0" r="3.2" fill="#8ecbff"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ff7a9e"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#8ecbff"/><circle cx="28.0" cy="11.9" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ff7a9e"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#8ecbff"/><circle cx="88.1" cy="28.0" r="3.2" fill="#8ecbff"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span class="firework fw3" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#7ee0c2"/><circle cx="94.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#ff9f6e"/><circle cx="72.0" cy="88.1" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#7ee0c2"/><circle cx="50.0" cy="94.0" r="3.2" fill="#7ee0c2"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#ff9f6e"/><circle cx="11.9" cy="72.0" r="3.2" fill="#ff9f6e"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#7ee0c2"/><circle cx="6.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#ff9f6e"/><circle cx="28.0" cy="11.9" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#7ee0c2"/><circle cx="50.0" cy="6.0" r="3.2" fill="#7ee0c2"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#ff9f6e"/><circle cx="88.1" cy="28.0" r="3.2" fill="#ff9f6e"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span></div>
         </div>
+        <!-- 둘이 치기 전용: 당구대와 아래 점수판 사이 메시지 -->
+        <div class="humanmsg humanmsg-bottom" aria-hidden="true"><div class="msg"></div></div>
         <div class="practiceinfo hidden" id="practiceBar"><span id="practiceTip"></span></div>
         <!-- PC 가로 화면 전용: 테이블 좌측 아래에서 치는 방법(조작법 전체)을 연다 -->
         <button class="howtoshootbtn" id="howtoShootBtn" data-i18n="shootHowBtn">치는 방법</button>
@@ -8038,13 +8118,17 @@ function isLuckyShot(shot,scored){
   return !!scored&&!!(shot.kiss||shot.miscue);
 }
 var luckyTimer=null;
+var humanTopLucky=null;
 function showLuckyAction(){
   var el=$("luckyAction");if(!el)return;
-  el.classList.remove("show");
+  /* 둘이 치기에서는 위쪽 복제본도 함께 터진다(위 점수판 쪽, 뒤집힘) */
+  var els=humanTopLucky?[el,humanTopLucky]:[el];
+  els.forEach(function(e){e.classList.remove("show");});
   void el.offsetWidth; // 애니메이션을 처음부터 다시 튼다
-  el.classList.add("show");
+  els.forEach(function(e){e.classList.add("show");});
   clearTimeout(luckyTimer);
-  luckyTimer=setTimeout(function(){el.classList.remove("show");},1750);
+  luckyTimer=setTimeout(function(){
+    els.forEach(function(e){e.classList.remove("show");});},1750);
   /* 클로버 반짝임과 짧은 차임으로만 축하한다(화면 흔들림 없음) */
   if(G){
     var cue=ballById(G.balls,cueIdOf(G.turn));
@@ -8061,7 +8145,11 @@ function showLuckyAction(){
     });
   }
 }
-function hideReplayBar(){$("replayBar").classList.add("hidden");}
+var humanTopReplay=null;
+function hideReplayBar(){
+  $("replayBar").classList.add("hidden");
+  if(humanTopReplay)humanTopReplay.classList.add("hidden");
+}
 function cancelGoodShotReplay(){
   if(REPLAY){REPLAY.done=true;REPLAY=null;}
   hideReplayBar();
@@ -8077,6 +8165,7 @@ function startGoodShotReplay(shot,token,proceed){
     waitUntil:performance.now()+900,playT0:0,evIdx:0,struck:false,pwr:shot.replayPwr||0.5};
   G.phase="replay";
   $("replayBar").classList.remove("hidden");
+  if(humanTopReplay)humanTopReplay.classList.remove("hidden");
   setStatus(tr("replayStatus"));
   updateUI();
   requestAnimationFrame(replayFrame);
@@ -8099,7 +8188,7 @@ function replayFrame(now){
   if(now<r.waitUntil){requestAnimationFrame(replayFrame);return;} // 득점 배너를 먼저 보여 준다
   if(!r.playT0){
     r.playT0=now;
-    $("banner").classList.remove("show");
+    hideBanner();
     if(!r.struck){r.struck=true;strikeSound(r.pwr,false);}
   }
   var t=(now-r.playT0)/r.dur*r.lastT;
@@ -8548,16 +8637,30 @@ function updateAIAnim(now){
   }
 }
 var bannerTimer=null;
+/* 중앙 배너와 둘이 치기 위·아래 메시지를 한꺼번에 숨긴다 */
+function hideBanner(){
+  $("banner").classList.remove("show");
+  document.querySelectorAll("#game .humanmsg").forEach(function(el){
+    el.classList.remove("show");});
+}
 function showBanner(msg,sub,lucky,holdMs){
   if(cfg.mode==="online"&&NET.role==="host"&&NET.connected&&
      typeof netSend==="function")netSend({t:"banner",msg:msg,sub:sub||"",lucky:!!lucky,holdMs:holdMs||0});
-  /* 온라인 상대가 보낸 문구도 HTML로 해석하지 않고 글자로만 표시한다 */
-  var box=$("bannerMsg");box.textContent=msg||"";
-  if(sub){var sm=document.createElement("small");sm.textContent=sub;box.appendChild(sm);}
+  /* 온라인 상대가 보낸 문구도 HTML로 해석하지 않고 글자로만 표시한다.
+     둘이 치기에서는 중앙 배너 대신 위·아래 점수판 쪽 메시지에
+     같은 문구를 각각 띄운다(CSS가 중앙 배너를 숨기고 위쪽을 뒤집는다) */
+  var boxes=[$("bannerMsg")];
+  document.querySelectorAll("#game .humanmsg .msg").forEach(function(el){
+    boxes.push(el);});
+  boxes.forEach(function(box){
+    box.textContent=msg||"";
+    if(sub){var sm=document.createElement("small");sm.textContent=sub;box.appendChild(sm);}
+  });
   $("banner").classList.add("show");
+  document.querySelectorAll("#game .humanmsg").forEach(function(el){
+    el.classList.add("show");});
   clearTimeout(bannerTimer);
-  bannerTimer=setTimeout(function(){$("banner").classList.remove("show");},
-    clamp(+holdMs||1400,1400,8000));
+  bannerTimer=setTimeout(hideBanner,clamp(+holdMs||1400,1400,8000));
 }
 /* 범위를 벗어나는 긴 문장은 좌측으로 흘러(마퀴) 끝까지 전부 보인다.
    넘치지 않으면 가운데 정렬 그대로 둔다 */
@@ -9705,6 +9808,76 @@ function syncHumanSpacer(){
   }
   syncHumanPanel();
 })();
+/* 둘이 치기 위쪽 럭키·리플레이 복제본: 원래 것은 아래 점수판 쪽에,
+   복제본은 위 점수판 쪽에 180도 뒤집어 둔다(CSS). 다른 모드에서는
+   복제본이 숨겨져 종전 화면 그대로다 */
+(function buildHumanTopMessages(){
+  var wrap=$("tableWrap");if(!wrap)return;
+  var lucky=$("luckyAction");
+  if(lucky){
+    humanTopLucky=lucky.cloneNode(true);
+    humanTopLucky.classList.add("human-top-lucky");
+    humanTopLucky.removeAttribute("id");
+    humanTopLucky.querySelectorAll("[id]").forEach(function(el){
+      el.removeAttribute("id");});
+    wrap.appendChild(humanTopLucky);
+  }
+  var replay=$("replayBar");
+  if(replay){
+    humanTopReplay=replay.cloneNode(true);
+    humanTopReplay.classList.add("human-top-replay");
+    humanTopReplay.removeAttribute("id");
+    humanTopReplay.querySelectorAll("[id]").forEach(function(el){
+      el.removeAttribute("id");});
+    var skip=humanTopReplay.querySelector("button");
+    if(skip)skip.addEventListener("click",function(){
+      finishGoodShotReplay();});
+    wrap.appendChild(humanTopReplay);
+  }
+})();
+/* 둘이 치기 팝업 메시지 복제본: 승리·목표 달성·나가기 확인·다시
+   치기 승인 창은 원래 창(아래쪽 절반)과 뒤집힌 복제본(위쪽 절반)에
+   같은 내용을 각각 띄운다. 원래 창의 표시·숨김과 문구 변화를
+   지켜보다 복제본에 그대로 옮기고, 복제본 버튼은 원래 버튼을
+   눌러 같은 동작을 한다. 다른 모드에서는 복제본이 CSS로 숨는다 */
+(function buildHumanTopOverlays(){
+  ["confirmOverlay","winOverlay","goalOverlay","restartOverlay"]
+  .forEach(function(id){
+    var orig=$(id);if(!orig)return;
+    orig.classList.add("human-split");
+    var clone=orig.cloneNode(true);
+    clone.classList.add("human-top-overlay");
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach(function(el){
+      el.removeAttribute("id");});
+    clone.setAttribute("aria-hidden","true");
+    var origBtns=orig.querySelectorAll("button");
+    clone.querySelectorAll("button").forEach(function(btn,i){
+      btn.tabIndex=-1;
+      if(origBtns[i])btn.addEventListener("click",function(){
+        origBtns[i].click();});
+    });
+    orig.parentNode.insertBefore(clone,orig.nextSibling);
+    function sync(){
+      clone.classList.toggle("hidden",
+        orig.classList.contains("hidden"));
+      if(orig.classList.contains("hidden"))return;
+      var oe=orig.querySelectorAll(".big,p,.winreward,button");
+      var ce=clone.querySelectorAll(".big,p,.winreward,button");
+      oe.forEach(function(el,i){
+        if(!ce[i])return;
+        ce[i].innerHTML=el.innerHTML;
+        ce[i].className=el.className;
+      });
+      var ob=orig.querySelector(".goalburstwrap");
+      var cb=clone.querySelector(".goalburstwrap");
+      if(ob&&cb)cb.className=ob.className;
+    }
+    new MutationObserver(sync).observe(orig,
+      {attributes:true,attributeFilter:["class"],subtree:true});
+    sync();
+  });
+})();
 document.addEventListener("keydown",function(e){
   var tag=e.target&&e.target.tagName;
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
@@ -9808,7 +9981,7 @@ function retryLastLayout(){
   if(typeof cancelGoodShotReplay==="function")cancelGoodShotReplay();
   aiAnim=null;charging=false;pullMode=false;pullPx=0;gesture=null;
   $("aiThink").classList.remove("show");
-  $("banner").classList.remove("show");
+  hideBanner();
   $("winOverlay").classList.add("hidden");
   G.balls=s.balls.map(function(b){return {id:b.id,x:b.x,y:b.y,vx:0,vy:0};});
   G.teams=JSON.parse(JSON.stringify(s.teams));
@@ -11281,7 +11454,7 @@ function applyLanguage(lang){
   if(typeof refreshMediaSearchLanguage==="function")refreshMediaSearchLanguage();
   if(!$("eduOverlay").classList.contains("hidden"))
     $("eduBody").innerHTML=(EDU_ALL[LANG]||EDU_KO)[eduTab]||EDU_KO[eduTab];
-  $("banner").classList.remove("show");
+  hideBanner();
   if(G){
     updateUI();resetChips();syncCondChip();
     if(G.solo){
