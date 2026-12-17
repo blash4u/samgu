@@ -2555,6 +2555,33 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
 /* 팝업 닫기 버튼과 이동 손잡이는 핸드폰 가로 팝업에서만 보인다 */
 .mediapopupclose{display:none}
 .popdrag{display:none}
+/* 가로모드에서 유튜브가 켜지면 창 안에서는 닫기(✕)와 크기(⤢)
+   버튼만 남기고, 라이브·이전 곡·재생/정지·다음 곡 버튼은 숨긴다.
+   재생 제어는 최상단 미디어 버튼으로 하고, 설정창 안 유튜브
+   버튼은 종전대로 둔다 */
+@media (orientation:landscape){
+  body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytlivebtn,
+  body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytprev,
+  body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytplay,
+  body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytnext{display:none}
+}
+/* 세로모드에서 화면을 최대화(전체화면)하고 유튜브 창도 확대
+   상태면, 유튜브 창을 좌우 너비에 맞춘 16:9로 둬 위아래 검은
+   여백이 거의 남지 않게 한다. 그만큼 남는 세로 공간은 당구대
+   위, 당구대와 중간 제어 부분 사이, 제어 부분과 유튜브 창
+   사이에 같은 여백으로 나눠 준다. 높이가 빠듯하면 유튜브
+   공간이 먼저 줄어들어 한 화면을 벗어나지 않는다 */
+@media (orientation:portrait){
+  body.is-fullscreen.in-game.yt-dock.yt-large #game{
+    justify-content:flex-start}
+  body.is-fullscreen.in-game.yt-dock.yt-large .layout{
+    flex:1 1 auto;min-height:0;justify-content:flex-start}
+  body.is-fullscreen.in-game.yt-dock.yt-large .tablecol{margin-top:auto}
+  body.is-fullscreen.in-game.yt-dock.yt-large .controls{margin-top:auto}
+  body.is-fullscreen.in-game.yt-dock.yt-large .mediadock{
+    flex:0 1 auto;width:100%;height:auto;aspect-ratio:16/9;
+    min-height:0;max-height:none;margin-top:auto}
+}
 </style>
 </head>
 <body>
