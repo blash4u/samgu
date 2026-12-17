@@ -1070,7 +1070,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .midinfo{min-width:104px;padding:0 8px}
   .menu{padding:16px 14px}
   .menu .sub{font-size:13.5px}
-  #diffSeg button,#teamSeg button{flex:1 1 40%}
+  #diffSeg button{flex:1 1 40%}
 }
 @media (max-width:760px){
   .teamcard .stats{display:none}
@@ -2995,8 +2995,8 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body.human-mode.in-game #game .midinfo .target{font-size:12px}
   body.human-mode.in-game #game .midinfo .mode{display:none}
 }
-/* 둘이 치기 세로모드: 위 점수판·위 제어판과 아래 제어판·아래
-   점수판이 대칭이라, 남는 세로 공간은 당구대 위·아래로 똑같이
+/* 둘이 치기 세로모드: 위 제어판·위 점수판과 아래 점수판·아래
+   제어판이 대칭이라, 남는 세로 공간은 당구대 위·아래로 똑같이
    나눠 테이블이 화면 정중앙에 오게 한다. 세로모드 기본 규칙은
    테이블을 가로폭 비율 높이로 고정해 위쪽에 붙이므로, 여기서
    테이블 칸이 남은 높이를 전부 차지하고 그 한가운데에 둔다.
@@ -3060,7 +3060,7 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
         <div class="hero-rule"></div>
         <div class="hero-feats">
           <span data-i18n="feat1">AI 12단계 · 8~33+점</span>
-          <span data-i18n="feat2">온라인 대결 · 둘이 치기 1:1 ~ 4:4</span>
+          <span data-i18n="feat2">온라인 대결 · 둘이 치기</span>
           <span data-i18n="feat3">혼자 연습 · 랜덤 배치</span>
           <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
         </div>
@@ -3112,16 +3112,6 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
           <button data-sub="0" class="on" data-i18n-html="sub0Btn">1단계<small>조금 쉽게</small></button>
           <button data-sub="1" data-i18n-html="sub1Btn">2단계<small>기본</small></button>
           <button data-sub="2" data-i18n-html="sub2Btn">3단계<small>조금 어렵게</small></button>
-        </div>
-      </div>
-
-      <div class="field hidden" id="teamField">
-        <span class="flabel"><span class="step">03</span><span data-i18n="teamLabel">팀 구성</span></span>
-        <div class="seg" id="teamSeg">
-          <button data-size="1" class="on" data-i18n-html="team1Btn">1 : 1<small>개인전</small></button>
-          <button data-size="2" data-i18n-html="team2Btn">2 : 2<small>스카치 더블</small></button>
-          <button data-size="3" data-i18n-html="team3Btn">3 : 3<small>이닝 로테이션</small></button>
-          <button data-size="4" data-i18n-html="team4Btn">4 : 4<small>이닝 로테이션</small></button>
         </div>
       </div>
 
@@ -3619,7 +3609,7 @@ var I18N={
 docTitle:{en:"SAMGU: Carom Master",zh:"SAMGU: Carom Master",ko:"SAMGU: Carom Master"},
 titleMain:{en:"SAMGU: Carom Master",zh:"SAMGU: Carom Master",ko:"SAMGU: Carom Master"},
 feat1:{en:"AI 12 levels · average 8–33+",zh:"AI 十二档 · 水平 8~33+",ko:"AI 12단계 · 8~33+점"},
-feat2:{en:"Online versus · Two Players 1:1 – 4:4",zh:"在线对战 · 双人对打 1:1 ~ 4:4",ko:"온라인 대결 · 둘이 치기 1:1 ~ 4:4"},
+feat2:{en:"Online versus · Two Players",zh:"在线对战 · 双人对打",ko:"온라인 대결 · 둘이 치기"},
 feat3:{en:"Solo practice · random layouts",zh:"单人练习 · 随机摆球",ko:"혼자 연습 · 랜덤 배치"},
 feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리얼 · 패턴 실습"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
@@ -3877,7 +3867,7 @@ howto16:{en:"<b>Music</b> : choose jazz BGM, latest hits, or a YouTube link in S
 howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. During a match, Settings also has Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。比赛中设置里还有返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
 manual:{en:"How to Play",zh:"使用方法",ko:"사용법"},
 manualHead1:{en:"How to Start a Game",zh:"如何开始游戏",ko:"게임 시작 방법"},
-manualStart1:{en:"<b>Order</b> : in Match Setup pick 01 Match type → 02 Your cue ball (white or yellow) → the extra option for that mode (AI level, team size, or online connection) → target score (5 · 10 · 15 · 20), then press START (Start Match) at the bottom.",zh:"<b>顺序</b>：在比赛设置中依次选择 01 对战方式 → 02 你的母球（白球或黄球）→ 该模式的附加选项（AI 难度、队伍人数或在线连接）→ 目标分数（5 · 10 · 15 · 20），然后按下方 START（开始比赛）按钮。",ko:"<b>순서</b> : 경기 설정에서 01 대전 방식 → 02 내 수구(흰 공·노란 공) → 방식별 추가 설정(AI 난이도·팀 구성·온라인 연결) → 목표 점수(5·10·15·20) 순서로 고른 뒤, 아래 START(경기 시작하기) 버튼을 누릅니다."},
+manualStart1:{en:"<b>Order</b> : in Match Setup pick 01 Match type → 02 Your cue ball (white or yellow) → the extra option for that mode (AI level or online connection) → target score (5 · 10 · 15 · 20), then press START (Start Match) at the bottom.",zh:"<b>顺序</b>：在比赛设置中依次选择 01 对战方式 → 02 你的母球（白球或黄球）→ 该模式的附加选项（AI 难度或在线连接）→ 目标分数（5 · 10 · 15 · 20），然后按下方 START（开始比赛）按钮。",ko:"<b>순서</b> : 경기 설정에서 01 대전 방식 → 02 내 수구(흰 공·노란 공) → 방식별 추가 설정(AI 난이도·온라인 연결) → 목표 점수(5·10·15·20) 순서로 고른 뒤, 아래 START(경기 시작하기) 버튼을 누릅니다."},
 manualStart2:{en:"<b>Cue ball · target</b> : the ball you pick is yours and your opponent uses the other color. In a match, reaching the target first does not end it at once — the other side gets an equalizing inning, and a tie goes to extra innings. In practice and 4-ball you are asked whether to keep going or stop.",zh:"<b>母球 · 目标分数</b>：你选的球是你的母球，对手用另一色。对战中先达到目标分数不会立刻结束，对方有一次追平局机会，平局则进入加局。练习和四球达到目标后会询问继续还是结束。",ko:"<b>수구 · 목표 점수</b> : 고른 공이 내 수구이고 상대는 다른 색 공을 씁니다. 대결에서 먼저 목표 점수에 닿아도 바로 끝나지 않고 상대에게 후구(동등 이닝) 기회가 주어지며, 동점이면 연장전으로 이어집니다. 연습·4구에서는 목표를 달성하면 계속할지 그만할지 묻습니다."},
 manualStart3:{en:"<b>Lag shot</b> : AI, human, and online matches start with a lag to decide who breaks. Hit the far short cushion and bring your ball back closest to the starting cushion to break first; touching a long cushion or the opponent's ball is a foul. Solo practice and 4-ball start right from the layout, with no lag.",zh:"<b>争先球</b>：AI、真人、在线对战先用争先球决定先手。击中对面短库后让球回到离出发库最近的一方先手；碰到长库或对手的球是犯规。单人练习和四球没有争先球，直接从摆球开始。",ko:"<b>뱅킹샷</b> : AI·사람·온라인 대결은 뱅킹샷으로 선공을 정합니다. 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 더 가깝게 붙인 쪽이 선공이고, 장쿠션이나 상대 공을 맞히면 파울입니다. 혼자 연습과 4구는 뱅킹샷 없이 바로 배치에서 시작합니다."},
 manualStart4:{en:"<b>Scoring (three-cushion)</b> : your cue ball must hit both object balls, touching a cushion at least 3 times before it reaches the second object ball — order does not matter, and cushions first (a bank shot) count too. In a match a bank shot scores 2 points; in practice it scores 1. Score and you keep shooting; miss and the turn passes.",zh:"<b>得分（三星）</b>：母球要击中两个目标球，并且在碰到第二个目标球之前至少碰库 3 次——顺序不限，先碰库（翻袋）也可以。对战中翻袋得 2 分，练习中得 1 分。得分继续击球，未得分则换对方。",ko:"<b>득점(3쿠션)</b> : 수구가 적구 두 개를 모두 맞히되, 두 번째 적구에 닿기 전에 쿠션을 3번 이상 맞혀야 합니다. 적구 순서는 상관없고, 쿠션을 먼저 도는 빈 쿠션치기도 인정됩니다. 대결에서 빈 쿠션치기는 2점, 연습에서는 1점입니다. 득점하면 계속 치고, 실패하면 차례가 넘어갑니다."},
@@ -3885,7 +3875,7 @@ manualHead2:{en:"Game Types",zh:"游戏种类",ko:"게임 종류"},
 manualMode1:{en:"<b>Solo Practice</b> : no opponent — keep shooting from where the balls stop, scored or not. The scoreboard counts points, attempts, success rate, and high run. Use the Tutorial button on screen, or Settings for the opening layout and a random layout. The guide always shows the full path and can be turned off in Settings.",zh:"<b>单人练习</b>：没有对手，无论得分与否都从球停下的位置继续击球。记分牌显示得分、尝试次数、成功率和最高连得。可用画面上的教程按钮，或在设置中恢复初始摆球、随机摆球。引导始终显示完整路线，可在设置中关闭。",ko:"<b>혼자 연습</b> : 상대 없이, 득점하든 실패하든 공이 멈춘 자리에서 계속 칩니다. 점수판에 득점·시도·성공률·하이런이 나옵니다. 화면의 튜토리얼 버튼을 쓰거나, 설정에서 초기 배치·랜덤 배치로 바꿀 수 있습니다. 가이드는 언제나 길 끝까지 보이고 설정에서 끌 수 있어요."},
 manualMode2:{en:"<b>4-Ball Practice</b> : white and yellow take turns as the cue ball, with two red balls. Hit both reds to score, whatever the cushions; hitting the other cue ball is a foul and costs 1 point (never below 0). Score and the same ball shoots again; miss or foul and the turn passes to the other ball.",zh:"<b>四球练习</b>：白球和黄球轮流做母球，另有两个红球。击中两个红球即得分，与碰库次数无关；击中对方母球是犯规，扣 1 分（不低于 0 分）。得分后同一球继续，未得分或犯规则换另一球。",ko:"<b>4구 연습</b> : 흰 공과 노란 공이 번갈아 수구를 맡고 빨간 공이 2개 있습니다. 쿠션 수와 상관없이 빨간 공 2개를 모두 맞히면 득점하고, 상대 공을 맞히면 파울로 1점이 깎입니다(0점 아래로는 안 내려갑니다). 득점하면 같은 공이 계속 치고, 실패·파울이면 상대 공으로 차례가 넘어갑니다."},
 manualMode3:{en:"<b>AI Match</b> : Beginner (level 8–12) · Intermediate (15–21) · Advanced (22–27) · Master (28–33+), each with 3 steps, 12 levels in all. It starts at Beginner step 1 and auto-sets to the AI level closest to your own level as you climb (you can also change it yourself). Beat Intermediate or reach level 20 to unlock Advanced; beat Advanced or reach level 25 for Master.",zh:"<b>AI 对战</b>：初级（水平 8~12）· 中级（15~21）· 高级（22~27）· 大师（28~33+），每档 3 级，共 12 档。初始为初级 1 档，随着你的水平上升，会自动设置为与你的水平最接近的 AI 档位（也可手动更改）。战胜中级或水平达到 20 解锁高级，战胜高级或水平 25 解锁大师。",ko:"<b>AI와 대전</b> : 초보(8~12점) · 중수(15~21점) · 고수(22~27점) · 마스터(28~33+점)에 단계마다 3단계씩, 모두 12단계입니다. 난이도는 처음에 초보 1단계로 세팅되고, 내 점수 단계가 오르면 내 점수와 가장 가까운 AI 단계로 자동 세팅됩니다(직접 바꿀 수도 있습니다). 중수를 이기거나 20점이 되면 고수가, 고수를 이기거나 25점이 되면 마스터가 열립니다."},
-manualMode4:{en:"<b>Two Players</b> : take turns on the same device, from 1:1 to 4:4. In 2:2 Scotch doubles partners alternate every shot, so leave your partner a good layout; in 3:3 and 4:4 the next player comes in each inning.",zh:"<b>双人对打</b>：在同一台设备上轮流击球，1:1 到 4:4。2:2 苏格兰双打中队友每杆轮换，要给队友留下好球形；3:3 和 4:4 每局换下一位选手。",ko:"<b>둘이 치기</b> : 같은 기기에서 번갈아 치는 1:1부터 4:4까지입니다. 2:2 스카치 더블은 한 팀 두 명이 샷을 번갈아 치므로 파트너가 치기 좋은 배치를 남기는 것이 중요하고, 3:3·4:4는 이닝마다 다음 선수가 나옵니다."},
+manualMode4:{en:"<b>Two Players</b> : two people face each other across the table on the same device and take turns, each with their own scoreboard and controls above and below the table. The screen stays in portrait.",zh:"<b>双人对打</b>：两人在同一台设备上隔着球台面对面轮流击球，球台上下各有自己的记分牌和操作面板。画面固定为竖屏。",ko:"<b>둘이 치기</b> : 같은 기기에서 테이블을 사이에 두고 마주 앉은 두 사람이 번갈아 칩니다. 테이블 위아래에 각자 점수판과 제어판이 있고, 화면은 세로모드로 고정됩니다."},
 manualMode5:{en:"<b>Online match</b> : 1:1 against someone on another device, by random match or a room code. See “How to Play Online” below for the steps.",zh:"<b>在线对战</b>：通过随机匹配或房间代码，与另一台设备的人 1:1 对战。步骤见下方“在线对战方法”。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 자세한 순서는 아래 ‘온라인 대적하는 방법’을 보세요."},
 manualHead3:{en:"Shooting (Controls)",zh:"击球方法（操作）",ko:"치는 방법 (조작)"},
 manualHead4:{en:"How to Play Online",zh:"在线对战方法",ko:"온라인 대적하는 방법"},
@@ -9459,10 +9449,30 @@ function syncHumanScore(){
   humanTopScore.querySelectorAll("[id]").forEach(function(el){
     el.removeAttribute("id");});
 }
-/* 둘이 치기 배치: 위쪽 점수판(뒤집힘)·위쪽 제어판(뒤집힘)·당구대·
-   아래쪽 제어판·아래쪽 점수판 순서로 둔다. 원래 점수판은 아래쪽으로
-   옮기고, 다른 모드로 돌아가면 제자리(테이블 위)로 되돌린다 */
+/* 둘이 치기 세로모드 고정: 전체화면(터치 기기에서 시작할 때
+   자동 진입)에서 화면 방향을 세로로 잠가 가로로 돌지 않게 한다.
+   방향 잠금을 지원하지 않는 기기에서는 조용히 넘어간다.
+   메뉴로 나가면 잠금을 푼다 */
+var humanPortraitLockOn=null;
+function syncHumanPortraitLock(on){
+  if(humanPortraitLockOn===on)return;
+  humanPortraitLockOn=on;
+  try{
+    var so=window.screen&&screen.orientation;
+    if(!so)return;
+    if(on&&so.lock){
+      var pr=so.lock("portrait");
+      if(pr&&pr.catch)pr.catch(function(){});
+    }else if(!on&&so.unlock)so.unlock();
+  }catch(e){}
+}
+/* 둘이 치기 배치: 위쪽 제어판(뒤집힘)·위쪽 점수판(뒤집힘)·당구대·
+   아래쪽 점수판·아래쪽 제어판 순서로 둔다. 각자 자기 쪽에서 보면
+   점수판이 제어판 위에(당구대 쪽에) 오고, 제어판은 바깥쪽에 있다.
+   원래 점수판은 아래쪽으로 옮기고, 다른 모드로 돌아가면
+   제자리(테이블 위)로 되돌린다 */
 function syncHumanLayout(on){
+  syncHumanPortraitLock(!!on);
   var layout=document.querySelector("#game .layout");
   var orig=document.querySelector("#game .scoreboard:not(.human-top)");
   if(!layout||!orig)return;
@@ -9473,10 +9483,13 @@ function syncHumanLayout(on){
       humanTopScore.removeAttribute("id");
       humanTopScore.querySelectorAll("[id]").forEach(function(el){
         el.removeAttribute("id");});
-      layout.insertBefore(humanTopScore,
-        humanTopPanel||layout.firstChild);
     }
-    if(orig.parentElement!==layout)layout.appendChild(orig);
+    var tableCol=layout.querySelector(".tablecol");
+    if(humanTopScore.parentElement!==layout)
+      layout.insertBefore(humanTopScore,tableCol);
+    var bottomCtl=layout.querySelector(".controls:not(.human-top)");
+    if(orig.parentElement!==layout)
+      layout.insertBefore(orig,bottomCtl);
   }else if(orig.parentElement===layout){
     $("game").insertBefore(orig,layout);
   }
@@ -9678,7 +9691,7 @@ function segWire(id,fn){
 segWire("modeSeg",function(b){
   cfg.mode=b.getAttribute("data-mode");
   $("diffField").classList.toggle("hidden",cfg.mode!=="ai");
-  $("teamField").classList.toggle("hidden",cfg.mode!=="human");
+  if(cfg.mode==="human")cfg.size=1; /* 둘이 치기는 1:1 고정 */
   $("onlineField").classList.toggle("hidden",cfg.mode!=="online");
   if(cfg.mode!=="online"&&typeof netDisconnect==="function"&&(NET.peer||NET.connected))
     netDisconnect();
@@ -9694,7 +9707,6 @@ segWire("modeSeg",function(b){
 });
 segWire("diffSeg",function(b){cfg.diff=+b.getAttribute("data-diff");});
 segWire("subSeg",function(b){cfg.sub=+b.getAttribute("data-sub");});
-segWire("teamSeg",function(b){cfg.size=+b.getAttribute("data-size");});
 segWire("targetSeg",function(b){cfg.target=+b.getAttribute("data-target");
   if(typeof netSendLobby==="function")netSendLobby();});
 segWire("ballSeg",function(b){cfg.myBall=b.getAttribute("data-ball");
@@ -9703,7 +9715,7 @@ segWire("ballSeg",function(b){cfg.myBall=b.getAttribute("data-ball");
    없어 세 번째 단계가 되고, 목표에 닿으면 달성으로 알려준다 */
 function syncTargetField(){
   var practiceMode=cfg.mode==="practice"||cfg.mode==="four";
-  $("targetStep").textContent=practiceMode?"03":"04";
+  $("targetStep").textContent=(practiceMode||cfg.mode==="human")?"03":"04";
   $("targetHint").innerHTML=practiceMode?tr("targetHintPractice"):tr("targetHintMatch");
 }
 function syncStartBtn(){
@@ -10244,10 +10256,20 @@ function maybeAutoFullscreen(){
   var quitBtn=$("quitBtn");
   if(quitBtn)quitBtn.addEventListener("click",quitGame);
   document.addEventListener("fullscreenchange",function(){
+    if(typeof syncHumanPortraitLock==="function"){
+      humanPortraitLockOn=null;
+      syncHumanPortraitLock(
+        document.body.classList.contains("human-mode"));
+    }
     syncFsBtns();fitCanvas();updateDockRect();
     setTimeout(function(){fitCanvas();updateDockRect();},80);
   });
   document.addEventListener("webkitfullscreenchange",function(){
+    if(typeof syncHumanPortraitLock==="function"){
+      humanPortraitLockOn=null;
+      syncHumanPortraitLock(
+        document.body.classList.contains("human-mode"));
+    }
     syncFsBtns();fitCanvas();updateDockRect();
     setTimeout(function(){fitCanvas();updateDockRect();},80);
   });
