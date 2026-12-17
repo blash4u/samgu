@@ -2620,6 +2620,13 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
     flex:0 1 auto;width:100%;height:auto;aspect-ratio:16/9;
     min-height:0;max-height:none;margin-top:auto}
 }
+/* 세로모드에서는 영상 창 확대·축소(⤢)와 다시보기 버튼을 삭제한다.
+   가로모드와 그 밖의 배치는 종전 그대로 둔다 */
+@media (orientation:portrait){
+  .ytplayer .ytcontrols .ytsize,
+  #liveWin #liveSizeBtn,
+  #liveWin .livereplaybtn{display:none}
+}
 </style>
 </head>
 <body>
