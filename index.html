@@ -2684,6 +2684,25 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
     flex:none;width:100%;height:var(--livedock);aspect-ratio:auto;
     min-height:0;max-height:none;margin-top:0}
 }
+/* 세로모드 최대화면(전체화면)에서는 미디어 높이를 최대화하기 전
+   기본값 그대로 유지한다. 전체화면으로 늘어난 높이는 미디어를
+   키우거나 세 부분 사이 간격을 벌리는 데 쓰지 않고, 전체 묶음을
+   세로 중앙에 정렬해 위·아래 여백으로 똑같이 나눈다.
+   --fs-media-h는 최대화 버튼을 누르는 순간 재 둔 미디어 높이이며,
+   게임 시작과 함께 자동으로 전체화면이 된 경우처럼 잰 값이 없으면
+   종전 기본값(--livedock)을 쓴다. 최대화 전과 가로모드는 종전대로다 */
+@media (orientation:portrait){
+  body.is-fullscreen.in-game #game,
+  body.is-fullscreen.in-game.yt-dock #game,
+  body.is-fullscreen.in-game.yt-dock.yt-large #game{
+    justify-content:safe center}
+  body.is-fullscreen.in-game #game .layout{
+    flex:0 1 auto;min-height:0;justify-content:flex-start}
+  body.is-fullscreen.in-game #game .mediadock{
+    flex:0 1 auto;
+    height:var(--fs-media-h,var(--livedock));aspect-ratio:auto;
+    min-height:0;max-height:none;margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -5519,17 +5538,17 @@ function updateObjGhost(hit){
   }
   /* 1적구는 중앙 공 뒤에 있다. 앞 공이 가리고 삐져나온 부분만 보이므로,
      삐져나온 너비가 곧 두께의 반대쪽(얇을수록 많이 삐져나온다).
-     두 공 중심의 간격은 실제 접촉 간격(hit.signed)을 줄이지 않고
-     그대로 옮긴다. 간격을 절반으로 줄여 그리면 1/2 두께가 3/4처럼,
-     1/8 두께가 절반 넘게 겹쳐 보여 실제보다 두껍게 읽힌다.
-     대신 두 공을 무대 가운데를 기준으로 반씩 나눠 옮겨, 스치는
-     두께(간격=지름)에서도 지름 2배 너비의 무대 안에 들어간다.
-     정면이면 뒤 공이 다 가려지고, 1/2 두께면 지름의 50%가 삐져나온다.
+     흰 볼(앞 공)은 가운데에 고정하고 뒤 적구만 움직인다. 두 공
+     중심의 간격은 실제 접촉 간격(hit.signed)을 줄이지 않고 그대로
+     옮긴다. 간격을 절반으로 줄여 그리면 1/2 두께가 3/4처럼,
+     1/8 두께가 절반 넘게 겹쳐 보여 실제보다 두껍게 읽히므로,
+     뒤 적구가 간격 전체만큼 옮겨 간다. 정면이면 뒤 공이 다
+     가려지고, 1/2 두께면 지름의 50%가 삐져나온다.
      큐 방향 카메라 시점이라 뒤 공은 멀리 있는 만큼 0.94배로 작게
-     그리되, 작아진 만큼 두 공 간격을 넓혀 삐져나온 너비(두께
+     그리되, 작아진 만큼 간격을 넓혀 삐져나온 너비(두께
      읽기)는 그대로 유지한다. 정면에서도 뒤 공이 삐져나오지 않는다. */
-  var off=clamp(hit.signed/(BR*2),-1,1)*50; // 한 공이 옮겨 가는 양(지름의 %)
-  off+=(off<0?-1:1)*1.5; // 뒤 공 축소(0.94배) 보정: 간격을 지름의 3% 넓힌다
+  var off=clamp(hit.signed/(BR*2),-1,1)*100; // 뒤 적구가 옮겨 가는 양(지름의 %)
+  off+=(off<0?-1:1)*3; // 뒤 공 축소(0.94배) 보정: 간격을 지름의 3% 넓힌다
   var key=hit.ball.id+"|"+off.toFixed(2);
   /* 키가 같아도 요소가 숨겨진 상태면(메뉴 왕복 등) 다시 켠다 */
   if(key===lastObjGhost&&el.style.opacity==="1")return;
@@ -5539,7 +5558,7 @@ function updateObjGhost(hit){
   el.style.background=dot+
     "radial-gradient(circle at 36% 30%, rgba(255,255,255,.92) 0%, "+st.base+" 34%, "+st.edge+" 100%)";
   el.style.transform="translateX("+off.toFixed(2)+"%) scale(.94)";
-  if(pad)pad.style.transform="translateX("+(-off).toFixed(2)+"%)";
+  if(pad)pad.style.transform=""; // 흰 볼은 고정, 뒤 적구만 움직인다
   el.style.opacity="1";
 }
 function updateThickness(cue,paint){
@@ -9151,6 +9170,9 @@ function fsSupported(){
 function syncFsBtns(){
   var on=!!fsElement();
   document.body.classList.toggle("is-fullscreen",on);
+  /* 전체화면을 나가면 재 둔 미디어 높이를 버려, 다음 최대화 때
+     그때의 기본값으로 다시 잰다 */
+  if(!on)document.documentElement.style.removeProperty("--fs-media-h");
   ["fsBtnMenu","fsBtnGame"].forEach(function(id){
     var btn=$(id);if(!btn)return;
     btn.setAttribute("aria-pressed",on?"true":"false");
@@ -9172,7 +9194,22 @@ function showFsHelp(){
   document.body.appendChild(box);
   setTimeout(function(){if(box.parentNode)box.remove();},14000);
 }
+/* 세로모드 게임 중에 최대화하면, 최대화하기 직전의 미디어 높이를
+   재 둬서 전체화면에서도 그 높이를 그대로 쓴다. 메뉴에서 게임
+   시작과 함께 자동으로 들어가는 경우처럼 잴 미디어가 없으면
+   값을 비워 종전 기본값(--livedock)이 쓰이게 한다 */
+function rememberPortraitMediaHeight(){
+  var st=document.documentElement.style,dock=$("mediaDock");
+  if(!dock||fsElement()||!document.body.classList.contains("in-game")||
+     !window.matchMedia("(orientation: portrait)").matches){
+    st.removeProperty("--fs-media-h");return;
+  }
+  var h=dock.getBoundingClientRect().height;
+  if(h>=10)st.setProperty("--fs-media-h",h+"px");
+  else st.removeProperty("--fs-media-h");
+}
 function enterFullscreen(manual){
+  rememberPortraitMediaHeight();
   var el=document.documentElement;
   var req=el.requestFullscreen||el.webkitRequestFullscreen;
   if(!req){if(manual)showFsHelp();return;}
