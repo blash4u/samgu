@@ -157,7 +157,14 @@ button{min-height:40px;cursor:pointer}
   background:linear-gradient(180deg,#f6dd9a,#e3bc67 55%,#c9a45c);border:1px solid #8a6d33;
   box-shadow:0 4px 14px rgba(201,164,92,.45),inset 0 1px 0 rgba(255,255,255,.7)}
 .profilecard .btitle svg{width:13px;height:13px;display:block;flex:none}
-.badgerow{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.badgerow{display:flex;flex-direction:column;gap:7px;margin:2px 0 14px}
+.profilecard .badgeopenbtn{display:inline-flex;align-items:center;gap:7px;margin-top:9px;min-height:36px;
+  padding:6px 14px;border-radius:999px;font-weight:900;font-size:13px;color:#241a05;cursor:pointer;
+  border:1px solid #8a6d33;background:linear-gradient(180deg,#f6dd9a,#e3bc67 55%,#c9a45c);
+  box-shadow:0 5px 16px rgba(201,164,92,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+.profilecard .badgeopenbtn svg{width:15px;height:15px;display:block}
+.profilecard .badgeopenbtn:hover,.profilecard .badgeopenbtn:active{filter:brightness(1.07)}
+.profilecard .badgeopenbtn:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
 .badgechip{display:flex;align-items:center;gap:8px;width:100%;padding:5px 12px 5px 6px;border-radius:999px;
   text-align:left;cursor:pointer;
   border:1px solid rgba(232,200,126,.75);background:linear-gradient(180deg,rgba(201,164,92,.30),rgba(201,164,92,.12));
@@ -3061,7 +3068,7 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
         <div class="hero-feats">
           <span data-i18n="feat1">AI 12단계 · 8~33+점</span>
           <span data-i18n="feat2">온라인 대결 · 둘이 치기</span>
-          <span data-i18n="feat3">혼자 연습 · 랜덤 배치</span>
+          <span data-i18n="feat3">3구 연습 · 랜덤 배치</span>
           <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
         </div>
         <div class="hero-subactions">
@@ -3084,7 +3091,7 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
       <div class="field">
         <span class="flabel"><span class="step">01</span><span data-i18n="modeLabel">대전 방식</span></span>
         <div class="seg" id="modeSeg">
-          <button data-mode="practice" class="on" data-i18n-html="modePractice">혼자 연습<small>상대 없이 계속 치기</small></button>
+          <button data-mode="practice" class="on" data-i18n-html="modePractice">3구 연습<small>상대 없이 계속 치기</small></button>
           <button data-mode="four" data-i18n-html="modeFour">4구 연습<small>서로 다른 공 번갈아 · 빨간 공 2개</small></button>
           <button data-mode="ai" data-i18n-html="modeAiBtn">AI와 대전<small>혼자서 컴퓨터 상대</small></button>
           <button data-mode="human" data-i18n-html="modeHuman">둘이 치기<small>같은 기기에서 번갈아</small></button>
@@ -3391,8 +3398,8 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
 
 <!-- ======= 칭호 목록 팝업: 인증 마크에서 연다 ======= -->
 <div class="overlay hidden" id="titleOverlay">
-  <div class="sheet" style="max-width:520px" role="dialog" aria-label="칭호 목록" data-i18n-aria="titleList">
-    <header><h2 data-i18n="titleList">칭호 목록</h2><button class="close" id="titleClose" data-i18n="close">닫기</button></header>
+  <div class="sheet" style="max-width:520px" role="dialog" aria-label="뱃지 · 칭호" data-i18n-aria="titleList">
+    <header><h2 data-i18n="titleList">뱃지 · 칭호</h2><button class="close" id="titleClose" data-i18n="close">닫기</button></header>
     <div class="body" id="titleBody"></div>
   </div>
 </div>
@@ -3471,12 +3478,12 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
         <li data-i18n-html="howto6"><b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. 연습에서만 쓸 수 있어요.</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
-        <li data-i18n-html="howto8"><b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 혼자 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
+        <li data-i18n-html="howto8"><b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 3구 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
         <li data-i18n-html="howto9"><b>생초보(3 · 7점)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(12점)까지 빠르게 올라갑니다.</li>
         <li data-i18n-html="howto10"><b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 20점이 되면 고수 AI, 고수를 이기거나 25점이 되면 마스터 AI가 열립니다.</li>
-        <li data-i18n-html="howto11"><b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다.</li>
+        <li data-i18n-html="howto11"><b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 프로필에서 뱃지 보기를 누르면 뱃지 팝업이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다.</li>
         <li class="howhead" data-i18n="howHead3">대전 · 계정</li>
-        <li data-i18n-html="howto12"><b>대전 방식</b> : 혼자 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다.</li>
+        <li data-i18n-html="howto12"><b>대전 방식</b> : 3구 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다.</li>
         <li data-i18n-html="howto13"><b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요.</li>
         <li data-i18n-html="howto14"><b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 구글로 로그인한 뒤 설정이나 온라인 대결 칸에서 1번만 바꿀 수 있고, 이미 쓰는 아이디는 중복으로 막힙니다. 로그인하면 기기를 바꿔도 아이디 · 점 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다.</li>
         <li data-i18n-html="howto15"><b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요.</li>
@@ -3610,7 +3617,7 @@ docTitle:{en:"SAMGU: Carom Master",zh:"SAMGU: Carom Master",ko:"SAMGU: Carom Mas
 titleMain:{en:"SAMGU: Carom Master",zh:"SAMGU: Carom Master",ko:"SAMGU: Carom Master"},
 feat1:{en:"AI 12 levels · average 8–33+",zh:"AI 十二档 · 水平 8~33+",ko:"AI 12단계 · 8~33+점"},
 feat2:{en:"Online versus · Two Players",zh:"在线对战 · 双人对打",ko:"온라인 대결 · 둘이 치기"},
-feat3:{en:"Solo practice · random layouts",zh:"单人练习 · 随机摆球",ko:"혼자 연습 · 랜덤 배치"},
+feat3:{en:"Solo practice · random layouts",zh:"单人练习 · 随机摆球",ko:"3구 연습 · 랜덤 배치"},
 feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리얼 · 패턴 실습"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
 fullscreen:{en:"Fullscreen",zh:"全屏",ko:"전체화면"},
@@ -3621,7 +3628,7 @@ settings:{en:"Settings",zh:"设置",ko:"설정"},
 language:{en:"Language",zh:"语言",ko:"언어"},
 setupTitle:{en:"Match Setup",zh:"比赛设置",ko:"경기 설정"},
 modeLabel:{en:"Game Mode",zh:"对战方式",ko:"대전 방식"},
-modePractice:{en:"Solo Practice<small>Keep shooting, no opponent</small>",zh:"单人练习<small>没有对手，一直击球</small>",ko:"혼자 연습<small>상대 없이 계속 치기</small>"},
+modePractice:{en:"Solo Practice<small>Keep shooting, no opponent</small>",zh:"单人练习<small>没有对手，一直击球</small>",ko:"3구 연습<small>상대 없이 계속 치기</small>"},
 modeFour:{en:"4-Ball Practice<small>Alternate cue balls · hit both reds</small>",zh:"四球练习<small>轮流击球 · 击中两个红球</small>",ko:"4구 연습<small>서로 다른 공 번갈아 · 빨간 공 2개</small>"},
 modeAiBtn:{en:"AI Match<small>Play against the computer</small>",zh:"AI 对战<small>与电脑对战</small>",ko:"AI와 대전<small>혼자서 컴퓨터 상대</small>"},
 modeHuman:{en:"Two Players<small>Take turns on one device</small>",zh:"双人对打<small>在同一设备轮流击球</small>",ko:"둘이 치기<small>같은 기기에서 번갈아</small>"},
@@ -3646,9 +3653,10 @@ rankColRecord:{en:"W-L",zh:"胜-负",ko:"전적"},
 rankMe:{en:"me",zh:"我",ko:"나"},
 benefit:{en:"Rankings",zh:"排行榜",ko:"순위표"},
 benefitAria:{en:"View rankings",zh:"查看排行榜",ko:"순위표 보기"},
-titleList:{en:"Titles",zh:"称号列表",ko:"칭호 목록"},
-titleListBtn:{en:"View titles",zh:"查看称号列表",ko:"칭호 목록 보기"},
-titleListSub:{en:"Earn a badge to win its title. Earned medals light up in gold; tap an earned title in your profile to choose which title is shown.",zh:"获得徽章即可赢得对应称号。已获得的徽章会亮起金色，在我的信息中点选已获得的称号即可选择显示的称号。",ko:"인증 마크를 받으면 그 칭호를 얻습니다. 받은 마크는 금색으로 켜지고, 내 정보에서 받은 칭호를 눌러 표시할 호칭을 고를 수 있습니다."},
+titleList:{en:"Badges & titles",zh:"徽章与称号",ko:"뱃지 · 칭호"},
+titleListBtn:{en:"View badges & titles",zh:"查看徽章与称号",ko:"뱃지 · 칭호 보기"},
+badgePopupBtn:{en:"View badges · {n}/{total} earned",zh:"查看徽章 · 已获得 {n}/{total}",ko:"뱃지 보기 · {n}/{total}개 획득"},
+titleListSub:{en:"Earn a badge to win its title. Earned medals light up in gold; tap an earned title below to choose which title is shown.",zh:"获得徽章即可赢得对应称号。已获得的徽章会亮起金色，在下方点选已获得的称号即可选择显示的称号。",ko:"인증 마크를 받으면 그 칭호를 얻습니다. 받은 마크는 금색으로 켜지고, 아래에서 받은 칭호를 눌러 표시할 호칭을 고를 수 있습니다."},
 benefitNow:{en:"My level {n} · {title}",zh:"我的水平 {n} · {title}",ko:"내 점수 {n} · {title}"},
 benefitNowSubFast:{en:"Win once to jump straight to level {next} · Career AVG {avg} · High run {high}",zh:"赢一场立即升到水平 {next} · 总平均 {avg} · 最高连得 {high}",ko:"이기면 바로 {next}점으로 승급 · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitNowSub:{en:"{rp}/100 RP to level {next} · Career AVG {avg} · High run {high}",zh:"距水平 {next} 还差 {rp}/100 RP · 总平均 {avg} · 最高连得 {high}",ko:"{next}점까지 {rp}/100 RP · 통산 에버리지 {avg} · 하이런 {high}"},
@@ -3853,12 +3861,12 @@ howto5:{en:"<b>Shoot · Cue speed</b> : hold the Shoot button (or Space) and the
 howto6:{en:"<b>Again</b> : go back to the position just before your last shot and shoot it again. Available in practice only.",zh:"<b>重来</b>：回到上一杆之前的位置重新击球。仅可在练习中使用。",ko:"<b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. 연습에서만 쓸 수 있어요."},
 howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
 howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 점 · 칭호"},
-howto8:{en:"<b>Guide</b> : in AI and online matches it follows your own level — Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). In Two Players it always goes to the 3rd cushion, whatever your level. Solo practice and 4-ball always show the full path, as does the AI's turn. In practice you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI、在线对战中按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。双人对打中不论水平，始终显示到第三库。单人练习和四球始终显示完整路线，AI 回合也一样。练习时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 혼자 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
+howto8:{en:"<b>Guide</b> : in AI and online matches it follows your own level — Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). In Two Players it always goes to the 3rd cushion, whatever your level. Solo practice and 4-ball always show the full path, as does the AI's turn. In practice you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI、在线对战中按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。双人对打中不论水平，始终显示到第三库。单人练习和四球始终显示完整路线，AI 回合也一样。练习时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 3구 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
 howto9:{en:"<b>Absolute beginner (level 3 · 7)</b> : you control direction and power yourself from the start. Each win promotes you one level right away, so you reach Beginner (12) quickly.",zh:"<b>纯新手（水平 3 · 7）</b>：从一开始就自己控制方向和力度。赢一场立即升一级，很快就能到初级（12）。",ko:"<b>생초보(3 · 7점)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(12점)까지 빠르게 올라갑니다."},
 howto10:{en:"<b>Level up</b> : wins earn RP; 100 RP promotes you. Stronger opponents and better averages pay more, and higher levels gain RP more slowly. A loss drops you one level. Beat Intermediate or reach level 20 to unlock Advanced AI; beat Advanced or reach level 25 for Master AI.",zh:"<b>水平晋升</b>：获胜获得 RP，积满 100 RP 晋升。对手越强、平均分越高 RP 越多，水平越高涨得越慢。输球降一级。战胜中级或水平 20 解锁高级 AI，战胜高级或水平 25 解锁大师 AI。",ko:"<b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 20점이 되면 고수 AI, 고수를 이기거나 25점이 되면 마스터 AI가 열립니다."},
-howto11:{en:"<b>Titles · Badges · Rankings</b> : earn badges for average, high run, bank shots, and lucky shots to gain titles; tap a badge to see the title list. The ranking table compares your ID, average, and high run with online opponents.",zh:"<b>称号 · 认证标记 · 排行榜</b>：获得平均分、最高连得、翻袋、幸运球认证标记即可得到称号；点击标记可查看称号列表。排行榜将你的 ID、平均分和最高连得与在线对手比较。",ko:"<b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다."},
+howto11:{en:"<b>Titles · Badges · Rankings</b> : earn badges for average, high run, bank shots, and lucky shots to gain titles; tap View badges in your profile to open the badge popup. The ranking table compares your ID, average, and high run with online opponents.",zh:"<b>称号 · 认证标记 · 排行榜</b>：获得平均分、最高连得、翻袋、幸运球认证标记即可得到称号；在个人资料中点“查看徽章”可打开徽章弹窗。排行榜将你的 ID、平均分和最高连得与在线对手比较。",ko:"<b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 프로필에서 뱃지 보기를 누르면 뱃지 팝업이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다."},
 howHead3:{en:"Matches · Account",zh:"对战 · 账号",ko:"대전 · 계정"},
-howto12:{en:"<b>Match types</b> : solo practice · 4-ball practice · AI match (Beginner to Master, 3 steps each) · two players on the same device · online match. You also pick the target score.",zh:"<b>对战方式</b>：单人练习 · 四球练习 · AI 对战（初级到大师，每档 3 级）· 同一设备双人对打 · 在线对战。还可以选择目标分数。",ko:"<b>대전 방식</b> : 혼자 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다."},
+howto12:{en:"<b>Match types</b> : solo practice · 4-ball practice · AI match (Beginner to Master, 3 steps each) · two players on the same device · online match. You also pick the target score.",zh:"<b>对战方式</b>：单人练习 · 四球练习 · AI 对战（初级到大师，每档 3 级）· 同一设备双人对打 · 在线对战。还可以选择目标分数。",ko:"<b>대전 방식</b> : 3구 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다."},
 howto13:{en:"<b>Online match</b> : play 1:1 with someone on another device via random match or a room code. You can chat during the match.",zh:"<b>在线对战</b>：通过随机匹配或房间代码与另一台设备的人 1:1 对战。比赛中可以聊天。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요."},
 howto14:{en:"<b>ID · Google sign-in</b> : your ID looks like Nickname#XXXX. After signing in with Google you can change it only once (in Settings or the Online Match section), and IDs already in use are blocked as duplicates. Sign in and your ID, level, and records follow you to any device; without signing in, records stay on this device.",zh:"<b>ID · Google 登录</b>：你的 ID 形如昵称#XXXX。用 Google 登录后只能更改一次（在设置或在线对战栏），已被使用的 ID 会因重复被拒绝。登录后换设备也能继续使用 ID、水平和记录；不登录则只保存在这台设备上。",ko:"<b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 구글로 로그인한 뒤 설정이나 온라인 대결 칸에서 1번만 바꿀 수 있고, 이미 쓰는 아이디는 중복으로 막힙니다. 로그인하면 기기를 바꿔도 아이디 · 점 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다."},
 howto15:{en:"<b>Tutorial</b> : open it from Settings — key patterns come first, and tapping a pattern places the balls for an easy drill. Systems and terms are there too, and in practice mode you can open it right from Settings.",zh:"<b>教程</b>：在设置中打开 — 核心球路排在最前面，点击球路就会摆好球形轻松练习。里面也有系统计算法和术语，练习模式中可直接从设置打开。",ko:"<b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요."},
@@ -3869,10 +3877,10 @@ manual:{en:"How to Play",zh:"使用方法",ko:"사용법"},
 manualHead1:{en:"How to Start a Game",zh:"如何开始游戏",ko:"게임 시작 방법"},
 manualStart1:{en:"<b>Order</b> : in Match Setup pick 01 Match type → 02 Your cue ball (white or yellow) → the extra option for that mode (AI level or online connection) → target score (5 · 10 · 15 · 20), then press START (Start Match) at the bottom.",zh:"<b>顺序</b>：在比赛设置中依次选择 01 对战方式 → 02 你的母球（白球或黄球）→ 该模式的附加选项（AI 难度或在线连接）→ 目标分数（5 · 10 · 15 · 20），然后按下方 START（开始比赛）按钮。",ko:"<b>순서</b> : 경기 설정에서 01 대전 방식 → 02 내 수구(흰 공·노란 공) → 방식별 추가 설정(AI 난이도·온라인 연결) → 목표 점수(5·10·15·20) 순서로 고른 뒤, 아래 START(경기 시작하기) 버튼을 누릅니다."},
 manualStart2:{en:"<b>Cue ball · target</b> : the ball you pick is yours and your opponent uses the other color. In a match, reaching the target first does not end it at once — the other side gets an equalizing inning, and a tie goes to extra innings. In practice and 4-ball you are asked whether to keep going or stop.",zh:"<b>母球 · 目标分数</b>：你选的球是你的母球，对手用另一色。对战中先达到目标分数不会立刻结束，对方有一次追平局机会，平局则进入加局。练习和四球达到目标后会询问继续还是结束。",ko:"<b>수구 · 목표 점수</b> : 고른 공이 내 수구이고 상대는 다른 색 공을 씁니다. 대결에서 먼저 목표 점수에 닿아도 바로 끝나지 않고 상대에게 후구(동등 이닝) 기회가 주어지며, 동점이면 연장전으로 이어집니다. 연습·4구에서는 목표를 달성하면 계속할지 그만할지 묻습니다."},
-manualStart3:{en:"<b>Lag shot</b> : AI, human, and online matches start with a lag to decide who breaks. Hit the far short cushion and bring your ball back closest to the starting cushion to break first; touching a long cushion or the opponent's ball is a foul. Solo practice and 4-ball start right from the layout, with no lag.",zh:"<b>争先球</b>：AI、真人、在线对战先用争先球决定先手。击中对面短库后让球回到离出发库最近的一方先手；碰到长库或对手的球是犯规。单人练习和四球没有争先球，直接从摆球开始。",ko:"<b>뱅킹샷</b> : AI·사람·온라인 대결은 뱅킹샷으로 선공을 정합니다. 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 더 가깝게 붙인 쪽이 선공이고, 장쿠션이나 상대 공을 맞히면 파울입니다. 혼자 연습과 4구는 뱅킹샷 없이 바로 배치에서 시작합니다."},
+manualStart3:{en:"<b>Lag shot</b> : AI, human, and online matches start with a lag to decide who breaks. Hit the far short cushion and bring your ball back closest to the starting cushion to break first; touching a long cushion or the opponent's ball is a foul. Solo practice and 4-ball start right from the layout, with no lag.",zh:"<b>争先球</b>：AI、真人、在线对战先用争先球决定先手。击中对面短库后让球回到离出发库最近的一方先手；碰到长库或对手的球是犯规。单人练习和四球没有争先球，直接从摆球开始。",ko:"<b>뱅킹샷</b> : AI·사람·온라인 대결은 뱅킹샷으로 선공을 정합니다. 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 더 가깝게 붙인 쪽이 선공이고, 장쿠션이나 상대 공을 맞히면 파울입니다. 3구 연습과 4구는 뱅킹샷 없이 바로 배치에서 시작합니다."},
 manualStart4:{en:"<b>Scoring (three-cushion)</b> : your cue ball must hit both object balls, touching a cushion at least 3 times before it reaches the second object ball — order does not matter, and cushions first (a bank shot) count too. In a match a bank shot scores 2 points; in practice it scores 1. Score and you keep shooting; miss and the turn passes.",zh:"<b>得分（三星）</b>：母球要击中两个目标球，并且在碰到第二个目标球之前至少碰库 3 次——顺序不限，先碰库（翻袋）也可以。对战中翻袋得 2 分，练习中得 1 分。得分继续击球，未得分则换对方。",ko:"<b>득점(3쿠션)</b> : 수구가 적구 두 개를 모두 맞히되, 두 번째 적구에 닿기 전에 쿠션을 3번 이상 맞혀야 합니다. 적구 순서는 상관없고, 쿠션을 먼저 도는 빈 쿠션치기도 인정됩니다. 대결에서 빈 쿠션치기는 2점, 연습에서는 1점입니다. 득점하면 계속 치고, 실패하면 차례가 넘어갑니다."},
 manualHead2:{en:"Game Types",zh:"游戏种类",ko:"게임 종류"},
-manualMode1:{en:"<b>Solo Practice</b> : no opponent — keep shooting from where the balls stop, scored or not. The scoreboard counts points, attempts, success rate, and high run. Use the Tutorial button on screen, or Settings for the opening layout and a random layout. The guide always shows the full path and can be turned off in Settings.",zh:"<b>单人练习</b>：没有对手，无论得分与否都从球停下的位置继续击球。记分牌显示得分、尝试次数、成功率和最高连得。可用画面上的教程按钮，或在设置中恢复初始摆球、随机摆球。引导始终显示完整路线，可在设置中关闭。",ko:"<b>혼자 연습</b> : 상대 없이, 득점하든 실패하든 공이 멈춘 자리에서 계속 칩니다. 점수판에 득점·시도·성공률·하이런이 나옵니다. 화면의 튜토리얼 버튼을 쓰거나, 설정에서 초기 배치·랜덤 배치로 바꿀 수 있습니다. 가이드는 언제나 길 끝까지 보이고 설정에서 끌 수 있어요."},
+manualMode1:{en:"<b>Solo Practice</b> : no opponent — keep shooting from where the balls stop, scored or not. The scoreboard counts points, attempts, success rate, and high run. Use the Tutorial button on screen, or Settings for the opening layout and a random layout. The guide always shows the full path and can be turned off in Settings.",zh:"<b>单人练习</b>：没有对手，无论得分与否都从球停下的位置继续击球。记分牌显示得分、尝试次数、成功率和最高连得。可用画面上的教程按钮，或在设置中恢复初始摆球、随机摆球。引导始终显示完整路线，可在设置中关闭。",ko:"<b>3구 연습</b> : 상대 없이, 득점하든 실패하든 공이 멈춘 자리에서 계속 칩니다. 점수판에 득점·시도·성공률·하이런이 나옵니다. 화면의 튜토리얼 버튼을 쓰거나, 설정에서 초기 배치·랜덤 배치로 바꿀 수 있습니다. 가이드는 언제나 길 끝까지 보이고 설정에서 끌 수 있어요."},
 manualMode2:{en:"<b>4-Ball Practice</b> : white and yellow take turns as the cue ball, with two red balls. Hit both reds to score, whatever the cushions; hitting the other cue ball is a foul and costs 1 point (never below 0). Score and the same ball shoots again; miss or foul and the turn passes to the other ball.",zh:"<b>四球练习</b>：白球和黄球轮流做母球，另有两个红球。击中两个红球即得分，与碰库次数无关；击中对方母球是犯规，扣 1 分（不低于 0 分）。得分后同一球继续，未得分或犯规则换另一球。",ko:"<b>4구 연습</b> : 흰 공과 노란 공이 번갈아 수구를 맡고 빨간 공이 2개 있습니다. 쿠션 수와 상관없이 빨간 공 2개를 모두 맞히면 득점하고, 상대 공을 맞히면 파울로 1점이 깎입니다(0점 아래로는 안 내려갑니다). 득점하면 같은 공이 계속 치고, 실패·파울이면 상대 공으로 차례가 넘어갑니다."},
 manualMode3:{en:"<b>AI Match</b> : Beginner (level 8–12) · Intermediate (15–21) · Advanced (22–27) · Master (28–33+), each with 3 steps, 12 levels in all. It starts at Beginner step 1 and auto-sets to the AI level closest to your own level as you climb (you can also change it yourself). Beat Intermediate or reach level 20 to unlock Advanced; beat Advanced or reach level 25 for Master.",zh:"<b>AI 对战</b>：初级（水平 8~12）· 中级（15~21）· 高级（22~27）· 大师（28~33+），每档 3 级，共 12 档。初始为初级 1 档，随着你的水平上升，会自动设置为与你的水平最接近的 AI 档位（也可手动更改）。战胜中级或水平达到 20 解锁高级，战胜高级或水平 25 解锁大师。",ko:"<b>AI와 대전</b> : 초보(8~12점) · 중수(15~21점) · 고수(22~27점) · 마스터(28~33+점)에 단계마다 3단계씩, 모두 12단계입니다. 난이도는 처음에 초보 1단계로 세팅되고, 내 점수 단계가 오르면 내 점수와 가장 가까운 AI 단계로 자동 세팅됩니다(직접 바꿀 수도 있습니다). 중수를 이기거나 20점이 되면 고수가, 고수를 이기거나 25점이 되면 마스터가 열립니다."},
 manualMode4:{en:"<b>Two Players</b> : two people face each other across the table on the same device and take turns, each with their own scoreboard and controls above and below the table. The screen stays in portrait.",zh:"<b>双人对打</b>：两人在同一台设备上隔着球台面对面轮流击球，球台上下各有自己的记分牌和操作面板。画面固定为竖屏。",ko:"<b>둘이 치기</b> : 같은 기기에서 테이블을 사이에 두고 마주 앉은 두 사람이 번갈아 칩니다. 테이블 위아래에 각자 점수판과 제어판이 있고, 화면은 세로모드로 고정됩니다."},
@@ -3929,7 +3937,7 @@ patTip_grand:{en:"A grand route around 4–5 cushions. It needs strong power and
 practiceTitlePat:{en:"{name} Drill",zh:"{name}练习",ko:"{name} 실습"},
 practiceTipPat:{en:"{tip} (Suggested power {power}%, attempts {tries} · made {success})",zh:"{tip}（建议力度 {power}%，尝试 {tries} 次 · 成功 {success} 次）",ko:"{tip} (추천 세기 {power}%, 시도 {tries}회 · 성공 {success}회)"},
 practiceStatus:{en:"{name} drill — drag on the table to set the direction, release to lock it. Check the ghost ball.",zh:"{name}练习 — 在球台上拖动确定方向，松开锁定。注意虚拟球位置。",ko:"{name} 실습 — 테이블을 드래그해 방향을 정하고 놓으면 고정됩니다. 고스트 볼을 확인하세요"},
-soloTitle:{en:"Solo Practice",zh:"单人练习",ko:"혼자 연습"},
+soloTitle:{en:"Solo Practice",zh:"单人练习",ko:"3구 연습"},
 fourTitle:{en:"4-Ball Practice",zh:"四球练习",ko:"4구 연습"},
 fourTip:{en:"4-ball · Target {target} · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} to shoot · High run {high}",zh:"四球 · 目标 {target} 分 · {ballA} {scoreA} : {scoreB} {ballB} · 轮到{turnBall} · 最高连得 {high}",ko:"4구 · 목표 {target}점 · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} 차례 · 하이런 {high}"},
 fourShotStatus:{en:"{ball} shooting — hit both red balls (opponent ball is a foul)",zh:"{ball}击球 — 击中两个红球（击中对方球犯规）",ko:"{ball} 샷 — 빨간 공 2개를 모두 맞히세요 (상대 공은 파울)"},
@@ -4354,7 +4362,7 @@ function badgeMedalHtml(def,earned){
     (earned?'<span class="mcheck"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>':"")+
     "</span>";
 }
-/* 메인 내 기록: 받은 칭호만 같은 너비로 한 줄에 하나씩 보인다.
+/* 뱃지 팝업: 받은 칭호만 같은 너비로 한 줄에 하나씩 보인다.
    칩을 누르면 그 칭호가 대표 호칭으로 선택된다 */
 function badgeChipsHtml(){
   var earned=BADGE_DEFS.filter(function(d){return profile.badges[d.key];});
@@ -4369,10 +4377,19 @@ function badgeChipsHtml(){
       '<span class="bchipname">'+badgeEsc(tr(d.key))+"</span></span></button>";
   }).join("")+"</div>";
 }
-/* 칭호 목록 팝업: 9종 전부 보이고, 받은 것만 금색으로 켜진다 */
+/* 프로필에는 뱃지 팝업을 여는 버튼만 두고, 뱃지들은 팝업에서 보인다 */
+function badgeOpenBtnHtml(){
+  var n=BADGE_DEFS.filter(function(d){return profile.badges[d.key];}).length;
+  return '<button type="button" class="badgeopenbtn" data-badge-open aria-haspopup="dialog">'+
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'+
+    badgeEsc(tr("badgePopupBtn",{n:n,total:BADGE_DEFS.length}))+
+    '<span aria-hidden="true">›</span></button>';
+}
+/* 뱃지 팝업: 받은 칭호 선택 칩 아래에 9종 전부 보이고, 받은 것만 금색으로 켜진다 */
 function badgeGridHtml(){
   return '<p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">'+
-    badgeEsc(tr("titleListSub"))+'</p><div class="badgegrid titlegrid">'+
+    badgeEsc(tr("titleListSub"))+"</p>"+badgeChipsHtml()+
+    '<div class="badgegrid titlegrid">'+
     BADGE_DEFS.map(function(d){
     var earned=!!profile.badges[d.key];
     return '<div class="badgetile'+(earned?" earned":"")+'">'+
@@ -4422,7 +4439,7 @@ function syncProfileUI(){
       high:profile.bestHigh,wins:profile.wins,
       losses:profile.matches-profile.wins,
       rate:profile.matches?(profile.wins/profile.matches*100).toFixed(1):"0.0"})+
-    '</div>'+badgeChipsHtml()+
+    '</div>'+badgeOpenBtnHtml()+
     (next?(profile.sujiIdx<=1
       /* 생초보는 이기면 바로 승급하므로 RP 진행도 대신 그렇게 안내한다 */
       ?'<div class="pnext">'+tr("profileNextFast",{next:next})+'</div>'
@@ -4431,16 +4448,24 @@ function syncProfileUI(){
         {rp:profile.rp,next:next})+'</div>')
       :'<div class="pnext">'+tr("profileMax")+'</div>');
 }
-/* 내 정보에서 받은 칭호를 누르면 대표 호칭으로 선택하고,
-   구글 로그인 중이면 계정 기록에도 바로 저장한다 */
+/* 프로필의 뱃지 보기 버튼을 누르면 뱃지 팝업이 열린다 */
 var profileCardEl=$("profileCard");
 if(profileCardEl)profileCardEl.addEventListener("click",function(e){
+  if(!(e.target.closest&&e.target.closest("[data-badge-open]")))return;
+  $("titleBody").innerHTML=badgeGridHtml();
+  $("titleOverlay").classList.remove("hidden");
+});
+/* 뱃지 팝업에서 받은 칭호를 누르면 대표 호칭으로 선택하고,
+   구글 로그인 중이면 계정 기록에도 바로 저장한다 */
+var titleBodyEl=$("titleBody");
+if(titleBodyEl)titleBodyEl.addEventListener("click",function(e){
   var chip=e.target.closest?e.target.closest("[data-title-key]"):null;
   if(!chip)return;
   var key=chip.getAttribute("data-title-key");
   if(!key||!profile.badges[key]||!badgeDef(key))return;
   profile.titleKey=key;
   syncProfileUI();
+  titleBodyEl.innerHTML=badgeGridHtml();
   if(typeof acctSave==="function")acctSave(true);
 });
 /* 득점 샷의 기술 태그: 쿠션 순서·두께·당점으로 판정한다 */
