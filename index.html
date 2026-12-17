@@ -153,10 +153,13 @@ button{min-height:40px;cursor:pointer}
 .benefitstate.ing{border-color:rgba(201,164,92,.7);color:#e8c87e;background:rgba(201,164,92,.14)}
 /* 인증 마크·칭호: 받으면 금색 메달과 칭호가 눈에 보이게 뜬다 */
 .profilecard .btitle{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
+  min-height:0;cursor:pointer;
   font-size:12.5px;font-weight:900;color:#241a05;white-space:nowrap;
   background:linear-gradient(180deg,#f6dd9a,#e3bc67 55%,#c9a45c);border:1px solid #8a6d33;
   box-shadow:0 4px 14px rgba(201,164,92,.45),inset 0 1px 0 rgba(255,255,255,.7)}
 .profilecard .btitle svg{width:13px;height:13px;display:block;flex:none}
+.profilecard .btitle:hover,.profilecard .btitle:active{filter:brightness(1.07)}
+.profilecard .btitle:focus-visible,.profilecard .ptitle:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
 .badgerow{display:flex;flex-direction:column;gap:7px;margin:2px 0 14px}
 .profilecard .badgeopenbtn{display:inline-flex;align-items:center;gap:7px;margin-top:9px;min-height:36px;
   padding:6px 14px;border-radius:999px;font-weight:900;font-size:13px;color:#241a05;cursor:pointer;
@@ -198,7 +201,7 @@ button{min-height:40px;cursor:pointer}
 .badgetile .medal svg{width:21px;height:21px}
 .badgetile .btname{font-size:11.5px;font-weight:800;line-height:1.35;color:var(--muted);word-break:keep-all}
 .badgetile .bttitle{font-size:11px;font-weight:700;line-height:1.35;color:var(--muted);opacity:.75;word-break:keep-all}
-.badgetile.earned{border:1px solid rgba(232,200,126,.85);
+.badgetile.earned{cursor:pointer;border:1px solid rgba(232,200,126,.85);
   background:linear-gradient(180deg,rgba(201,164,92,.30),rgba(201,164,92,.10));
   box-shadow:0 6px 18px rgba(201,164,92,.32),inset 0 1px 0 rgba(255,255,255,.18)}
 .badgetile.earned .medal{filter:none;opacity:1;
@@ -433,7 +436,8 @@ body.ticker-on .wrap{padding-top:50px}
   border-radius:14px;background:linear-gradient(180deg,rgba(201,164,92,.14),rgba(201,164,92,.05))}
 .profilecard .prow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .profilecard .psuji{font-family:"Noto Serif KR",serif;font-size:21px;font-weight:900;color:#fdf6e3}
-.profilecard .ptitle{font-weight:900;color:var(--brass2);font-size:13.5px}
+.profilecard .ptitle{font-weight:900;color:var(--brass2);font-size:13.5px;
+  background:none;border:0;padding:0;min-height:0;cursor:pointer}
 .profilecard .psession{margin-left:auto;font-size:11px;color:var(--club-muted);font-weight:700}
 .profilecard .pstats{margin-top:4px;font-size:12.5px;color:#e6dcc4;line-height:1.55}
 .profilecard .pstats b{color:#fff}
@@ -4385,14 +4389,18 @@ function badgeOpenBtnHtml(){
     badgeEsc(tr("badgePopupBtn",{n:n,total:BADGE_DEFS.length}))+
     '<span aria-hidden="true">›</span></button>';
 }
-/* 뱃지 팝업: 받은 칭호 선택 칩 아래에 9종 전부 보이고, 받은 것만 금색으로 켜진다 */
+/* 뱃지 팝업: 받은 칭호 선택 칩 아래에 9종 전부 보이고, 받은 것만 금색으로 켜진다.
+   받은 타일을 눌러도 그 칭호가 선택된다 */
 function badgeGridHtml(){
+  var sel=selectedBadgeKey();
   return '<p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">'+
     badgeEsc(tr("titleListSub"))+"</p>"+badgeChipsHtml()+
     '<div class="badgegrid titlegrid">'+
     BADGE_DEFS.map(function(d){
     var earned=!!profile.badges[d.key];
-    return '<div class="badgetile'+(earned?" earned":"")+'">'+
+    return '<div class="badgetile'+(earned?" earned":"")+'"'+
+      (earned?' data-title-key="'+d.key+'" role="button" tabindex="0" aria-pressed="'+
+        (d.key===sel)+'"':"")+'>'+
       badgeMedalHtml(d,earned)+
       '<span class="btname">'+badgeEsc(tr(d.key))+"</span>"+
       '<span class="bttitle">'+badgeEsc(tr(badgeTitleKey(d.key)))+"</span></div>";
@@ -4427,9 +4435,9 @@ function syncProfileUI(){
   var bTitle=selectedBadgeTitle();
   card.innerHTML=
     '<div class="prow"><span class="psuji">'+tr("profileSuji",{n:profileSuji()})+
-    '</span><span class="ptitle">'+profileTitle()+'</span>'+
-    (bTitle?'<span class="btitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'+
-      badgeEsc(bTitle)+"</span>":"")+
+    '</span><button type="button" class="ptitle" data-badge-open aria-haspopup="dialog">'+profileTitle()+'</button>'+
+    (bTitle?'<button type="button" class="btitle" data-badge-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'+
+      badgeEsc(bTitle)+"</button>":"")+
     /* 구글 연결 표시는 아랫줄 아이콘·아이디로 옮겼으므로
        이 자리에는 연결 문구를 다시 내지 않는다 */
     '<span class="psession">'+(window.__samguLinked?"":tr("profileSession"))+'</span></div>'+
@@ -4448,15 +4456,15 @@ function syncProfileUI(){
         {rp:profile.rp,next:next})+'</div>')
       :'<div class="pnext">'+tr("profileMax")+'</div>');
 }
-/* 프로필의 뱃지 보기 버튼을 누르면 뱃지 팝업이 열린다 */
+/* 프로필의 칭호나 뱃지 보기 버튼을 누르면 뱃지·칭호 팝업이 열린다 */
 var profileCardEl=$("profileCard");
 if(profileCardEl)profileCardEl.addEventListener("click",function(e){
   if(!(e.target.closest&&e.target.closest("[data-badge-open]")))return;
   $("titleBody").innerHTML=badgeGridHtml();
   $("titleOverlay").classList.remove("hidden");
 });
-/* 뱃지 팝업에서 받은 칭호를 누르면 대표 호칭으로 선택하고,
-   구글 로그인 중이면 계정 기록에도 바로 저장한다 */
+/* 뱃지 팝업 목록에서 받은 칭호를 고르면 대표 호칭이 그 칭호로 바뀌고
+   팝업이 닫힌다. 구글 로그인 중이면 계정 기록에도 바로 저장한다 */
 var titleBodyEl=$("titleBody");
 if(titleBodyEl)titleBodyEl.addEventListener("click",function(e){
   var chip=e.target.closest?e.target.closest("[data-title-key]"):null;
@@ -4465,8 +4473,15 @@ if(titleBodyEl)titleBodyEl.addEventListener("click",function(e){
   if(!key||!profile.badges[key]||!badgeDef(key))return;
   profile.titleKey=key;
   syncProfileUI();
-  titleBodyEl.innerHTML=badgeGridHtml();
+  $("titleOverlay").classList.add("hidden");
   if(typeof acctSave==="function")acctSave(true);
+});
+if(titleBodyEl)titleBodyEl.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  var tile=e.target.closest?e.target.closest(".badgetile[data-title-key]"):null;
+  if(!tile)return;
+  e.preventDefault();
+  tile.click();
 });
 /* 득점 샷의 기술 태그: 쿠션 순서·두께·당점으로 판정한다 */
 function shotTags(shot){
