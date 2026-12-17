@@ -206,9 +206,6 @@ button{min-height:40px;cursor:pointer}
 .hero-feats{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
 .hero-feats span{font-size:12.5px;font-weight:700;color:var(--club-ink);padding:6px 11px;border-radius:999px;
   border:1px solid rgba(255,255,255,.28);background:rgba(8,11,16,.55);backdrop-filter:blur(4px)}
-.hero-foot{margin-top:18px;font-size:12.5px;color:var(--club-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.hero-foot .note{color:var(--brass2);font-size:15px}
-#bgmState{font-family:"Share Tech Mono",monospace;font-size:14px;color:var(--club-ink);min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nexttrackbtn{min-height:32px;padding:5px 12px;border-radius:999px;flex:none;gap:5px;
   display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
   font-weight:900;font-size:12.5px;
@@ -1312,7 +1309,6 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .hero-feats{display:none}
   .menu .sub{font-size:13.5px;line-height:1.55}
   .hero-rule{margin:10px 0}
-  .hero-foot{margin-top:10px}
 }
 @media (max-width:920px){
   .menu{grid-template-columns:1fr;grid-template-rows:minmax(200px,31dvh) 1fr;border-radius:18px}
@@ -1324,7 +1320,6 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .hero-rule{margin:10px 0}
   .menu .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .hero-feats{display:none}
-  .hero-foot{margin-top:9px;font-size:12px}
 }
 @media (max-width:560px){
   .menu{grid-template-rows:minmax(188px,29dvh) 1fr}
@@ -1343,9 +1338,6 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .hero-actions .bgmbtn{padding:6px 8px;font-size:12px}
   .hero-actions .bgmbtn .eq{display:none}
   .hero-actions .gearbtn{width:32px;height:32px;min-height:32px}
-  /* 곡 제목은 한 줄, 이전 곡·재생/정지·다음 곡은 다음 줄에 나란히 둔다 */
-  .hero-foot{row-gap:6px}
-  #bgmState{flex:1 1 100%}
   .gearbtn{width:34px;height:34px;min-height:34px}
   .gearbtn svg{width:18px;height:18px}
   .menu h1{font-size:clamp(20px,6vw,24px)}
@@ -1361,16 +1353,13 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .hero-rule{margin:8px 0}
   .menu .sub{font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .hero-feats{display:none}
-  .hero-foot{margin-top:8px;font-size:11.5px}
   .field{margin:8px 0}
   .seg button small{display:none}
   #diffSeg button small,#subSeg button small{display:block}
 }
 /* 가로모드 메인: 좌측 상단 THREE-CUSHION CAROM 배지는 없애고,
    그 자리에 순위표·LIVE·설정·BGM·전체화면 아이콘을 맨 위에
-   한 줄로 나열한다. 노래 제목 우측에 붙어 있던 이전 곡·재생·
-   다음 곡 버튼은 제목 다음 줄로 내려 세 개가 같은 너비로
-   나란히 서게 한다. 세로모드 배치는 그대로다 */
+   한 줄로 나열한다. 세로모드 배치는 그대로다 */
 @media (orientation:landscape){
   .hero-badge{display:none}
   .hero-actions{flex:1 1 auto;flex-wrap:nowrap;gap:6px}
@@ -1378,9 +1367,6 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .hero-actions .bgmbtn,.hero-actions .fsbtn{
     flex:1 1 0;min-width:0;justify-content:center}
   .hero-actions .gearbtn{flex:none}
-  .hero-foot{row-gap:7px}
-  #bgmState{flex:1 1 calc(100% - 28px)}
-  .hero-foot .nexttrackbtn{flex:1 1 28%;min-width:0;justify-content:center;min-height:34px}
 }
 /* 가로모드인데 왼쪽 열이 좁은 화면(태블릿 세로폭 이하)에서는
    전체화면 글자와 BGM 이퀄라이저를 접어 아이콘 줄이 한 줄에
@@ -1405,8 +1391,6 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .hero-actions .bgmbtn .eq{display:inline-flex}
   .hero-actions .fslabel{display:none}
   .hero-actions .fsbtn{min-height:34px;padding:6px 8px}
-  #bgmState{font-size:12.5px}
-  .hero-foot .nexttrackbtn{padding:5px 6px;font-size:12px}
 }
 /* PC·태블릿 가로 화면: 당구대는 왼쪽, 점수판·공·그립·큐 속도·
    유튜브는 오른쪽 열에 쌓는다. 우측 메뉴(점수판) 상단은 좌측
@@ -2003,7 +1987,6 @@ body.in-game .retrybtn .retryicon{font-size:16px}
           <span data-i18n="feat3">혼자 연습 · 랜덤 배치</span>
           <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
         </div>
-        <p class="hero-foot"><span class="note" aria-hidden="true">♪</span><span id="bgmState">재즈 BGM은 게임에 들어가면 재생됩니다</span><button class="nexttrackbtn" id="prevTrackBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn playpausebtn" id="playPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn" id="nextTrackBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></p>
       </div>
     </div>
 
@@ -2748,8 +2731,6 @@ howto16:{en:"<b>Music</b> : choose jazz BGM, latest hits, or a YouTube link in S
 howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. During a match, Settings also has Restart and Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。比赛中设置里还有重新开始和返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 처음부터 · 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
 bgmOn:{en:"BGM On",zh:"音乐开",ko:"BGM 켜짐"},
 bgmOff:{en:"BGM Off",zh:"音乐关",ko:"BGM 꺼짐"},
-bgmStateOff:{en:"Jazz BGM off",zh:"爵士音乐已关",ko:"재즈 BGM 꺼짐"},
-bgmStateReady:{en:"Jazz BGM starts when you enter a game",zh:"爵士音乐将在进入游戏后播放",ko:"재즈 BGM은 게임에 들어가면 재생됩니다"},
 diff0:{en:"Beginner",zh:"初级",ko:"초보"},
 diff1:{en:"Intermediate",zh:"中级",ko:"중수"},
 diff2:{en:"Advanced",zh:"高级",ko:"고수"},
@@ -5320,20 +5301,9 @@ function syncBgmUI(){
       (!!ytVideoId&&bgmOn&&soundOn&&ytState===1));
     btn.setAttribute("aria-pressed",bgmOn?"true":"false");
   });
-  /* 재생 중 표시는 곡 번호와 곡 제목만 (출처 이름은 표시하지 않는다).
-     메뉴로 나와도 제목과 실제 재생이 함께 이어진다 */
-  var stateText=!bgmOn?tr("bgmStateOff")
-    :maandooActive?((maandooIdx+1)+". "+MAANDOO_TRACKS[maandooIdx].title)
-    :ytVideoId?(bgmArmed||ytState===1?"YouTube":tr("bgmStateReady"))
-    :((bgmPlaying&&audioCtx&&audioCtx.state==="running")||bgmArmed)
-      ?(bgmTrack+1)+". "+BGM_TRACKS[bgmTrack].title
-    :tr("bgmStateReady");
-  if(bgmOn&&bgmUserPaused&&(maandooActive||ytVideoId||bgmArmed))
-    stateText+=" · "+tr("bgmPause");
-  $("bgmState").textContent=stateText;
-  /* 이전 곡과 다음 곡 사이의 재생/정지 버튼은 세 곳 모두 같은 상태를 보인다 */
+  /* 이전 곡과 다음 곡 사이의 재생/정지 버튼은 게임·유튜브 두 곳 모두 같은 상태를 보인다 */
   var playing=isBgmPlaying();
-  ["playPauseBtn","playPauseBtnGame","ytPlayPauseBtn"].forEach(function(id){
+  ["playPauseBtnGame","ytPlayPauseBtn"].forEach(function(id){
     var b=$(id);if(!b)return;
     var label=playing?tr("bgmPause"):tr("bgmPlay");
     b.setAttribute("aria-label",label);b.title=label;
@@ -5343,8 +5313,7 @@ function syncBgmUI(){
     var text=b.querySelector(".playlabel");
     if(text)text.textContent=label;
   });
-  ["nextTrackBtn","nextTrackBtnGame","ytNextBtn",
-   "prevTrackBtn","prevTrackBtnGame","ytPrevBtn"].forEach(function(id){
+  ["nextTrackBtnGame","ytNextBtn","prevTrackBtnGame","ytPrevBtn"].forEach(function(id){
     var b=$(id);if(b)b.disabled=!!ytVideoId&&!maandooActive&&!ytListId;
   });
   var mp=$("maandooPlayBtn"),mn=$("maandooNextBtn"),mnow=$("maandooNow");
@@ -7209,6 +7178,23 @@ function guideTouchesBall(){
   return hit.cushions<=maxCushion;
 }
 function aimSpeedFactor(){return guideTouchesBall()?GUIDE_BALL_SLOW:1;}
+/* 1적구를 먼저 맞힌 뒤 닿는 쿠션이든, 쿠션을 먼저 치는 길의
+   쿠션이든, 가이드가 쿠션 지점(링·숫자)을 찍고 있는 구간에서는
+   드래그 회전을 훨씬 더 정밀하게(0.15배) 줄인다. 공 구간(0.45배)의
+   3분의 1, 방향만 바꿀 때(1배)의 15%라 쿠션 지점을 잘게 맞출 수
+   있으면서도, 미세 조정 버튼을 누르고 있을 때(시작 0.012°/초)보다는
+   드래그가 훨씬 빠르게 움직인다. 미세 조정 버튼·휠·키(fineAim)는
+   종전 그대로 두고, 이 정밀 구간은 테이블 드래그에만 적용한다.
+   쿠션 지점 표시는 drawGuide가 매 프레임 guidePoints에 모아 두므로,
+   화면에 쿠션 링이 보이는 상태가 곧 이 구간이다 */
+var GUIDE_CUSHION_SLOW=0.15;
+function guideMeetsCushion(){
+  if(!G||G.lag||!guideOn||!guideAllowed())return false;
+  return guidePoints.length>0;
+}
+function dragAimSpeedFactor(){
+  return guideMeetsCushion()?GUIDE_CUSHION_SLOW:aimSpeedFactor();
+}
 function fineAim(deg){if(canAim()){aimAngle-=deg*Math.PI/180*aimSpeedFactor();setAimLocked(true);markThicknessAdjusting();}}
 /* 왼쪽 위 미세 조정 버튼은 왼쪽·오른쪽 두 개만 두고, 토글 없이
    항상 가장 작은 움직임으로만 움직인다.
@@ -7372,9 +7358,10 @@ window.addEventListener("blur",function(){kbKeys={};kbSyncKeyUI();});
    - 누른 채 드래그하면 손끝이 수구 둘레를 도는 방향을 따라
      큐 방향이 상대적으로 회전한다. 작은 각은 아주 천천히, 큰 각은
      조금 더 돌지만, 전체적으로 가이드가 눈으로 따라갈 수 있게
-     손끝 각도보다 훨씬 느리게 움직인다. 가이드가 공과 만난
-     구간에서는 훨씬 느리게 지나가고, 공과 상관없이 방향만
-     바꿀 때는 종전 속도 그대로다
+     손끝 각도보다 훨씬 느리게 움직인다. 가이드가 쿠션 지점을
+     찍는 구간에서는 많이 정밀하게(0.15배), 쿠션 없이 공과만
+     만난 구간에서는 종전대로 느리게(0.45배) 지나가고, 둘 다
+     아닌 방향 전환만 할 때는 종전 속도 그대로다
    - 손을 떼는 순간 마지막 방향 그대로 고정된다
    - 테이블 드래그는 조준만 한다. 뒤로 당기듯 끌어도 발사되지 않으며,
      발사는 치기 버튼(또는 스페이스)을 눌렀다 놓을 때만 된다 */
@@ -7587,14 +7574,16 @@ canvas.addEventListener("pointermove",function(e){
         gesture.baseFinger=fa;gesture.baseAim=aimAngle;gesture.prevDelta=0;
       }else{
         var delta=wrapAngle(fa-gesture.baseFinger);
-        /* 종전 곡선의 증분만큼만 움직인다. 가이드가 공과 만난
-           구간에서는 증분을 줄여 천천히 지나가고, 공과
-           상관없는 구간에서는 종전 속도와 정확히 같다.
+        /* 종전 곡선의 증분만큼만 움직인다. 가이드가 쿠션 지점을
+           찍는 구간(1적구 뒤 쿠션·쿠션 먼저 치는 길 모두)에서는
+           증분을 0.15배로 줄여 많이 정밀하게 지나가고, 쿠션 없이
+           공과만 만난 구간은 종전 0.45배, 둘 다 아닌 방향 전환만
+           할 때는 종전 속도와 정확히 같다.
            터치는 같은 손 움직임에 마우스보다 덜 돌게(0.55배)
            해 손가락 흔들림에 방향이 민감하게 반응하지 않는다 */
         var step=aimDragOffset(delta)-aimDragOffset(gesture.prevDelta||0);
         if(gesture.touch)step*=0.55;
-        aimAngle+=step*aimSpeedFactor();
+        aimAngle+=step*dragAimSpeedFactor();
         gesture.prevDelta=delta;
       }
       markThicknessAdjusting();
@@ -8217,7 +8206,7 @@ function maybeAutoFullscreen(){
 function bgmFirstGesture(e){
   var t=e.target;
   /* 끄기·정지·곡 바꾸기 버튼을 누르는 동작 자체가 BGM을 켜 버리면 안 된다 */
-  if(t&&t.closest&&t.closest("#bgmBtn,#bgmBtnGame,#soundBtnGame,#playPauseBtn,#playPauseBtnGame,#ytPlayPauseBtn,#prevTrackBtn,#nextTrackBtn,#prevTrackBtnGame,#nextTrackBtnGame,#ytPrevBtn,#ytNextBtn"))return;
+  if(t&&t.closest&&t.closest("#bgmBtn,#bgmBtnGame,#soundBtnGame,#playPauseBtnGame,#ytPlayPauseBtn,#prevTrackBtnGame,#nextTrackBtnGame,#ytPrevBtn,#ytNextBtn"))return;
   startBgm();
 }
 /* 캡처 단계에서 받아 다른 핸들러가 전파를 멈춰도 첫 동작을 놓치지 않고,
@@ -9216,7 +9205,6 @@ function applyLanguage(lang){
 document.querySelectorAll("[data-lang]").forEach(function(b){
   b.addEventListener("click",function(){applyLanguage(b.getAttribute("data-lang"));});
 });
-$("nextTrackBtn").addEventListener("click",nextBgmTrack);
 $("nextTrackBtnGame").addEventListener("click",nextBgmTrack);
 $("ytNextBtn").addEventListener("click",nextBgmTrack);
 /* 유튜브 크기 버튼: 라이브 창처럼 게임 안에서만 확대·축소한다.
@@ -9226,10 +9214,8 @@ $("ytSizeBtn").addEventListener("click",function(){
   syncLiveDockClass();
   requestAnimationFrame(fitCanvas);
 });
-$("playPauseBtn").addEventListener("click",togglePlayPauseBgm);
 $("playPauseBtnGame").addEventListener("click",togglePlayPauseBgm);
 $("ytPlayPauseBtn").addEventListener("click",togglePlayPauseBgm);
-$("prevTrackBtn").addEventListener("click",prevBgmTrack);
 $("prevTrackBtnGame").addEventListener("click",prevBgmTrack);
 $("ytPrevBtn").addEventListener("click",prevBgmTrack);
 $("maandooPlayBtn").addEventListener("click",function(){
