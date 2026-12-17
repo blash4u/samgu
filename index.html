@@ -97,6 +97,17 @@ button{min-height:40px;cursor:pointer}
 .hero-subactions{display:flex;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap}
 .hero-subactions .livebtn,.hero-subactions .bgmbtn{min-height:38px}
 .hero-subactions .gearbtn{width:38px;height:38px;min-height:38px}
+/* 설정·사용법은 메인 이미지 좌측 상단에 나란히 둔다 */
+.hero-topleft{display:flex;align-items:center;gap:6px;min-width:0}
+.manualbtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 13px;border-radius:999px;
+  border:1px solid rgba(232,200,126,.55);background:rgba(8,11,16,.62);color:var(--club-ink);
+  font-weight:800;font-size:13px;backdrop-filter:blur(4px);white-space:nowrap;flex:none}
+.manualbtn svg{width:16px;height:16px;display:block;flex:none;color:var(--brass2)}
+.manualbtn:hover,.manualbtn:active{border-color:var(--brass2);color:#fff}
+@media (max-width:560px){.manualbtn{min-height:34px;padding:6px 10px;font-size:12.5px}}
+@media (orientation:landscape) and (max-height:560px){
+  .hero-topleft .gearbtn{width:34px;height:34px;min-height:34px}
+  .manualbtn{min-height:34px;padding:6px 10px;font-size:12.5px}}
 .hero-badge{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .gearbtn{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
@@ -695,7 +706,7 @@ canvas#table:active{cursor:grabbing}
 .controls .side-left{justify-content:flex-start}
 .controls .side-right{justify-content:flex-end}
 .controls .side .ctl{margin:0}
-.centerball{--ball:clamp(84px,min(19dvh,22vw),140px);
+.centerball{--ball:clamp(76px,min(17.1dvh,19.8vw),126px);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
 .centerball .balltitle{font-weight:900;font-size:12.5px;color:var(--muted);white-space:nowrap}
 /* 공 아래 인포(당점 설명)는 언제나 한 줄로만 보여 준다 */
@@ -1107,7 +1118,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .controls .side{gap:6px;justify-content:flex-end}
   .controls .side-left{justify-content:flex-start}
   .fineaim{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-  .centerball{--ball:clamp(80px,min(22dvh,22vw),150px);gap:5px}
+  .centerball{--ball:clamp(72px,min(19.8dvh,19.8vw),135px);gap:5px}
   .thickread{font-size:11px;padding:3px 5px}
   .spinquickctl{display:none} /* 당점 빠른 선택은 당점판 드래그로 대체 */
   .fineaim button{min-height:44px}
@@ -1119,7 +1130,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 @media (orientation:portrait) and (max-height:700px){
   .controls{padding:7px}
   .controls .side{gap:6px}
-  .centerball{--ball:clamp(72px,min(19dvh,21vw),128px)}
+  .centerball{--ball:clamp(65px,min(17.1dvh,18.9vw),115px)}
   .shootbtn{min-height:52px}
   .settingsbtn{min-height:36px}
   input[type=range],.cuegauge{height:22px}
@@ -1172,7 +1183,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      두께 그대로 보이도록 공을 메뉴 위에 얹는다 */
   /* 왼쪽 열 너비는 공 무대 너비로 고정한다. auto로 두면 아래 두께
      문구 길이가 바뀔 때마다 열 너비가 변해 공 있는 부분이 좌우로 밀린다 */
-  body.in-game .controls{--ball:clamp(84px,min(12dvh,27vw),96px);
+  body.in-game .controls{--ball:clamp(76px,min(10.8dvh,24.3vw),86px);
     flex:none;padding:5px 8px;column-gap:10px;row-gap:4px;
     grid-template-columns:calc(var(--ball)*1.62) minmax(0,1fr);
     grid-template-rows:auto 1fr auto;
@@ -1188,7 +1199,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   body.in-game .fineaim button b{font-size:14px}
   body.in-game .fineaim button .steplabel{font-size:9px;margin-top:1px}
   body.in-game .centerball{grid-area:ball;align-self:center;position:relative;z-index:4;gap:0;
-    --ball:clamp(84px,min(12dvh,27vw),96px)}
+    --ball:clamp(76px,min(10.8dvh,24.3vw),86px)}
   body.in-game .ballstage{width:calc(var(--ball)*1.62)}
   body.in-game .centerball .balltitle{display:none}
   body.in-game .centerball .spinlabel{display:none}
@@ -1255,8 +1266,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   body.live-dock #liveWin .livefoot{display:none}
 }
 @media (orientation:portrait) and (max-height:700px){
-  body.in-game .controls{--ball:clamp(76px,min(12dvh,25vw),88px);padding:5px 8px}
-  body.in-game .centerball{--ball:clamp(76px,min(12dvh,25vw),88px)}
+  body.in-game .controls{--ball:clamp(68px,min(10.8dvh,22.5vw),79px);padding:5px 8px}
+  body.in-game .centerball{--ball:clamp(68px,min(10.8dvh,22.5vw),79px)}
   body.in-game .shootbtn,body.in-game .retrybtn{min-height:34px}
   body.in-game .fineaim button{min-height:30px}
   body.in-game .thickread{height:34px;min-height:34px;font-size:10px}
@@ -1306,7 +1317,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .sliders .ctlhead h3{font-size:11.5px}
   .sliders .ctlhead output{font-size:12px}
   .finectl h3{display:none}
-  .centerball{--ball:clamp(72px,min(33dvh,11vw),148px);gap:5px}
+  .centerball{--ball:clamp(65px,min(29.7dvh,9.9vw),133px);gap:5px}
   .fineaim button{min-height:42px}
   .fineaim button b{font-size:15px}
   .centerball .spinlabel{max-width:118px;min-width:0;font-size:11px}
@@ -1325,7 +1336,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .controls .side{gap:5px}
   .finectl h3{display:none} /* 낮은 화면에서는 제목을 접고 버튼만 남긴다 */
   .fineaim button{min-height:38px}
-  .centerball{--ball:clamp(64px,min(32dvh,11vw),128px)}
+  .centerball{--ball:clamp(58px,min(28.8dvh,9.9vw),115px)}
   .centerball .spinlabel{display:none}
   .shootbtn{min-height:48px;padding:8px 6px}
   .settingsbtn{min-height:24px}
@@ -1356,7 +1367,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 @media (max-width:560px){
   .menu{grid-template-rows:minmax(188px,29dvh) 1fr}
   .hero-badge{display:none} /* LIVE 버튼이 들어온 만큼 좁은 화면에서는 배지를 접는다 */
-  .hero-top{justify-content:flex-end}
+  .hero-top{justify-content:space-between}
   .bgmbtn{min-height:34px;padding:6px 10px;font-size:12.5px}
   .hero-actions{gap:6px}
   /* 좁은 화면 메뉴에서는 전체화면 글자를 접어 혜택 버튼이 잘리지 않게 한다
@@ -1517,7 +1528,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
      아래 --ball은 JS가 재기 전 기본값이다 */
   #game .centerball{grid-column:2;grid-row:3;align-self:stretch;min-height:0;
     overflow:hidden;
-    --ball:clamp(104px,min(16.5dvh,10.5vw),148px);
+    --ball:clamp(94px,min(14.85dvh,9.45vw),133px);
     padding:6px 10px;gap:3px;justify-content:center}
   #game .ballstage{width:calc(var(--ball)*1.62)}
   #game .centerball .balltitle{display:none}
@@ -1661,7 +1672,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
    한 화면에 전부 들어오게 한다 */
 @media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:700px){
   #game{row-gap:4px}
-  #game .centerball{--ball:clamp(88px,min(15dvh,9.5vw),116px);padding:5px 8px}
+  #game .centerball{--ball:clamp(79px,min(13.5dvh,8.55vw),104px);padding:5px 8px}
   #game .howtoshootbtn{min-height:38px;padding:7px 15px;font-size:13.5px}
   body.online-game #game .onlinechat{height:100px;padding:7px 9px;gap:5px}
   .onlinechat .chatmsgs{font-size:12.5px}
@@ -1717,10 +1728,10 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 }
 /* 태블릿 세로 화면: 모바일 세로 배치 그대로, 공과 버튼만 화면에 맞게 키운다 */
 @media (orientation:portrait) and (min-width:921px){
-  body.in-game .controls{--ball:clamp(108px,min(13dvh,15vw),142px);
+  body.in-game .controls{--ball:clamp(97px,min(11.7dvh,13.5vw),128px);
     grid-template-columns:calc(var(--ball)*1.62) minmax(0,600px);
     justify-content:center;column-gap:18px;row-gap:8px;padding:12px 16px}
-  body.in-game .centerball{--ball:clamp(108px,min(13dvh,15vw),142px)}
+  body.in-game .centerball{--ball:clamp(97px,min(11.7dvh,13.5vw),128px)}
   body.in-game .controls h3{font-size:13px}
   body.in-game .fineaim button{min-height:46px}
   body.in-game .fineaim button b{font-size:16px}
@@ -1781,7 +1792,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
   #game .finectl h3{margin:0 0 4px;font-size:12px;color:var(--muted)}
   #game .fineaim{display:grid;grid-template-columns:1fr 1fr;gap:5px}
   #game .fineaim button{min-height:40px}
-  #game .centerball{--ball:clamp(84px,min(13.5dvh,9vw),118px)}
+  #game .centerball{--ball:clamp(76px,min(12.15dvh,8.1vw),106px)}
   #game .shootbtn,#game .retrybtn{min-height:46px}
   #game .howtoshootbtn{min-height:40px}
   #game .mediadock{min-height:0;max-height:100%}
@@ -1798,7 +1809,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
   .teamcard .stats{display:block;font-size:11px;line-height:1.3}
   .teamcard .score{font-size:30px}
   .layout,.tablecol,.tablewrap,.controls{min-height:0}
-  .centerball{--ball:clamp(68px,min(30dvh,10.5vw),118px)}
+  .centerball{--ball:clamp(61px,min(27dvh,9.45vw),106px)}
   .ballstage{width:calc(var(--ball)*1.62)}
   .fineaim button{min-height:44px}
 }
@@ -1829,7 +1840,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
   #game:has(.practiceinfo.hidden) .statusbar{padding:6px 12px;font-size:13px;
     row-gap:8px}
   #game:has(.practiceinfo.hidden) #statusText{font-size:13.5px}
-  #game .centerball{--ball:clamp(72px,min(13dvh,9vw),104px);
+  #game .centerball{--ball:clamp(65px,min(11.7dvh,8.1vw),94px);
     padding:5px 8px;gap:2px;min-height:0}
   #game .thickread{min-height:22px;padding:2px 6px;font-size:12px}
   #game .spinquickctl{padding:6px 8px}
@@ -1853,7 +1864,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
   #game:has(.practiceinfo.hidden) .statusbar{row-gap:5px}
 }
 @media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:660px){
-  #game .centerball{--ball:clamp(60px,min(11dvh,8vw),84px)}
+  #game .centerball{--ball:clamp(54px,min(9.9dvh,7.2vw),76px)}
   #game .fineaim button{min-height:32px}
   #game .spinpresets button{min-height:24px}
   #game .shootbtn,#game .retrybtn{min-height:42px}
@@ -2059,7 +2070,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
   /* 중앙 오른쪽: 당점 공 */
   body.in-game #game .centerball{grid-column:3;grid-row:1/span 3;
     min-width:0;min-height:0;align-self:stretch;justify-content:center;
-    --ball:clamp(64px,min(24dvh,10.2vw),104px);
+    --ball:clamp(58px,min(21.6dvh,9.18vw),94px);
     padding:6px 4px;gap:3px;border-radius:14px;
     background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
     border:1px solid rgba(201,164,92,.45)}
@@ -2094,7 +2105,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
   body.in-game #game .fineaim button{min-height:34px}
   body.in-game #game .sliders input[type=range],
   body.in-game #game .sliders .cuegauge{height:14px}
-  body.in-game #game .centerball{--ball:clamp(58px,min(22dvh,10.2vw),92px)}
+  body.in-game #game .centerball{--ball:clamp(52px,min(19.8dvh,9.18vw),83px)}
   body.in-game.yt-dock #game .mediadock,
   body.in-game.live-dock #game .mediadock{
     height:clamp(80px,25dvh,100px)}
@@ -2159,7 +2170,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
   body.in-game #game .tablenotice{padding:3px 8px;font-size:12px;line-height:1.3}
   body.in-game #game .practiceinfo{font-size:11.5px;line-height:1.3}
   body.in-game #game .centerball{
-    --ball:clamp(66px,min(21dvh,8.8vw),86px);padding:5px 4px}
+    --ball:clamp(59px,min(18.9dvh,7.92vw),77px);padding:5px 4px}
   body.in-game #game .fineaim button{min-height:36px}
   body.in-game.yt-dock #game .mediadock,
   body.in-game.live-dock #game .mediadock{
@@ -2168,7 +2179,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
 }
 @media (orientation:landscape) and (max-height:400px){
   body.in-game #game .centerball{
-    --ball:clamp(60px,min(20dvh,8.8vw),78px)}
+    --ball:clamp(54px,min(18dvh,7.92vw),70px)}
   body.in-game.yt-dock #game .mediadock,
   body.in-game.live-dock #game .mediadock{
     height:clamp(82px,25dvh,100px)}
@@ -2207,7 +2218,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
     overflow:hidden;text-overflow:ellipsis}
   body.in-game #game .tablenotice.marquee>span{
     max-width:none;text-overflow:clip}
-  body.in-game .controls{--ballbase:clamp(84px,min(12dvh,27vw),96px);
+  body.in-game .controls{--ballbase:clamp(76px,min(10.8dvh,24.3vw),86px);
     grid-template-columns:calc(var(--ballbase)*1.62) minmax(0,1fr);
     grid-template-areas:"ball fine" "ball sliders" "ball shoot"}
   body.in-game .centerball{align-self:start;
@@ -2222,7 +2233,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
     width:auto;min-width:0}
 }
 @media (orientation:portrait) and (max-width:600px) and (max-height:700px){
-  body.in-game .controls{--ballbase:clamp(76px,min(12dvh,25vw),88px)}
+  body.in-game .controls{--ballbase:clamp(68px,min(10.8dvh,22.5vw),79px)}
 }
 /* 곡 뒤로·재생/정지·곡 앞으로는 어느 화면에서든 같은 크기의 원형
    아이콘으로 둔다(글자는 숨기고 아이콘만). 크기는 상단 줄 높이에 맞춘다 */
@@ -2313,7 +2324,7 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   body.in-game #game .centerball{grid-column:2;grid-row:3/span 3;
     min-width:0;min-height:0;aspect-ratio:1/1;align-self:start;
     justify-content:center;
-    --ball:clamp(84px,min(27dvh,11.5vw),108px);
+    --ball:clamp(76px,min(24.3dvh,10.35vw),97px);
     padding:5px 4px;gap:2px;border-radius:14px;
     background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
     border:1px solid rgba(201,164,92,.45)}
@@ -2409,7 +2420,7 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   body.in-game #game .teamcard .tname{font-size:11.5px}
   body.in-game #game .teamcard .players{font-size:10px}
   body.in-game #game .midinfo .inning{font-size:12px}
-  body.in-game #game .centerball{--ball:clamp(78px,min(25dvh,11.5vw),100px)}
+  body.in-game #game .centerball{--ball:clamp(70px,min(22.5dvh,10.35vw),90px)}
   body.in-game #game .fineaim button{min-height:30px}
   body.in-game #game .shootbtn{height:44px;min-height:44px}
   body.in-game #game .retrybtn{height:36px;min-height:36px}
@@ -2585,7 +2596,7 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
 @media (orientation:landscape) and (max-height:560px){
   body.in-game #game .centerball{aspect-ratio:auto;
     height:calc(100% - 24px);align-self:start;
-    --ball:clamp(88px,min(30dvh,12vw),116px)}
+    --ball:clamp(79px,min(27dvh,10.8vw),104px)}
   body.in-game #game .thickread{align-self:end;margin-top:0}
 }
 /* 폰 세로 전체화면: 유튜브 창은 처음 비율(16:9) 그대로
@@ -2707,23 +2718,23 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
    왼쪽 열 너비도 같은 비율로 줄어 오른쪽 메뉴가 그만큼 넓어지고,
    나머지 배치·버튼 크기는 종전 그대로다 */
 @media (orientation:portrait){
-  body.in-game .controls{--ball:clamp(76px,min(11dvh,24.5vw),87px)}
-  body.in-game .centerball{--ball:clamp(76px,min(11dvh,24.5vw),87px)}
+  body.in-game .controls{--ball:clamp(68px,min(9.9dvh,22.05vw),78px)}
+  body.in-game .centerball{--ball:clamp(68px,min(9.9dvh,22.05vw),78px)}
 }
 @media (orientation:portrait) and (max-height:700px){
-  body.in-game .controls{--ball:clamp(70px,min(11dvh,23vw),80px)}
-  body.in-game .centerball{--ball:clamp(70px,min(11dvh,23vw),80px)}
+  body.in-game .controls{--ball:clamp(63px,min(9.9dvh,20.7vw),72px)}
+  body.in-game .centerball{--ball:clamp(63px,min(9.9dvh,20.7vw),72px)}
 }
 @media (orientation:portrait) and (min-width:921px){
-  body.in-game .controls{--ball:clamp(98px,min(12dvh,13.5vw),128px)}
-  body.in-game .centerball{--ball:clamp(98px,min(12dvh,13.5vw),128px)}
+  body.in-game .controls{--ball:clamp(88px,min(10.8dvh,12.15vw),115px)}
+  body.in-game .centerball{--ball:clamp(88px,min(10.8dvh,12.15vw),115px)}
 }
 @media (orientation:portrait) and (max-width:600px){
-  body.in-game .controls{--ballbase:clamp(76px,min(11dvh,24.5vw),87px)}
+  body.in-game .controls{--ballbase:clamp(68px,min(9.9dvh,22.05vw),78px)}
   body.in-game .centerball{--ball:calc(var(--ballbase) + var(--shoot-h) - 22px)}
 }
 @media (orientation:portrait) and (max-width:600px) and (max-height:700px){
-  body.in-game .controls{--ballbase:clamp(70px,min(11dvh,23vw),80px)}
+  body.in-game .controls{--ballbase:clamp(63px,min(9.9dvh,20.7vw),72px)}
 }
 /* 인게임 유튜브 화면(유튜브 BGM·프로 대회 생중계 모두)은 미디어
    공간을 여백 없이 꽉 채운다. 영상 비율(16:9) 그대로 공간보다
@@ -2773,7 +2784,11 @@ body.live-dock #liveWin .liveframe iframe{
   <section id="menu" class="menu">
     <div class="menu-hero">
       <div class="hero-top">
-        <span class="hero-badge">THREE-CUSHION CAROM</span>
+        <div class="hero-topleft">
+          <button class="gearbtn" id="settingsBtnMenu" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
+          <button class="manualbtn" id="manualBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="사용법" title="사용법" data-i18n-aria="manual" data-i18n-title="manual"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.3 4.2 5.5 4.2c-.6 0-1.2.1-1.7.2v14.3c.5-.1 1.1-.2 1.7-.2 2.8 0 5 .8 6.5 2.3 1.5-1.5 3.7-2.3 6.5-2.3.6 0 1.2.1 1.7.2V4.4c-.5-.1-1.1-.2-1.7-.2-2.8 0-5 .8-6.5 2.3z"/><path d="M12 6.5v14.3"/></svg><span data-i18n="manual">사용법</span></button>
+          <span class="hero-badge">THREE-CUSHION CAROM</span>
+        </div>
         <div class="hero-actions">
           <button class="benefitbtn" id="benefitBtn" aria-haspopup="dialog" aria-label="순위표 보기" title="순위표" data-i18n-aria="benefitAria" data-i18n-title="benefit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3.6v10zm6.2 0V4h3.6v16zm6.2 0v-7H20v7z"/></svg><span data-i18n="benefit">순위표</span></button>
           <button class="nexttrackbtn fsbtn" id="fsBtnMenu" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button>
@@ -2795,7 +2810,6 @@ body.live-dock #liveWin .liveframe iframe{
           <button class="bgmbtn" id="bgmBtn" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
             <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnLabel">BGM 켜짐</span>
           </button>
-          <button class="gearbtn" id="settingsBtnMenu" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
           <button class="bgmbtn" id="quitBtn" data-i18n="quitGame">게임 종료</button>
         </div>
       </div>
@@ -3240,6 +3254,57 @@ body.live-dock #liveWin .liveframe iframe{
   </div>
 </div>
 
+<!-- ======= 사용법 (메인 이미지 좌측 상단 버튼) ======= -->
+<div class="overlay hidden" id="manualOverlay">
+  <div class="sheet" style="max-width:560px" role="dialog" aria-label="사용법" data-i18n-aria="manual">
+    <header><h2 data-i18n="manual">사용법</h2><button class="close" id="manualClose" data-i18n="close">닫기</button></header>
+    <div class="body">
+      <ul class="howtolist">
+        <li class="howhead" data-i18n="manualHead1">게임 시작 방법</li>
+        <li data-i18n-html="manualStart1"></li>
+        <li data-i18n-html="manualStart2"></li>
+        <li data-i18n-html="manualStart3"></li>
+        <li data-i18n-html="manualStart4"></li>
+        <li class="howhead" data-i18n="manualHead2">게임 종류</li>
+        <li data-i18n-html="manualMode1"></li>
+        <li data-i18n-html="manualMode2"></li>
+        <li data-i18n-html="manualMode3"></li>
+        <li data-i18n-html="manualMode4"></li>
+        <li data-i18n-html="manualMode5"></li>
+        <li class="howhead" data-i18n="manualHead3">치는 방법 (조작)</li>
+        <li data-i18n-html="howto1"></li>
+        <li data-i18n-html="howto2"></li>
+        <li data-i18n-html="howto3"></li>
+        <li data-i18n-html="howto7"></li>
+        <li data-i18n-html="howto5"></li>
+        <li data-i18n-html="howto6"></li>
+        <li data-i18n-html="howto4"></li>
+        <li data-i18n-html="howto8"></li>
+        <li class="howhead" data-i18n="manualHead4">온라인 대적하는 방법</li>
+        <li data-i18n-html="manualOnline1"></li>
+        <li data-i18n-html="manualOnline2"></li>
+        <li data-i18n-html="manualOnline3"></li>
+        <li data-i18n-html="manualOnline4"></li>
+        <li data-i18n-html="manualOnline5"></li>
+        <li data-i18n-html="howto14"></li>
+        <li class="howhead" data-i18n="manualHead5">미디어 사용법</li>
+        <li data-i18n-html="manualMedia1"></li>
+        <li data-i18n-html="manualMedia2"></li>
+        <li data-i18n-html="manualMedia3"></li>
+        <li data-i18n-html="manualMedia4"></li>
+        <li data-i18n-html="manualMedia5"></li>
+        <li data-i18n-html="manualMedia6"></li>
+        <li class="howhead" data-i18n="manualHead6">설정 · 기록 · 튜토리얼</li>
+        <li data-i18n-html="howto15"></li>
+        <li data-i18n-html="howto9"></li>
+        <li data-i18n-html="howto10"></li>
+        <li data-i18n-html="howto11"></li>
+        <li data-i18n-html="howto17"></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
 <!-- ======= 처음부터: 사람 대결은 상대방 승인이 있어야 다시 시작한다 ======= -->
 <div class="overlay hidden" id="restartOverlay">
   <div class="sheet" style="max-width:420px" role="dialog" aria-label="처음부터 다시 치기 승인" data-i18n-aria="restartAria">
@@ -3566,6 +3631,33 @@ howto15:{en:"<b>Tutorial</b> : open it from Settings — key patterns come first
 howHead4:{en:"Settings · Music",zh:"设置 · 音乐",ko:"설정 · 음악"},
 howto16:{en:"<b>Music</b> : choose jazz BGM, latest hits, or a YouTube link in Settings. Only one plays at a time, and it keeps playing after you close Settings.",zh:"<b>音乐</b>：在设置中选择爵士 BGM、最新歌曲或 YouTube 链接 BGM。一次只播放一种，关闭设置后音乐继续播放。",ko:"<b>음악</b> : 재즈 BGM · 최신가요 · 유튜브 링크 BGM을 설정에서 고릅니다. 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다."},
 howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. During a match, Settings also has Restart and Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。比赛中设置里还有重新开始和返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 처음부터 · 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
+manual:{en:"How to Play",zh:"使用方法",ko:"사용법"},
+manualHead1:{en:"How to Start a Game",zh:"如何开始游戏",ko:"게임 시작 방법"},
+manualStart1:{en:"<b>Order</b> : in Match Setup pick 01 Match type → 02 Your cue ball (white or yellow) → the extra option for that mode (AI level, team size, or online connection) → target score (5 · 10 · 15 · 20), then press START (Start Match) at the bottom.",zh:"<b>顺序</b>：在比赛设置中依次选择 01 对战方式 → 02 你的母球（白球或黄球）→ 该模式的附加选项（AI 难度、队伍人数或在线连接）→ 目标分数（5 · 10 · 15 · 20），然后按下方 START（开始比赛）按钮。",ko:"<b>순서</b> : 경기 설정에서 01 대전 방식 → 02 내 수구(흰 공·노란 공) → 방식별 추가 설정(AI 난이도·팀 구성·온라인 연결) → 목표 점수(5·10·15·20) 순서로 고른 뒤, 아래 START(경기 시작하기) 버튼을 누릅니다."},
+manualStart2:{en:"<b>Cue ball · target</b> : the ball you pick is yours and your opponent uses the other color. In a match, reaching the target first does not end it at once — the other side gets an equalizing inning, and a tie goes to extra innings. In practice and 4-ball you are asked whether to keep going or stop.",zh:"<b>母球 · 目标分数</b>：你选的球是你的母球，对手用另一色。对战中先达到目标分数不会立刻结束，对方有一次追平局机会，平局则进入加局。练习和四球达到目标后会询问继续还是结束。",ko:"<b>수구 · 목표 점수</b> : 고른 공이 내 수구이고 상대는 다른 색 공을 씁니다. 대결에서 먼저 목표 점수에 닿아도 바로 끝나지 않고 상대에게 후구(동등 이닝) 기회가 주어지며, 동점이면 연장전으로 이어집니다. 연습·4구에서는 목표를 달성하면 계속할지 그만할지 묻습니다."},
+manualStart3:{en:"<b>Lag shot</b> : AI, human, and online matches start with a lag to decide who breaks. Hit the far short cushion and bring your ball back closest to the starting cushion to break first; touching a long cushion or the opponent's ball is a foul. Solo practice and 4-ball start right from the layout, with no lag.",zh:"<b>争先球</b>：AI、真人、在线对战先用争先球决定先手。击中对面短库后让球回到离出发库最近的一方先手；碰到长库或对手的球是犯规。单人练习和四球没有争先球，直接从摆球开始。",ko:"<b>뱅킹샷</b> : AI·사람·온라인 대결은 뱅킹샷으로 선공을 정합니다. 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 더 가깝게 붙인 쪽이 선공이고, 장쿠션이나 상대 공을 맞히면 파울입니다. 혼자 연습과 4구는 뱅킹샷 없이 바로 배치에서 시작합니다."},
+manualStart4:{en:"<b>Scoring (three-cushion)</b> : your cue ball must hit both object balls, touching a cushion at least 3 times before it reaches the second object ball — order does not matter, and cushions first (a bank shot) count too. In a match a bank shot scores 2 points; in practice it scores 1. Score and you keep shooting; miss and the turn passes.",zh:"<b>得分（三星）</b>：母球要击中两个目标球，并且在碰到第二个目标球之前至少碰库 3 次——顺序不限，先碰库（翻袋）也可以。对战中翻袋得 2 分，练习中得 1 分。得分继续击球，未得分则换对方。",ko:"<b>득점(3쿠션)</b> : 수구가 적구 두 개를 모두 맞히되, 두 번째 적구에 닿기 전에 쿠션을 3번 이상 맞혀야 합니다. 적구 순서는 상관없고, 쿠션을 먼저 도는 빈 쿠션치기도 인정됩니다. 대결에서 빈 쿠션치기는 2점, 연습에서는 1점입니다. 득점하면 계속 치고, 실패하면 차례가 넘어갑니다."},
+manualHead2:{en:"Game Types",zh:"游戏种类",ko:"게임 종류"},
+manualMode1:{en:"<b>Solo practice</b> : no opponent — keep shooting from where the balls stop, scored or not. The scoreboard counts points, attempts, success rate, and high run. Use the Tutorial button on screen, or Settings for the opening layout and a random layout. The guide always shows the full path and can be turned off in Settings.",zh:"<b>单人练习</b>：没有对手，无论得分与否都从球停下的位置继续击球。记分牌显示得分、尝试次数、成功率和最高连得。可用画面上的教程按钮，或在设置中恢复初始摆球、随机摆球。引导始终显示完整路线，可在设置中关闭。",ko:"<b>혼자 연습하기</b> : 상대 없이, 득점하든 실패하든 공이 멈춘 자리에서 계속 칩니다. 점수판에 득점·시도·성공률·하이런이 나옵니다. 화면의 튜토리얼 버튼을 쓰거나, 설정에서 초기 배치·랜덤 배치로 바꿀 수 있습니다. 가이드는 언제나 길 끝까지 보이고 설정에서 끌 수 있어요."},
+manualMode2:{en:"<b>4-ball</b> : white and yellow take turns as the cue ball, with two red balls. Hit both reds to score, whatever the cushions; hitting the other cue ball is a foul and costs 1 point (never below 0). Score and the same ball shoots again; miss or foul and the turn passes to the other ball.",zh:"<b>四球</b>：白球和黄球轮流做母球，另有两个红球。击中两个红球即得分，与碰库次数无关；击中对方母球是犯规，扣 1 分（不低于 0 分）。得分后同一球继续，未得分或犯规则换另一球。",ko:"<b>4구 치기</b> : 흰 공과 노란 공이 번갈아 수구를 맡고 빨간 공이 2개 있습니다. 쿠션 수와 상관없이 빨간 공 2개를 모두 맞히면 득점하고, 상대 공을 맞히면 파울로 1점이 깎입니다(0점 아래로는 안 내려갑니다). 득점하면 같은 공이 계속 치고, 실패·파울이면 상대 공으로 차례가 넘어갑니다."},
+manualMode3:{en:"<b>Vs AI</b> : Beginner (level 8–12) · Intermediate (15–21) · Advanced (22–27) · Master (28–33+), each with 3 steps, 12 levels in all. Beat Intermediate or reach level 20 to unlock Advanced; beat Advanced or reach level 25 for Master.",zh:"<b>AI 对战</b>：初级（水平 8~12）· 中级（15~21）· 高级（22~27）· 大师（28~33+），每档 3 级，共 12 档。战胜中级或水平达到 20 解锁高级，战胜高级或水平 25 解锁大师。",ko:"<b>AI와 겨루기</b> : 초보(수지 8~12) · 중수(15~21) · 고수(22~27) · 마스터(28~33+)에 단계마다 3단계씩, 모두 12단계입니다. 중수를 이기거나 수지 20이 되면 고수가, 고수를 이기거나 수지 25가 되면 마스터가 열립니다."},
+manualMode4:{en:"<b>Vs a person</b> : take turns on the same device, from 1:1 to 4:4. In 2:2 Scotch doubles partners alternate every shot, so leave your partner a good layout; in 3:3 and 4:4 the next player comes in each inning.",zh:"<b>真人对战</b>：在同一台设备上轮流击球，1:1 到 4:4。2:2 苏格兰双打中队友每杆轮换，要给队友留下好球形；3:3 和 4:4 每局换下一位选手。",ko:"<b>사람과 겨루기</b> : 같은 기기에서 번갈아 치는 1:1부터 4:4까지입니다. 2:2 스카치 더블은 한 팀 두 명이 샷을 번갈아 치므로 파트너가 치기 좋은 배치를 남기는 것이 중요하고, 3:3·4:4는 이닝마다 다음 선수가 나옵니다."},
+manualMode5:{en:"<b>Online match</b> : 1:1 against someone on another device, by random match or a room code. See “How to Play Online” below for the steps.",zh:"<b>在线对战</b>：通过随机匹配或房间代码，与另一台设备的人 1:1 对战。步骤见下方“在线对战方法”。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 자세한 순서는 아래 ‘온라인 대적하는 방법’을 보세요."},
+manualHead3:{en:"Shooting (Controls)",zh:"击球方法（操作）",ko:"치는 방법 (조작)"},
+manualHead4:{en:"How to Play Online",zh:"在线对战方法",ko:"온라인 대적하는 방법"},
+manualOnline1:{en:"<b>Prepare</b> : choose Online Match as the match type. Check your nickname — your ID looks like Nickname#XXXX — and pick your cue ball and target score. Signing in with Google keeps the same ID and records on any device.",zh:"<b>准备</b>：对战方式选择在线对战。确认昵称——你的 ID 形如昵称#XXXX——并选择母球和目标分数。用 Google 登录后，换设备也能继续使用同一 ID 和记录。",ko:"<b>준비</b> : 대전 방식에서 온라인 대결을 고릅니다. 닉네임을 확인하고(내 아이디는 닉네임#XXXX 형태), 내 수구와 목표 점수도 골라 둡니다. 구글로 로그인하면 기기를 바꿔도 같은 아이디와 기록을 그대로 써요."},
+manualOnline2:{en:"<b>Random match</b> : press Random Match and you connect automatically with someone waiting now. If nobody is waiting, you wait until another player presses Random Match; press Cancel Matching to stop waiting.",zh:"<b>随机匹配</b>：按随机匹配即可自动连接正在等待的对手。没人等待时你会先等待，直到另一位玩家按随机匹配；按取消匹配可停止等待。",ko:"<b>랜덤 매칭</b> : 랜덤 매칭 버튼을 누르면 지금 기다리는 상대와 자동으로 연결됩니다. 기다리는 사람이 없으면 다른 사람이 랜덤 매칭을 누를 때까지 기다리고, 매칭 취소를 누르면 대기를 그만둡니다."},
+manualOnline3:{en:"<b>Room code (play a friend)</b> : one side presses Create Room and shares the 6-character room code (use Copy Code); the other side types the code in the box and presses Join. The code is the only thing you need to pass on.",zh:"<b>房间代码（与朋友对战）</b>：一方按创建房间，把 6 位房间代码发给朋友（可用复制代码）；另一方在输入框填入代码并按加入。只需要传递这个代码。",ko:"<b>방 코드(아는 사람과)</b> : 한쪽이 방 만들기를 누르고 나온 6자리 방 코드를 상대에게 알려 줍니다(코드 복사 버튼 사용). 상대는 입력칸에 코드를 넣고 참가를 누르면 됩니다. 전달할 것은 코드뿐이에요."},
+manualOnline4:{en:"<b>Starting</b> : once connected, your opponent's ID appears above and on the scoreboard. The side whose Start Match button lights up (the host) presses it and both screens start together from the lag shot; the other side just waits. The guest automatically gets the opposite cue ball, and the host's target score applies.",zh:"<b>开始</b>：连接后上方和记分牌会显示对手 ID。开始比赛按钮亮起的一方（房主）按下后，双方画面同时从争先球开始；另一方等待即可。客方自动使用另一色母球，目标分数以房主设置为准。",ko:"<b>경기 시작</b> : 연결되면 상대 아이디가 위쪽과 점수판에 표시됩니다. 경기 시작하기 버튼이 켜진 쪽(방장)이 누르면 양쪽 화면이 뱅킹샷부터 함께 시작되고, 상대는 기다리면 됩니다. 게스트는 반대 색 수구를 자동으로 받고, 목표 점수는 방장 설정으로 적용됩니다."},
+manualOnline5:{en:"<b>During the match</b> : you aim and shoot only on your turn, and your opponent's shots play out live on your screen. Chat with the chat box (bottom-left on PC; on mobile use the Chat/YouTube switch button at the bottom). Leaving mid-match counts as a forfeit loss. When it ends, use Rematch to ask for another game.",zh:"<b>比赛中</b>：只能在自己回合瞄准击球，对手的击球会实时显示在你的画面上。用聊天框聊天（PC 在左下角，手机用底部聊天/YouTube 切换按钮）。中途离开按弃权判负。结束后可用再来一局请求重赛。",ko:"<b>경기 중</b> : 내 차례에만 조준하고 칠 수 있고, 상대 샷은 내 화면에 실시간으로 보입니다. 채팅칸으로 대화할 수 있어요(PC는 왼쪽 아래, 모바일은 하단 채팅·유튜브 전환 버튼). 경기 중 나가면 기권패가 됩니다. 끝나면 다시 대결로 재대결을 요청할 수 있어요."},
+manualHead5:{en:"Media Guide",zh:"媒体使用方法",ko:"미디어 사용법"},
+manualMedia1:{en:"<b>LIVE pro streams</b> : press LIVE on the main screen, at the top of the game screen, or in the media area to open the pro tournament stream. Switch channels with the PBA TV · BilliardsTV · Kozoom·UMB tabs; if nothing is live, a past live replay plays at random. Close with ✕ and change the window size with ⤢.",zh:"<b>LIVE 职业直播</b>：按主画面、游戏画面上方或媒体区的 LIVE 打开职业比赛直播。用 PBA TV · BilliardsTV · Kozoom·UMB 标签切换频道；没有直播时随机播放以往直播回放。用 ✕ 关闭，用 ⤢ 改变窗口大小。",ko:"<b>LIVE 프로 대회 생중계</b> : 메인 화면, 게임 화면 상단, 미디어 공간의 LIVE 버튼을 누르면 프로 대회 생중계가 열립니다. PBA TV · BilliardsTV · Kozoom·UMB 탭으로 채널을 바꾸고, 생중계가 없으면 지난 라이브 다시보기가 랜덤으로 재생됩니다. ✕로 닫고 ⤢로 창 크기를 바꿉니다."},
+manualMedia2:{en:"<b>YouTube search</b> : in the media area during a game, type a search term or a video link in the search box and press Search, then pick a result to play it right there. Pasting a video link plays that video directly. Use ← to close the results.",zh:"<b>YouTube 搜索</b>：游戏中在媒体区搜索框输入搜索词或视频链接并按搜索，点选结果即可在原地播放。粘贴视频链接会直接播放该视频。用 ← 关闭结果列表。",ko:"<b>유튜브 검색</b> : 게임 중 미디어 공간 검색창에 검색어 또는 영상 링크를 넣고 검색을 누른 뒤, 결과에서 골라 바로 재생합니다. 영상 링크를 붙여 넣으면 그 영상이 바로 재생됩니다. ← 버튼으로 검색 결과를 닫습니다."},
+manualMedia3:{en:"<b>YouTube BGM</b> : use the YouTube BGM button in the media area, or paste a link into the YouTube BGM box in Settings and press Apply — it plays instead of the built-in BGM. Clear the link and apply again to return to the built-in BGM.",zh:"<b>YouTube BGM</b>：用媒体区的 YouTube BGM 按钮，或在设置的 YouTube BGM 框粘贴链接并按应用，即可代替内置 BGM 播放。清空链接再应用可回到内置 BGM。",ko:"<b>유튜브 BGM</b> : 미디어 공간의 유튜브 BGM 버튼을 쓰거나, 설정의 YouTube BGM 칸에 링크를 붙여 넣고 적용하면 내장 BGM 대신 그 음원이 재생됩니다. 링크를 지우고 다시 적용하면 내장 BGM으로 돌아옵니다."},
+manualMedia4:{en:"<b>BGM · latest hits</b> : the BGM button on the main screen turns the jazz BGM on and off. In Settings you can play the latest-hits chart and skip to the next track. Only one of jazz BGM, latest hits, and YouTube plays at a time, and the music keeps playing after you close Settings.",zh:"<b>BGM · 最新歌曲</b>：主画面的 BGM 按钮开关爵士 BGM。设置中可播放最新歌曲榜并切到下一首。爵士 BGM、最新歌曲、YouTube 一次只播放一种，关闭设置后音乐继续播放。",ko:"<b>BGM · 최신가요</b> : 메인 화면 BGM 버튼으로 재즈 BGM을 켜고 끕니다. 설정에서는 최신가요를 재생하고 다음 곡으로 넘길 수 있어요. 재즈 BGM·최신가요·유튜브 중 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다."},
+manualMedia5:{en:"<b>Top media buttons · popup</b> : the previous-track, play/pause, and next-track buttons at the top of the game screen control YouTube playback. In landscape the video is a popup you can drag to move; closing it with ✕ keeps the sound playing, and pressing LIVE again brings the popup back. In portrait the video stays fixed in the media area below.",zh:"<b>上方媒体按钮 · 弹窗</b>：游戏画面上方的上一首、播放/暂停、下一首按钮控制 YouTube 播放。横屏时视频是可拖动移动的弹窗，用 ✕ 关闭后声音继续，再按 LIVE 弹窗重新出现。竖屏时视频固定在下方媒体区。",ko:"<b>상단 미디어 버튼 · 팝업</b> : 게임 화면 상단의 이전 곡·재생/멈춤·다음 곡 버튼으로 유튜브를 제어합니다. 가로모드에서는 영상 팝업을 끌어서 이동할 수 있고, ✕로 닫아도 소리는 계속 나오며, LIVE를 다시 누르면 팝업이 다시 나옵니다. 세로모드에서는 하단 미디어 공간에 고정돼 나옵니다."},
+manualMedia6:{en:"<b>Sound · fullscreen</b> : turn game sound on and off in Settings during a match, and use the Fullscreen button on the main and game screens so the browser bars do not cover the table. On devices without fullscreen, add the game to your home screen as the on-screen guide shows.",zh:"<b>声音 · 全屏</b>：比赛中可在设置中开关游戏声音，用主画面和游戏画面的全屏按钮避免浏览器栏遮挡球台。不支持全屏的设备请按画面提示把游戏添加到主屏幕。",ko:"<b>소리 · 전체화면</b> : 경기 중 설정에서 게임 소리를 켜고 끌 수 있고, 메인과 게임 화면의 전체화면 버튼을 쓰면 브라우저 메뉴에 테이블이 가리지 않습니다. 전체화면이 안 되는 기기는 화면 안내대로 홈 화면에 추가해 실행하세요."},
+manualHead6:{en:"Settings · Records · Tutorial",zh:"设置 · 记录 · 教程",ko:"설정 · 기록 · 튜토리얼"},
 bgmOn:{en:"BGM On",zh:"音乐开",ko:"BGM 켜짐"},
 bgmOff:{en:"BGM Off",zh:"音乐关",ko:"BGM 꺼짐"},
 diff0:{en:"Beginner",zh:"初级",ko:"초보"},
@@ -4921,8 +5013,8 @@ function fitBallBox(){
   if(boxR.width<10||boxR.height<10)return;
   var label=box.querySelector(".spinlabel");
   var labelH=label?label.offsetHeight:0;
-  var ball=Math.min((boxR.width-20)/2,boxR.height-labelH-31);
-  ball=clamp(ball,32,210);
+  var ball=Math.min((boxR.width-20)/2,boxR.height-labelH-31)*0.9; /* 가운데 볼 지름을 조금 줄인다 */
+  ball=clamp(ball,32,189);
   var curBall=parseFloat(box.style.getPropertyValue("--ball"))||0;
   if(Math.abs(ball-curBall)<0.6)return;
   box.style.setProperty("--ball",ball.toFixed(1)+"px");
@@ -5562,7 +5654,7 @@ function thicknessText(thick){
   while(a%2===0){a/=2;b/=2;}
   return tr("thickFrac",{a:a,b:b,pct:pct});
 }
-var lastObjGhost="",lastThickRead="";
+var lastObjGhost="",lastThickRead="",lastGhostFade=1,lastGhostFadeKey="";
 function updateThickRead(text){
   if(text===lastThickRead)return;
   lastThickRead=text;
@@ -5571,7 +5663,7 @@ function updateThickRead(text){
 function updateObjGhost(hit){
   var el=$("objGhost"),pad=$("spinPad");if(!el)return;
   if(!hit){
-    if(lastObjGhost!==""||el.style.opacity!=="0"){lastObjGhost="";el.style.opacity="0";
+    if(lastObjGhost!==""||el.style.opacity!=="0"){lastObjGhost="";lastGhostFadeKey="";el.style.opacity="0";
       if(pad)pad.style.transform="";}
     return;
   }
@@ -5588,15 +5680,35 @@ function updateObjGhost(hit){
      읽기)는 그대로 유지한다. 정면에서도 뒤 공이 삐져나오지 않는다. */
   var off=clamp(hit.signed/(BR*2),-1,1)*100; // 뒤 적구가 옮겨 가는 양(지름의 %)
   off+=(off<0?-1:1)*3; // 뒤 공 축소(0.94배) 보정: 간격을 지름의 3% 넓힌다
-  /* 얇은 두께에서는 뒤 적구가 공 무대를 벗어나 옆 메뉴(미세 조정·
-     그립·치기 등) 위까지 넘어가 메뉴를 다 가린다. 무대 밖으로
-     넘어간 만큼 적구를 흐리게(투명하게) 해 메뉴 글자가 비쳐
-     보이게 하고, 무대 안에 있을 때는 종전처럼 또렷하게 둔다 */
-  var stage=el.parentElement;
-  var stageHalf=stage&&el.clientWidth?
-    stage.clientWidth/el.clientWidth*50:100; // 무대 반너비(지름의 %)
-  var beyond=Math.abs(off)+47-stageHalf; // 무대 밖으로 나간 양(지름의 %)
-  var fade=clamp(1-Math.max(0,beyond-6)/55,.35,1);
+  /* 얇은 두께에서는 뒤 적구가 옆 메뉴(미세 조정·그립·치기 등)
+     위까지 넘어가 메뉴를 가릴 수 있다. 메뉴를 실제로 가릴 때만
+     겹친 깊이만큼 흐리게(투명하게) 해 메뉴 글자가 비쳐 보이게
+     하고, 메뉴와 겹치지 않을 때는 또렷하게 둔다 */
+  var fade=lastGhostFade;
+  var fadeKey=off.toFixed(1)+"|"+window.innerWidth+"x"+window.innerHeight+
+    "|"+(el.clientWidth||0)+"|"+document.body.className;
+  if(fadeKey!==lastGhostFadeKey){
+    lastGhostFadeKey=fadeKey;
+    fade=1;
+    var stage=el.parentElement,ballW=el.clientWidth;
+    if(stage&&ballW){
+      var sr=stage.getBoundingClientRect();
+      var cx=sr.left+sr.width/2+off/100*ballW,cy=sr.top+sr.height/2;
+      var r=ballW*.47,overlap=0;
+      document.querySelectorAll(
+        "#game .controls .finectl,#game .controls .sliders,"+
+        "#game .controls .spinquickctl,#game .controls .shootrow"
+      ).forEach(function(m){
+        var mr=m.getBoundingClientRect();
+        if(mr.width<1||mr.height<1)return;
+        var nx=clamp(cx,mr.left,mr.right),ny=clamp(cy,mr.top,mr.bottom);
+        var d=Math.hypot(cx-nx,cy-ny);
+        if(d<r)overlap=Math.max(overlap,r-d);
+      });
+      if(overlap>0)fade=clamp(1-overlap/(ballW*.55),.35,1);
+    }
+    lastGhostFade=fade;
+  }
   var fadeStr=fade.toFixed(3);
   var key=hit.ball.id+"|"+off.toFixed(2)+"|"+fadeStr;
   /* 키가 같아도 요소가 숨겨진 상태면(메뉴 왕복 등) 다시 켠다 */
@@ -9047,6 +9159,21 @@ $("howtoShootBtn").addEventListener("click",function(){
   $("howtoOverlay").classList.remove("hidden");
 });
 $("howtoClose").addEventListener("click",function(){$("howtoOverlay").classList.add("hidden");});
+$("manualBtn").addEventListener("click",function(){
+  $("manualOverlay").classList.remove("hidden");
+  this.setAttribute("aria-expanded","true");
+});
+function closeManual(){
+  $("manualOverlay").classList.add("hidden");
+  $("manualBtn").setAttribute("aria-expanded","false");
+}
+$("manualClose").addEventListener("click",closeManual);
+$("manualOverlay").addEventListener("click",function(e){
+  if(e.target===this)closeManual();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!$("manualOverlay").classList.contains("hidden"))closeManual();
+});
 $("howtoOverlay").addEventListener("click",function(e){
   if(e.target===this)this.classList.add("hidden");
 });
