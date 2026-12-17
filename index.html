@@ -2759,6 +2759,7 @@ body.live-dock #liveWin .liveframe iframe{
    같은 그라데이션 배경·황동 테두리·둥근 모서리·그림자에
    조작부와 같은 안쪽 여백(8px)을 두고, 영상 창은 그 여백
    안쪽에 들어간다. 빈 상태의 검색·버튼도 같은 박스 안이다.
+   박스 선은 외부선 하나만 남기고 안쪽 영상 창 테두리는 없앤다.
    박스 크기·배치와 다른 화면은 종전 그대로다 */
 @media (orientation:portrait){
   body.in-game #game .mediadock{margin:0 auto;padding:8px;
@@ -2769,35 +2770,73 @@ body.live-dock #liveWin .liveframe iframe{
   body.in-game.yt-dock:not(.yt-in-settings) .ytplayer:not(.hidden){
     left:calc(var(--dockx) + 8px);top:calc(var(--docky) + 8px);
     width:calc(var(--dockw) - 16px);height:calc(var(--dockh) - 16px);
-    border:1px solid rgba(201,164,92,.55);border-radius:12px;
+    border:none;border-radius:12px;
     box-shadow:none}
   body.in-game.live-dock #liveWin{
     left:calc(var(--dockx) + 8px) !important;
     top:calc(var(--docky) + 8px) !important;
     width:calc(var(--dockw) - 16px) !important;
     height:calc(var(--dockh) - 16px) !important;
-    border:1px solid rgba(201,164,92,.55);border-radius:12px;
+    border:none;border-radius:12px;
     box-shadow:none}
 }
 /* 가운데 흰공(당점 공) 지름을 확 줄인다. 뒤 적구도 같은 비율로
    줄여 두께 읽기가 그대로 유지되고, 공 칸 크기와 나머지 배치는
-   바꾸지 않는다 */
-.centerball .spinpad,.centerball .objbehind{
+   바꾸지 않는다. 흰 볼만 반지름 5mm(지름 10mm) 키워 가운데에
+   그대로 두고, 뒤 적구 크기는 바꾸지 않는다 */
+.centerball .objbehind{
   width:calc(var(--ball)*.7);height:calc(var(--ball)*.7);
   top:calc(var(--ball)*.15);margin-left:calc(var(--ball)*-.35)}
+.centerball .spinpad{
+  width:calc(var(--ball)*.7 + 10mm);height:calc(var(--ball)*.7 + 10mm);
+  top:calc(var(--ball)*.15 - 5mm);margin-left:calc(var(--ball)*-.35 - 5mm)}
 /* 폰 세로모드 공 크기는 같은 기기를 가로로 돌렸을 때의 공 크기와
    똑같이 한다. 가로모드 공 지름은
    clamp(79px,min(27dvh,10.8vw),104px)의 .7배인데, 세로에서는
    가로·세로가 바뀌므로 27vw와 10.8dvh로 바꿔 같은 값을 만든다.
-   뒤 적구도 같은 지름이라 두께 읽기는 그대로고, 공 칸 크기와
-   나머지 배치는 바꾸지 않는다(공은 칸 가운데에 둔다) */
+   뒤 적구는 같은 지름 그대로고, 흰 볼만 반지름 5mm(지름 10mm)
+   키워 가로모드 흰 볼과 같은 크기가 된다. 공 칸 크기와 나머지
+   배치는 바꾸지 않는다(공은 칸 가운데에 둔다) */
 @media (orientation:portrait) and (max-width:600px){
   .centerball{--ballvis:calc(clamp(79px,min(27vw,10.8dvh),104px)*.7)}
-  .centerball .spinpad,.centerball .objbehind{
+  .centerball .objbehind{
     width:var(--ballvis);height:var(--ballvis);
     top:calc((var(--ball) - var(--ballvis))/2);
     margin-left:calc(var(--ballvis)/-2)}
+  .centerball .spinpad{
+    width:calc(var(--ballvis) + 10mm);height:calc(var(--ballvis) + 10mm);
+    top:calc((var(--ball) - var(--ballvis))/2 - 5mm);
+    margin-left:calc(var(--ballvis)/-2 - 5mm)}
 }
+/* 인게임 유튜브 BGM 화면 위의 이전 곡·재생/정지·다음 곡 버튼은
+   최상단 미디어 버튼과 중복이라 삭제한다. 닫기·크기·LIVE 버튼과
+   설정창 안 유튜브 버튼은 종전 그대로 둔다 */
+body.in-game:not(.yt-in-settings) .ytplayer .ytprev,
+body.in-game:not(.yt-in-settings) .ytplayer .ytplay,
+body.in-game:not(.yt-in-settings) .ytplayer .ytnext{display:none}
+/* 메인 화면 유튜브 BGM 팝업: 프로 대회 생중계 창처럼 화면
+   오른쪽 아래에 떠 있는 창으로 띄운다. 메인에는 최상단 미디어
+   버튼이 없으므로 이전 곡·재생/정지·다음 곡은 창 안에 그대로
+   두고, 메인 LIVE 버튼과 겹치는 창 안 LIVE 버튼만 숨긴다.
+   크기 버튼은 생중계 창과 같은 크기 사이를 오간다 */
+.hero-subactions .bgmbtn.on{border-color:#e8c87e;color:#fff;
+  background:rgba(201,164,92,.28)}
+body.yt-popup .ytplayer:not(.hidden){
+  left:auto;right:10px;top:auto;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(360px,78vw);height:auto;aspect-ratio:16/9;
+  opacity:1;pointer-events:auto;
+  border:1px solid rgba(201,164,92,.55);border-radius:14px;
+  box-shadow:0 18px 50px rgba(0,0,0,.6)}
+body.yt-popup.yt-popup-large .ytplayer:not(.hidden){width:min(560px,92vw)}
+body.yt-popup .ytplayer .ytframe{
+  left:0;right:0;top:0;bottom:0;aspect-ratio:auto;transform:none}
+body.yt-popup .ytplayer .ytclose{display:flex}
+body.yt-popup .ytplayer .ytcontrols{display:flex}
+body.yt-popup .ytplayer .ytlivebtn{display:none}
+body.yt-popup .ytplayer .ytprev,
+body.yt-popup .ytplayer .ytplay,
+body.yt-popup .ytplayer .ytnext{display:inline-flex}
 </style>
 </head>
 <body>
@@ -2852,9 +2891,7 @@ body.live-dock #liveWin .liveframe iframe{
         </div>
         <div class="hero-subactions">
           <button class="livebtn" id="liveBtnMenu" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
-          <button class="bgmbtn" id="bgmBtn" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
-            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnLabel">BGM 켜짐</span>
-          </button>
+          <button class="bgmbtn" id="ytBtnMenu" aria-pressed="false" aria-label="유튜브 BGM" title="유튜브 BGM" data-i18n="ytLabel" data-i18n-aria="ytLabel" data-i18n-title="ytLabel">유튜브 BGM</button>
           <button class="bgmbtn" id="quitBtn" data-i18n="quitGame">게임 종료</button>
         </div>
       </div>
@@ -3232,7 +3269,7 @@ body.live-dock #liveWin .liveframe iframe{
       <div class="ytbox">
         <div class="langlabel" data-i18n="maandooLabel">최신가요 BGM</div>
         <p class="nowplaying hidden" id="maandooNow"></p>
-        <button id="maandooPlayBtn">최신가요 재생</button>
+        <button id="maandooPlayBtn" aria-pressed="false">최신가요 꺼짐</button>
         <button id="bgmBtnSettings" class="on" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">BGM 켜짐</button>
         <p class="ythint" data-i18n="maandooHint">최신가요 차트의 곡을 여기서 이어서 재생합니다. 설정창을 닫아도 게임 화면에 미니창 없이 음악이 계속 나오고, 내장 BGM·유튜브 BGM과는 겹치지 않게 하나만 재생됩니다.</p>
       </div>
@@ -3697,9 +3734,9 @@ manualOnline5:{en:"<b>During the match</b> : you aim and shoot only on your turn
 manualHead5:{en:"Media Guide",zh:"媒体使用方法",ko:"미디어 사용법"},
 manualMedia1:{en:"<b>LIVE pro streams</b> : press LIVE on the main screen, at the top of the game screen, or in the media area to open the pro tournament stream. Switch channels with the PBA TV · BilliardsTV · Kozoom·UMB tabs; if nothing is live, a past live replay plays at random. Close with ✕ and change the window size with ⤢.",zh:"<b>LIVE 职业直播</b>：按主画面、游戏画面上方或媒体区的 LIVE 打开职业比赛直播。用 PBA TV · BilliardsTV · Kozoom·UMB 标签切换频道；没有直播时随机播放以往直播回放。用 ✕ 关闭，用 ⤢ 改变窗口大小。",ko:"<b>LIVE 프로 대회 생중계</b> : 메인 화면, 게임 화면 상단, 미디어 공간의 LIVE 버튼을 누르면 프로 대회 생중계가 열립니다. PBA TV · BilliardsTV · Kozoom·UMB 탭으로 채널을 바꾸고, 생중계가 없으면 지난 라이브 다시보기가 랜덤으로 재생됩니다. ✕로 닫고 ⤢로 창 크기를 바꿉니다."},
 manualMedia2:{en:"<b>YouTube search</b> : in the media area during a game, type a search term or a video link in the search box and press Search, then pick a result to play it right there. Pasting a video link plays that video directly. Use ← to close the results.",zh:"<b>YouTube 搜索</b>：游戏中在媒体区搜索框输入搜索词或视频链接并按搜索，点选结果即可在原地播放。粘贴视频链接会直接播放该视频。用 ← 关闭结果列表。",ko:"<b>유튜브 검색</b> : 게임 중 미디어 공간 검색창에 검색어 또는 영상 링크를 넣고 검색을 누른 뒤, 결과에서 골라 바로 재생합니다. 영상 링크를 붙여 넣으면 그 영상이 바로 재생됩니다. ← 버튼으로 검색 결과를 닫습니다."},
-manualMedia3:{en:"<b>YouTube BGM</b> : use the YouTube BGM button in the media area, or paste a link into the YouTube BGM box in Settings and press Apply — it plays instead of the built-in BGM. Clear the link and apply again to return to the built-in BGM.",zh:"<b>YouTube BGM</b>：用媒体区的 YouTube BGM 按钮，或在设置的 YouTube BGM 框粘贴链接并按应用，即可代替内置 BGM 播放。清空链接再应用可回到内置 BGM。",ko:"<b>유튜브 BGM</b> : 미디어 공간의 유튜브 BGM 버튼을 쓰거나, 설정의 YouTube BGM 칸에 링크를 붙여 넣고 적용하면 내장 BGM 대신 그 음원이 재생됩니다. 링크를 지우고 다시 적용하면 내장 BGM으로 돌아옵니다."},
-manualMedia4:{en:"<b>BGM · latest hits</b> : the BGM button on the main screen turns the jazz BGM on and off. In Settings you can play the latest-hits chart. Only one of jazz BGM, latest hits, and YouTube plays at a time, and the music keeps playing after you close Settings.",zh:"<b>BGM · 最新歌曲</b>：主画面的 BGM 按钮开关爵士 BGM。设置中可播放最新歌曲榜。爵士 BGM、最新歌曲、YouTube 一次只播放一种，关闭设置后音乐继续播放。",ko:"<b>BGM · 최신가요</b> : 메인 화면 BGM 버튼으로 재즈 BGM을 켜고 끕니다. 설정에서는 최신가요를 재생할 수 있어요. 재즈 BGM·최신가요·유튜브 중 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다."},
-manualMedia5:{en:"<b>Top media buttons · popup</b> : the previous-track, play/pause, and next-track buttons at the top of the game screen control YouTube playback. In landscape the video is a popup you can drag to move; closing it with ✕ keeps the sound playing, and pressing LIVE again brings the popup back. In portrait the video stays fixed in the media area below.",zh:"<b>上方媒体按钮 · 弹窗</b>：游戏画面上方的上一首、播放/暂停、下一首按钮控制 YouTube 播放。横屏时视频是可拖动移动的弹窗，用 ✕ 关闭后声音继续，再按 LIVE 弹窗重新出现。竖屏时视频固定在下方媒体区。",ko:"<b>상단 미디어 버튼 · 팝업</b> : 게임 화면 상단의 이전 곡·재생/멈춤·다음 곡 버튼으로 유튜브를 제어합니다. 가로모드에서는 영상 팝업을 끌어서 이동할 수 있고, ✕로 닫아도 소리는 계속 나오며, LIVE를 다시 누르면 팝업이 다시 나옵니다. 세로모드에서는 하단 미디어 공간에 고정돼 나옵니다."},
+manualMedia3:{en:"<b>YouTube BGM</b> : use the YouTube BGM button on the main screen (it opens as a popup like the live window) or in the media area, or paste a link into the YouTube BGM box in Settings and press Apply — it plays instead of the built-in BGM. Clear the link and apply again to return to the built-in BGM.",zh:"<b>YouTube BGM</b>：用主画面的 YouTube BGM 按钮（像直播窗口一样弹出）或媒体区的按钮，或在设置的 YouTube BGM 框粘贴链接并按应用，即可代替内置 BGM 播放。清空链接再应用可回到内置 BGM。",ko:"<b>유튜브 BGM</b> : 메인 화면의 유튜브 BGM 버튼(생중계 창처럼 팝업으로 뜹니다)이나 미디어 공간의 버튼을 쓰거나, 설정의 YouTube BGM 칸에 링크를 붙여 넣고 적용하면 내장 BGM 대신 그 음원이 재생됩니다. 링크를 지우고 다시 적용하면 내장 BGM으로 돌아옵니다."},
+manualMedia4:{en:"<b>BGM · latest hits</b> : the default jazz BGM plays only on the main screen, picked at random from the five built-in tracks, and is turned on and off in Settings, where you can also play the latest-hits chart. Only one of jazz BGM, latest hits, and YouTube plays at a time, and the music keeps playing after you close Settings.",zh:"<b>BGM · 最新歌曲</b>：默认爵士 BGM 只在主画面播放，从五首内置曲目中随机选取，在设置中开关；设置中也可播放最新歌曲榜。爵士 BGM、最新歌曲、YouTube 一次只播放一种，关闭设置后音乐继续播放。",ko:"<b>BGM · 최신가요</b> : 기본 재즈 BGM은 메인 화면에서만, 만들어 둔 다섯 곡 중 랜덤하게 재생되고, 켜고 끄는 것은 설정에서 합니다. 설정에서는 최신가요도 재생할 수 있어요. 재즈 BGM·최신가요·유튜브 중 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다."},
+manualMedia5:{en:"<b>Top media buttons · popup</b> : the previous-track, play/pause, and next-track buttons at the top of the game screen control YouTube playback. In landscape the video is a popup you can drag to move; closing the live popup with ✕ keeps the sound playing and pressing LIVE again brings it back, while ✕ on YouTube BGM closes the screen and stops the sound completely. In portrait the video stays fixed in the media area below.",zh:"<b>上方媒体按钮 · 弹窗</b>：游戏画面上方的上一首、播放/暂停、下一首按钮控制 YouTube 播放。横屏时视频是可拖动移动的弹窗；用 ✕ 关闭直播弹窗后声音继续，再按 LIVE 重新出现，而 YouTube BGM 的 ✕ 会关闭画面并完全停止声音。竖屏时视频固定在下方媒体区。",ko:"<b>상단 미디어 버튼 · 팝업</b> : 게임 화면 상단의 이전 곡·재생/멈춤·다음 곡 버튼으로 유튜브를 제어합니다. 가로모드에서는 영상 팝업을 끌어서 이동할 수 있고, 라이브 팝업은 ✕로 닫아도 소리가 계속 나오며 LIVE를 다시 누르면 다시 나옵니다. 유튜브 BGM은 ✕를 누르면 화면이 닫히고 소리도 완전히 멈춥니다. 세로모드에서는 하단 미디어 공간에 고정돼 나옵니다."},
 manualMedia6:{en:"<b>Sound · fullscreen</b> : turn game sound on and off in Settings during a match, and use the Fullscreen button on the main and game screens so the browser bars do not cover the table. On devices without fullscreen, add the game to your home screen as the on-screen guide shows.",zh:"<b>声音 · 全屏</b>：比赛中可在设置中开关游戏声音，用主画面和游戏画面的全屏按钮避免浏览器栏遮挡球台。不支持全屏的设备请按画面提示把游戏添加到主屏幕。",ko:"<b>소리 · 전체화면</b> : 경기 중 설정에서 게임 소리를 켜고 끌 수 있고, 메인과 게임 화면의 전체화면 버튼을 쓰면 브라우저 메뉴에 테이블이 가리지 않습니다. 전체화면이 안 되는 기기는 화면 안내대로 홈 화면에 추가해 실행하세요."},
 manualHead6:{en:"Settings · Records · Tutorial",zh:"设置 · 记录 · 教程",ko:"설정 · 기록 · 튜토리얼"},
 bgmOn:{en:"BGM On",zh:"音乐开",ko:"BGM 켜짐"},
@@ -3892,8 +3929,8 @@ ytClose:{en:"Turn off YouTube BGM",zh:"关闭 YouTube 音乐",ko:"유튜브 BGM 
 mediaPopupClose:{en:"Close popup, sound keeps playing",zh:"关闭弹窗，声音继续播放",ko:"팝업 닫기, 소리는 계속 나옵니다"},
 mediaPopupDrag:{en:"Drag to move",zh:"拖动移动",ko:"끌어서 이동"},
 maandooLabel:{en:"Latest Hits BGM",zh:"最新流行音乐",ko:"최신가요 BGM"},
-maandooPlay:{en:"Play latest hits",zh:"播放最新流行音乐",ko:"최신가요 재생"},
-maandooStop:{en:"Back to built-in BGM",zh:"恢复内置音乐",ko:"내장 BGM으로 돌아가기"},
+maandooOn:{en:"Latest hits On",zh:"最新流行音乐开",ko:"최신가요 켜짐"},
+maandooOff:{en:"Latest hits Off",zh:"最新流行音乐关",ko:"최신가요 꺼짐"},
 maandooHint:{en:"Plays songs from the latest K-pop chart one after another, and keeps playing when you go back to the menu. Use the play/stop button between the previous and next track buttons to pause or resume. In game the video shows in the media space at the bottom. Only one of the built-in, YouTube, or latest-hits music plays at a time.",zh:"连续播放最新韩国流行音乐榜的歌曲，回到菜单也会继续播放。用上一首与下一首之间的播放/停止按钮暂停或继续。游戏中画面会显示在下方的媒体空间；内置、YouTube 与最新流行音乐不会重叠，只播放一种。",ko:"최신가요 차트의 곡을 이어서 재생하고, 메뉴로 나와도 계속 나옵니다. 이전 곡과 다음 곡 사이의 재생/정지 버튼으로 멈추거나 다시 재생하세요. 게임 중에는 화면이 아래쪽 미디어 공간에 나옵니다. 내장 BGM·유튜브 BGM과는 겹치지 않게 하나만 재생됩니다."},
 liveAria:{en:"Watch pro tournament live streams",zh:"观看职业比赛直播",ko:"프로 대회 생중계 보기"},
 liveTitle:{en:"Pro Tournament LIVE",zh:"职业比赛直播",ko:"프로 대회 생중계"},
@@ -6059,9 +6096,9 @@ function clickSound(speed,isCushion){
 }
 /* ================= 재즈카페 BGM =================
    피아노 컴핑 + 워킹 베이스 + 브러시 드럼을 웹오디오로 직접 연주한다.
-   코드 진행·템포·멜로디가 다른 다섯 곡을 순차로 연주하고,
-   한 곡(8마디 진행을 두 번)이 끝나면 다음 곡으로, 다섯 번째 곡 뒤에는
-   첫 곡으로 돌아가 반복한다.
+   코드 진행·템포·멜로디가 다른 다섯 곡 중 랜덤하게 골라 연주하고,
+   한 곡(8마디 진행을 두 번)이 끝나면 같은 곡이 이어지지 않게
+   나머지 곡 중 랜덤하게 다음 곡을 고른다.
    브라우저 정책상 첫 클릭/터치 후에만 재생을 시작한다. */
 /* 기본값은 BGM 켜짐. 메뉴·설정에서 켜고 끈 값은 이 기기에 저장해
    다음에 열어도, 게임에 들어갔다 메뉴로 나와도 그대로 유지된다 */
@@ -6081,6 +6118,14 @@ var bgmArmed=bgmOn,bgmUserPaused=false;
    이 잠금이 풀리기 전에는 어떤 타이머·플레이어 메시지도 소리를 되살리지 못한다 */
 var pageAudioHidden=false,ytMutedForHidden=false,liveMutedForHidden=false;
 var bgmTrack=0,bgmBarInTrack=0,bgmBeat=60/86,bgmInGame=false;
+/* 다섯 곡 중 랜덤 재생: 처음 곡도 랜덤으로 고르고, 다음 곡은
+   방금 곡과 겹치지 않게 고른다 */
+function randomBgmTrack(except){
+  if(BGM_TRACKS.length<2)return 0;
+  var n;
+  do{n=Math.floor(Math.random()*BGM_TRACKS.length);}while(n===except);
+  return n;
+}
 var bgmBus=null,bgmGain=null,bgmPianoFlt=null,bgmBassFlt=null,bgmBrushFlt=null,bgmWet=null;
 var BGM_TRACKS=[
 {bpm:86,title:"Green Felt Swing",   // F장조 스윙
@@ -6144,6 +6189,7 @@ var BGM_TRACKS=[
   {bass:[45,52,48,47],chord:[55,60,64,71],mel:[[0,76],[3,72]]}                        // Am7
  ]}
 ];
+bgmTrack=Math.floor(Math.random()*BGM_TRACKS.length); /* 처음 곡도 다섯 곡 중 랜덤 */
 function midiHz(m){return 440*Math.pow(2,(m-69)/12);}
 function bgmEnsureNodes(){
   if(bgmBus)return;
@@ -6248,16 +6294,21 @@ function bgmScheduleBar(track,bar,t0){
     bgmPiano(n[1],t0+n[0]*bgmBeat,0.085,1.7,true); // 잔잔한 피아노 멜로디
   });
 }
-/* 기본 볼륨은 잔잔하게 낮춰 둔다. 기본값은 음악 켜짐(bgmOn=true)이라
-   게임에 들어가면 바로 재생되고, 끄는 것은 버튼으로만 한다 */
+/* 기본 볼륨은 잔잔하게 낮춰 둔다. 기본값은 음악 켜짐(bgmOn=true)이며,
+   끄는 것은 설정의 BGM 버튼으로만 한다 */
 function bgmSceneGain(){return 0.30;}
-/* BGM은 게임에 들어가면 시작하고, 메뉴로 나와도 계속 나온다.
-   처음 메뉴에서는 재생 버튼이나 게임 진입 전에는 조용하고,
-   멈추는 것은 재생/정지 버튼·BGM 끄기로만 한다 */
+/* 기본 초기 BGM(내장 재즈)은 메인 화면에서만 나온다. 게임에
+   들어가면 기본 BGM은 멈추고, 유튜브 BGM을 켠 경우에만 그
+   소리가 게임에서도 이어진다. 메인으로 돌아오면 기본 BGM이
+   다시 나오되, ✕로 소리를 끈 뒤에는 직접 켜기 전까지 조용하다 */
 function setBgmScene(inGame){
   bgmInGame=!!inGame;
-  if(bgmInGame){bgmArmed=true;startBgm();}
-  else if(bgmArmed)startBgm(); /* 메뉴로 나와도 끊기지 않게 이어서 재생 */
+  if(bgmInGame){
+    bgmArmed=true;
+    if(!ytVideoId)stopBuiltInBgm();
+    startBgm();
+  }
+  else if(bgmArmed)startBgm();
   syncBgmUI();
 }
 function bgmTick(){
@@ -6274,7 +6325,7 @@ function bgmTick(){
     bgmBarInTrack++;guard++;
     if(bgmBarInTrack>=track.bars.length*2){      // 한 곡 끝 → 다음 곡
       bgmBarInTrack=0;
-      bgmTrack=(bgmTrack+1)%BGM_TRACKS.length;   // 다섯 곡 뒤 처음부터 반복
+      bgmTrack=randomBgmTrack(bgmTrack);   // 다음 곡은 랜덤으로
       /* 곡 이름 표시는 미리 예약한 만큼 늦춰 실제 곡이 바뀔 때 바꾼다 */
       if(bgmUiTimer)clearTimeout(bgmUiTimer);
       bgmUiTimer=setTimeout(syncBgmUI,
@@ -6293,6 +6344,11 @@ function startBgm(){
     /* 이미 재생 중이거나 설정창에서 직접 멈춘 상태면 게임 화면을
        눌러도 재생 명령을 다시 보내지 않는다 */
     if(!ytUserPaused&&ytState!==1&&ytState!==3)ytCommand("playVideo");
+    syncBgmUI();return;
+  }
+  /* 기본 초기 BGM은 메인에서만: 게임에서는 시작하지 않는다 */
+  if(bgmInGame){
+    if(bgmPlaying)stopBuiltInBgm();
     syncBgmUI();return;
   }
   ensureAudio();
@@ -6361,19 +6417,8 @@ function togglePlayPauseBgm(){
   startBgm();syncBgmUI();
 }
 function syncBgmUI(){
-  /* 메뉴 버튼과 설정 버튼이 같은 상태를 보이게 함께 맞춘다.
-     게임 화면 상단에는 BGM 켜짐/꺼짐 버튼을 두지 않는다 */
-  var menuBtn=$("bgmBtn");
-  if(menuBtn){
-    $("bgmBtnLabel").textContent=bgmOn?tr("bgmOn"):tr("bgmOff");
-    menuBtn.classList.toggle("off",!bgmOn);
-    /* 자동재생이 막혀 컨텍스트가 멈춰 있으면 재생 중으로 표시하지 않는다 */
-    menuBtn.classList.toggle("playing",
-      (liveOpen&&!liveUserPaused)||
-      (bgmPlaying&&!!audioCtx&&audioCtx.state==="running")||
-      (!!ytVideoId&&bgmOn&&soundOn&&ytState===1));
-    menuBtn.setAttribute("aria-pressed",bgmOn?"true":"false");
-  }
+  /* 메인 BGM 켜짐 버튼은 유튜브 BGM 버튼으로 바꿨고, 기본 BGM
+     켜고 끄기는 설정 버튼으로만 한다 */
   var setBtn=$("bgmBtnSettings");
   if(setBtn){
     setBtn.textContent=bgmOn?tr("bgmOn"):tr("bgmOff");
@@ -6398,7 +6443,8 @@ function syncBgmUI(){
   });
   var mp=$("maandooPlayBtn"),mnow=$("maandooNow");
   if(mp){
-    mp.textContent=maandooActive?tr("maandooStop"):tr("maandooPlay");
+    mp.textContent=maandooActive?tr("maandooOn"):tr("maandooOff");
+    mp.setAttribute("aria-pressed",maandooActive?"true":"false");
     mp.classList.toggle("on",maandooActive);
     mnow.classList.toggle("hidden",!maandooActive);
     if(maandooActive)mnow.textContent="♪ "+(maandooIdx+1)+". "+
@@ -6471,9 +6517,11 @@ function stepBgmTrack(dir){
     }
     syncBgmUI();return;
   }
+  /* 기본 BGM은 메인에서만 나오므로 게임에서는 곡을 바꾸지 않는다 */
+  if(bgmInGame){syncBgmUI();return;}
   var wasPlaying=bgmPlaying;
   stopBuiltInBgm();
-  bgmTrack=((bgmTrack+dir)%BGM_TRACKS.length+BGM_TRACKS.length)%BGM_TRACKS.length;
+  bgmTrack=randomBgmTrack(bgmTrack);
   bgmBarInTrack=0;
   if(wasPlaying||(bgmOn&&soundOn))startBgm();
   syncBgmUI();
@@ -6643,15 +6691,20 @@ function loadYouTubeBgm(id,loop){
       updateDockRect();
     });
 }
-function clearYouTubeBgm(){
+/* stopSound: 화면의 ✕로 닫을 때는 내장 BGM으로 복귀하지 않고
+   소리까지 완전히 멈춘다. 다시 켜는 것은 재생·유튜브 BGM
+   버튼을 직접 눌렀을 때만 한다 */
+function clearYouTubeBgm(stopSound){
+  ytPopupOpen=false;
+  if(stopSound){bgmUserPaused=true;ytUserPaused=true;stopBuiltInBgm();}
   if(!ytVideoId){maandooActive=false;ytListId=null;syncBgmUI();syncLiveDockClass();return;}
-  ytVideoId=null;ytListId=null;maandooActive=false;ytState=-1;ytUserPaused=false;ytResumeTries=0;ytHasPlayed=false;
+  ytVideoId=null;ytListId=null;maandooActive=false;ytState=-1;ytUserPaused=!!stopSound;ytResumeTries=0;ytHasPlayed=false;
   $("ytFrame").innerHTML="";
   $("ytPlayerBox").classList.add("hidden");
   $("ytPlayerSlot").classList.add("hidden");
   $("ytInput").value="";
   syncBgmUI();syncLiveDockClass();
-  if(bgmOn&&soundOn&&!bgmUserPaused)startBgm(); // 내장 BGM으로 복귀 (메뉴에서도 이어진다)
+  if(!stopSound&&bgmOn&&soundOn&&!bgmUserPaused)startBgm(); // 내장 BGM으로 복귀 (메뉴에서도 이어진다)
 }
 
 /* ================= 기본 라이브 화면 유튜브 검색 =================
@@ -6828,6 +6881,10 @@ var liveChecked={},liveWinPlaying=false;
 /* 유튜브 창 크기는 생중계 확대 크기가 기본이고, 크기 버튼(⤢)으로
    라이브 창처럼 게임 안에서 확대·축소만 오간다 */
 var ytLarge=true;
+/* 메인 화면 유튜브 BGM 팝업: 생중계 창처럼 오른쪽 아래에 띄운다.
+   팝업을 접어도 소리는 이어지고, 게임에 들어가면 하단 미디어
+   공간으로 형태만 바뀐다. 크기는 생중계 창과 같은 두 단계다 */
+var ytPopupOpen=false,ytPopupLarge=false;
 /* 생중계 표시 방식: 메인에서는 별도의 떠 있는 창, 게임 중에는 방향과
    상관없이 하단 인게임 화면(도크)으로 고정되어 버튼을 가리지 않는다.
    게임에 들어갈 때 라이브 팝업이 자동으로 뜨지는 않는다 — 하단 화면의
@@ -6954,14 +7011,25 @@ function syncLiveDockClass(){
   /* 유튜브 화면은 게임 중 아래 미디어 공간에, 라이브가 켜지면 라이브가 그 자리를 쓴다.
      가로 팝업을 닫으면 유튜브 창은 소리만 이어지는 작은 자리로 접힌다 */
   document.body.classList.toggle("yt-dock",inGame&&!!ytVideoId&&!liveOpen&&!popupHidden);
-  /* 가로 팝업에서 ✕는 끄기가 아니라 소리를 남기고 창만 닫는 것이다 */
+  /* 메인에서는 유튜브 BGM을 생중계 창처럼 팝업으로 띄운다.
+     생중계가 열려 있는 동안과 설정창 안에서는 팝업을 접어 둔다 */
+  var ytPopupShown=ytPopupOpen&&!inGame&&!!ytVideoId&&!liveOpen&&
+    $("settingsOverlay").classList.contains("hidden");
+  document.body.classList.toggle("yt-popup",ytPopupShown);
+  document.body.classList.toggle("yt-popup-large",ytPopupLarge);
+  var ytBtnMenu=$("ytBtnMenu");
+  if(ytBtnMenu){
+    ytBtnMenu.classList.toggle("on",ytPopupShown);
+    ytBtnMenu.setAttribute("aria-pressed",ytPopupShown?"true":"false");
+  }
+  /* 라이브 가로 팝업의 ✕는 소리를 남기고 창만 닫지만, 유튜브
+     BGM의 ✕는 어디서든 화면과 소리를 모두 끈다 */
   var popupClose=inGame&&isPhoneLandscape()&&
     $("settingsOverlay").classList.contains("hidden");
   var ytCloseBtn=$("ytCloseBtn"),liveCloseBtn=$("liveCloseBtn");
   if(ytCloseBtn){
-    var ytCloseLabel=popupClose?tr("mediaPopupClose"):tr("ytClose");
-    ytCloseBtn.setAttribute("aria-label",ytCloseLabel);
-    ytCloseBtn.title=ytCloseLabel;
+    ytCloseBtn.setAttribute("aria-label",tr("ytClose"));
+    ytCloseBtn.title=tr("ytClose");
   }
   if(liveCloseBtn){
     liveCloseBtn.setAttribute("aria-label",
@@ -7115,6 +7183,25 @@ function closeLive(keepDockChoice){
   updateLiveTicker();
 }
 function toggleLive(){if(liveOpen)closeLive();else openLive();}
+/* 메인 유튜브 BGM 버튼: 생중계 버튼처럼 팝업을 띄우고 접는다.
+   접어도 소리는 이어진다. 아직 영상이 없으면 인게임 미디어
+   공간의 유튜브 BGM 버튼처럼 최신가요를 바로 재생해 띄우고,
+   생중계가 열려 있으면 생중계를 닫고 BGM으로 돌아온다 */
+function toggleYtPopup(){
+  if(ytPopupOpen&&ytVideoId&&!liveOpen){
+    ytPopupOpen=false;syncLiveDockClass();return;
+  }
+  if(liveOpen)closeLive();
+  ytPopupOpen=true;
+  if(!ytVideoId){maandooErrors=0;playMaandoo(maandooIdx);}
+  else{
+    if(!bgmUserPaused&&!ytUserPaused){
+      if(!bgmOn)setBgmOn(true);
+      startBgm();
+    }
+    syncLiveDockClass();
+  }
+}
 function liveCommand(func,args){
   var frame=$("liveFrame").querySelector("iframe");
   if(frame&&frame.contentWindow)
@@ -9375,7 +9462,7 @@ function toggleBgm(){
   else stopBgm();
   syncBgmUI();
 }
-$("bgmBtn").addEventListener("click",toggleBgm);
+/* 기본 BGM 켜고 끄기는 설정에서만 한다 */
 $("bgmBtnSettings").addEventListener("click",toggleBgm);
 /* 전체화면: 브라우저 주소창·메뉴에 화면이 가리지 않게 페이지 전체를
    화면에 채운다. 터치 기기에서는 START를 누를 때 자동으로 들어가고,
@@ -10518,6 +10605,13 @@ $("ytNextBtn").addEventListener("click",nextBgmTrack);
 /* 유튜브 크기 버튼: 라이브 창처럼 게임 안에서만 확대·축소한다.
    유튜브 자체 전체화면은 꺼 두어 게임 밖으로 나가지 않는다 */
 $("ytSizeBtn").addEventListener("click",function(){
+  /* 메인 팝업에서는 생중계 창처럼 팝업 크기만 오가고,
+     게임 미디어 공간 크기는 건드리지 않는다 */
+  if(document.body.classList.contains("yt-popup")){
+    ytPopupLarge=!ytPopupLarge;
+    syncLiveDockClass();
+    return;
+  }
   ytLarge=!ytLarge;
   syncLiveDockClass();
   requestAnimationFrame(fitCanvas);
@@ -10549,6 +10643,7 @@ window.addEventListener("resize",function(){
   measureFlow($("tableNotice"));measureFlow($("practiceBar"));
 });
 $("liveBtnMenu").addEventListener("click",toggleLive);
+$("ytBtnMenu").addEventListener("click",toggleYtPopup);
 /* 게임 중 상단 LIVE 버튼: 가로 팝업을 닫아 둔 상태에서는 팝업을
    다시 띄우고(소리는 그대로 이어진다), 팝업이 떠 있을 때는
    종전처럼 라이브를 켜고 끈다 */
@@ -10642,6 +10737,8 @@ $("liveAlertClose").addEventListener("click",function(){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&liveAlertKey){hideLiveAlert();updateLiveTicker();}
   else if(e.key==="Escape"&&liveOpen)closeLive();
+  else if(e.key==="Escape"&&ytPopupOpen&&!isLiveInGame()){
+    ytPopupOpen=false;syncLiveDockClass();}
 });
 /* 공식 대회 라이브 서칭: 열자마자 한 번, 이후 1분마다 확인하고
    화면으로 돌아오면 바로 다시 확인한다. 라이브가 되면 알림이 뜬다 */
@@ -10651,12 +10748,14 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden)checkLiveChannels();
 });
 $("ytApplyBtn").addEventListener("click",applyYouTubeBgm);
-/* 가로 팝업의 ✕는 유튜브를 끄지 않고 창만 닫아 소리가 이어진다.
-   설정창 안이나 세로모드에서는 종전처럼 유튜브 BGM을 끈다 */
+/* 유튜브 BGM 화면의 ✕는 어디서든 화면을 닫고 소리까지
+   완전히 멈춘다. 내장 BGM으로 복귀해 계속 켜지지 않는다.
+   핸드폰 가로 팝업에서는 빈 팝업까지 함께 접는다 */
 $("ytCloseBtn").addEventListener("click",function(){
   if(isPhoneLandscape()&&isLiveInGame()&&
-     $("settingsOverlay").classList.contains("hidden"))hideMediaPopup();
-  else clearYouTubeBgm();
+     $("settingsOverlay").classList.contains("hidden"))
+    mediaPopupHidden=true;
+  clearYouTubeBgm(true);
 });
 $("ytInput").addEventListener("keydown",function(e){
   if(e.key==="Enter"){e.preventDefault();applyYouTubeBgm();}
