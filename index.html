@@ -6937,7 +6937,10 @@ function markThicknessAdjusting(holdMs){
     stage.classList.remove("adjusting");thickAdjustTimer=null;
   },holdMs||1500);
 }
-function fineAim(deg){if(canAim()){aimAngle+=deg*Math.PI/180;setAimLocked(true);markThicknessAdjusting();}}
+/* 좌우 조작은 길 안내선 끝이 아니라 큐 뒷부분이 움직이는 방향과
+   맞춘다. ◀(음수)를 누르면 큐가 왼쪽으로 가고 안내선은 반대쪽으로
+   꺾이므로, 조준 각도는 입력 부호와 반대로 돌린다 */
+function fineAim(deg){if(canAim()){aimAngle-=deg*Math.PI/180;setAimLocked(true);markThicknessAdjusting();}}
 /* 왼쪽 위 미세 조정 버튼은 왼쪽·오른쪽 두 개만 두고, 토글 없이
    항상 가장 작은 움직임으로만 움직인다.
    한 번 누르면 가장 조금(◀ ▶ 0.002도) 움직인다. 누르고 있으면
@@ -7354,7 +7357,7 @@ canvas.addEventListener("pointermove",function(e){
   }
   if(gesture.mode==="aim"&&gesture.touch){
     /* 손가락 조준은 닿은 위치로 방향을 다시 계산하지 않는다.
-       조준선을 옆으로 밀듯 끈 만큼만 상대적으로 돌려서, 손가락이
+       큐 뒷부분을 옆으로 밀듯 끈 만큼만 상대적으로 돌려서, 손가락이
        공을 가려도, 손을 떼어도 방향이 휙 바뀌지 않는다.
        기본 속도는 조준선 위치가 정한다: 공에 맞는 구간에서는
        미세하게 움직이고, 공 외곽으로 빠지기 시작하면 빠진 만큼
@@ -7373,7 +7376,9 @@ canvas.addEventListener("pointermove",function(e){
     while(Math.abs(remain)>0.001){
       var chunk=clamp(remain,-2,2);
       curPerp+=chunk;
-      aimAngle+=chunk*aimDragGain(curPerp)*Math.PI/180;
+      /* 손가락이 끈 쪽으로 큐 뒷부분이 가도록 각도는 반대로 돌린다.
+         길 안내선은 큐와 반대쪽으로 꺾인다(미세 조정 버튼과 같은 방향) */
+      aimAngle-=chunk*aimDragGain(curPerp)*Math.PI/180;
       remain-=chunk;
     }
     markThicknessAdjusting();
