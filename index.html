@@ -2892,14 +2892,14 @@ body.match-mode.in-game #game .shootbtn{
   /* 오른쪽 열을 위아래로 채우는 배치라 높이는 그대로 두고 글자만 키운다 */
   body.match-mode.in-game #game .shootbtn{min-height:0;font-size:21px}
 }
-/* ===== 사람과 치기: 마주보고 플레이 =====
+/* ===== 둘이 치기: 마주보고 플레이 =====
    미디어 화면을 없애고 당구대를 중앙에 두며, 제어판을 위아래에
    하나씩 둔다. 위쪽 제어판은 마주 앉은 사람이 읽을 수 있게
    180도 뒤집어 둔다(JS가 아래 제어판을 복제해 만든다) */
 .controls.human-top{display:none}
 .scoreboard.human-top{display:none}
 body.human-mode.in-game #game{display:flex !important;flex-direction:column}
-/* 인포 메시지(테이블 위 안내줄·점수판 상태줄)는 사람과 치기에서 없앤다 */
+/* 인포 메시지(테이블 위 안내줄·점수판 상태줄)는 둘이 치기에서 없앤다 */
 body.human-mode.in-game #game .tablenotice,
 body.human-mode.in-game #game .statusbar{display:none !important}
 /* 점수판도 위아래 하나씩: 위쪽은 마주 앉은 사람용으로 뒤집는다 */
@@ -2918,8 +2918,18 @@ body.human-mode.in-game #game .chatswapbtn,
 body.human-mode.in-game #liveBtnGame,
 body.human-mode.in-game .ytplayer,
 body.human-mode.in-game #liveWin{display:none !important}
+body.human-mode.in-game #game{justify-content:flex-start}
+body.human-mode.in-game #game .layout{justify-content:flex-start}
 body.human-mode.in-game #game .tablecol{flex:1 1 auto;min-height:0;
-  min-width:0;width:100%}
+  min-width:0;width:100%;justify-content:center}
+body.human-mode.in-game #game .tablewrap{margin-top:auto;margin-bottom:auto}
+/* 노란 공을 치는 쪽 제어판의 가운데 당점 공은 노란색으로 낸다.
+   아래·위 어느 쪽이 노란 공인지는 경기 설정(내 수구)에 따라
+   JS가 ball-yellow 클래스로 정한다 */
+body.human-mode.in-game #game .controls.ball-yellow .spinpad{
+  background:radial-gradient(circle at 38% 32%, #fff8d6, #ffd94d 58%, #e3b83a);
+  border-color:#c9a227;
+  box-shadow:inset -6px -8px 16px rgba(120,85,10,.28),0 7px 20px rgba(0,0,0,.38),0 0 0 1px rgba(255,217,77,.35)}
 body.human-mode.in-game #game .howtoshootbtn{display:none !important}
 body.human-mode.in-game #game .controls{display:grid !important;
   flex:none;width:min(100%,1180px);
@@ -2985,6 +2995,27 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body.human-mode.in-game #game .midinfo .target{font-size:12px}
   body.human-mode.in-game #game .midinfo .mode{display:none}
 }
+/* 둘이 치기 세로모드: 위 점수판·위 제어판과 아래 제어판·아래
+   점수판이 대칭이라, 남는 세로 공간은 당구대 위·아래로 똑같이
+   나눠 테이블이 화면 정중앙에 오게 한다. 세로모드 기본 규칙은
+   테이블을 가로폭 비율 높이로 고정해 위쪽에 붙이므로, 여기서
+   테이블 칸이 남은 높이를 전부 차지하고 그 한가운데에 둔다.
+   상단 바(나가기·설정 등) 높이만큼 아래에 빈자리를 둬(JS가
+   #game 아래 여백으로 맞춘다) 화면 기준으로도 정중앙이다 */
+@media (orientation:portrait){
+  body.human-mode.in-game #game .layout{flex:1 1 auto;min-height:0;
+    justify-content:flex-start}
+  body.human-mode.in-game #game .tablecol{flex:1 1 auto;min-height:0;
+    justify-content:center}
+  /* 당구대는 가로가 아니라 세로로 길게 놓는다: 캔버스를 -90도
+     돌려 긴 쪽이 위아래를 향하게 하고(헤드 쪽이 아래 플레이어
+     쪽), 남은 세로 공간을 다 써서 가로로 놓을 때보다 크게 낸다.
+     실제 크기는 fitCanvas가 돌린 뒤의 가로·세로에 맞춰 정하고,
+     터치 좌표도 돌린 방향으로 되돌려 읽는다 */
+  body.human-mode.in-game #game .tablewrap{flex:1 1 auto;width:100%;
+    min-height:0;aspect-ratio:auto;margin:0}
+  body.human-mode.in-game #game canvas#table{transform:rotate(-90deg)}
+}
 </style>
 </head>
 <body>
@@ -3033,7 +3064,7 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
         <div class="hero-rule"></div>
         <div class="hero-feats">
           <span data-i18n="feat1">AI 12단계 · 8~33+점</span>
-          <span data-i18n="feat2">사람 대결 1:1 ~ 4:4</span>
+          <span data-i18n="feat2">온라인 대결 · 둘이 치기 1:1 ~ 4:4</span>
           <span data-i18n="feat3">혼자 연습 · 랜덤 배치</span>
           <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
         </div>
@@ -3057,10 +3088,10 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
       <div class="field">
         <span class="flabel"><span class="step">01</span><span data-i18n="modeLabel">대전 방식</span></span>
         <div class="seg" id="modeSeg">
-          <button data-mode="practice" class="on" data-i18n-html="modePractice">혼자 연습하기<small>상대 없이 계속 치기</small></button>
-          <button data-mode="four" data-i18n-html="modeFour">4구 치기<small>서로 다른 공 번갈아 · 빨간 공 2개</small></button>
-          <button data-mode="ai" data-i18n-html="modeAiBtn">AI와 겨루기<small>혼자서 컴퓨터 상대</small></button>
-          <button data-mode="human" data-i18n-html="modeHuman">사람과 겨루기<small>같은 기기에서 번갈아</small></button>
+          <button data-mode="practice" class="on" data-i18n-html="modePractice">혼자 연습<small>상대 없이 계속 치기</small></button>
+          <button data-mode="four" data-i18n-html="modeFour">4구 연습<small>서로 다른 공 번갈아 · 빨간 공 2개</small></button>
+          <button data-mode="ai" data-i18n-html="modeAiBtn">AI와 대전<small>혼자서 컴퓨터 상대</small></button>
+          <button data-mode="human" data-i18n-html="modeHuman">둘이 치기<small>같은 기기에서 번갈아</small></button>
           <button data-mode="online" class="online-mode-btn" data-i18n-html="modeOnline">온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small></button>
         </div>
       </div>
@@ -3076,14 +3107,14 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
       <div class="field hidden" id="diffField">
         <span class="flabel"><span class="step">03</span><span data-i18n="diffLabel">AI 난이도</span></span>
         <div class="seg" id="diffSeg">
-          <button data-diff="0" data-i18n-html="diff0Btn">초보 · 8~12점<small>가끔 득점</small></button>
-          <button data-diff="1" class="on" data-i18n-html="diff1Btn">중수 · 15~21점<small>자주 득점</small></button>
+          <button data-diff="0" class="on" data-i18n-html="diff0Btn">초보 · 8~12점<small>가끔 득점</small></button>
+          <button data-diff="1" data-i18n-html="diff1Btn">중수 · 15~21점<small>자주 득점</small></button>
           <button data-diff="2" data-i18n-html="diff2Btn">고수 · 22~27점<small>수비까지</small></button>
           <button data-diff="3" data-i18n-html="diff3Btn">마스터 · 28~33+점<small>포지션 계산</small></button>
         </div>
         <div class="seg subseg" id="subSeg" aria-label="단계 안 세부 단계">
-          <button data-sub="0" data-i18n-html="sub0Btn">1단계<small>조금 쉽게</small></button>
-          <button data-sub="1" class="on" data-i18n-html="sub1Btn">2단계<small>기본</small></button>
+          <button data-sub="0" class="on" data-i18n-html="sub0Btn">1단계<small>조금 쉽게</small></button>
+          <button data-sub="1" data-i18n-html="sub1Btn">2단계<small>기본</small></button>
           <button data-sub="2" data-i18n-html="sub2Btn">3단계<small>조금 어렵게</small></button>
         </div>
       </div>
@@ -3454,12 +3485,12 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
         <li data-i18n-html="howto6"><b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. 연습에서만 쓸 수 있어요.</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
-        <li data-i18n-html="howto8"><b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 사람과 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 혼자 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
+        <li data-i18n-html="howto8"><b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 혼자 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
         <li data-i18n-html="howto9"><b>생초보(3 · 7점)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(12점)까지 빠르게 올라갑니다.</li>
         <li data-i18n-html="howto10"><b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 20점이 되면 고수 AI, 고수를 이기거나 25점이 되면 마스터 AI가 열립니다.</li>
         <li data-i18n-html="howto11"><b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다.</li>
         <li class="howhead" data-i18n="howHead3">대전 · 계정</li>
-        <li data-i18n-html="howto12"><b>대전 방식</b> : 혼자 연습 · 4구 · AI와 겨루기(초보~마스터, 단계마다 3단계) · 같은 기기에서 사람과 겨루기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다.</li>
+        <li data-i18n-html="howto12"><b>대전 방식</b> : 혼자 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다.</li>
         <li data-i18n-html="howto13"><b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요.</li>
         <li data-i18n-html="howto14"><b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 구글로 로그인한 뒤 설정이나 온라인 대결 칸에서 1번만 바꿀 수 있고, 이미 쓰는 아이디는 중복으로 막힙니다. 로그인하면 기기를 바꿔도 아이디 · 점 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다.</li>
         <li data-i18n-html="howto15"><b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요.</li>
@@ -3592,7 +3623,7 @@ var I18N={
 docTitle:{en:"SAMGU: Carom Master",zh:"SAMGU: Carom Master",ko:"SAMGU: Carom Master"},
 titleMain:{en:"SAMGU: Carom Master",zh:"SAMGU: Carom Master",ko:"SAMGU: Carom Master"},
 feat1:{en:"AI 12 levels · average 8–33+",zh:"AI 十二档 · 水平 8~33+",ko:"AI 12단계 · 8~33+점"},
-feat2:{en:"Online versus · 1:1 – 4:4",zh:"在线对战 · 1:1 ~ 4:4",ko:"온라인 대결 · 사람 대결 1:1 ~ 4:4"},
+feat2:{en:"Online versus · Two Players 1:1 – 4:4",zh:"在线对战 · 双人对打 1:1 ~ 4:4",ko:"온라인 대결 · 둘이 치기 1:1 ~ 4:4"},
 feat3:{en:"Solo practice · random layouts",zh:"单人练习 · 随机摆球",ko:"혼자 연습 · 랜덤 배치"},
 feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리얼 · 패턴 실습"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
@@ -3604,10 +3635,10 @@ settings:{en:"Settings",zh:"设置",ko:"설정"},
 language:{en:"Language",zh:"语言",ko:"언어"},
 setupTitle:{en:"Match Setup",zh:"比赛设置",ko:"경기 설정"},
 modeLabel:{en:"Game Mode",zh:"对战方式",ko:"대전 방식"},
-modePractice:{en:"Solo Practice<small>Keep shooting, no opponent</small>",zh:"单人练习<small>没有对手，一直击球</small>",ko:"혼자 연습하기<small>상대 없이 계속 치기</small>"},
-modeFour:{en:"4-Ball<small>Alternate cue balls · hit both reds</small>",zh:"四球<small>轮流击球 · 击中两个红球</small>",ko:"4구 치기<small>서로 다른 공 번갈아 · 빨간 공 2개</small>"},
-modeAiBtn:{en:"Vs AI<small>Play against the computer</small>",zh:"对战 AI<small>与电脑对战</small>",ko:"AI와 겨루기<small>혼자서 컴퓨터 상대</small>"},
-modeHuman:{en:"Vs Player<small>Take turns on one device</small>",zh:"真人对战<small>在同一设备轮流击球</small>",ko:"사람과 겨루기<small>같은 기기에서 번갈아</small>"},
+modePractice:{en:"Solo Practice<small>Keep shooting, no opponent</small>",zh:"单人练习<small>没有对手，一直击球</small>",ko:"혼자 연습<small>상대 없이 계속 치기</small>"},
+modeFour:{en:"4-Ball Practice<small>Alternate cue balls · hit both reds</small>",zh:"四球练习<small>轮流击球 · 击中两个红球</small>",ko:"4구 연습<small>서로 다른 공 번갈아 · 빨간 공 2개</small>"},
+modeAiBtn:{en:"AI Match<small>Play against the computer</small>",zh:"AI 对战<small>与电脑对战</small>",ko:"AI와 대전<small>혼자서 컴퓨터 상대</small>"},
+modeHuman:{en:"Two Players<small>Take turns on one device</small>",zh:"双人对打<small>在同一设备轮流击球</small>",ko:"둘이 치기<small>같은 기기에서 번갈아</small>"},
 modeOnline:{en:"Online Versus<small>Random match or room code 1:1</small>",zh:"在线对战<small>随机匹配·房间代码 1:1</small>",ko:"온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small>"},
 onlineLabel:{en:"Online Versus",zh:"在线对战",ko:"온라인 대결"},
 onlineNickLabel:{en:"Nickname",zh:"昵称",ko:"닉네임"},
@@ -3836,12 +3867,12 @@ howto5:{en:"<b>Shoot · Cue speed</b> : hold the Shoot button (or Space) and the
 howto6:{en:"<b>Again</b> : go back to the position just before your last shot and shoot it again. Available in practice only.",zh:"<b>重来</b>：回到上一杆之前的位置重新击球。仅可在练习中使用。",ko:"<b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. 연습에서만 쓸 수 있어요."},
 howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
 howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 점 · 칭호"},
-howto8:{en:"<b>Guide</b> : in AI and online matches it follows your own level — Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). Vs a person it always goes to the 3rd cushion, whatever your level. Solo practice and 4-ball always show the full path, as does the AI's turn. In practice you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI、在线对战中按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。真人对战中不论水平，始终显示到第三库。单人练习和四球始终显示完整路线，AI 回合也一样。练习时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 사람과 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 혼자 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
+howto8:{en:"<b>Guide</b> : in AI and online matches it follows your own level — Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). In Two Players it always goes to the 3rd cushion, whatever your level. Solo practice and 4-ball always show the full path, as does the AI's turn. In practice you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI、在线对战中按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。双人对打中不论水平，始终显示到第三库。单人练习和四球始终显示完整路线，AI 回合也一样。练习时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 혼자 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
 howto9:{en:"<b>Absolute beginner (level 3 · 7)</b> : you control direction and power yourself from the start. Each win promotes you one level right away, so you reach Beginner (12) quickly.",zh:"<b>纯新手（水平 3 · 7）</b>：从一开始就自己控制方向和力度。赢一场立即升一级，很快就能到初级（12）。",ko:"<b>생초보(3 · 7점)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(12점)까지 빠르게 올라갑니다."},
 howto10:{en:"<b>Level up</b> : wins earn RP; 100 RP promotes you. Stronger opponents and better averages pay more, and higher levels gain RP more slowly. A loss drops you one level. Beat Intermediate or reach level 20 to unlock Advanced AI; beat Advanced or reach level 25 for Master AI.",zh:"<b>水平晋升</b>：获胜获得 RP，积满 100 RP 晋升。对手越强、平均分越高 RP 越多，水平越高涨得越慢。输球降一级。战胜中级或水平 20 解锁高级 AI，战胜高级或水平 25 解锁大师 AI。",ko:"<b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 20점이 되면 고수 AI, 고수를 이기거나 25점이 되면 마스터 AI가 열립니다."},
 howto11:{en:"<b>Titles · Badges · Rankings</b> : earn badges for average, high run, bank shots, and lucky shots to gain titles; tap a badge to see the title list. The ranking table compares your ID, average, and high run with online opponents.",zh:"<b>称号 · 认证标记 · 排行榜</b>：获得平均分、最高连得、翻袋、幸运球认证标记即可得到称号；点击标记可查看称号列表。排行榜将你的 ID、平均分和最高连得与在线对手比较。",ko:"<b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다."},
 howHead3:{en:"Matches · Account",zh:"对战 · 账号",ko:"대전 · 계정"},
-howto12:{en:"<b>Match types</b> : solo practice · four-ball · vs AI (Beginner to Master, 3 steps each) · vs a person on the same device · online match. You also pick the target score.",zh:"<b>对战方式</b>：独自练习 · 四球 · 对战 AI（初级到大师，每档 3 级）· 同一设备双人 · 在线对战。还可以选择目标分数。",ko:"<b>대전 방식</b> : 혼자 연습 · 4구 · AI와 겨루기(초보~마스터, 단계마다 3단계) · 같은 기기에서 사람과 겨루기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다."},
+howto12:{en:"<b>Match types</b> : solo practice · 4-ball practice · AI match (Beginner to Master, 3 steps each) · two players on the same device · online match. You also pick the target score.",zh:"<b>对战方式</b>：单人练习 · 四球练习 · AI 对战（初级到大师，每档 3 级）· 同一设备双人对打 · 在线对战。还可以选择目标分数。",ko:"<b>대전 방식</b> : 혼자 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다."},
 howto13:{en:"<b>Online match</b> : play 1:1 with someone on another device via random match or a room code. You can chat during the match.",zh:"<b>在线对战</b>：通过随机匹配或房间代码与另一台设备的人 1:1 对战。比赛中可以聊天。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요."},
 howto14:{en:"<b>ID · Google sign-in</b> : your ID looks like Nickname#XXXX. After signing in with Google you can change it only once (in Settings or the Online Match section), and IDs already in use are blocked as duplicates. Sign in and your ID, level, and records follow you to any device; without signing in, records stay on this device.",zh:"<b>ID · Google 登录</b>：你的 ID 形如昵称#XXXX。用 Google 登录后只能更改一次（在设置或在线对战栏），已被使用的 ID 会因重复被拒绝。登录后换设备也能继续使用 ID、水平和记录；不登录则只保存在这台设备上。",ko:"<b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 구글로 로그인한 뒤 설정이나 온라인 대결 칸에서 1번만 바꿀 수 있고, 이미 쓰는 아이디는 중복으로 막힙니다. 로그인하면 기기를 바꿔도 아이디 · 점 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다."},
 howto15:{en:"<b>Tutorial</b> : open it from Settings — key patterns come first, and tapping a pattern places the balls for an easy drill. Systems and terms are there too, and in practice mode you can open it right from Settings.",zh:"<b>教程</b>：在设置中打开 — 核心球路排在最前面，点击球路就会摆好球形轻松练习。里面也有系统计算法和术语，练习模式中可直接从设置打开。",ko:"<b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요."},
@@ -3855,10 +3886,10 @@ manualStart2:{en:"<b>Cue ball · target</b> : the ball you pick is yours and you
 manualStart3:{en:"<b>Lag shot</b> : AI, human, and online matches start with a lag to decide who breaks. Hit the far short cushion and bring your ball back closest to the starting cushion to break first; touching a long cushion or the opponent's ball is a foul. Solo practice and 4-ball start right from the layout, with no lag.",zh:"<b>争先球</b>：AI、真人、在线对战先用争先球决定先手。击中对面短库后让球回到离出发库最近的一方先手；碰到长库或对手的球是犯规。单人练习和四球没有争先球，直接从摆球开始。",ko:"<b>뱅킹샷</b> : AI·사람·온라인 대결은 뱅킹샷으로 선공을 정합니다. 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 더 가깝게 붙인 쪽이 선공이고, 장쿠션이나 상대 공을 맞히면 파울입니다. 혼자 연습과 4구는 뱅킹샷 없이 바로 배치에서 시작합니다."},
 manualStart4:{en:"<b>Scoring (three-cushion)</b> : your cue ball must hit both object balls, touching a cushion at least 3 times before it reaches the second object ball — order does not matter, and cushions first (a bank shot) count too. In a match a bank shot scores 2 points; in practice it scores 1. Score and you keep shooting; miss and the turn passes.",zh:"<b>得分（三星）</b>：母球要击中两个目标球，并且在碰到第二个目标球之前至少碰库 3 次——顺序不限，先碰库（翻袋）也可以。对战中翻袋得 2 分，练习中得 1 分。得分继续击球，未得分则换对方。",ko:"<b>득점(3쿠션)</b> : 수구가 적구 두 개를 모두 맞히되, 두 번째 적구에 닿기 전에 쿠션을 3번 이상 맞혀야 합니다. 적구 순서는 상관없고, 쿠션을 먼저 도는 빈 쿠션치기도 인정됩니다. 대결에서 빈 쿠션치기는 2점, 연습에서는 1점입니다. 득점하면 계속 치고, 실패하면 차례가 넘어갑니다."},
 manualHead2:{en:"Game Types",zh:"游戏种类",ko:"게임 종류"},
-manualMode1:{en:"<b>Solo practice</b> : no opponent — keep shooting from where the balls stop, scored or not. The scoreboard counts points, attempts, success rate, and high run. Use the Tutorial button on screen, or Settings for the opening layout and a random layout. The guide always shows the full path and can be turned off in Settings.",zh:"<b>单人练习</b>：没有对手，无论得分与否都从球停下的位置继续击球。记分牌显示得分、尝试次数、成功率和最高连得。可用画面上的教程按钮，或在设置中恢复初始摆球、随机摆球。引导始终显示完整路线，可在设置中关闭。",ko:"<b>혼자 연습하기</b> : 상대 없이, 득점하든 실패하든 공이 멈춘 자리에서 계속 칩니다. 점수판에 득점·시도·성공률·하이런이 나옵니다. 화면의 튜토리얼 버튼을 쓰거나, 설정에서 초기 배치·랜덤 배치로 바꿀 수 있습니다. 가이드는 언제나 길 끝까지 보이고 설정에서 끌 수 있어요."},
-manualMode2:{en:"<b>4-ball</b> : white and yellow take turns as the cue ball, with two red balls. Hit both reds to score, whatever the cushions; hitting the other cue ball is a foul and costs 1 point (never below 0). Score and the same ball shoots again; miss or foul and the turn passes to the other ball.",zh:"<b>四球</b>：白球和黄球轮流做母球，另有两个红球。击中两个红球即得分，与碰库次数无关；击中对方母球是犯规，扣 1 分（不低于 0 分）。得分后同一球继续，未得分或犯规则换另一球。",ko:"<b>4구 치기</b> : 흰 공과 노란 공이 번갈아 수구를 맡고 빨간 공이 2개 있습니다. 쿠션 수와 상관없이 빨간 공 2개를 모두 맞히면 득점하고, 상대 공을 맞히면 파울로 1점이 깎입니다(0점 아래로는 안 내려갑니다). 득점하면 같은 공이 계속 치고, 실패·파울이면 상대 공으로 차례가 넘어갑니다."},
-manualMode3:{en:"<b>Vs AI</b> : Beginner (level 8–12) · Intermediate (15–21) · Advanced (22–27) · Master (28–33+), each with 3 steps, 12 levels in all. Beat Intermediate or reach level 20 to unlock Advanced; beat Advanced or reach level 25 for Master.",zh:"<b>AI 对战</b>：初级（水平 8~12）· 中级（15~21）· 高级（22~27）· 大师（28~33+），每档 3 级，共 12 档。战胜中级或水平达到 20 解锁高级，战胜高级或水平 25 解锁大师。",ko:"<b>AI와 겨루기</b> : 초보(8~12점) · 중수(15~21점) · 고수(22~27점) · 마스터(28~33+점)에 단계마다 3단계씩, 모두 12단계입니다. 중수를 이기거나 20점이 되면 고수가, 고수를 이기거나 25점이 되면 마스터가 열립니다."},
-manualMode4:{en:"<b>Vs a person</b> : take turns on the same device, from 1:1 to 4:4. In 2:2 Scotch doubles partners alternate every shot, so leave your partner a good layout; in 3:3 and 4:4 the next player comes in each inning.",zh:"<b>真人对战</b>：在同一台设备上轮流击球，1:1 到 4:4。2:2 苏格兰双打中队友每杆轮换，要给队友留下好球形；3:3 和 4:4 每局换下一位选手。",ko:"<b>사람과 겨루기</b> : 같은 기기에서 번갈아 치는 1:1부터 4:4까지입니다. 2:2 스카치 더블은 한 팀 두 명이 샷을 번갈아 치므로 파트너가 치기 좋은 배치를 남기는 것이 중요하고, 3:3·4:4는 이닝마다 다음 선수가 나옵니다."},
+manualMode1:{en:"<b>Solo Practice</b> : no opponent — keep shooting from where the balls stop, scored or not. The scoreboard counts points, attempts, success rate, and high run. Use the Tutorial button on screen, or Settings for the opening layout and a random layout. The guide always shows the full path and can be turned off in Settings.",zh:"<b>单人练习</b>：没有对手，无论得分与否都从球停下的位置继续击球。记分牌显示得分、尝试次数、成功率和最高连得。可用画面上的教程按钮，或在设置中恢复初始摆球、随机摆球。引导始终显示完整路线，可在设置中关闭。",ko:"<b>혼자 연습</b> : 상대 없이, 득점하든 실패하든 공이 멈춘 자리에서 계속 칩니다. 점수판에 득점·시도·성공률·하이런이 나옵니다. 화면의 튜토리얼 버튼을 쓰거나, 설정에서 초기 배치·랜덤 배치로 바꿀 수 있습니다. 가이드는 언제나 길 끝까지 보이고 설정에서 끌 수 있어요."},
+manualMode2:{en:"<b>4-Ball Practice</b> : white and yellow take turns as the cue ball, with two red balls. Hit both reds to score, whatever the cushions; hitting the other cue ball is a foul and costs 1 point (never below 0). Score and the same ball shoots again; miss or foul and the turn passes to the other ball.",zh:"<b>四球练习</b>：白球和黄球轮流做母球，另有两个红球。击中两个红球即得分，与碰库次数无关；击中对方母球是犯规，扣 1 分（不低于 0 分）。得分后同一球继续，未得分或犯规则换另一球。",ko:"<b>4구 연습</b> : 흰 공과 노란 공이 번갈아 수구를 맡고 빨간 공이 2개 있습니다. 쿠션 수와 상관없이 빨간 공 2개를 모두 맞히면 득점하고, 상대 공을 맞히면 파울로 1점이 깎입니다(0점 아래로는 안 내려갑니다). 득점하면 같은 공이 계속 치고, 실패·파울이면 상대 공으로 차례가 넘어갑니다."},
+manualMode3:{en:"<b>AI Match</b> : Beginner (level 8–12) · Intermediate (15–21) · Advanced (22–27) · Master (28–33+), each with 3 steps, 12 levels in all. It starts at Beginner step 1 and auto-sets to the AI level closest to your own level as you climb (you can also change it yourself). Beat Intermediate or reach level 20 to unlock Advanced; beat Advanced or reach level 25 for Master.",zh:"<b>AI 对战</b>：初级（水平 8~12）· 中级（15~21）· 高级（22~27）· 大师（28~33+），每档 3 级，共 12 档。初始为初级 1 档，随着你的水平上升，会自动设置为与你的水平最接近的 AI 档位（也可手动更改）。战胜中级或水平达到 20 解锁高级，战胜高级或水平 25 解锁大师。",ko:"<b>AI와 대전</b> : 초보(8~12점) · 중수(15~21점) · 고수(22~27점) · 마스터(28~33+점)에 단계마다 3단계씩, 모두 12단계입니다. 난이도는 처음에 초보 1단계로 세팅되고, 내 점수 단계가 오르면 내 점수와 가장 가까운 AI 단계로 자동 세팅됩니다(직접 바꿀 수도 있습니다). 중수를 이기거나 20점이 되면 고수가, 고수를 이기거나 25점이 되면 마스터가 열립니다."},
+manualMode4:{en:"<b>Two Players</b> : take turns on the same device, from 1:1 to 4:4. In 2:2 Scotch doubles partners alternate every shot, so leave your partner a good layout; in 3:3 and 4:4 the next player comes in each inning.",zh:"<b>双人对打</b>：在同一台设备上轮流击球，1:1 到 4:4。2:2 苏格兰双打中队友每杆轮换，要给队友留下好球形；3:3 和 4:4 每局换下一位选手。",ko:"<b>둘이 치기</b> : 같은 기기에서 번갈아 치는 1:1부터 4:4까지입니다. 2:2 스카치 더블은 한 팀 두 명이 샷을 번갈아 치므로 파트너가 치기 좋은 배치를 남기는 것이 중요하고, 3:3·4:4는 이닝마다 다음 선수가 나옵니다."},
 manualMode5:{en:"<b>Online match</b> : 1:1 against someone on another device, by random match or a room code. See “How to Play Online” below for the steps.",zh:"<b>在线对战</b>：通过随机匹配或房间代码，与另一台设备的人 1:1 对战。步骤见下方“在线对战方法”。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 자세한 순서는 아래 ‘온라인 대적하는 방법’을 보세요."},
 manualHead3:{en:"Shooting (Controls)",zh:"击球方法（操作）",ko:"치는 방법 (조작)"},
 manualHead4:{en:"How to Play Online",zh:"在线对战方法",ko:"온라인 대적하는 방법"},
@@ -3913,7 +3944,7 @@ practiceTitlePat:{en:"{name} Drill",zh:"{name}练习",ko:"{name} 실습"},
 practiceTipPat:{en:"{tip} (Suggested power {power}%, attempts {tries} · made {success})",zh:"{tip}（建议力度 {power}%，尝试 {tries} 次 · 成功 {success} 次）",ko:"{tip} (추천 세기 {power}%, 시도 {tries}회 · 성공 {success}회)"},
 practiceStatus:{en:"{name} drill — drag on the table to set the direction, release to lock it. Check the ghost ball.",zh:"{name}练习 — 在球台上拖动确定方向，松开锁定。注意虚拟球位置。",ko:"{name} 실습 — 테이블을 드래그해 방향을 정하고 놓으면 고정됩니다. 고스트 볼을 확인하세요"},
 soloTitle:{en:"Solo Practice",zh:"单人练习",ko:"혼자 연습"},
-fourTitle:{en:"4-Ball Alternating",zh:"四球轮流击球",ko:"4구 번갈아 치기"},
+fourTitle:{en:"4-Ball Practice",zh:"四球练习",ko:"4구 연습"},
 fourTip:{en:"4-ball · Target {target} · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} to shoot · High run {high}",zh:"四球 · 目标 {target} 分 · {ballA} {scoreA} : {scoreB} {ballB} · 轮到{turnBall} · 最高连得 {high}",ko:"4구 · 목표 {target}점 · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} 차례 · 하이런 {high}"},
 fourShotStatus:{en:"{ball} shooting — hit both red balls (opponent ball is a foul)",zh:"{ball}击球 — 击中两个红球（击中对方球犯规）",ko:"{ball} 샷 — 빨간 공 2개를 모두 맞히세요 (상대 공은 파울)"},
 fourInitialStatus:{en:"{ball} breaks — score to keep shooting; miss or foul passes the turn to the other ball",zh:"{ball}先开球 — 得分继续，失误或犯规换另一球击球",ko:"{ball}부터 시작 — 득점하면 계속 치고, 실패·파울이면 상대 공 차례입니다"},
@@ -4018,8 +4049,8 @@ chipLagTurn:{en:"Lagging",zh:"争先中",ko:"뱅킹샷 차례"},
 chipWaiting:{en:"Waiting",zh:"等待中",ko:"대기 중"},
 modeAi:{en:"Vs AI {diff}",zh:"对战 AI {diff}",ko:"AI {diff}와 대결"},
 titlePractice:{en:"Practice",zh:"练习",ko:"연습하기"},
-titleAi:{en:"Vs AI",zh:"AI 对练",ko:"AI 대련"},
-titleHuman:{en:"Vs {name}",zh:"与{name}对练",ko:"{name}님과 대련"},
+titleAi:{en:"AI Match",zh:"AI 对战",ko:"AI와 대전"},
+titleHuman:{en:"Two Players",zh:"双人对打",ko:"둘이 치기"},
 modeScotch:{en:"{size} : {size} Scotch doubles",zh:"{size} : {size} 轮替双打",ko:"{size} : {size} 스카치 더블"},
 modeRotation:{en:"{size} : {size} Inning rotation",zh:"{size} : {size} 轮局轮换",ko:"{size} : {size} 이닝 로테이션"},
 modeSingle:{en:"{size} : {size} Singles",zh:"{size} : {size} 单打",ko:"{size} : {size} 개인전"},
@@ -4230,7 +4261,7 @@ function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return dx*dx+dy*dy;}
 
 /* ================= game state ================= */
-var cfg={mode:"practice",diff:1,sub:1,size:1,target:10,myBall:"white"};
+var cfg={mode:"practice",diff:0,sub:0,size:1,target:10,myBall:"white"};
 /* 온라인 대결 상태: 방 코드로 두 기기를 직접 연결하고(호스트 권위),
    기기별 익명 계정(닉네임+기기 ID)으로 상대를 구분한다 */
 var NET={peer:null,conn:null,role:null,code:null,connected:false,connecting:false,
@@ -4263,6 +4294,24 @@ function unlockedDiff(){
   var can2=profileSuji()>=20||profile.beatDiff>=1;
   var can3=can2&&(profileSuji()>=25||profile.beatDiff>=2);
   return can3?3:can2?2:1;
+}
+/* AI 난이도 자동 세팅: 처음(생초보 3점)에는 초보 1단계로 두고,
+   내 점수 단계가 오르거나 내리면 내 점수와 가장 가까운 AI
+   단계(초보 8·10·12 / 중수 15·18·21 / 고수 22·24·27 /
+   마스터 28·30·33+)로 자동으로 맞춘다. 직접 고른 난이도는
+   단계가 바뀌기 전까지 그대로 둔다 */
+var autoDiffSujiIdx=null;
+function syncAutoAiDiff(){
+  if(autoDiffSujiIdx===profile.sujiIdx)return;
+  autoDiffSujiIdx=profile.sujiIdx;
+  var mine=profileSuji(),best=null,bestGap=Infinity;
+  DIFFS.forEach(function(row,d){
+    row.forEach(function(step,sub){
+      var gap=Math.abs(parseFloat(step.sujiNum)-mine);
+      if(gap<bestGap){bestGap=gap;best={diff:d,sub:sub};}
+    });
+  });
+  if(best){cfg.diff=best.diff;cfg.sub=best.sub;}
 }
 function earnBadge(key){
   if(profile.badges[key])return false;
@@ -4358,6 +4407,7 @@ function profileAccountHtml(){
 }
 function syncProfileUI(){
   var card=$("profileCard");if(!card)return;
+  syncAutoAiDiff();
   var max=unlockedDiff();
   if(cfg.diff>max)cfg.diff=max;
   document.querySelectorAll("#diffSeg button").forEach(function(b){
@@ -4366,6 +4416,9 @@ function syncProfileUI(){
     b.classList.toggle("on",d===cfg.diff);
     b.innerHTML=tr("diff"+d+"Btn")+(locked?
       "<small>🔒 "+tr(d===2?"unlockAdvanced":"unlockMaster")+"</small>":"");
+  });
+  document.querySelectorAll("#subSeg button").forEach(function(b){
+    b.classList.toggle("on",+b.getAttribute("data-sub")===cfg.sub);
   });
   var next=SUJI_LADDER[profile.sujiIdx+1];
   var bTitle=selectedBadgeTitle();
@@ -5233,8 +5286,23 @@ var BALL_SPOTS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 var lastFitKey="";
 /* 득점 배너 영역을 테이블 캔버스와 정확히 겹쳐, 메시지가
    테이블 정중앙에 뜨게 한다 */
+function isHumanPortrait(){
+  return document.body.classList.contains("human-mode")&&
+    window.matchMedia("(orientation: portrait)").matches;
+}
 function syncBannerRect(){
   var b=$("banner");if(!b||!canvas)return;
+  if(isHumanPortrait()){
+    /* 캔버스가 -90도 돌아간 상태라 배너는 돌아간 뒤의
+       가로·세로를 바꿔 테이블 정중앙에 맞춘다 */
+    var wrapEl=$("tableWrap");
+    var vw=canvas.offsetHeight,vh=canvas.offsetWidth;
+    b.style.left=Math.round((wrapEl.clientWidth-vw)/2)+"px";
+    b.style.top=Math.round((wrapEl.clientHeight-vh)/2)+"px";
+    b.style.width=vw+"px";
+    b.style.height=vh+"px";
+    return;
+  }
   b.style.left=canvas.offsetLeft+"px";
   b.style.top=canvas.offsetTop+"px";
   b.style.width=canvas.offsetWidth+"px";
@@ -5295,6 +5363,7 @@ function placeCueCtl(){
 }
 function fitCanvas(){
   placeCueCtl();
+  if(typeof syncHumanSpacer==="function")syncHumanSpacer();
   var wrapEl=$("tableWrap");
   if(!wrapEl)return;
   var aw=wrapEl.clientWidth,ah=wrapEl.clientHeight;
@@ -5313,7 +5382,10 @@ function fitCanvas(){
   var reserve=tabletLand&&shootRow&&shootRow.offsetHeight>0
     ?shootRow.offsetHeight+(cueCtl&&cueCtl.offsetHeight>0?cueCtl.offsetHeight+7:0)+8:64;
   var availH=pcLand?Math.max(120,ah-reserve):ah;
-  var scale=Math.min(aw/CW,availH/CH);
+  /* 둘이 치기 세로모드: 테이블을 세로로 길게 돌려 놓으므로
+     돌린 뒤의 너비(CH)·높이(CW)가 공간에 들어가게 맞춘다 */
+  var scale=isHumanPortrait()?Math.min(aw/CH,ah/CW)
+    :Math.min(aw/CW,availH/CH);
   var w=Math.max(50,Math.floor(CW*scale)),h=Math.max(27,Math.floor(CH*scale));
   /* 하단 미디어 공간 위치가 바뀌면 유튜브·모바일 채팅 자리도 함께 맞춘다 */
   if(typeof updateDockRect==="function")updateDockRect();
@@ -5460,12 +5532,12 @@ function drawParticles(){
    AI·온라인 대결은 상대 단계가 아니라 내 수지
    (생초보·초보 구간 12까지 전체, 중수 구간 21까지 3쿠션, 고수
    구간 22~27은 2쿠션, 마스터 구간 28부터 1쿠션)로 정한다.
-   사람과 치기는 수지와 상관없이 3쿠션까지 보인다.
+   둘이 치기는 수지와 상관없이 3쿠션까지 보인다.
    혼자 연습·4구·패턴은 수지와 상관없이 언제나 길 끝까지
    보인다(켜고 끄기는 설정에서) */
 function guideTier(){
   if(!G||G.practice||G.solo)return "full"; // 혼자 연습·4구·패턴은 끝까지
-  if(cfg.mode==="human")return "c3"; // 사람과 치기는 3쿠션까지
+  if(cfg.mode==="human")return "c3"; // 둘이 치기는 3쿠션까지
   var s=profileSuji();
   return s<=12?"full":s<=21?"c3":s<=27?"c2":"c1";
 }
@@ -5918,16 +5990,24 @@ function thicknessText(thick){
 }
 var lastObjGhost="",lastThickRead="",lastGhostFade=1,lastGhostFadeKey="";
 function updateThickRead(text){
+  if(typeof isHumanCtl==="function"&&isHumanCtl()){
+    /* 둘이 치기: 두께는 지금 차례인 공의 패널에만 낸다.
+       상대 패널은 자기 공의 마지막 표시를 그대로 둔다 */
+    var st=humanState(G.turn);
+    if(text===st.thick&&text===lastThickRead)return;
+    st.thick=text;lastThickRead=text;
+    var panel=G.turn===1?document.querySelector(".controls.human-top")
+      :document.querySelector("#game .controls:not(.human-top)");
+    var tel=panel?panel.querySelector(".thickread"):null;
+    if(tel)tel.textContent=text;
+    return;
+  }
   if(text===lastThickRead)return;
   lastThickRead=text;
   var el=$("thickRead");if(el)el.textContent=text;
-  /* 사람과 치기 위쪽 제어판의 두께 표시도 같이 맞춘다 */
-  var top=document.querySelector(".controls.human-top .thickread");
-  if(top)top.textContent=text;
 }
 function updateObjGhost(hit){
   var el=$("objGhost"),pad=$("spinPad");if(!el)return;
-  /* 사람과 치기 위쪽 제어판의 뒤 적구(마주 본 쪽이라 좌우 반대) */
   var topGhost=document.querySelector(".controls.human-top .objbehind");
   if(!hit){
     if(lastObjGhost!==""||el.style.opacity!=="0"){lastObjGhost="";lastGhostFadeKey="";el.style.opacity="0";
@@ -5978,23 +6058,29 @@ function updateObjGhost(hit){
     lastGhostFade=fade;
   }
   var fadeStr=fade.toFixed(3);
-  var key=hit.ball.id+"|"+off.toFixed(2)+"|"+fadeStr;
+  var human=typeof isHumanCtl==="function"&&isHumanCtl();
+  var key=hit.ball.id+"|"+off.toFixed(2)+"|"+fadeStr+"|"+
+    (human?G.turn:"-");
   /* 키가 같아도 요소가 숨겨진 상태면(메뉴 왕복 등) 다시 켠다 */
-  if(key===lastObjGhost&&el.style.opacity===fadeStr&&
-     (!topGhost||topGhost.style.opacity===fadeStr))return;
+  var activeGhost=human&&G.turn===1?topGhost:el;
+  var idleGhost=human&&G.turn===1?el:topGhost;
+  if(key===lastObjGhost&&activeGhost&&
+     activeGhost.style.opacity===fadeStr)return;
   lastObjGhost=key;
   var st=BALL_STYLE[hit.ball.id];
   var dot=st.dot?("radial-gradient(circle at 68% 36%, "+st.dot+" 0 4.5%, transparent 5.5%),"):"";
-  el.style.background=dot+
+  var bg=dot+
     "radial-gradient(circle at 36% 30%, rgba(255,255,255,.92) 0%, "+st.base+" 34%, "+st.edge+" 100%)";
-  el.style.transform="translateX("+off.toFixed(2)+"%) scale(.94)";
-  if(pad)pad.style.transform=""; // 흰 볼은 고정, 뒤 적구만 움직인다
-  el.style.opacity=fadeStr;
-  if(topGhost){
-    topGhost.style.background=el.style.background;
-    topGhost.style.transform="translateX("+(-off).toFixed(2)+"%) scale(.94)";
-    topGhost.style.opacity=fadeStr;
+  if(pad)pad.style.transform=""; // 가운데 공은 고정, 뒤 적구만 움직인다
+  /* 둘이 치기: 뒤 적구는 지금 차례인 공의 패널에만 낸다.
+     위 패널은 180도 돌아간 상태라 같은 방향으로 밀면
+     마주 앉은 사람 기준 좌우가 맞는다 */
+  if(activeGhost){
+    activeGhost.style.background=bg;
+    activeGhost.style.transform="translateX("+off.toFixed(2)+"%) scale(.94)";
+    activeGhost.style.opacity=fadeStr;
   }
+  if(idleGhost)idleGhost.style.opacity="0";
 }
 function updateThickness(cue,paint){
   var show=G.phase==="aim"&&!isAITurn()&&!G.lag;
@@ -7721,6 +7807,7 @@ function startGame(onlineOpts){
     target:onlineOpts?onlineOpts.target:cfg.target,token:Math.random()
   };
   G.balls=lagBalls();
+  if(cfg.mode==="human")resetHumanCtl();
   guideOn=true; // 대전은 가이드 켜진 채로 시작한다 (단계는 수지가 정한다)
   /* PC 온라인 대전에서만 왼쪽 하단 채팅 칸이 열린다 */
   document.body.classList.toggle("online-game",!!onlineOpts);
@@ -7748,7 +7835,7 @@ function lagResultText(ti){
 function beginLagTurn(){
   G.turn=G.lag.order[G.lag.idx];
   G.phase="aim";G.shot=null;G.run=0;
-  aimAngle=0;setSpin(0,0);resetCueSpeed();
+  aimAngle=0;restoreTurnSpin();resetCueSpeed();
   setAimLocked(true);
   resetChips();updateUI();
   if(G.lag.idx===0&&G.lag.round===1)
@@ -7844,7 +7931,7 @@ function beginVisit(first){
   if(cfg.size>=3)team.playerIdx=team.visits%cfg.size;
   team.visits++;
   G.run=0;G.phase="aim";G.shot=null;
-  setSpin(0,0); // 당점은 매번 중앙에서 시작한다
+  restoreTurnSpin(); // 둘이 치기는 그 공 당점을, 나머지는 중앙에서 시작한다
   resetCueSpeed(); // 큐 속도는 제일 좌측 기본값에서 시작한다
   aimAtRedBall(); // 초구·차례 시작 기본 조준은 빨간 공을 향한다
   setAimLocked(true);
@@ -8205,7 +8292,7 @@ function endShot(){
   function continueRun(){
     if(cfg.size===2)team.playerIdx=1-team.playerIdx; // scotch doubles: partner continues
     G.phase="aim";G.shot=null;
-    setSpin(0,0); // 당점은 매번 중앙에서 시작한다
+    restoreTurnSpin(); // 둘이 치기는 그 공 당점을, 나머지는 중앙에서 시작한다
     resetCueSpeed(); // 큐 속도는 제일 좌측 기본값에서 시작한다
     aimAtRedBall();
     setAimLocked(true);
@@ -8558,7 +8645,9 @@ function updateChips(){
 function updateUI(){
   if(!G)return;
   /* 제일 상단 왼쪽 제목: 현재 모드에 맞는 제목을 보여 준다 */
-  $("modeTitle").textContent=(G.solo||G.practice||cfg.mode==="practice"||cfg.mode==="four")?tr("titlePractice"):
+  $("modeTitle").textContent=G.practice?tr("titlePractice"):
+    (G.four||cfg.mode==="four")?tr("fourTitle"):
+    (G.solo||cfg.mode==="practice")?tr("soloTitle"):
     cfg.mode==="ai"?tr("titleAi"):
     cfg.mode==="online"?tr("titleOnline",{name:playerLabel(G.teams[NET.myTeam===1?0:1].players[0])}):
     tr("titleHuman",{name:playerLabels(G.teams[1].players)});
@@ -8640,7 +8729,7 @@ function updateUI(){
   $("retryBtn").disabled=!canAim();
   document.body.classList.toggle("practice-mode",isPractice);
   document.body.classList.toggle("match-mode",isMatch);
-  /* 사람과 치기: 미디어 화면 없이 당구대를 중앙에 두고
+  /* 둘이 치기: 미디어 화면 없이 당구대를 중앙에 두고
      제어판을 위아래에 하나씩 둔다(위쪽은 마주 앉은 사람용으로 뒤집힘) */
   document.body.classList.toggle("human-mode",isHumanMatch);
   if(typeof syncHumanLayout==="function")syncHumanLayout(isHumanMatch);
@@ -8665,7 +8754,41 @@ function escapeHtml(s){
      치기를 누르고 있는 동안 채움이 오른쪽으로 차오르며, 놓는 순간의 속도로 발사된다
    - 공 속도 = 큐 속도 x 전달계수(그립) */
 var CUE_DEFAULT_POWER=0.02; // 게이지 제일 좌측이 기본값
+/* 둘이 치기: 위·아래 제어판은 공유가 아니라 흰공과 노란공을
+   각각 제어한다. 그립·큐 속도·당점은 공마다 따로 저장하고,
+   아래 제어판은 0번 팀 공, 위 제어판은 1번 팀 공을 맡는다.
+   지금 차례인 공의 값만 전역 power/grip/spin에 올려 실제로
+   치는 데 쓰고, 상대 쪽 패널에서 바꾼 값은 그 공 차례가
+   올 때까지 그쪽에만 저장돼 상대 샷에 섞이지 않는다 */
+var humanCtl={
+  white:{power:CUE_DEFAULT_POWER,grip:0.75,spinX:0,spinY:0,thick:""},
+  yellow:{power:CUE_DEFAULT_POWER,grip:0.75,spinX:0,spinY:0,thick:""}
+};
+var chargingTeam=null; // 지금 큐 속도를 올리고 있는 팀(둘이 치기)
+function isHumanCtl(){
+  return cfg.mode==="human"&&!!G&&!G.solo&&!G.practice;
+}
+function humanState(team){return humanCtl[cueIdOf(team)];}
+function resetHumanCtl(){
+  ["white","yellow"].forEach(function(ball){
+    humanCtl[ball]={power:CUE_DEFAULT_POWER,grip:grip,
+      spinX:0,spinY:0,thick:""};
+  });
+  chargingTeam=null;
+}
+/* 차례가 시작될 때 그 공이 저장해 둔 당점을 그대로 올린다 */
+function restoreTurnSpin(){
+  if(isHumanCtl()){
+    var st=humanState(G.turn);setSpin(st.spinX,st.spinY);
+  }else setSpin(0,0);
+}
 function resetCueSpeed(){
+  if(isHumanCtl()){
+    /* 지금 차례인 공만 게이지를 제일 좌측으로 되돌리고 그 공의
+       그립을 올린다. 상대 공 게이지는 마지막 값 그대로 둔다 */
+    var st=humanState(G.turn);
+    grip=st.grip;st.power=CUE_DEFAULT_POWER;
+  }
   power=CUE_DEFAULT_POWER;syncPowerUI();
   var g=$("cueGauge");g.classList.add("live");
   requestAnimationFrame(function(){if(!charging&&!pullMode)g.classList.remove("live");});
@@ -8676,12 +8799,16 @@ function transferOf(g){return 1.16+0.14*g;}
 /* 표시 속도는 실제 물리 속도와 같은 값이다(테이블 1000단위=2.84m).
    최고 힘에서 공 속도는 약 5.0m/s로, 대회전 두 바퀴가 나오는 세기다 */
 function ballSpeedOf(p){return shotSpeedOf(p)*2.84/1000;}
-function cueSpeedOf(p){return clamp(ballSpeedOf(p)/transferOf(grip),0.3,4.6);}
+function cueSpeedOf(p,g){return clamp(ballSpeedOf(p)/transferOf(g===undefined?grip:g),0.3,4.6);}
 function powerFromBallSpeed(v){
   return clamp(Math.pow(Math.max(0,v*1000/2.84-90)/1660,1/1.08),0.02,1);
 }
-function powerFromCueSpeed(v){return powerFromBallSpeed(v*transferOf(grip));}
+function powerFromCueSpeed(v,g){return powerFromBallSpeed(v*transferOf(g===undefined?grip:g));}
 function syncPowerUI(){
+  if(isHumanCtl()){
+    var st=humanState(G.turn);
+    st.power=power;st.grip=grip;st.spinX=spinX;st.spinY=spinY;
+  }
   var vc=cueSpeedOf(power),vb=ballSpeedOf(power);
   $("gripRange").value=grip.toFixed(2);
   /* 게이지 채움은 제일 좌측(기본값)에서 오른쪽 끝(최대 세기)까지 간다.
@@ -8702,36 +8829,59 @@ function syncPowerUI(){
   updateSpinLabel();
   if(typeof syncHumanPanel==="function")syncHumanPanel();
 }
-$("gripRange").addEventListener("input",function(){
-  var vc=cueSpeedOf(power);          // 큐 속도는 그대로 두고 전달 비율만 바꾼다
-  grip=parseFloat(this.value);
-  power=powerFromCueSpeed(vc);
-  syncPowerUI();
-});
-function updateSpinLabel(){
-  var parts=[];
-  if(spinY>0.18)parts.push(tr("spinFollowLabel"));
-  if(spinY<-0.18)parts.push(tr("spinDrawLabel"));
-  if(spinX>0.18)parts.push(tr("spinRightLabel"));
-  if(spinX<-0.18)parts.push(tr("spinLeftLabel"));
-  var label=parts.length?parts.join(" + "):tr("spinCenterLabel");
-  var risk=miscueProb(power,spinX,spinY);
-  var el=$("spinLabel");
-  if(risk>=0.03){
-    label+=tr("miscueRisk",{pct:Math.round(risk*100)});
-    el.className="spinlabel warn";
-  }else el.className="spinlabel";
-  el.textContent=label;
+function applyGrip(team,val){
+  if(!isHumanCtl()||team===G.turn){
+    var vc=cueSpeedOf(power);        // 큐 속도는 그대로 두고 전달 비율만 바꾼다
+    grip=val;
+    power=powerFromCueSpeed(vc);
+    syncPowerUI();
+  }else{
+    /* 상대 차례에 내 패널 그립을 바꾸면 내 공에만 저장한다 */
+    var st=humanState(team),vc2=cueSpeedOf(st.power,st.grip);
+    st.grip=val;
+    st.power=powerFromCueSpeed(vc2,val);
+    if(typeof syncHumanPanel==="function")syncHumanPanel();
+  }
 }
-function setSpin(sx,sy){
+$("gripRange").addEventListener("input",function(){
+  applyGrip(0,parseFloat(this.value));
+});
+function spinLabelText(sx,sy,pwr){
+  var parts=[];
+  if(sy>0.18)parts.push(tr("spinFollowLabel"));
+  if(sy<-0.18)parts.push(tr("spinDrawLabel"));
+  if(sx>0.18)parts.push(tr("spinRightLabel"));
+  if(sx<-0.18)parts.push(tr("spinLeftLabel"));
+  var label=parts.length?parts.join(" + "):tr("spinCenterLabel");
+  var risk=miscueProb(pwr,sx,sy);
+  if(risk>=0.03)label+=tr("miscueRisk",{pct:Math.round(risk*100)});
+  return {text:label,warn:risk>=0.03};
+}
+function updateSpinLabel(){
+  var r=spinLabelText(spinX,spinY,power);
+  var el=$("spinLabel");
+  el.className=r.warn?"spinlabel warn":"spinlabel";
+  el.textContent=r.text;
+}
+function setSpin(sx,sy,team){
   var m=Math.hypot(sx,sy);
   if(m>0.82){sx*=0.82/m;sy*=0.82/m;}
+  if(isHumanCtl()&&team!==undefined&&team!==G.turn){
+    /* 상대 차례에 내 패널 당점을 바꾸면 내 공에만 저장한다 */
+    var st=humanState(team);st.spinX=sx;st.spinY=sy;
+    if(typeof syncHumanPanel==="function")syncHumanPanel();
+    return;
+  }
   spinX=sx;spinY=sy;
+  if(isHumanCtl()){
+    var cur=humanState(G.turn);cur.spinX=sx;cur.spinY=sy;
+  }
   var tip=$("spinTip");
   tip.style.left=(50+spinX*44)+"%";
   tip.style.top=(50-spinY*44)+"%";
   updateSpinLabel();
-  document.querySelectorAll(".spinpresets button").forEach(function(b){
+  document.querySelectorAll(
+    "#game .controls:not(.human-top) .spinpresets button").forEach(function(b){
     var v=b.getAttribute("data-spin").split(",").map(Number);
     b.classList.toggle("on",Math.abs(v[0]-spinX)<0.06&&Math.abs(v[1]-spinY)<0.06);
   });
@@ -8743,7 +8893,7 @@ function setSpin(sx,sy){
     var r=pad.getBoundingClientRect();
     var x=((e.clientX-r.left)/r.width-0.5)*2;
     var y=-((e.clientY-r.top)/r.height-0.5)*2;
-    setSpin(x,y);
+    setSpin(x,y,0);
   }
   pad.addEventListener("pointerdown",function(e){
     dragging=true;pad.setPointerCapture(e.pointerId);fromEvent(e);e.preventDefault();
@@ -8752,10 +8902,11 @@ function setSpin(sx,sy){
   pad.addEventListener("pointerup",function(){dragging=false;});
   pad.addEventListener("pointercancel",function(){dragging=false;});
 })();
-document.querySelectorAll(".spinpresets button").forEach(function(b){
+document.querySelectorAll(
+  "#game .controls:not(.human-top) .spinpresets button").forEach(function(b){
   b.addEventListener("click",function(){
     var v=b.getAttribute("data-spin").split(",").map(Number);
-    setSpin(v[0],v[1]);
+    setSpin(v[0],v[1],0);
   });
 });
 /* 두께 조절 중에는 앞 공을 반투명하게 유지한다. 한 번 누르는 짧은
@@ -8763,8 +8914,12 @@ document.querySelectorAll(".spinpresets button").forEach(function(b){
    서서히 원래대로 돌아온다. */
 var thickAdjustTimer=null;
 function markThicknessAdjusting(holdMs){
-  /* 사람과 치기 위쪽 제어판의 당점 공도 함께 반투명하게 유지한다 */
-  var stages=document.querySelectorAll(".ballstage");
+  /* 둘이 치기에서는 지금 차례인 공의 당점 공만 반투명하게 한다 */
+  var stages=isHumanCtl()
+    ?document.querySelectorAll(G.turn===1
+      ?".controls.human-top .ballstage"
+      :"#game .controls:not(.human-top) .ballstage")
+    :document.querySelectorAll(".ballstage");
   if(!stages.length)return;
   stages.forEach(function(s){s.classList.add("adjusting");});
   if(thickAdjustTimer)clearTimeout(thickAdjustTimer);
@@ -8828,17 +8983,20 @@ function syncFineLabels(){
     if(cfg){var v=cfg.tap;el.textContent=v.toFixed(v<0.01?3:2)+"°";}
   });
 }
-function bindFineButton(id,dir,kind){bindFineButtonEl($(id),dir,kind);}
-function bindFineButtonEl(btn,dir,kind){
+function bindFineButton(id,dir,kind){bindFineButtonEl($(id),dir,kind,0);}
+function bindFineButtonEl(btn,dir,kind,team){
   if(!btn)return;
   var raf=null,suppressNextClick=false;
-  function step(){fineAim(dir*FINE_STEPS[kind].tap);}
+  function canFine(){
+    return canAim()&&(!isHumanCtl()||team===undefined||team===G.turn);
+  }
+  function step(){if(canFine())fineAim(dir*FINE_STEPS[kind].tap);}
   function stop(){
     if(raf){cancelAnimationFrame(raf);raf=null;}
     btn.classList.remove("holding");
   }
   btn.addEventListener("pointerdown",function(e){
-    if(!canAim())return;
+    if(!canFine())return;
     e.preventDefault();
     try{btn.setPointerCapture(e.pointerId);}catch(err){}
     suppressNextClick=true;
@@ -8848,7 +9006,7 @@ function bindFineButtonEl(btn,dir,kind){
     var cfg=FINE_STEPS[kind];
     var start=performance.now(),last=start;
     function tick(now){
-      if(!canAim()){stop();return;}
+      if(!canFine()){stop();return;}
       var elapsed=now-start,dt=Math.min(50,now-last)/1000;
       last=now;
       if(elapsed>cfg.holdDelayMs){
@@ -8998,6 +9156,14 @@ function isDoubleTableTap(p){
 }
 function screenLogical(e){
   var r=canvas.getBoundingClientRect();
+  if(isHumanPortrait()){
+    /* 캔버스가 -90도 돌아간 상태: 화면 좌표를 테이블 논리
+       좌표로 되돌린다(화면 위쪽이 테이블 오른쪽, 화면
+       오른쪽이 테이블 아래쪽이다) */
+    var sx=e.clientX-(r.left+r.width/2),sy=e.clientY-(r.top+r.height/2);
+    return {lx:CW/2-sy*(CW/Math.max(1,r.height)),
+            ly:CH/2+sx*(CH/Math.max(1,r.width)),rect:r};
+  }
   return {lx:(e.clientX-r.left)/r.width*CW, ly:(e.clientY-r.top)/r.height*CH, rect:r};
 }
 function canvasPoint(e){
@@ -9021,7 +9187,7 @@ function aimAtClickedBall(p){
   if(!G||G.lag)return false;
   var cue=ballById(G.balls,cueIdOf(G.turn));
   var r=canvas.getBoundingClientRect();
-  var thresh=Math.max(BR*2,15*(CW/Math.max(1,r.width))/view.zoom);
+  var thresh=Math.max(BR*2,15*(CW/Math.max(1,r.width,r.height))/view.zoom);
   var best=null,bestD=thresh;
   G.balls.forEach(function(b){
     if(b.id===cue.id)return;
@@ -9076,7 +9242,8 @@ function pointerCount(){return Object.keys(activePointers).length;}
 function pinchPoints(){
   var pts=Object.keys(activePointers).map(function(k){return activePointers[k];});
   var r=canvas.getBoundingClientRect();
-  function logical(pt){return {lx:(pt.px-r.left)/r.width*CW,ly:(pt.py-r.top)/r.height*CH};}
+  function logical(pt){
+    return screenLogical({clientX:pt.px,clientY:pt.py});}
   var a=logical(pts[0]),b=logical(pts[1]);
   return {dist:Math.hypot(pts[0].px-pts[1].px,pts[0].py-pts[1].py),
           midLx:(a.lx+b.lx)/2,midLy:(a.ly+b.ly)/2};
@@ -9154,8 +9321,14 @@ canvas.addEventListener("pointermove",function(e){
   }
   if(panDrag&&panDrag.id===e.pointerId){
     var r=canvas.getBoundingClientRect();
-    view.cx=panDrag.cx-(e.clientX-panDrag.px)*(CW/r.width)/view.zoom;
-    view.cy=panDrag.cy-(e.clientY-panDrag.py)*(CH/r.height)/view.zoom;
+    if(isHumanPortrait()){
+      var k=CW/Math.max(1,r.height);
+      view.cx=panDrag.cx+(e.clientY-panDrag.py)*k/view.zoom;
+      view.cy=panDrag.cy-(e.clientX-panDrag.px)*k/view.zoom;
+    }else{
+      view.cx=panDrag.cx-(e.clientX-panDrag.px)*(CW/r.width)/view.zoom;
+      view.cy=panDrag.cy-(e.clientY-panDrag.py)*(CH/r.height)/view.zoom;
+    }
     clampView();
     return;
   }
@@ -9281,32 +9454,36 @@ window.addEventListener("blur",function(){zoomDrag=null;panDrag=null;canvas.styl
    왕복한다. 놓는 순간의 속도로 발사된다 */
 var shootBtn=$("shootBtn");
 var chargeDir=1; // 게이지 왕복 방향: 1이면 커지고, -1이면 작아진다
-function startCharge(){
+function startCharge(team){
   if(charging||!canAim())return;
+  if(isHumanCtl()&&team!==undefined&&team!==G.turn)return;
   power=CUE_DEFAULT_POWER; // 항상 제일 좌측 기본값에서 시작
   chargeDir=1;
   charging=true;
+  chargingTeam=isHumanCtl()?G.turn:null;
   syncPowerUI();
 }
 shootBtn.addEventListener("pointerdown",function(e){
   ensureAudio();
   if(!canAim())return;
-  startCharge();
+  startCharge(0);
   shootBtn.setPointerCapture(e.pointerId);
   e.preventDefault();
 });
-function releaseShoot(cancelled){
+function releaseShoot(cancelled,team){
   if(!charging)return;
+  if(isHumanCtl()&&team!==undefined&&team!==chargingTeam)return;
   charging=false;
+  chargingTeam=null;
   if(!cancelled&&canAim()){syncPowerUI();shoot(aimAngle,power,spinX,spinY);}
   else resetCueSpeed();
 }
-shootBtn.addEventListener("pointerup",function(){releaseShoot(false);});
-shootBtn.addEventListener("pointercancel",function(){releaseShoot(true);});
-/* 사람과 치기 위쪽 제어판: 아래 제어판을 복제해 당구대 위에 180도
-   뒤집어 둔다. 마주 앉은 사람이 자기 쪽에서 그대로 조작할 수 있게
-   미세 조정 좌우·당점 좌표·그립 슬라이더 방향을 뒤집어 맞추고,
-   표시(게이지·당점·두께·버튼 상태)는 아래쪽과 항상 같게 유지한다 */
+shootBtn.addEventListener("pointerup",function(){releaseShoot(false,0);});
+shootBtn.addEventListener("pointercancel",function(){releaseShoot(true,0);});
+/* 둘이 치기 위쪽 제어판: 아래 제어판을 복제해 당구대 위에 180도
+   뒤집어 둔다. 위 패널은 1번 팀 공(아래는 0번 팀 공)을 각각
+   제어하며, 마주 앉은 사람이 자기 쪽에서 그대로 조작할 수 있게
+   미세 조정 좌우·당점 좌표·그립 슬라이더 방향을 뒤집어 맞춘다 */
 var humanTopPanel=null;
 var humanTopScore=null;
 /* 위쪽 점수판은 아래쪽 점수판 내용을 그대로 복사해 보여 준다 */
@@ -9318,7 +9495,7 @@ function syncHumanScore(){
   humanTopScore.querySelectorAll("[id]").forEach(function(el){
     el.removeAttribute("id");});
 }
-/* 사람과 치기 배치: 위쪽 점수판(뒤집힘)·위쪽 제어판(뒤집힘)·당구대·
+/* 둘이 치기 배치: 위쪽 점수판(뒤집힘)·위쪽 제어판(뒤집힘)·당구대·
    아래쪽 제어판·아래쪽 점수판 순서로 둔다. 원래 점수판은 아래쪽으로
    옮기고, 다른 모드로 돌아가면 제자리(테이블 위)로 되돌린다 */
 function syncHumanLayout(on){
@@ -9341,38 +9518,115 @@ function syncHumanLayout(on){
   }
   syncHumanScore();
   syncHumanPanel();
+  syncHumanSpacer();
+  if(typeof fitCanvas==="function")fitCanvas();
 }
+/* 둘이 치기 패널 표시: 아래는 0번 팀 공, 위는 1번 팀 공을
+   각각 보여 준다(공유 아님). 그립·큐 속도 게이지·당점·두께가
+   공마다 따로 움직이고, 노란 공 쪽 가운데 당점 공은 노란색이다.
+   치기와 미세 조정은 자기 차례 패널만 켜진다 */
 function syncHumanPanel(){
-  var p=humanTopPanel;if(!p)return;
-  var q=function(s){return p.querySelector(s);};
-  var gripIn=q('input[type="range"]');
-  if(gripIn)gripIn.value=(1.5-grip).toFixed(2); /* 뒤집힌 슬라이더 보정 */
-  var fill=q(".cuefill"),marker=q(".cuemarker"),gauge=q(".cuegauge");
-  var srcFill=$("cueFill"),srcMarker=$("cueMarker"),srcGauge=$("cueGauge");
-  if(fill&&srcFill){fill.style.width=srcFill.style.width;
-    fill.style.backgroundSize=srcFill.style.backgroundSize;}
-  if(marker&&srcMarker)marker.style.left=srcMarker.style.left;
-  if(gauge&&srcGauge){gauge.className=srcGauge.className;
-    gauge.setAttribute("aria-valuenow",
-      srcGauge.getAttribute("aria-valuenow"));}
-  var outs=p.querySelectorAll("output");
-  if(outs[0])outs[0].textContent=$("gripOut").textContent;
-  if(outs[1])outs[1].textContent=$("cueOut").textContent;
-  var rel=q(".relation");
-  if(rel)rel.innerHTML=$("powerRelation").innerHTML;
-  var lab=q(".spinlabel"),srcLab=$("spinLabel");
-  if(lab&&srcLab){lab.textContent=srcLab.textContent;
-    lab.className=srcLab.className;}
-  var tip=q(".tip");
-  if(tip){tip.style.left=(50-spinX*44)+"%";
-    tip.style.top=(50+spinY*44)+"%";}
-  var thick=q(".thickread");
-  if(thick)thick.textContent=$("thickRead").textContent;
-  var shoot=q(".shootbtn");
-  if(shoot)shoot.disabled=$("shootBtn").disabled;
-  var retry=q(".retrybtn"),srcRetry=$("retryBtn");
-  if(retry&&srcRetry){retry.disabled=srcRetry.disabled;
-    retry.classList.toggle("hidden",srcRetry.classList.contains("hidden"));}
+  var bottom=document.querySelector("#game .controls:not(.human-top)");
+  var top=humanTopPanel;
+  if(!bottom)return;
+  if(!isHumanCtl()){
+    /* 다른 모드에서는 아래 패널이 종전대로 전부를 맡는다 */
+    bottom.classList.remove("ball-yellow","ball-white");
+    if(top)top.classList.remove("ball-yellow","ball-white");
+    bottom.querySelectorAll(".fineaim button").forEach(function(b){
+      b.disabled=false;});
+    var bs=bottom.querySelector(".shootbtn");
+    if(bs)bs.disabled=!canAim();
+    return;
+  }
+  /* 지금 차례인 공의 전역 값을 그 공 상태에 저장해 둔다 */
+  var cur=humanState(G.turn);
+  cur.power=power;cur.grip=grip;cur.spinX=spinX;cur.spinY=spinY;
+  [{el:bottom,team:0},{el:top,team:1}].forEach(function(panel){
+    var el=panel.el;if(!el)return;
+    var ball=cueIdOf(panel.team),st=humanCtl[ball];
+    el.classList.toggle("ball-yellow",ball==="yellow");
+    el.classList.toggle("ball-white",ball==="white");
+    var q=function(sel){return el.querySelector(sel);};
+    var gripIn=q('input[type="range"]');
+    /* 위 패널은 180도 돌아간 상태라 슬라이더 방향을 뒤집어 맞춘다 */
+    if(gripIn)gripIn.value=(panel.team===1?1.5-st.grip:st.grip).toFixed(2);
+    var pct=clamp((st.power-CUE_DEFAULT_POWER)/(1-CUE_DEFAULT_POWER),0,1)*100;
+    var fill=q(".cuefill"),marker=q(".cuemarker"),gauge=q(".cuegauge");
+    if(fill){
+      fill.style.width=pct.toFixed(2)+"%";
+      fill.style.backgroundSize=pct>0.5?(10000/pct).toFixed(1)+"% 100%":"100% 100%";
+    }
+    if(marker)marker.style.left=pct.toFixed(2)+"%";
+    if(gauge){
+      gauge.setAttribute("aria-valuenow",Math.round(pct));
+      /* 큐 속도는 누르고 있는 공의 게이지만 올라간다 */
+      var mine=charging&&chargingTeam===panel.team;
+      gauge.classList.toggle("charging",!!mine);
+      gauge.classList.toggle("live",!!mine||
+        (pullMode&&panel.team===G.turn));
+    }
+    var outs=el.querySelectorAll("output");
+    if(outs[0])outs[0].textContent=gripLabel(st.grip)+" "+st.grip.toFixed(2);
+    if(outs[1])outs[1].textContent=cueSpeedOf(st.power,st.grip).toFixed(2)+"m/s";
+    var rel=q(".relation");
+    if(rel)rel.innerHTML=tr("powerRelation",{grip:gripLabel(st.grip),
+      vc:cueSpeedOf(st.power,st.grip).toFixed(2),
+      vb:ballSpeedOf(st.power).toFixed(2),
+      power:(st.power*100).toFixed(1)});
+    var lab=q(".spinlabel");
+    if(lab){
+      var lr=spinLabelText(st.spinX,st.spinY,st.power);
+      lab.textContent=lr.text;
+      lab.className=lr.warn?"spinlabel warn":"spinlabel";
+    }
+    var tip=q(".tip");
+    if(tip){
+      /* 위 패널은 돌아간 상태라 같은 좌표로 두면 마주 앉은
+         사람 기준 당점 위치가 맞는다 */
+      tip.style.left=(50+st.spinX*44)+"%";
+      tip.style.top=(50-st.spinY*44)+"%";
+    }
+    el.querySelectorAll(".spinpresets button").forEach(function(b){
+      var v=b.getAttribute("data-spin").split(",").map(Number);
+      b.classList.toggle("on",
+        Math.abs(v[0]-st.spinX)<0.06&&Math.abs(v[1]-st.spinY)<0.06);
+    });
+    var thick=q(".thickread");
+    if(thick)thick.textContent=st.thick||tr("thickDefault");
+    var mineTurn=panel.team===G.turn;
+    var shoot=q(".shootbtn");
+    if(shoot)shoot.disabled=!canAim()||!mineTurn;
+    el.querySelectorAll(".fineaim button").forEach(function(b){
+      b.disabled=!canAim()||!mineTurn;});
+    var retry=q(".retrybtn"),srcRetry=$("retryBtn");
+    if(retry&&srcRetry){
+      retry.disabled=srcRetry.disabled;
+      retry.classList.toggle("hidden",srcRetry.classList.contains("hidden"));
+    }
+  });
+}
+/* 테이블 정중앙: 상단 바(나가기·설정 등)는 위에만 있어 그대로
+   두면 테이블이 그만큼 아래로 치우친다. 둘이 치기에서는 상단
+   바 높이만큼 아래에 빈자리를 둬 위·아래 점수판과 제어판이
+   화면 중앙을 기준으로 대칭이 되게 한다 */
+function syncHumanSpacer(){
+  var gameEl=$("game");if(!gameEl)return;
+  if(!document.body.classList.contains("human-mode")){
+    if(gameEl.style.paddingBottom)gameEl.style.paddingBottom="";
+    return;
+  }
+  var topbar=gameEl.querySelector(".topbar");
+  var wrap=gameEl.parentElement;
+  if(!topbar||!wrap)return;
+  var gap=parseFloat(getComputedStyle(gameEl).rowGap)||6;
+  var wrapStyle=getComputedStyle(wrap);
+  var padTop=parseFloat(wrapStyle.paddingTop)||0;
+  var padBottom=parseFloat(wrapStyle.paddingBottom)||0;
+  var spacer=Math.max(0,Math.round(
+    topbar.offsetHeight+gap+padTop-padBottom));
+  var cur=parseFloat(gameEl.style.paddingBottom)||0;
+  if(Math.abs(cur-spacer)>0.5)gameEl.style.paddingBottom=spacer+"px";
 }
 (function buildHumanTopPanel(){
   var orig=document.querySelector("#game .controls:not(.human-top)");
@@ -9388,8 +9642,8 @@ function syncHumanPanel(){
   humanTopPanel=clone;
   /* 미세 조정: 마주 앉은 쪽에서는 좌우가 반대다 */
   var fine=clone.querySelectorAll(".fineaim button");
-  if(fine[0])bindFineButtonEl(fine[0],1,"small");
-  if(fine[1])bindFineButtonEl(fine[1],-1,"small");
+  if(fine[0])bindFineButtonEl(fine[0],1,"small",1);
+  if(fine[1])bindFineButtonEl(fine[1],-1,"small",1);
   /* 당점 패드: 뒤집힌 화면 좌표를 원래 당점으로 되돌린다 */
   var pad=clone.querySelector(".spinpad"),dragging=false;
   if(pad){
@@ -9397,7 +9651,7 @@ function syncHumanPanel(){
       var r=pad.getBoundingClientRect();
       var x=((e.clientX-r.left)/r.width-0.5)*2;
       var y=-((e.clientY-r.top)/r.height-0.5)*2;
-      setSpin(-x,-y);
+      setSpin(-x,-y,1);
     }
     pad.addEventListener("pointerdown",function(e){
       dragging=true;
@@ -9412,28 +9666,25 @@ function syncHumanPanel(){
   clone.querySelectorAll(".spinpresets button").forEach(function(b){
     b.addEventListener("click",function(){
       var v=b.getAttribute("data-spin").split(",").map(Number);
-      setSpin(v[0],v[1]);
+      setSpin(v[0],v[1],1);
     });
   });
   var gripIn=clone.querySelector('input[type="range"]');
   if(gripIn)gripIn.addEventListener("input",function(){
-    var vc=cueSpeedOf(power);
-    grip=1.5-parseFloat(this.value); /* 뒤집힌 슬라이더 보정 */
-    power=powerFromCueSpeed(vc);
-    syncPowerUI();
+    applyGrip(1,1.5-parseFloat(this.value)); /* 뒤집힌 슬라이더 보정 */
   });
   var shoot=clone.querySelector(".shootbtn");
   if(shoot){
     shoot.addEventListener("pointerdown",function(e){
       ensureAudio();
       if(!canAim())return;
-      startCharge();
+      startCharge(1);
       try{shoot.setPointerCapture(e.pointerId);}catch(err){}
       e.preventDefault();
     });
-    shoot.addEventListener("pointerup",function(){releaseShoot(false);});
+    shoot.addEventListener("pointerup",function(){releaseShoot(false,1);});
     shoot.addEventListener("pointercancel",function(){
-      releaseShoot(true);});
+      releaseShoot(true,1);});
   }
   syncHumanPanel();
 })();
