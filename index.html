@@ -1366,6 +1366,48 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .seg button small{display:none}
   #diffSeg button small,#subSeg button small{display:block}
 }
+/* 가로모드 메인: 좌측 상단 THREE-CUSHION CAROM 배지는 없애고,
+   그 자리에 순위표·LIVE·설정·BGM·전체화면 아이콘을 맨 위에
+   한 줄로 나열한다. 노래 제목 우측에 붙어 있던 이전 곡·재생·
+   다음 곡 버튼은 제목 다음 줄로 내려 세 개가 같은 너비로
+   나란히 서게 한다. 세로모드 배치는 그대로다 */
+@media (orientation:landscape){
+  .hero-badge{display:none}
+  .hero-actions{flex:1 1 auto;flex-wrap:nowrap;gap:6px}
+  .hero-actions .benefitbtn,.hero-actions .livebtn,
+  .hero-actions .bgmbtn,.hero-actions .fsbtn{
+    flex:1 1 0;min-width:0;justify-content:center}
+  .hero-actions .gearbtn{flex:none}
+  .hero-foot{row-gap:7px}
+  #bgmState{flex:1 1 calc(100% - 28px)}
+  .hero-foot .nexttrackbtn{flex:1 1 28%;min-width:0;justify-content:center;min-height:34px}
+}
+/* 가로모드인데 왼쪽 열이 좁은 화면(태블릿 세로폭 이하)에서는
+   전체화면 글자와 BGM 이퀄라이저를 접어 아이콘 줄이 한 줄에
+   들어가게 한다 */
+@media (orientation:landscape) and (min-height:561px) and (max-width:1150px){
+  .hero-actions .fslabel{display:none}
+  .hero-actions .bgmbtn .eq{display:none}
+  .hero-actions .benefitbtn{padding:6px 9px;font-size:13px}
+  .hero-actions .livebtn,.hero-actions .bgmbtn{padding:6px 9px;font-size:12.5px}
+}
+/* 폰 가로모드는 왼쪽 열이 더 좁아 글자까지 넣으면 아이콘 줄이
+   넘친다. 순위표·BGM·전체화면은 아이콘만으로 줄이고 LIVE만
+   글자를 남겨, 다섯 개가 같은 높이로 가지런히 선다 */
+@media (orientation:landscape) and (max-height:560px){
+  .hero-actions{gap:5px}
+  .hero-actions .benefitbtn span{display:none}
+  .hero-actions .benefitbtn{min-height:34px;padding:6px 8px}
+  .hero-actions .livebtn{min-height:34px;padding:6px 8px;font-size:12px}
+  .hero-actions .gearbtn{width:34px;height:34px;min-height:34px}
+  .hero-actions .bgmbtn{min-height:34px;padding:6px 8px}
+  .hero-actions .bgmbtn #bgmBtnLabel{display:none}
+  .hero-actions .bgmbtn .eq{display:inline-flex}
+  .hero-actions .fslabel{display:none}
+  .hero-actions .fsbtn{min-height:34px;padding:6px 8px}
+  #bgmState{font-size:12.5px}
+  .hero-foot .nexttrackbtn{padding:5px 6px;font-size:12px}
+}
 /* PC·태블릿 가로 화면: 당구대는 왼쪽, 점수판·공·그립·큐 속도·
    유튜브는 오른쪽 열에 쌓는다. 우측 메뉴(점수판) 상단은 좌측
    테이블 위 인포와 같은 높이에 맞추고, 다시/치기는 오른쪽 열이
@@ -7152,10 +7194,10 @@ function markThicknessAdjusting(holdMs){
 /* 좌우 조작은 길 안내선 끝이 아니라 큐 뒷부분이 움직이는 방향과
    맞춘다. ◀(음수)를 누르면 큐가 왼쪽으로 가고 안내선은 반대쪽으로
    꺾이므로, 조준 각도는 입력 부호와 반대로 돌린다 */
-/* 가이드가 공과 만난 구간에서는 방향 전환을 약간 느리게(0.72배) 해
-   두께를 맞추기 쉽게 하고, 공과 상관없이 방향만 바꿀 때는 종전
-   속도 그대로 움직인다 */
-var GUIDE_BALL_SLOW=0.72;
+/* 가이드가 공과 만난 구간에서는 방향 전환을 훨씬 느리게(0.45배) 해
+   같은 손 움직임에도 가이드가 조금만 움직이게 하고, 공과
+   상관없이 방향만 바꿀 때는 종전 속도 그대로 움직인다 */
+var GUIDE_BALL_SLOW=0.45;
 function guideTouchesBall(){
   if(!G||G.lag||!guideOn||!guideAllowed())return false;
   var cue=ballById(G.balls,cueIdOf(G.turn));
@@ -7331,7 +7373,7 @@ window.addEventListener("blur",function(){kbKeys={};kbSyncKeyUI();});
      큐 방향이 상대적으로 회전한다. 작은 각은 아주 천천히, 큰 각은
      조금 더 돌지만, 전체적으로 가이드가 눈으로 따라갈 수 있게
      손끝 각도보다 훨씬 느리게 움직인다. 가이드가 공과 만난
-     구간에서는 약간 더 느리게 지나가고, 공과 상관없이 방향만
+     구간에서는 훨씬 느리게 지나가고, 공과 상관없이 방향만
      바꿀 때는 종전 속도 그대로다
    - 손을 떼는 순간 마지막 방향 그대로 고정된다
    - 테이블 드래그는 조준만 한다. 뒤로 당기듯 끌어도 발사되지 않으며,
@@ -7408,10 +7450,12 @@ function wrapAngle(a){
   return a;
 }
 /* 손끝 지점이 수구에서 보이는 각도. 수구에 너무 가까우면
-   각도가 튀므로 그때는 null을 돌려 방향을 그대로 둔다 */
-function fingerAngleAt(p){
+   각도가 튀므로 그때는 null을 돌려 방향을 그대로 둔다.
+   터치는 손가락이 굵어 닿는 지점이 흔들리므로, 수구 둘레의
+   무효 범위를 마우스보다 넓게 잡아 각도가 확 튀지 않게 한다 */
+function fingerAngleAt(p,minDist){
   var cue=ballById(G.balls,cueIdOf(G.turn));
-  if(Math.hypot(p.x-cue.x,p.y-cue.y)<=14)return null;
+  if(Math.hypot(p.x-cue.x,p.y-cue.y)<=(minDist||14))return null;
   return Math.atan2(p.y-cue.y,p.x-cue.x);
 }
 /* 미세 조정: 마우스 휠(위로 굴리면 ◀, 아래로 굴리면 ▶ 방향).
@@ -7521,28 +7565,43 @@ canvas.addEventListener("pointermove",function(e){
   if(e.pressure>0)gesture.sawPressure=true;
   var p=canvasPoint(e);
   var dx=p.px-gesture.px,dy=p.py-gesture.py;
-  if(gesture.mode==="undecided"&&Math.hypot(dx,dy)>10){
+  /* 터치는 누르는 순간 손가락이 살짝 굴러도 방향이 움직이지
+     않게 드래그 시작 거리를 마우스보다 길게 잡고, 조준이
+     시작되는 지점을 새 기준으로 삼아 처음부터 확 돌지 않게 한다 */
+  if(gesture.mode==="undecided"&&
+     Math.hypot(dx,dy)>(gesture.touch?18:10)){
     gesture.mode="aim";
+    if(gesture.touch){
+      gesture.baseFinger=fingerAngleAt(p,24);
+      gesture.prevDelta=0;
+    }
   }
   if(gesture.mode==="aim"){
     /* 누른 채 드래그하면 손끝이 수구 둘레를 도는 방향으로 큐 방향이
        천천히 따라 돈다. 누른 지점 각도로 바로 튀지 않고 드래그 시작
        방향에서 상대적으로 회전하며, 작은 각은 아주 천천히·큰 각은
        조금 더 돈다. 손을 떼도 발사되지 않고 그 방향으로 고정된다 */
-    var fa=fingerAngleAt(p);
+    var fa=fingerAngleAt(p,gesture.touch?24:14);
     if(fa!==null){
       if(gesture.baseFinger===null){
         gesture.baseFinger=fa;gesture.baseAim=aimAngle;gesture.prevDelta=0;
       }else{
         var delta=wrapAngle(fa-gesture.baseFinger);
         /* 종전 곡선의 증분만큼만 움직인다. 가이드가 공과 만난
-           구간에서는 증분을 약간 줄여 천천히 지나가고, 공과
-           상관없는 구간에서는 종전 속도와 정확히 같다 */
+           구간에서는 증분을 줄여 천천히 지나가고, 공과
+           상관없는 구간에서는 종전 속도와 정확히 같다.
+           터치는 같은 손 움직임에 마우스보다 덜 돌게(0.55배)
+           해 손가락 흔들림에 방향이 민감하게 반응하지 않는다 */
         var step=aimDragOffset(delta)-aimDragOffset(gesture.prevDelta||0);
+        if(gesture.touch)step*=0.55;
         aimAngle+=step*aimSpeedFactor();
         gesture.prevDelta=delta;
       }
       markThicknessAdjusting();
+    }else if(gesture.touch){
+      /* 수구 가까이 들어간 동안은 기준을 비워 두고, 다시
+         벗어날 때 그 지점부터 새로 재어 방향이 튀지 않게 한다 */
+      gesture.baseFinger=null;gesture.prevDelta=0;
     }
   }
 });
@@ -7582,7 +7641,8 @@ canvas.addEventListener("pointerdown",function(e){
   setAimLocked(false);
   gesture={id:e.pointerId,px:p.px,py:p.py,aim:aimAngle,mode:"undecided",point:p,startPower:power,
     touch:e.pointerType!=="mouse",sawPressure:e.pressure>0,
-    doubleTap:doubleTap,baseAim:aimAngle,baseFinger:fingerAngleAt(p)};
+    doubleTap:doubleTap,baseAim:aimAngle,
+    baseFinger:fingerAngleAt(p,e.pointerType!=="mouse"?24:14)};
   e.preventDefault();
 });
 function endGesture(e,cancelled){
