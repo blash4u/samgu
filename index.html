@@ -1947,23 +1947,24 @@ body.in-game .retrybtn .retryicon{font-size:16px}
   body.in-game{--shoot-h:clamp(44px,7dvh,52px)}
 }
 /* 태블릿(터치) 가로만: 큐 속도만 오른쪽 열에서 빼서 치기·다시
-   버튼 바로 위에 올린다. 높이는 다시 버튼과 같게(--shoot-h의
-   2배) 하고 너비는 치기·다시 줄과 맞춘다. 큐 속도가 빠진
-   오른쪽 열 공간만큼 유튜브 창 높이를 키워 그 자리를 채운다.
-   당구대는 큐 속도+치기 두 줄 높이만큼 위 공간에 맞춰진다 */
+   버튼 바로 위에 올린다. 게이지 두께는 오른쪽 열에 있을 때의
+   원래 높이(19px, 낮은 화면 16px) 그대로 두고 상자 높이도
+   내용만큼만 차지하게 해, 줄어든 만큼 당구대를 키운다.
+   너비는 치기·다시 줄과 맞춘다. 큐 속도가 빠진 오른쪽 열
+   공간만큼 유튜브 창 높이를 키워 그 자리를 채운다 */
 @media (orientation:landscape) and (min-width:921px) and (max-width:1366px) and (min-height:561px) and (pointer:coarse){
   #game .cuectl{grid-column:1;grid-row:8;justify-self:start;align-self:end;
     position:relative;z-index:3;min-width:0;
-    width:min(340px,46%);height:calc(var(--shoot-h)*2);
+    width:min(340px,46%);height:auto;
     margin-bottom:calc(var(--shoot-h)*2 + 7px);
     display:flex;flex-direction:column;gap:6px;padding:9px 11px;
     background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
     border:1px solid rgba(201,164,92,.45);border-radius:16px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
   #game .cuectl .ctlhead h3{margin:0;font-size:12px;color:var(--muted)}
-  #game .cuectl .powerrow{flex:1;min-height:0}
-  #game .cuectl .cuegauge{height:100%;border-radius:12px}
-  #game .tablewrap{padding-bottom:calc(var(--shoot-h)*4 + 15px)}
+  #game .cuectl .powerrow{flex:none;min-height:0}
+  /* 게이지 높이는 원래 규칙(#game .cuegauge 19px·낮은 화면 16px)을 쓴다 */
+  #game .tablewrap{padding-bottom:calc(var(--shoot-h)*2 + 74px)}
   body:not(.live-dock) #game .mediadock,
   body.yt-dock.yt-large:not(.live-dock) #game .mediadock{
     width:100%;height:calc(25dvh + 38px);aspect-ratio:auto;align-self:end}
@@ -1986,6 +1987,88 @@ body.in-game .retrybtn .retryicon{font-size:16px}
   body.is-fullscreen.in-game .mediadock,
   body.is-fullscreen.in-game.yt-dock.yt-large .mediadock{
     flex:1 1 auto;aspect-ratio:auto;height:auto;min-height:96px;max-height:none}
+}
+/* 핸드폰 가로만: 당구대는 왼쪽에서 위아래를 전부 써 최대한 크게,
+   유튜브·라이브는 중앙 아래에, 치기·다시 버튼은 오른쪽 끝에
+   위아래로 쌓는다. 미세 조정·그립·큐 속도·두께는 중앙 왼쪽,
+   당점 공은 그 오른쪽에 그대로 둔다. 상단·점수판과 세로·태블릿·
+   PC 배치는 바꾸지 않는다 */
+@media (orientation:landscape) and (max-height:560px){
+  body.in-game #game .layout{display:grid;min-height:0;
+    grid-template-columns:minmax(0,1fr) clamp(108px,16vw,148px)
+      clamp(116px,18vw,168px) clamp(60px,9vw,88px);
+    grid-template-rows:auto minmax(0,1fr) auto auto;
+    column-gap:6px;row-gap:5px}
+  body.in-game #game .controls,
+  body.in-game #game .controls .side-left,
+  body.in-game #game .controls .side-right{display:contents}
+  /* 왼쪽: 당구대가 안내줄·연습 정보 사이 남은 높이를 전부 쓴다 */
+  body.in-game #game .tablecol{grid-column:1;grid-row:1/-1;
+    min-width:0;min-height:0}
+  body.in-game #game .tablewrap{flex:1 1 auto;min-height:0;min-width:0}
+  /* 중앙 왼쪽: 미세 조정 · 그립/큐 속도 · 두께 */
+  body.in-game #game .finectl{grid-column:2;grid-row:1;min-width:0;
+    padding:6px;border-radius:14px;
+    background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
+    border:1px solid rgba(201,164,92,.45)}
+  body.in-game #game .fineaim{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  body.in-game #game .fineaim button{min-height:38px}
+  body.in-game #game .sliders{grid-column:2;grid-row:2;min-width:0;min-height:0;
+    display:flex;flex-direction:column;justify-content:center;gap:4px;
+    padding:6px 9px;border-radius:14px;
+    background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
+    border:1px solid rgba(201,164,92,.45)}
+  body.in-game #game .sliders .ctlhead{flex-wrap:nowrap;row-gap:0}
+  body.in-game #game .sliders .ctlhead h3{font-size:11px;min-width:0;
+    overflow:hidden;text-overflow:ellipsis}
+  body.in-game #game .sliders .ctlhead output{font-size:11.5px}
+  body.in-game #game .sliders input[type=range],
+  body.in-game #game .sliders .cuegauge{height:16px}
+  body.in-game #game .thickread{grid-column:2;grid-row:3;min-width:0;
+    min-height:20px;font-size:10.5px;padding:2px 6px}
+  /* 중앙 오른쪽: 당점 공 */
+  body.in-game #game .centerball{grid-column:3;grid-row:1/span 3;
+    min-width:0;min-height:0;align-self:stretch;justify-content:center;
+    --ball:clamp(64px,min(24dvh,10.2vw),104px);
+    padding:6px 4px;gap:3px;border-radius:14px;
+    background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
+    border:1px solid rgba(201,164,92,.45)}
+  body.in-game #game .ballstage{width:calc(var(--ball)*1.62)}
+  body.in-game #game .centerball .spinlabel{max-width:100%;font-size:11px}
+  /* 당점 빠른 선택은 종전 폰 가로 규칙대로 숨겨진 상태이며,
+     그리드 자리만 명시해 암시적 행이 생기지 않게 한다 */
+  body.in-game #game .spinquickctl{grid-column:3;grid-row:3;min-width:0}
+  /* 중앙 하단: 유튜브·라이브 공간. 영상은 16:9 상자 안에 딱 맞는다 */
+  body.in-game #game .mediadock{grid-column:2/span 2;grid-row:4;
+    width:100%;margin:0;min-height:0;justify-self:center}
+  body.in-game.yt-dock #game .mediadock,
+  body.in-game.live-dock #game .mediadock{
+    height:clamp(96px,27dvh,124px);flex:none}
+  body.in-game.yt-dock #game .mediadock{
+    width:auto;aspect-ratio:16/9;max-width:100%}
+  /* 오른쪽 끝: 치기(위, 길게) · 다시(아래) */
+  body.in-game #game .shootrow{grid-column:4;grid-row:1/-1;
+    display:flex;flex-direction:column;gap:6px;width:100%;
+    min-width:0;min-height:0;align-items:stretch}
+  body.in-game #game .shootbtn{flex:1 1 auto;width:100%;min-height:0;
+    padding:8px 4px;font-size:18px}
+  body.in-game #game .retrybtn{flex:none;width:100%;
+    height:clamp(60px,17dvh,82px);min-height:0;aspect-ratio:auto;
+    padding:6px 4px;font-size:14px;justify-content:center}
+  body.in-game #game .retrybtn .retrylabel{display:inline}
+  body.in-game #game .retrybtn.hidden{display:none}
+}
+/* 높이가 더 낮은 핸드폰 가로: 중앙 조작부와 유튜브를 조금 더
+   압축해 당구대와 버튼이 화면 밖으로 잘리지 않게 한다 */
+@media (orientation:landscape) and (max-height:400px){
+  body.in-game #game .fineaim button{min-height:34px}
+  body.in-game #game .sliders input[type=range],
+  body.in-game #game .sliders .cuegauge{height:14px}
+  body.in-game #game .centerball{--ball:clamp(58px,min(22dvh,10.2vw),92px)}
+  body.in-game.yt-dock #game .mediadock,
+  body.in-game.live-dock #game .mediadock{
+    height:clamp(80px,25dvh,100px)}
+  body.in-game #game .retrybtn{height:clamp(52px,16dvh,68px)}
 }
 </style>
 </head>
