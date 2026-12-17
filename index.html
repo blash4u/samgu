@@ -1943,6 +1943,22 @@ body.in-game .retrybtn .retryicon{font-size:16px}
 @media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:660px){
   body.in-game{--shoot-h:clamp(44px,7dvh,52px)}
 }
+/* 모바일 세로(폰)만: 치기·다시 버튼 높이를 왼쪽 두께 인포와 똑같이
+   맞추고(--shoot-h), 줄어든 만큼의 하단 공간은 전부 유튜브·라이브
+   공간이 차지한다. 유튜브 축소·전체화면 상태에서도 남는 높이가
+   빈 여백으로 남지 않게 도크가 끝까지 늘어난다 */
+@media (orientation:portrait) and (max-width:600px){
+  body.in-game .shootbtn{height:var(--shoot-h);min-height:var(--shoot-h)}
+  body.in-game .retrybtn{height:var(--shoot-h);min-height:var(--shoot-h)}
+  body.in-game #game{justify-content:flex-start}
+  body.in-game .layout{flex:1 1 auto;min-height:0;justify-content:flex-start}
+  body.in-game .mediadock,
+  body.in-game.yt-dock .mediadock,
+  body.in-game.yt-dock.yt-large .mediadock,
+  body.is-fullscreen.in-game .mediadock,
+  body.is-fullscreen.in-game.yt-dock.yt-large .mediadock{
+    flex:1 1 auto;aspect-ratio:auto;height:auto;min-height:96px;max-height:none}
+}
 </style>
 </head>
 <body>
