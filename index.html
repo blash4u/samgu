@@ -1856,6 +1856,47 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
   #game .shootrow{justify-self:start}
   #game .howtoshootbtn{justify-self:end}
 }
+/* 치기 버튼 높이: 기기 화면 높이에 비례해 달라지게 해, 폰·태블릿·PC
+   어디서든 엄지·마우스가 닿기 좋은 크기로 둔다. 다시 버튼은 치기
+   우측에 작게 붙고, 높이는 치기 버튼의 8할로 맞춰 가운데 정렬한다 */
+body.in-game{--shoot-h:clamp(52px,7dvh,64px)}
+body.in-game .shootrow{align-items:center}
+body.in-game .shootbtn{min-height:var(--shoot-h)}
+body.in-game .retrybtn{min-height:calc(var(--shoot-h)*0.8);
+  padding:6px 9px;font-size:13.5px;border-radius:11px}
+body.in-game .retrybtn .retryicon{font-size:16px}
+@media (orientation:portrait){
+  body.in-game{--shoot-h:clamp(50px,6.8dvh,62px)}
+  /* 두께 문구 높이는 치기 버튼과 같게 맞춰 위아래로 흔들리지 않는다 */
+  body.in-game .thickread{height:var(--shoot-h);min-height:var(--shoot-h)}
+}
+@media (orientation:portrait) and (max-height:700px){
+  body.in-game{--shoot-h:clamp(46px,7dvh,54px)}
+}
+@media (orientation:portrait) and (min-width:921px){
+  body.in-game{--shoot-h:clamp(58px,6.2dvh,74px)}
+}
+@media (orientation:landscape) and (max-height:560px){
+  body.in-game{--shoot-h:clamp(50px,11dvh,60px)}
+}
+@media (orientation:landscape) and (max-height:400px){
+  body.in-game{--shoot-h:clamp(46px,12.5dvh,54px)}
+}
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px){
+  body.in-game{--shoot-h:clamp(54px,7.2dvh,70px)}
+  #game .shootbtn{min-height:var(--shoot-h)}
+  #game .retrybtn{min-height:calc(var(--shoot-h)*0.8);
+    padding:6px 9px;font-size:13.5px}
+}
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:860px){
+  body.in-game{--shoot-h:clamp(48px,6.8dvh,58px)}
+}
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:700px){
+  body.in-game{--shoot-h:clamp(46px,7dvh,54px)}
+}
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:660px){
+  body.in-game{--shoot-h:clamp(44px,7dvh,52px)}
+}
 </style>
 </head>
 <body>
@@ -1958,8 +1999,8 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
         <div class="seg" id="diffSeg">
           <button data-diff="0" data-i18n-html="diff0Btn">초보 · 수지 8~12<small>가끔 득점 · 가이드 전체</small></button>
           <button data-diff="1" class="on" data-i18n-html="diff1Btn">중수 · 수지 15~21<small>자주 득점 · 가이드 전체</small></button>
-          <button data-diff="2" data-i18n-html="diff2Btn">고수 · 수지 22~27<small>수비까지 · 1쿠션 가이드</small></button>
-          <button data-diff="3" data-i18n-html="diff3Btn">마스터 · 수지 28~33+<small>포지션 계산 · 가이드 없음</small></button>
+          <button data-diff="2" data-i18n-html="diff2Btn">고수 · 수지 22~27<small>수비까지 · 2쿠션 가이드</small></button>
+          <button data-diff="3" data-i18n-html="diff3Btn">마스터 · 수지 28~33+<small>포지션 계산 · 1쿠션 가이드</small></button>
         </div>
         <div class="seg subseg" id="subSeg" aria-label="단계 안 세부 단계">
           <button data-sub="0" data-i18n-html="sub0Btn">1단계<small>조금 쉽게</small></button>
@@ -2156,8 +2197,8 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
             </div>
           </div>
           <div class="shootrow">
-            <button class="retrybtn hidden" id="retryBtn" aria-label="방금 친 포지션으로 돌아가 다시 치기" title="방금 친 포지션으로 돌아가 다시 치기" data-i18n-aria="retryAria" data-i18n-title="retryAria"><span class="retryicon" aria-hidden="true">↺</span><span class="retrylabel" data-i18n="retryBtn">다시</span></button>
             <button class="shootbtn" id="shootBtn" data-i18n="shootBtn">치기</button>
+            <button class="retrybtn hidden" id="retryBtn" aria-label="방금 친 포지션으로 돌아가 다시 치기" title="방금 친 포지션으로 돌아가 다시 치기" data-i18n-aria="retryAria" data-i18n-title="retryAria"><span class="retryicon" aria-hidden="true">↺</span><span class="retrylabel" data-i18n="retryBtn">다시</span></button>
           </div>
         </div>
       </aside>
@@ -2480,8 +2521,8 @@ ballYellowBtn:{en:"<span class=\"mball y\" style=\"width:15px;height:15px;vertic
 diffLabel:{en:"AI Level",zh:"AI 难度",ko:"AI 난이도"},
 diff0Btn:{en:"Beginner · 8–12<small>Scores sometimes · full guide</small>",zh:"初级 · 8~12<small>偶尔得分 · 完整引导</small>",ko:"초보 · 수지 8~12<small>가끔 득점 · 가이드 전체</small>"},
 diff1Btn:{en:"Intermediate · 15–21<small>Scores often · full guide</small>",zh:"中级 · 15~21<small>经常得分 · 完整引导</small>",ko:"중수 · 수지 15~21<small>자주 득점 · 가이드 전체</small>"},
-diff2Btn:{en:"Advanced · 22–27<small>Plays defense · guide to 1st cushion</small>",zh:"高级 · 22~27<small>会防守 · 引导至第一库</small>",ko:"고수 · 수지 22~27<small>수비까지 · 1쿠션 가이드</small>"},
-diff3Btn:{en:"Master · 28–33+<small>Position play · no guide</small>",zh:"大师 · 28~33+<small>计算走位 · 无引导</small>",ko:"마스터 · 수지 28~33+<small>포지션 계산 · 가이드 없음</small>"},
+diff2Btn:{en:"Advanced · 22–27<small>Plays defense · guide to 2nd cushion</small>",zh:"高级 · 22~27<small>会防守 · 引导至第二库</small>",ko:"고수 · 수지 22~27<small>수비까지 · 2쿠션 가이드</small>"},
+diff3Btn:{en:"Master · 28–33+<small>Position play · guide to 1st cushion</small>",zh:"大师 · 28~33+<small>计算走位 · 引导至第一库</small>",ko:"마스터 · 수지 28~33+<small>포지션 계산 · 1쿠션 가이드</small>"},
 sub0Btn:{en:"Step 1<small>A bit easier</small>",zh:"1档<small>稍容易</small>",ko:"1단계<small>조금 쉽게</small>"},
 sub1Btn:{en:"Step 2<small>Standard</small>",zh:"2档<small>标准</small>",ko:"2단계<small>기본</small>"},
 sub2Btn:{en:"Step 3<small>A bit harder</small>",zh:"3档<small>稍难</small>",ko:"3단계<small>조금 어렵게</small>"},
@@ -2552,7 +2593,7 @@ guideOn:{en:"Guide On",zh:"引导开",ko:"가이드 켜짐"},
 guideOff:{en:"Guide Off",zh:"引导关",ko:"가이드 꺼짐"},
 guideNone:{en:"No Guide",zh:"无引导",ko:"가이드 없음"},
 guideTitleOn:{en:"Toggle aim guide",zh:"开关瞄准引导",ko:"조준 가이드 켜기/끄기"},
-guideTitleOff:{en:"No guide at Master level (or level 35+)",zh:"大师级（或水平35以上）不显示引导",ko:"마스터·수지 35 이상에서는 가이드가 표시되지 않습니다"},
+guideTitleOff:{en:"Guide goes to the 1st cushion at Master level",zh:"大师级引导至第一库",ko:"마스터에서는 첫 쿠션까지 가이드가 표시됩니다"},
 cushionLabelOn:{en:"Cushion Numbers On",zh:"库边数字开",ko:"쿠션 숫자 켜짐"},
 cushionLabelOff:{en:"Cushion Numbers Off",zh:"库边数字关",ko:"쿠션 숫자 꺼짐"},
 cushionLabelTitle:{en:"Toggle the cushion number labels on the table",zh:"开关球台上的库边数字标注",ko:"테이블 안 쿠션 숫자 표시 켜기/끄기"},
@@ -3715,8 +3756,7 @@ function resetPractice(){
     }
   });
   setAimLocked(true);
-  guideOn=true;
-  syncGuideBtn();
+  syncGuideBtn(); // 연습 가이드 켜고 끄기는 설정 선택을 그대로 유지한다
   flowText($("practiceBar"),tr("practiceTipPat",{tip:tr("patTip_"+G.practice),
     power:Math.round(presetPower*100),tries:G.practiceStats.tries,success:G.practiceStats.success}));
   resetChips();updateUI();
@@ -3749,7 +3789,7 @@ function startSolo(four){
   window.scrollTo(0,0);
   fitCanvas();resetView();
   setBgmScene(true);
-  guideOn=true;syncGuideBtn();
+  syncGuideBtn(); // 연습 가이드 켜고 끄기는 설정 선택을 그대로 유지한다
   placeSoloBalls("break");
   maybeOpenLiveDock(); /* 라이브는 자동으로 열지 않고 하단 화면 자리만 맞춘다 */
 }
@@ -4031,7 +4071,7 @@ function draw(){
   ctx.save();ctx.translate(RAIL,RAIL);
   drawParticles();
   var cue=ballById(G.balls,cueIdOf(G.turn));
-  if(G.phase==="aim"&&guideOn)drawGuide(cue);else guidePoints=[];
+  if(G.phase==="aim"&&(guideOn||isAITurn()))drawGuide(cue);else guidePoints=[];
   if(G.phase==="aim")drawCueStick(cue);
   G.balls.forEach(function(b){drawBall(b,b.id===cue.id&&G.phase==="aim");});
   // 두께는 공 위에 겹쳐 그려야 겹침이 보인다. 쿠션 가이드와 별개로,
@@ -4070,14 +4110,15 @@ function drawParticles(){
    쿠션에서 튕기는 선까지, c1=첫 번째 쿠션에서 튕기는 선까지,
    none=가이드 없음.
    대전에서는 유저 중수까지 길이 다 나오고(초보·중수 전체),
-   고수 1쿠션·마스터 없음으로 보인다. AI전은 AI 단계로,
-   사람·온라인전은 내 수지(중수인 22까지 전체)로 정한다.
-   연습·패턴·4구는 언제나 전체가 보인다 */
+   고수는 두 번째 쿠션까지, 마스터는 첫 번째 쿠션까지 보인다.
+   AI전은 AI 단계로, 사람·온라인전은 내 수지(중수인 22까지 전체,
+   고수 구간 27까지 2쿠션, 마스터 구간 28부터 1쿠션)로 정한다.
+   연습·패턴·4구는 언제나 전체가 보인다(켜고 끄기는 설정에서) */
 function guideTier(){
   if(!G||G.practice||G.solo)return "full";
-  if(cfg.mode==="ai")return ["full","full","c1","none"][cfg.diff]||"full";
+  if(cfg.mode==="ai")return ["full","full","c2","c1"][cfg.diff]||"full";
   var s=profileSuji();
-  return s<=22?"full":s<=25?"c2":s<=30?"c1":"none";
+  return s<=22?"full":s<=27?"c2":"c1";
 }
 function guideAllowed(){
   return guideTier()!=="none";
@@ -4111,7 +4152,8 @@ function syncCushionLabelBtn(){
   btn.title=allowed?tr("cushionLabelTitle"):tr("cushionLabelTitleOff");
 }
 function guideLabel(text,x,y){
-  if(!cushionLabelOn||!cushionNumbersAllowed())return; // 숫자를 끄거나 고수 이상이면 글자만 숨긴다 (가이드 선·링은 그대로)
+  if(!cushionLabelOn)return;
+  if(!isAITurn()&&!cushionNumbersAllowed())return; // 숫자를 끄거나 고수 이상이면 글자만 숨긴다 (가이드 선·링은 그대로). AI 차례는 숫자까지 다 보인다
   if(hideTableLabels())return;
   ctx.font="800 "+(12.5/view.zoom)+"px 'Noto Sans KR',sans-serif";ctx.textAlign="center";
   ctx.lineWidth=3.5/view.zoom;ctx.strokeStyle="rgba(8,20,34,.65)";
@@ -4169,9 +4211,17 @@ function guideStubLen(reach){
   var byReach=clamp(reach/118,0,1);
   return 44+74*Math.max(byPower,byReach);
 }
-function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen){
-  // 쿠션을 맞은 뒤의 길은 살짝만: 짧게, 끝으로 갈수록 옅어지게 보여 준다
-  var len=Math.min(maxLen==null?118:maxLen,guideReach(speed));
+/* 쿠션을 튕긴 지점에서 다음 쿠션까지 거리의 중간 지점까지의 길이 */
+function guideHalfToNextCushion(x,y,dirx,diry){
+  var tx=dirx>0.0001?(PW-BR-x)/dirx:(dirx<-0.0001?(BR-x)/dirx:1e9);
+  var ty=diry>0.0001?(PH-BR-y)/diry:(diry<-0.0001?(BR-y)/diry:1e9);
+  return Math.min(tx,ty)/2;
+}
+function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen,forceLen){
+  // 쿠션을 맞은 뒤의 길은 끝으로 갈수록 옅어지게 보여 준다.
+  // forceLen이면 힘이 모자라도 정한 길이(다음 쿠션까지의 중간)까지는 그린다
+  var len=forceLen?(maxLen==null?118:maxLen)
+    :Math.min(maxLen==null?118:maxLen,guideReach(speed));
   var tx=dirx>0.0001?(PW-BR-x)/dirx:(dirx<-0.0001?(BR-x)/dirx:1e9);
   var ty=diry>0.0001?(PH-BR-y)/diry:(diry<-0.0001?(BR-y)/diry:1e9);
   len=Math.min(len,tx,ty);
@@ -4226,7 +4276,7 @@ function drawGuide(cue){
   // 연습·full2는 치기를 누르기 전 처음 조준할 때 길 전체(full2는
   // 두 번째 공 뒤 방향까지)를 먼저 보여 주고, 게이지를 올리는
   // 동안에만 선이 힘에 따라 길어졌다 짧아진다.
-  var tier=aiGuide?"full2":guideTier();
+  var tier=aiGuide?"full":guideTier(); // AI가 칠 때는 정한 길을 끝까지 다 보여 준다
   var limitedGuide=tier==="c2"||tier==="c1";
   var beginnerGuide=tier==="full2";
   var practiceGuide=tier==="full";
@@ -4426,12 +4476,17 @@ function drawGuide(cue){
        튕기는 방향만 짧게 보여 주고 끝낸다. 큐 속도를 올리면
        그 이상으로 길어진다. 연습·초보·AI 차례는 여기서 끊지 않고 길을 잇는다 */
     if(cushions>=endCushion||(isBaseCushion&&actualReach<118&&!fullRouteGuide)){
-      /* 끝 쿠션에서는 튕기는 방향 구간만 보여 주고 끝낸다.
-         그 구간도 힘에 따라 길어졌다 짧아지며, 멈출 지점을
-         따로 찍지 않는다 */
-      if(isBaseCushion||limitedGuide)
+      /* 끝 쿠션에서는 튕기는 방향 구간을 보여 주고 끝낸다.
+         고수(2쿠션)·마스터(1쿠션) 가이드는 쿠션을 맞고 다음 쿠션까지
+         가는 길의 중간까지는 나오게 해, 튕긴 뒤 방향이 또렷이 읽힌다.
+         그보다 힘이 세면 힘에 따라 더 길어진다 */
+      if(isBaseCushion||limitedGuide){
+        var stubLen=guideStubLen(actualReach);
+        if(limitedGuide)
+          stubLen=Math.max(stubLen,guideHalfToNextCushion(ex,ey,dirx,diry));
         drawGuideStub(ex,ey,dirx,diry,cue,hitIds,guideBaseSpeed(speed),
-          guideStubLen(actualReach));
+          stubLen,limitedGuide);
+      }
       break;
     }
     px=ex;py=ey;
@@ -6138,6 +6193,16 @@ function shoot(angle,pwr,sx,sy){
     G.lastLayout={turn:G.turn,aimAngle:angle,
       balls:G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y};})};
   }
+  /* AI 대전 다시치기용: 내 샷 직전의 공·점수·이닝·런을 통째로 기억해 둔다.
+     다시를 누르면 그 샷(과 그 뒤 AI 차례까지)을 되돌리고 같은 포지션에서 다시 친다 */
+  if(cfg.mode==="ai"&&G.turn===0&&!G.lag&&!G.solo&&!G.practice){
+    G.aiRetry={turn:G.turn,run:G.run,inning:G.inning,equalizing:G.equalizing,
+      target:G.target,first:G.first,breakPending:G.breakPending,aimAngle:angle,
+      balls:G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y};}),
+      teams:JSON.parse(JSON.stringify(G.teams)),
+      profile:{bestHigh:profile.bestHigh,
+        badges:JSON.parse(JSON.stringify(profile.badges))}};
+  }
   var cueId=cueIdOf(G.turn);
   /* AI는 읽은 길 그대로 친다. 가장자리 당점 미스큐가 마지막 순간에
      방향을 확 틀어 버리면 가이드로 본 길과 전혀 다른 길을 치게 된다 */
@@ -6842,11 +6907,15 @@ function updateUI(){
     syncSoloBar();
   }
   $("shootBtn").disabled=!canAim();
-  /* 다시 버튼은 연습(혼자 연습·패턴 실습)에서만 치기 왼쪽에 보인다 */
+  /* 다시 버튼은 연습(혼자 연습·패턴 실습)과 AI 대전에서 치기 우측에 작게 보인다.
+     AI 대전에서는 내 샷 직전 상태가 저장된 뒤부터 누를 수 있다 */
   var isPractice=!!(G.solo||G.practice);
-  $("retryBtn").classList.toggle("hidden",!isPractice);
-  $("retryBtn").disabled=!canAim();
+  var isAiMatch=cfg.mode==="ai"&&!isPractice;
+  $("retryBtn").classList.toggle("hidden",!(isPractice||isAiMatch));
+  $("retryBtn").disabled=isPractice?!canAim()
+    :(!G.aiRetry||!!G.lag||G.phase==="over");
   document.body.classList.toggle("practice-mode",isPractice);
+  document.body.classList.toggle("ai-mode",isAiMatch);
   syncGuideBtn();
   syncCushionLabelBtn();
 }
@@ -7585,18 +7654,46 @@ $("startBtn").addEventListener("click",function(){
    아직 친 샷이 없으면 지금 포지션 그대로 두고 당점만 중앙으로 맞춘다.
    당점은 어느 경우든 중앙에서 다시 시작한다 */
 function retryLastLayout(){
-  if(!G||(!G.solo&&!G.practice))return;
-  if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
-  var last=G.lastLayout;
-  if(last){
-    G.balls=last.balls.map(function(b){return {id:b.id,x:b.x,y:b.y,vx:0,vy:0};});
-    G.turn=last.turn;aimAngle=last.aimAngle;
+  if(!G)return;
+  if(G.solo||G.practice){
+    if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
+    var last=G.lastLayout;
+    if(last){
+      G.balls=last.balls.map(function(b){return {id:b.id,x:b.x,y:b.y,vx:0,vy:0};});
+      G.turn=last.turn;aimAngle=last.aimAngle;
+    }
+    G.phase="aim";G.shot=null;
+    setSpin(0,0);resetCueSpeed(); // 당점은 중앙, 큐 속도는 제일 좌측 기본값
+    setAimLocked(true);
+    resetChips();updateUI();
+    setStatus(tr(last?"retryStatus":"retryNoShot"));
+    return;
+  }
+  /* AI 대전: 공이 구르는 중이든 AI 차례든, 내 마지막 샷 직전으로 되돌린다.
+     토큰을 바꿔 예약된 판정·AI 차례·리플레이가 되돌린 상태를 건드리지 않게 한다 */
+  if(cfg.mode!=="ai"||G.lag||G.phase==="over"||!G.aiRetry)return;
+  var s=G.aiRetry;
+  G.token=Math.random();
+  if(typeof cancelGoodShotReplay==="function")cancelGoodShotReplay();
+  aiAnim=null;charging=false;pullMode=false;pullPx=0;gesture=null;
+  $("aiThink").classList.remove("show");
+  $("banner").classList.remove("show");
+  $("winOverlay").classList.add("hidden");
+  G.balls=s.balls.map(function(b){return {id:b.id,x:b.x,y:b.y,vx:0,vy:0};});
+  G.teams=JSON.parse(JSON.stringify(s.teams));
+  G.turn=s.turn;G.run=s.run;G.inning=s.inning;G.equalizing=s.equalizing;
+  G.target=s.target;G.first=s.first;G.breakPending=s.breakPending;
+  aimAngle=s.aimAngle;
+  if(s.profile){
+    profile.bestHigh=s.profile.bestHigh;
+    profile.badges=JSON.parse(JSON.stringify(s.profile.badges));
+    syncProfileUI();
   }
   G.phase="aim";G.shot=null;
   setSpin(0,0);resetCueSpeed(); // 당점은 중앙, 큐 속도는 제일 좌측 기본값
   setAimLocked(true);
   resetChips();updateUI();
-  setStatus(tr(last?"retryStatus":"retryNoShot"));
+  setStatus(tr("retryStatus"));
 }
 /* 설정창의 다시 배치: 혼자 연습은 초기 배치, 패턴 실습은 같은 패턴 배치로 돌아간다 */
 function practiceResetLayout(){
@@ -7855,6 +7952,7 @@ function backToMenu(intentional){
   if(typeof cancelGoodShotReplay==="function")cancelGoodShotReplay();
   G=null;charging=false;pullMode=false;gesture=null;aiAnim=null;resetCueSpeed();resetView();
   document.body.classList.remove("practice-mode");
+  document.body.classList.remove("ai-mode");
   $("confirmOverlay").classList.add("hidden");
   $("restartOverlay").classList.add("hidden");
   closeSettings();
