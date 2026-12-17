@@ -89,6 +89,10 @@ button{min-height:40px;cursor:pointer}
 .bgmbtn.off{color:var(--club-muted);border-color:rgba(255,255,255,.25)}
 .bgmbtn.off .eq i{background:var(--club-muted)}
 .hero-actions{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+/* 라이브·BGM·설정은 원래 노래 조정 버튼이 있던 히어로 아래쪽에 한 줄로 둔다 */
+.hero-subactions{display:flex;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap}
+.hero-subactions .livebtn,.hero-subactions .bgmbtn{min-height:38px}
+.hero-subactions .gearbtn{width:38px;height:38px;min-height:38px}
 .hero-badge{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .gearbtn{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
@@ -190,7 +194,7 @@ button{min-height:40px;cursor:pointer}
 .titlelistbtn svg{width:15px;height:15px;display:block}
 .titlelistbtn:hover,.titlelistbtn:active{filter:brightness(1.07)}
 .badgegrid.titlegrid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));margin-top:4px}
-.hero-copy{margin-top:auto}
+.hero-copy{margin-top:auto;margin-bottom:clamp(12px,2.4dvh,26px)}
 .hero-balls{display:flex;gap:7px;margin-bottom:12px}
 .mball{width:20px;height:20px;border-radius:50%;display:inline-block;box-shadow:inset -4px -5px 7px rgba(0,0,0,.35), inset 3px 4px 6px rgba(255,255,255,.55)}
 .hero-balls .mball{width:24px;height:24px;box-shadow:inset -5px -6px 9px rgba(0,0,0,.4),inset 4px 5px 7px rgba(255,255,255,.6),0 6px 14px rgba(0,0,0,.5)}
@@ -1320,6 +1324,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .hero-rule{margin:10px 0}
   .menu .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .hero-feats{display:none}
+  .hero-subactions{margin-top:8px}
+  .hero-subactions .livebtn,.hero-subactions .bgmbtn{min-height:34px;padding:6px 10px}
+  .hero-subactions .gearbtn{width:34px;height:34px;min-height:34px}
 }
 @media (max-width:560px){
   .menu{grid-template-rows:minmax(188px,29dvh) 1fr}
@@ -1362,11 +1369,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
    한 줄로 나열한다. 세로모드 배치는 그대로다 */
 @media (orientation:landscape){
   .hero-badge{display:none}
-  .hero-actions{flex:1 1 auto;flex-wrap:nowrap;gap:6px}
-  .hero-actions .benefitbtn,.hero-actions .livebtn,
-  .hero-actions .bgmbtn,.hero-actions .fsbtn{
-    flex:1 1 0;min-width:0;justify-content:center}
-  .hero-actions .gearbtn{flex:none}
+  .hero-actions{flex:0 1 auto;margin-left:auto;flex-wrap:nowrap;gap:6px}
+  .hero-actions .benefitbtn,.hero-actions .fsbtn{
+    flex:none;justify-content:center}
 }
 /* 가로모드인데 왼쪽 열이 좁은 화면(태블릿 세로폭 이하)에서는
    전체화면 글자와 BGM 이퀄라이저를 접어 아이콘 줄이 한 줄에
@@ -1968,11 +1973,6 @@ body.in-game .retrybtn .retryicon{font-size:16px}
         <span class="hero-badge">THREE-CUSHION CAROM</span>
         <div class="hero-actions">
           <button class="benefitbtn" id="benefitBtn" aria-haspopup="dialog" aria-label="순위표 보기" title="순위표" data-i18n-aria="benefitAria" data-i18n-title="benefit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3.6v10zm6.2 0V4h3.6v16zm6.2 0v-7H20v7z"/></svg><span data-i18n="benefit">순위표</span></button>
-          <button class="livebtn" id="liveBtnMenu" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
-          <button class="gearbtn" id="settingsBtnMenu" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
-          <button class="bgmbtn" id="bgmBtn" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
-            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnLabel">BGM 켜짐</span>
-          </button>
           <button class="nexttrackbtn fsbtn" id="fsBtnMenu" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button>
         </div>
       </div>
@@ -1986,6 +1986,13 @@ body.in-game .retrybtn .retryicon{font-size:16px}
           <span data-i18n="feat2">사람 대결 1:1 ~ 4:4</span>
           <span data-i18n="feat3">혼자 연습 · 랜덤 배치</span>
           <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
+        </div>
+        <div class="hero-subactions">
+          <button class="livebtn" id="liveBtnMenu" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
+          <button class="bgmbtn off" id="bgmBtn" aria-pressed="false" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnLabel">BGM 꺼짐</span>
+          </button>
+          <button class="gearbtn" id="settingsBtnMenu" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
         </div>
       </div>
     </div>
@@ -2114,8 +2121,8 @@ body.in-game .retrybtn .retryicon{font-size:16px}
         <button class="exitbtn" id="exitBtn" aria-label="메뉴로 나가기" title="메뉴로 나가기" data-i18n-aria="exitAria" data-i18n-title="exitAria"><span aria-hidden="true">←</span><span data-i18n="exitBtn">Exit</span></button>
         <button class="livebtn" id="liveBtnGame" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
         <button class="gearbtn" id="settingsBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
-        <button class="bgmbtn" id="bgmBtnGame" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
-          <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnGameLabel">BGM 켜짐</span>
+        <button class="bgmbtn off" id="bgmBtnGame" aria-pressed="false" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnGameLabel">BGM 꺼짐</span>
         </button>
         <button class="nexttrackbtn" id="prevTrackBtnGame" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn playpausebtn" id="playPauseBtnGame" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn" id="nextTrackBtnGame" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button>
         <button class="nexttrackbtn fsbtn" id="fsBtnGame" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button>
@@ -5013,7 +5020,7 @@ function clickSound(speed,isCushion){
    한 곡(8마디 진행을 두 번)이 끝나면 다음 곡으로, 다섯 번째 곡 뒤에는
    첫 곡으로 돌아가 반복한다.
    브라우저 정책상 첫 클릭/터치 후에만 재생을 시작한다. */
-var bgmOn=true,bgmPlaying=false,bgmTimer=null,bgmUiTimer=null,bgmNextTime=0;
+var bgmOn=false,bgmPlaying=false,bgmTimer=null,bgmUiTimer=null,bgmNextTime=0;
 /* bgmArmed: 한 번 재생이 시작됐거나 재생 버튼을 눌렀으면 메뉴로 나와도
    계속 나온다. bgmUserPaused: 재생/정지 버튼으로 직접 멈춘 상태 */
 var bgmArmed=false,bgmUserPaused=false;
