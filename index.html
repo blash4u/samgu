@@ -14,7 +14,11 @@
 <!-- 유튜브 임베드는 출처(Referer)가 없으면 "동영상 플레이어 구성 오류"(153)로
      재생을 막는다. 페이지 기본 출처 정책을 유튜브 권장값으로 명시한다 -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="icon" href="data:,">
+<!-- 바로가기/홈 화면 추가 아이콘: 흰공·노란공·빨간공 + 황동 링 -->
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/manifest.webmanifest">
 <title>SAMGU: Carom Master</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -10692,6 +10696,69 @@ function acctInit(){
   window.addEventListener("pagehide",function(){acctSave(false);});
 }
 acctInit();
+</script>
+<!-- 처음 방문했을 때만 한 번 뜨는 설치/바로가기 안내 (설치 버튼은 두지 않는다) -->
+<style>
+#installMsg{position:fixed;left:50%;transform:translateX(-50%);z-index:9999;
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  width:min(430px,calc(100vw - 24px));display:flex;gap:12px;align-items:center;
+  background:rgba(20,26,33,.97);border:1px solid rgba(201,164,92,.55);border-radius:16px;
+  box-shadow:0 18px 50px rgba(0,0,0,.55);padding:12px 14px;color:#f2ead9;
+  font-family:"Noto Sans KR",system-ui,sans-serif;animation:installMsgUp .35s ease-out}
+@keyframes installMsgUp{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#installMsg{animation:none}}
+#installMsg img{width:48px;height:48px;border-radius:12px;flex:none}
+#installMsg .im-body{flex:1;min-width:0}
+#installMsg .im-title{font-weight:800;font-size:14.5px;line-height:1.35}
+#installMsg .im-sub{font-size:12.5px;color:#b7ab94;line-height:1.45;margin-top:2px}
+#installMsg .im-close{flex:none;min-height:34px;padding:6px 14px;border-radius:999px;
+  font-weight:800;font-size:13px;cursor:pointer;
+  border:1px solid rgba(201,164,92,.45);background:transparent;color:#b7ab94}
+</style>
+<script>
+(function(){
+  var KEY="samgu-install-msg-seen";
+  try{ if(localStorage.getItem(KEY)) return; }catch(e){}
+  /* 이미 홈 화면 앱으로 실행 중이면 안내하지 않는다 */
+  if(window.matchMedia && matchMedia("(display-mode: standalone)").matches) return;
+  if(navigator.standalone) return;
+
+  var T={
+    ko:{title:"SAMGU를 홈 화면에 추가하세요",
+        ios:"브라우저 공유 버튼을 눌러 ‘홈 화면에 추가’를 선택하면 바로가기 아이콘으로 전체화면 실행돼요.",
+        menu:"브라우저 메뉴에서 ‘홈 화면에 추가’ 또는 ‘앱 설치’를 선택하면 바로가기 아이콘으로 전체화면 실행돼요.",
+        close:"닫기"},
+    en:{title:"Add SAMGU to your home screen",
+        ios:"Tap the browser Share button, then ‘Add to Home Screen’ to launch fullscreen from the shortcut icon.",
+        menu:"Choose ‘Add to Home Screen’ or ‘Install app’ in the browser menu to launch fullscreen from the shortcut icon.",
+        close:"Close"},
+    zh:{title:"把 SAMGU 添加到主屏幕",
+        ios:"点浏览器分享按钮，选择‘添加到主屏幕’，即可从快捷图标全屏启动。",
+        menu:"在浏览器菜单中选择‘添加到主屏幕’或‘安装应用’，即可从快捷图标全屏启动。",
+        close:"关闭"}
+  };
+  function markSeen(){ try{ localStorage.setItem(KEY,"1"); }catch(e){} }
+  window.addEventListener("appinstalled",markSeen);
+
+  /* 처음 방문에만: 잠시 뒤 한 번 보여 주고, 다시 뜨지 않게 기록한다 */
+  setTimeout(function(){
+    markSeen();
+    var t=T[(typeof LANG!=="undefined" && T[LANG]) ? LANG : "ko"];
+    var card=document.createElement("div");
+    card.id="installMsg";
+    card.setAttribute("role","dialog");
+    card.innerHTML='<img src="assets/icon-192.png" alt="">'+
+      '<div class="im-body"><div class="im-title"></div><div class="im-sub"></div></div>'+
+      '<button type="button" class="im-close"></button>';
+    card.querySelector(".im-title").textContent=t.title;
+    card.querySelector(".im-sub").textContent=
+      /iphone|ipad|ipod/i.test(navigator.userAgent) ? t.ios : t.menu;
+    var close=card.querySelector(".im-close");
+    close.textContent=t.close;
+    close.addEventListener("click",function(){ card.remove(); });
+    document.body.appendChild(card);
+  },1400);
+})();
 </script>
 </body>
 </html>
