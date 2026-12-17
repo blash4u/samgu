@@ -4104,7 +4104,7 @@ accountLoading:{en:"Loading your records…",zh:"正在加载记录…",ko:"기�
 accountErrNotEnabled:{en:"Google sign-in isn't switched on yet. Please try again in a little while.",zh:"Google 登录尚未开启，请稍后再试。",ko:"구글 로그인이 아직 켜지지 않았어요. 잠시 뒤 다시 시도해 주세요."},
 accountErrDomain:{en:"Google sign-in can't be used at this address. Please sign in at the game address (blash4u.github.io/samgu).",zh:"此地址无法使用 Google 登录，请在游戏地址（blash4u.github.io/samgu）登录。",ko:"이 주소에서는 구글 로그인을 쓸 수 없어요. 게임 주소(blash4u.github.io/samgu)에서 로그인해 주세요."},
 accountErrGeneric:{en:"Sign-in failed. Check your network and try again.",zh:"登录失败，请检查网络后重试。",ko:"로그인에 실패했어요. 네트워크를 확인하고 다시 시도해 주세요."},
-profileStats:{en:"Career AVG <b>{avg}</b> · Best AVG <b>{best}</b> · High run <b>{high}</b> · <b>{wins}</b>W <b>{losses}</b>L",zh:"总平均 <b>{avg}</b> · 最高平均 <b>{best}</b> · 最高连得 <b>{high}</b> · <b>{wins}</b>胜 <b>{losses}</b>负",ko:"통산 에버리지 <b>{avg}</b> · 최고 에버리지 <b>{best}</b> · 하이런 <b>{high}</b> · <b>{wins}</b>승 <b>{losses}</b>패"},
+profileStats:{en:"Career AVG <b>{avg}</b> · Best AVG <b>{best}</b><br>High run <b>{high}</b> · Record <b>{wins}</b>W <b>{losses}</b>L (Win rate <b>{rate}</b>%)",zh:"总平均 <b>{avg}</b> · 最高平均 <b>{best}</b><br>最高连得 <b>{high}</b> · 战绩 <b>{wins}</b>胜 <b>{losses}</b>负 (胜率 <b>{rate}</b>%)",ko:"통산 에버리지 <b>{avg}</b> · 최고 에버리지 <b>{best}</b><br>하이런 <b>{high}</b> · 전적 <b>{wins}</b>승 <b>{losses}</b>패 (승률 <b>{rate}</b>%)"},
 profileNextFast:{en:"Win once to jump straight to level {next}",zh:"赢一场立即升到水平 {next}",ko:"이기면 바로 {next}점으로 승급"},
 profileNext:{en:"{rp}/100 RP to level {next} · beat Intermediate to unlock Advanced",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜中级解锁高级",ko:"{next}점까지 {rp}/100 RP · 중수를 이기면 고수 해금"},
 profileNextMaster:{en:"{rp}/100 RP to level {next} · beat Advanced to unlock Master",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜高级解锁大师",ko:"{next}점까지 {rp}/100 RP · 고수를 이기면 마스터 해금"},
@@ -4381,7 +4381,8 @@ function syncProfileUI(){
     '<div class="pstats">'+tr("profileStats",{
       avg:careerAvg().toFixed(3),best:profile.bestAvg.toFixed(3),
       high:profile.bestHigh,wins:profile.wins,
-      losses:profile.matches-profile.wins})+
+      losses:profile.matches-profile.wins,
+      rate:profile.matches?(profile.wins/profile.matches*100).toFixed(1):"0.0"})+
     '</div>'+badgeChipsHtml()+
     (next?(profile.sujiIdx<=1
       /* 생초보는 이기면 바로 승급하므로 RP 진행도 대신 그렇게 안내한다 */
