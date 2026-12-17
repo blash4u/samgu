@@ -5532,6 +5532,15 @@ function drawGuide(cue){
      없으면 첫 쿠션에서 튕기는 방향까지가 기본이다 */
   var contact=firstContact(cue);
   var baseCushion=(contact&&contact.cushions<=3)?contact.cushions+1:1;
+  /* 단계별 끝 쿠션: c3는 3쿠션, c2는 2쿠션, c1은 1쿠션이되 기본 쿠션(첫 공을
+     맞힌 뒤 다음 쿠션)이 그보다 뒤면 기본 쿠션까지 간다. 적구에 맞는 것은
+     쿠션 횟수에 넣지 않는다 — 초구처럼 공을 먼저 맞히면 그 뒤 첫 쿠션이
+     1쿠션, 다음 쿠션이 2쿠션이라 고수(c2)는 두 번째 쿠션에서 튕기는
+     방향까지 보여야 한다. 연습은 끝까지라 쿠션 수로는 끊지 않는다 */
+  var endCushion=tier==="c3"?Math.max(3,baseCushion):
+    tier==="c2"?Math.max(2,baseCushion):
+    tier==="c1"?Math.max(1,baseCushion):
+    (fullRouteGuide?Infinity:Math.max(4,baseCushion));
   ctx.save();
   // 연습·초보는 끝까지, AI 차례는 두 번째 공 맞은 뒤 방향까지 가므로 쿠션·공
   // 이벤트를 넉넉히 따라간다. 실제 종료는 선 길이·두 번째 공·모드별 끝 쿠션이 정한다
@@ -5581,11 +5590,12 @@ function drawGuide(cue){
       ctx.setLineDash([]);
       break;
     }
-    /* 기본 구간(첫 공 + 다음 쿠션) 안에서는 실제 힘이 모자라도
-       선을 끊지 않는다. 기본 구간을 지난 뒤에는 중수·사람 대결
-       모두 선 자체를 실제 큐 속도로 갈 수 있는 만큼만 그려,
-       힘이 세지면 길어지고 약해지면 짧아지게 한다 */
-    if(!fullRouteGuide&&cushions>=baseCushion&&Math.min(tC,tB)>reach){
+    /* 단계별 끝 쿠션까지는 실제 힘이 모자라도 선을 끊지 않는다.
+       기본 쿠션(공 맞은 뒤 첫 쿠션)에서 힘으로 끊으면 고수(c2)인데도
+       2번째 쿠션까지 가이드가 닿지 못해, 적구 접촉을 쿠션으로 센
+       것처럼 보인다. 끝 쿠션을 지난 뒤에만 실제 큐 속도로 갈 수
+       있는 만큼 그린다 */
+    if(!fullRouteGuide&&cushions>=endCushion&&Math.min(tC,tB)>reach){
       // 힘이 모자라거나 정면 충돌 뒤라, 다음 쿠션까지 가지 못하고 멈춘다
       var sx2=px+dirx*reach,sy2=py+diry*reach;
       ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2/view.zoom;
@@ -5693,19 +5703,12 @@ function drawGuide(cue){
     cushionReflect(actualGv,side,spin);
     actualSpeed=Math.hypot(actualGv.vx,actualGv.vy);
     var isBaseCushion=cushions===baseCushion;
-    /* 단계별 끝 쿠션: c3는 3쿠션, c2는 2쿠션, c1은 1쿠션이되 기본 쿠션(첫 공을
-       맞힌 뒤 다음 쿠션)이 그보다 뒤면 기본 쿠션까지 간다. 연습은
-       끝까지, full2는 두 번째 공 맞은 뒤 방향까지라 쿠션 수로는
-       끊지 않는다(종료는 길의 끝·두 번째 공이 정한다) */
-    var endCushion=tier==="c3"?Math.max(3,baseCushion):
-      tier==="c2"?Math.max(2,baseCushion):
-      tier==="c1"?Math.max(1,baseCushion):
-      (fullRouteGuide?Infinity:Math.max(4,baseCushion));
     var actualReach=guideReach(actualSpeed);
-    /* 기본 쿠션에서 실제 힘이 반사 방향 구간(118)만큼도 못 가면
-       튕기는 방향만 짧게 보여 주고 끝낸다. 큐 속도를 올리면
-       그 이상으로 길어진다. 연습·초보·AI 차례는 여기서 끊지 않고 길을 잇는다 */
-    if(cushions>=endCushion||(isBaseCushion&&actualReach<118&&!fullRouteGuide)){
+    /* 끝 쿠션에서만 끊는다. 기본 쿠션(공 맞은 뒤 첫 쿠션)에서 실제
+       힘이 약하다고 끊으면 단계별 끝 쿠션(고수는 2번째 쿠션)까지
+       가이드가 닿지 못하므로, 힘이 모자라도 끝 쿠션까지는 잇는다.
+       연습·초보·AI 차례는 쿠션 수로 끊지 않고 길을 잇는다 */
+    if(cushions>=endCushion){
       /* 끝 쿠션에서는 튕기는 방향 구간을 보여 주고 끝낸다.
          중수(3쿠션)·고수(2쿠션)·마스터(1쿠션) 가이드는 쿠션을 맞고 다음 쿠션까지
          가는 길의 중간까지는 나오게 해, 튕긴 뒤 방향이 또렷이 읽힌다.
