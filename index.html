@@ -2555,23 +2555,61 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
 /* 팝업 닫기 버튼과 이동 손잡이는 핸드폰 가로 팝업에서만 보인다 */
 .mediapopupclose{display:none}
 .popdrag{display:none}
-/* 가로모드에서 유튜브가 켜지면 창 안에서는 닫기(✕)와 크기(⤢)
-   버튼만 남기고, 라이브·이전 곡·재생/정지·다음 곡 버튼은 숨긴다.
-   재생 제어는 최상단 미디어 버튼으로 하고, 설정창 안 유튜브
-   버튼은 종전대로 둔다 */
+/* 가로모드에서는 유튜브 창(유튜브 BGM·라이브 모두) 안에
+   닫기(✕)와 확대·축소(⤢) 버튼만 남긴다. 라이브·이전 곡·
+   재생/정지·다음 곡·채널 탭·다시보기·라이브 페이지 버튼은
+   숨기고, 재생 제어는 최상단 미디어 버튼으로 한다.
+   설정창 안 유튜브 창도 마찬가지이며, 크기 버튼은 설정창을
+   닫은 뒤 도크 크기에 반영된다. 라이브 도크에서는 제목줄을
+   영상 위 오른쪽에 겹쳐 닫기·크기 버튼만 떠 있게 한다 */
 @media (orientation:landscape){
-  body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytlivebtn,
-  body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytprev,
-  body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytplay,
-  body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytnext{display:none}
+  .ytplayer .ytlivebtn,.ytplayer .ytprev,
+  .ytplayer .ytplay,.ytplayer .ytnext{display:none}
+  body.yt-in-settings .ytplayer .ytsize{display:inline-flex}
+  #liveWin .livetabs,#liveWin .livereplaybtn,
+  #liveWin .livefoot{display:none}
+  body.live-dock #liveWin{display:block}
+  body.live-dock #liveWin .liveframe{height:100%;aspect-ratio:auto}
+  body.live-dock #liveWin .livehead{position:absolute;z-index:3;
+    top:4px;right:4px;padding:0;background:transparent;cursor:move}
+  body.live-dock #liveWin .livetitle{display:none}
+  body.live-dock #liveWin .livehead button{width:26px;height:26px;
+    min-height:26px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.5);
+    background:rgba(0,0,0,.65);color:#fff}
 }
-/* 세로모드에서 화면을 최대화(전체화면)하고 유튜브 창도 확대
-   상태면, 유튜브 창을 좌우 너비에 맞춘 16:9로 둬 위아래 검은
-   여백이 거의 남지 않게 한다. 그만큼 남는 세로 공간은 당구대
-   위, 당구대와 중간 제어 부분 사이, 제어 부분과 유튜브 창
-   사이에 같은 여백으로 나눠 준다. 높이가 빠듯하면 유튜브
-   공간이 먼저 줄어들어 한 화면을 벗어나지 않는다 */
-@media (orientation:portrait){
+/* 핸드폰 가로만: 공 아래 두께 인포 아래에 남던 여백을 없애고,
+   그만큼 공 칸 높이를 늘린다. 공 칸은 인포 바로 위까지,
+   인포는 그 아래 그리드 간격(4px)만 두고 하단 그립·큐 속도
+   막대에 붙으며, 공 지름도 조금 키운다 */
+@media (orientation:landscape) and (max-height:560px){
+  body.in-game #game .centerball{aspect-ratio:auto;
+    height:calc(100% - 24px);align-self:start;
+    --ball:clamp(88px,min(30dvh,12vw),116px)}
+  body.in-game #game .thickread{align-self:end;margin-top:0}
+}
+/* 폰 세로 전체화면: 유튜브 창은 처음 비율(16:9) 그대로
+   좌우 너비에 맞춰 위아래 검은 여백이 커지지 않게 하고,
+   전체화면으로 늘어난 세로 공간은 중간 제어 부분(조작부)이
+   전부 차지해 넓어진다. 축소 상태에서는 같은 비율로
+   너비만 줄여 가운데 둔다 */
+@media (orientation:portrait) and (max-width:600px){
+  body.is-fullscreen.in-game.yt-dock #game{
+    justify-content:flex-start}
+  body.is-fullscreen.in-game.yt-dock .layout{
+    flex:1 1 auto;min-height:0;justify-content:flex-start}
+  body.is-fullscreen.in-game.yt-dock .controls{
+    flex:1 1 auto;min-height:min-content}
+  body.is-fullscreen.in-game.yt-dock.yt-large .mediadock,
+  body.is-fullscreen.in-game.yt-dock:not(.yt-large) .mediadock{
+    flex:none;width:100%;height:auto;aspect-ratio:16/9;
+    min-height:0;max-height:none;margin-top:0}
+  body.is-fullscreen.in-game.yt-dock:not(.yt-large) .mediadock{
+    width:78%}
+}
+/* 태블릿 세로 전체화면은 종전대로: 유튜브 창을 좌우 너비에
+   맞춘 16:9로 두고 남는 공간은 위·아래 여백으로 나눈다 */
+@media (orientation:portrait) and (min-width:601px){
   body.is-fullscreen.in-game.yt-dock.yt-large #game{
     justify-content:flex-start}
   body.is-fullscreen.in-game.yt-dock.yt-large .layout{
@@ -2636,6 +2674,7 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
             <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmBtnLabel">BGM 켜짐</span>
           </button>
           <button class="gearbtn" id="settingsBtnMenu" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
+          <button class="bgmbtn" id="quitBtn" data-i18n="quitGame">게임 종료</button>
         </div>
       </div>
     </div>
@@ -3355,6 +3394,8 @@ restart:{en:"Restart",zh:"重新开始",ko:"처음부터"},
 toMenu:{en:"Menu",zh:"返回菜单",ko:"메뉴로"},
 exitBtn:{en:"Exit",zh:"退出",ko:"나가기"},
 exitAria:{en:"Exit to menu",zh:"退出到菜单",ko:"메뉴로 나가기"},
+quitGame:{en:"Quit Game",zh:"退出游戏",ko:"게임 종료"},
+quitHelp:{en:"<b>The game has ended.</b><br>If this window is still here, close the browser tab or app directly.",zh:"<b>游戏已结束。</b><br>如果窗口还在，请直接关闭浏览器标签页或应用。",ko:"<b>게임을 종료했어요.</b><br>이 창이 그대로 남아 있으면 브라우저 탭이나 앱을 직접 닫아 주세요."},
 restartAsk:{en:"Your opponent wants to concede and start over",zh:"对手想认输并重新开始",ko:"상대방이 기권하고 다시 치기를 원합니다"},
 restartAskSub:{en:"Approving ends this match and restarts from the lag shot.",zh:"同意后将结束本局，从争先球重新开始。",ko:"승인하면 지금 대결을 끝내고 뱅킹샷부터 다시 시작합니다."},
 restartApprove:{en:"Approve & Restart",zh:"同意并重新开始",ko:"승인하고 처음부터"},
@@ -9082,6 +9123,33 @@ function toggleFullscreen(){
   fsUserOff=false;
   enterFullscreen(true);
 }
+/* 메뉴의 게임 종료: 소리를 전부 멈추고 전체화면을 푼 뒤
+   창을 닫는다. 브라우저가 창 닫기를 막으면(직접 연 탭 등)
+   직접 닫아 달라는 안내를 띄우고, 안내를 닫으면 소리를
+   원래대로 되돌린다 */
+function showQuitHelp(){
+  var old=document.querySelector(".fshelp");
+  if(old)old.remove();
+  var box=document.createElement("div");
+  box.className="fshelp";
+  box.setAttribute("role","alertdialog");
+  box.innerHTML=tr("quitHelp")+
+    '<button type="button">'+tr("fullscreenHelpOk")+"</button>";
+  box.querySelector("button").addEventListener("click",function(){
+    box.remove();resumeAudioOnVisible();
+  });
+  document.body.appendChild(box);
+}
+function quitGame(){
+  fsUserOff=true;
+  pauseAllAudioForHidden();
+  if(fsElement()){
+    var exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit){try{exit.call(document);}catch(e){}}
+  }
+  window.close();
+  setTimeout(showQuitHelp,350);
+}
 /* START 클릭은 사용자 동작이라 이 안에서 전체화면 요청이 허용된다.
    주소창에 가리는 터치 기기에서만, 직접 끈 적이 없을 때만 들어간다 */
 function maybeAutoFullscreen(){
@@ -9094,6 +9162,8 @@ function maybeAutoFullscreen(){
     var btn=$(id);if(!btn)return;
     btn.addEventListener("click",toggleFullscreen);
   });
+  var quitBtn=$("quitBtn");
+  if(quitBtn)quitBtn.addEventListener("click",quitGame);
   document.addEventListener("fullscreenchange",function(){
     syncFsBtns();fitCanvas();updateDockRect();
     setTimeout(function(){fitCanvas();updateDockRect();},80);
@@ -9111,7 +9181,7 @@ function maybeAutoFullscreen(){
 function bgmFirstGesture(e){
   var t=e.target;
   /* 끄기·정지·곡 바꾸기 버튼을 누르는 동작 자체가 BGM을 켜 버리면 안 된다 */
-  if(t&&t.closest&&t.closest("#bgmBtn,#bgmBtnSettings,#soundBtnGame,#playPauseBtnGame,#ytPlayPauseBtn,#prevTrackBtnGame,#nextTrackBtnGame,#ytPrevBtn,#ytNextBtn"))return;
+  if(t&&t.closest&&t.closest("#bgmBtn,#bgmBtnSettings,#soundBtnGame,#playPauseBtnGame,#ytPlayPauseBtn,#prevTrackBtnGame,#nextTrackBtnGame,#ytPrevBtn,#ytNextBtn,#quitBtn"))return;
   startBgm();
 }
 /* 캡처 단계에서 받아 다른 핸들러가 전파를 멈춰도 첫 동작을 놓치지 않고,
