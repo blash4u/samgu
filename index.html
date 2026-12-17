@@ -38,6 +38,12 @@ html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
 body{touch-action:manipulation}
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #game{-webkit-user-select:none;user-select:none}
+/* 태블릿·폰에서 길게 누르면 뜨는 브라우저 팝업(뒤로/새로고침/공유…)과
+   글자 선택·이미지 끌기를 게임 전체에서 막는다. 입력칸만 예외로 둬서
+   유튜브 링크 붙여넣기·닉네임 입력은 그대로 된다 */
+html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+img,canvas{-webkit-user-drag:none}
 body{
   font-family:"Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
   background:radial-gradient(1200px 600px at 50% -10%, rgba(201,164,92,.16), transparent 60%), linear-gradient(180deg,#10161f 0%,#0b0f14 100%);
@@ -1758,6 +1764,28 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
 </style>
 </head>
 <body>
+<script>
+/* 길게 눌러도 브라우저 팝업 메뉴가 뜨지 않게: 우클릭 메뉴·글자 선택·
+   끌기를 문서 전체에서 막는다(캔버스만이 아니라 버튼·패널 위에서도).
+   글자를 넣는 입력칸에서는 붙여넣기가 필요하므로 예외로 둔다 */
+(function(){
+  function isTextField(el){
+    if(!el||!el.tagName)return false;
+    if(el.isContentEditable)return true;
+    if(el.tagName==="TEXTAREA")return true;
+    if(el.tagName==="INPUT"){
+      var t=(el.type||"text").toLowerCase();
+      return t!=="range"&&t!=="checkbox"&&t!=="radio"&&t!=="button"&&t!=="submit";
+    }
+    return false;
+  }
+  ["contextmenu","selectstart","dragstart"].forEach(function(type){
+    document.addEventListener(type,function(e){
+      if(!isTextField(e.target))e.preventDefault();
+    },true);
+  });
+})();
+</script>
 <div class="wrap">
 
   <!-- ======= MENU ======= -->
