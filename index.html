@@ -2777,6 +2777,19 @@ body.live-dock #liveWin .liveframe iframe{
 .centerball .spinpad,.centerball .objbehind{
   width:calc(var(--ball)*.7);height:calc(var(--ball)*.7);
   top:calc(var(--ball)*.15);margin-left:calc(var(--ball)*-.35)}
+/* 폰 세로모드 공 크기는 같은 기기를 가로로 돌렸을 때의 공 크기와
+   똑같이 한다. 가로모드 공 지름은
+   clamp(79px,min(27dvh,10.8vw),104px)의 .7배인데, 세로에서는
+   가로·세로가 바뀌므로 27vw와 10.8dvh로 바꿔 같은 값을 만든다.
+   뒤 적구도 같은 지름이라 두께 읽기는 그대로고, 공 칸 크기와
+   나머지 배치는 바꾸지 않는다(공은 칸 가운데에 둔다) */
+@media (orientation:portrait) and (max-width:600px){
+  .centerball{--ballvis:calc(clamp(79px,min(27vw,10.8dvh),104px)*.7)}
+  .centerball .spinpad,.centerball .objbehind{
+    width:var(--ballvis);height:var(--ballvis);
+    top:calc((var(--ball) - var(--ballvis))/2);
+    margin-left:calc(var(--ballvis)/-2)}
+}
 </style>
 </head>
 <body>
