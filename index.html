@@ -2782,21 +2782,21 @@ body.live-dock #liveWin .liveframe iframe{
 }
 /* 가운데 흰공(당점 공) 지름을 확 줄인다. 뒤 적구도 같은 비율로
    줄여 두께 읽기가 그대로 유지되고, 공 칸 크기와 나머지 배치는
-   바꾸지 않는다. 흰 볼만 반지름 5mm(지름 10mm) 키워 가운데에
-   그대로 두고, 뒤 적구 크기는 바꾸지 않는다 */
+   바꾸지 않는다. 흰 볼은 뒤 적구보다 반지름 2mm(지름 4mm) 크게
+   가운데에 그대로 두고, 뒤 적구 크기는 바꾸지 않는다 */
 .centerball .objbehind{
   width:calc(var(--ball)*.7);height:calc(var(--ball)*.7);
   top:calc(var(--ball)*.15);margin-left:calc(var(--ball)*-.35)}
 .centerball .spinpad{
-  width:calc(var(--ball)*.7 + 10mm);height:calc(var(--ball)*.7 + 10mm);
-  top:calc(var(--ball)*.15 - 5mm);margin-left:calc(var(--ball)*-.35 - 5mm)}
+  width:calc(var(--ball)*.7 + 4mm);height:calc(var(--ball)*.7 + 4mm);
+  top:calc(var(--ball)*.15 - 2mm);margin-left:calc(var(--ball)*-.35 - 2mm)}
 /* 폰 세로모드 공 크기는 같은 기기를 가로로 돌렸을 때의 공 크기와
    똑같이 한다. 가로모드 공 지름은
    clamp(79px,min(27dvh,10.8vw),104px)의 .7배인데, 세로에서는
    가로·세로가 바뀌므로 27vw와 10.8dvh로 바꿔 같은 값을 만든다.
-   뒤 적구는 같은 지름 그대로고, 흰 볼만 반지름 5mm(지름 10mm)
-   키워 가로모드 흰 볼과 같은 크기가 된다. 공 칸 크기와 나머지
-   배치는 바꾸지 않는다(공은 칸 가운데에 둔다) */
+   뒤 적구는 같은 지름 그대로고, 흰 볼은 뒤 적구보다 반지름
+   2mm(지름 4mm) 커서 가로모드 흰 볼과 같은 크기가 된다.
+   공 칸 크기와 나머지 배치는 바꾸지 않는다(공은 칸 가운데에 둔다) */
 @media (orientation:portrait) and (max-width:600px){
   .centerball{--ballvis:calc(clamp(79px,min(27vw,10.8dvh),104px)*.7)}
   .centerball .objbehind{
@@ -2804,9 +2804,9 @@ body.live-dock #liveWin .liveframe iframe{
     top:calc((var(--ball) - var(--ballvis))/2);
     margin-left:calc(var(--ballvis)/-2)}
   .centerball .spinpad{
-    width:calc(var(--ballvis) + 10mm);height:calc(var(--ballvis) + 10mm);
-    top:calc((var(--ball) - var(--ballvis))/2 - 5mm);
-    margin-left:calc(var(--ballvis)/-2 - 5mm)}
+    width:calc(var(--ballvis) + 4mm);height:calc(var(--ballvis) + 4mm);
+    top:calc((var(--ball) - var(--ballvis))/2 - 2mm);
+    margin-left:calc(var(--ballvis)/-2 - 2mm)}
 }
 /* 인게임 유튜브 BGM 화면 위의 이전 곡·재생/정지·다음 곡 버튼은
    최상단 미디어 버튼과 중복이라 삭제한다. 닫기·크기·LIVE 버튼과
@@ -2814,11 +2814,13 @@ body.live-dock #liveWin .liveframe iframe{
 body.in-game:not(.yt-in-settings) .ytplayer .ytprev,
 body.in-game:not(.yt-in-settings) .ytplayer .ytplay,
 body.in-game:not(.yt-in-settings) .ytplayer .ytnext{display:none}
-/* 메인 화면 유튜브 BGM 팝업: 프로 대회 생중계 창처럼 화면
-   오른쪽 아래에 떠 있는 창으로 띄운다. 메인에는 최상단 미디어
-   버튼이 없으므로 이전 곡·재생/정지·다음 곡은 창 안에 그대로
-   두고, 메인 LIVE 버튼과 겹치는 창 안 LIVE 버튼만 숨긴다.
-   크기 버튼은 생중계 창과 같은 크기 사이를 오간다 */
+/* 메인 화면 최신가요 팝업: 프로 대회 생중계 창처럼 화면
+   오른쪽 아래에 떠 있는 창으로 띄우고, 왼쪽 이동 손잡이를
+   끌어 생중계 창처럼 원하는 자리로 옮길 수 있다. 메인에는
+   최상단 미디어 버튼이 없으므로 이전 곡·재생/정지·다음 곡은
+   창 안에 그대로 두고, 메인 LIVE 버튼과 겹치는 창 안 LIVE
+   버튼만 숨긴다. 크기 버튼은 생중계 창과 같은 크기 사이를
+   오간다 */
 .hero-subactions .bgmbtn.on{border-color:#e8c87e;color:#fff;
   background:rgba(201,164,92,.28)}
 body.yt-popup .ytplayer:not(.hidden){
@@ -2837,6 +2839,18 @@ body.yt-popup .ytplayer .ytlivebtn{display:none}
 body.yt-popup .ytplayer .ytprev,
 body.yt-popup .ytplayer .ytplay,
 body.yt-popup .ytplayer .ytnext{display:inline-flex}
+/* 메인 팝업 이동 손잡이: 인게임 가로 팝업과 같은 손잡이를
+   왼쪽 가운데에 띄워, 끌면 팝업이 따라 움직인다 */
+body.yt-popup .ytplayer .popdrag{
+  position:absolute;z-index:3;left:4px;top:50%;
+  transform:translateY(-50%);width:22px;height:38px;
+  border-radius:999px;border:1px solid rgba(255,255,255,.45);
+  background:rgba(0,0,0,.55);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  cursor:move;touch-action:none;
+  -webkit-user-select:none;user-select:none}
+body.yt-popup .ytplayer .popdrag svg{
+  width:10px;height:18px;display:block;pointer-events:none}
 </style>
 </head>
 <body>
@@ -2891,7 +2905,7 @@ body.yt-popup .ytplayer .ytnext{display:inline-flex}
         </div>
         <div class="hero-subactions">
           <button class="livebtn" id="liveBtnMenu" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
-          <button class="bgmbtn" id="ytBtnMenu" aria-pressed="false" aria-label="유튜브 BGM" title="유튜브 BGM" data-i18n="ytLabel" data-i18n-aria="ytLabel" data-i18n-title="ytLabel">유튜브 BGM</button>
+          <button class="bgmbtn" id="ytBtnMenu" aria-pressed="false" aria-label="최신가요" title="최신가요" data-i18n="ytMenuLabel" data-i18n-aria="ytMenuLabel" data-i18n-title="ytMenuLabel">최신가요</button>
           <button class="bgmbtn" id="quitBtn" data-i18n="quitGame">게임 종료</button>
         </div>
       </div>
@@ -3922,6 +3936,7 @@ prevTrack:{en:"Previous track",zh:"上一首",ko:"이전 곡"},
 bgmPlay:{en:"Play",zh:"播放",ko:"재생"},
 bgmPause:{en:"Stop",zh:"停止",ko:"정지"},
 ytLabel:{en:"YouTube BGM",zh:"YouTube 背景音乐",ko:"유튜브 BGM"},
+ytMenuLabel:{en:"Latest Hits",zh:"最新歌曲",ko:"최신가요"},
 ytApply:{en:"Apply",zh:"应用",ko:"적용"},
 ytHint:{en:"Applying a link plays it as BGM instead of the built-in music, and it keeps playing when you go back to the menu. Use the play/stop button between the previous and next track buttons to pause or resume. In game the YouTube video shows in the media space at the bottom. Clear the link and apply to return to the built-in BGM.",zh:"应用链接后将播放 YouTube 音乐代替内置音乐，回到菜单也会继续播放。用上一首与下一首之间的播放/停止按钮暂停或继续。游戏中 YouTube 画面会显示在下方的媒体空间。清空链接并应用即可恢复内置音乐。",ko:"링크를 적용하면 내장 BGM 대신 유튜브 음원이 재생되고, 메뉴로 나와도 계속 나옵니다. 이전 곡과 다음 곡 사이의 재생/정지 버튼으로 멈추거나 다시 재생하세요. 게임 중에는 유튜브 화면이 아래쪽 미디어 공간에 나옵니다. 링크를 지우고 적용하면 내장 BGM으로 돌아옵니다."},
 ytInvalid:{en:"That doesn't look like a YouTube link. Paste a youtube.com or youtu.be video link.",zh:"这不像 YouTube 链接。请粘贴 youtube.com 或 youtu.be 的视频链接。",ko:"유튜브 링크가 아닌 것 같습니다. youtube.com 또는 youtu.be 영상 링크를 붙여 넣어 주세요."},
@@ -6881,10 +6896,11 @@ var liveChecked={},liveWinPlaying=false;
 /* 유튜브 창 크기는 생중계 확대 크기가 기본이고, 크기 버튼(⤢)으로
    라이브 창처럼 게임 안에서 확대·축소만 오간다 */
 var ytLarge=true;
-/* 메인 화면 유튜브 BGM 팝업: 생중계 창처럼 오른쪽 아래에 띄운다.
+/* 메인 화면 최신가요 팝업: 생중계 창처럼 오른쪽 아래에 띄우고
+   손잡이를 끌어 옮길 수 있다(옮긴 자리는 ytPopupPos에 남는다).
    팝업을 접어도 소리는 이어지고, 게임에 들어가면 하단 미디어
    공간으로 형태만 바뀐다. 크기는 생중계 창과 같은 두 단계다 */
-var ytPopupOpen=false,ytPopupLarge=false;
+var ytPopupOpen=false,ytPopupLarge=false,ytPopupPos=null;
 /* 생중계 표시 방식: 메인에서는 별도의 떠 있는 창, 게임 중에는 방향과
    상관없이 하단 인게임 화면(도크)으로 고정되어 버튼을 가리지 않는다.
    게임에 들어갈 때 라이브 팝업이 자동으로 뜨지는 않는다 — 하단 화면의
@@ -7021,6 +7037,25 @@ function syncLiveDockClass(){
   if(ytBtnMenu){
     ytBtnMenu.classList.toggle("on",ytPopupShown);
     ytBtnMenu.setAttribute("aria-pressed",ytPopupShown?"true":"false");
+  }
+  /* 메인 팝업을 끌어 옮긴 자리는 메인에서만 쓴다. 게임 도크·
+     설정창 슬롯 자리는 CSS가 정하므로, 메인이 아닐 때는
+     인라인 좌표를 지워 그 자리들을 건드리지 않는다. 크기
+     토글이나 화면 회전으로 밖으로 나가면 화면 안으로 당긴다 */
+  var ytBox=$("ytPlayerBox");
+  if(ytBox){
+    if(ytPopupShown&&ytPopupPos){
+      ytPopupPos.x=Math.min(Math.max(0,ytPopupPos.x),
+        Math.max(0,window.innerWidth-ytBox.offsetWidth));
+      ytPopupPos.y=Math.min(Math.max(0,ytPopupPos.y),
+        Math.max(0,window.innerHeight-ytBox.offsetHeight));
+      ytBox.style.left=ytPopupPos.x+"px";
+      ytBox.style.top=ytPopupPos.y+"px";
+      ytBox.style.right="auto";ytBox.style.bottom="auto";
+    }else{
+      ytBox.style.left="";ytBox.style.top="";
+      ytBox.style.right="";ytBox.style.bottom="";
+    }
   }
   /* 라이브 가로 팝업의 ✕는 소리를 남기고 창만 닫지만, 유튜브
      BGM의 ✕는 어디서든 화면과 소리를 모두 끈다 */
@@ -7201,6 +7236,39 @@ function toggleYtPopup(){
     }
     syncLiveDockClass();
   }
+}
+/* 메인 최신가요 팝업 이동: 왼쪽 손잡이를 끌면 생중계 창처럼
+   팝업이 따라 움직인다. 팝업 전체가 화면 안에 머물도록
+   가두고, 옮긴 자리는 접었다 다시 열어도 그대로 남는다 */
+function ytMainPopupDrag(e){
+  if(!document.body.classList.contains("yt-popup"))return;
+  if(e.isPrimary===false)return;
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  var box=$("ytPlayerBox"),r=box.getBoundingClientRect();
+  if(r.width<10||r.height<10)return;
+  e.preventDefault();
+  var pid=e.pointerId,sx=e.clientX,sy=e.clientY,sl=r.left,st=r.top;
+  ytPopupPos={x:sl,y:st};
+  function move(ev){
+    if(ev.pointerId!==pid)return;
+    ev.preventDefault();
+    var nl=Math.min(Math.max(0,sl+ev.clientX-sx),
+      Math.max(0,window.innerWidth-r.width));
+    var nt=Math.min(Math.max(0,st+ev.clientY-sy),
+      Math.max(0,window.innerHeight-r.height));
+    ytPopupPos.x=nl;ytPopupPos.y=nt;
+    box.style.left=nl+"px";box.style.top=nt+"px";
+    box.style.right="auto";box.style.bottom="auto";
+  }
+  function up(ev){
+    if(ev.pointerId!==pid)return;
+    document.removeEventListener("pointermove",move);
+    document.removeEventListener("pointerup",up);
+    document.removeEventListener("pointercancel",up);
+  }
+  document.addEventListener("pointermove",move,{passive:false});
+  document.addEventListener("pointerup",up);
+  document.addEventListener("pointercancel",up);
 }
 function liveCommand(func,args){
   var frame=$("liveFrame").querySelector("iframe");
@@ -10664,6 +10732,8 @@ $("mediaPopupCloseBtn").addEventListener("click",hideMediaPopup);
    시작한다(손잡이와 라이브 제목줄도 이 안에 들어간다) */
 $("mediaDock").addEventListener("pointerdown",mediaPopupDrag);
 $("ytPlayerBox").addEventListener("pointerdown",mediaPopupDrag);
+/* 메인 최신가요 팝업은 왼쪽 손잡이를 끌어 옮긴다 */
+$("ytPopupDrag").addEventListener("pointerdown",ytMainPopupDrag);
 $("liveWin").addEventListener("pointerdown",mediaPopupDrag);
 /* 화면을 돌려도 게임 중에는 하단 도크, 메인에서는 별도 창 형태를 유지하고,
    라이브를 자동으로 열지는 않는다 */
