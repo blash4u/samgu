@@ -1013,6 +1013,25 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .winbox .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 .winbox .row button{padding:13px 26px;border-radius:12px;font-weight:900;font-size:16px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink)}
 .winbox .row button.primary{background:linear-gradient(180deg,#f0d48a,#c9a45c 55%,#a98343);color:#241a05;border:1px solid #8a6d33}
+/* 목표 달성 성공 애니메이션: 트로피가 튀어 오르고 불꽃 점이 사방으로 퍼진다 */
+.goalburstwrap{position:relative;display:inline-block;line-height:1}
+.goalburst{font-size:56px;line-height:1.15;display:inline-block;
+  filter:drop-shadow(0 8px 22px rgba(232,200,126,.55))}
+.goalburstwrap.play .goalburst{animation:goalPop .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes goalPop{0%{transform:scale(.3) rotate(-14deg);opacity:0}
+  55%{transform:scale(1.25) rotate(6deg);opacity:1}
+  75%{transform:scale(.96) rotate(-3deg)}
+  100%{transform:scale(1) rotate(0);opacity:1}}
+.goalburstwrap i{position:absolute;left:50%;top:50%;width:8px;height:8px;
+  border-radius:50%;background:var(--c);opacity:0;pointer-events:none}
+.goalburstwrap.play i{animation:goalSpark 1s ease-out both;animation-delay:var(--d)}
+@keyframes goalSpark{0%{transform:translate(-50%,-50%) scale(1);opacity:1}
+  100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.35);opacity:0}}
+#goalOverlay .sheet{animation:goalSheet .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes goalSheet{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .goalburstwrap.play .goalburst,.goalburstwrap.play i,#goalOverlay .sheet{animation:none}
+  .goalburstwrap i{display:none}}
 
 /* 좁은 화면: 점수판은 한 줄 유지, 부가 정보부터 접는다 */
 @media (max-width:1150px){ #chipCond{display:none} }
@@ -2295,10 +2314,10 @@ body.in-game .retrybtn .retryicon{font-size:16px}
       <div class="field hidden" id="diffField">
         <span class="flabel"><span class="step">03</span><span data-i18n="diffLabel">AI 난이도</span></span>
         <div class="seg" id="diffSeg">
-          <button data-diff="0" data-i18n-html="diff0Btn">초보 · 수지 8~12<small>가끔 득점 · 가이드 전체</small></button>
-          <button data-diff="1" class="on" data-i18n-html="diff1Btn">중수 · 수지 15~21<small>자주 득점 · 3쿠션 가이드</small></button>
-          <button data-diff="2" data-i18n-html="diff2Btn">고수 · 수지 22~27<small>수비까지 · 2쿠션 가이드</small></button>
-          <button data-diff="3" data-i18n-html="diff3Btn">마스터 · 수지 28~33+<small>포지션 계산 · 1쿠션 가이드</small></button>
+          <button data-diff="0" data-i18n-html="diff0Btn">초보 · 수지 8~12<small>가끔 득점</small></button>
+          <button data-diff="1" class="on" data-i18n-html="diff1Btn">중수 · 수지 15~21<small>자주 득점</small></button>
+          <button data-diff="2" data-i18n-html="diff2Btn">고수 · 수지 22~27<small>수비까지</small></button>
+          <button data-diff="3" data-i18n-html="diff3Btn">마스터 · 수지 28~33+<small>포지션 계산</small></button>
         </div>
         <div class="seg subseg" id="subSeg" aria-label="단계 안 세부 단계">
           <button data-sub="0" data-i18n-html="sub0Btn">1단계<small>조금 쉽게</small></button>
@@ -2358,7 +2377,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
           <button data-target="15" data-i18n-html="target15Btn"><b>15점</b><small>긴 승부</small></button>
           <button data-target="20" data-i18n-html="target20Btn"><b>20점</b><small>대회 느낌</small></button>
         </div>
-        <p class="targethint" id="targetHint">혼자 연습에서도 <b>목표 점수</b>에 닿으면 달성으로 알려드립니다.</p>
+        <p class="targethint" id="targetHint"><b>목표 점수</b>에 닿으면 달성을 축하하고 계속할지 그만할지 묻습니다.</p>
       </div>
 
       <button class="startbtn" id="startBtn">START</button>
@@ -2670,7 +2689,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
         <li data-i18n-html="howto6"><b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. AI 대전·연습에서 쓸 수 있어요.</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 수지 · 칭호</li>
-        <li data-i18n-html="howto8"><b>가이드</b> : 초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). AI 차례에는 전체가 보이고, 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
+        <li data-i18n-html="howto8"><b>가이드</b> : AI·사람·온라인 대결에서는 내 수지 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 혼자 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
         <li data-i18n-html="howto9"><b>생초보(수지 3 · 7)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(수지 12)까지 빠르게 올라갑니다.</li>
         <li data-i18n-html="howto10"><b>수지 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 수지 20이 되면 고수 AI, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다.</li>
         <li data-i18n-html="howto11"><b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다.</li>
@@ -2719,13 +2738,29 @@ body.in-game .retrybtn .retryicon{font-size:16px}
 <div class="overlay hidden" id="winOverlay">
   <div class="sheet" style="max-width:520px">
     <div class="body winbox">
-      <div style="font-size:44px">🏆</div>
+      <div class="goalburstwrap" id="winBurst"><span class="goalburst">🏆</span><i style="--x:-72px;--y:-46px;--c:#ffd166;--d:.05s"></i><i style="--x:72px;--y:-46px;--c:#ff7a9e;--d:.12s"></i><i style="--x:-88px;--y:8px;--c:#7ee0c2;--d:.18s"></i><i style="--x:88px;--y:8px;--c:#8ecbff;--d:.08s"></i><i style="--x:-52px;--y:52px;--c:#ff9f6e;--d:.22s"></i><i style="--x:52px;--y:52px;--c:#ffd166;--d:.15s"></i><i style="--x:0px;--y:-76px;--c:#fff3c4;--d:.1s"></i></div>
       <div class="big" id="winTitle">승리!</div>
       <p id="winDetail" style="color:var(--muted)"></p>
       <div class="winreward" id="winReward"></div>
       <div class="row">
         <button class="primary" id="rematchBtn" data-i18n="rematch">다시 대결</button>
         <button id="winMenuBtn" data-i18n="toMenu">메뉴로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= 목표 달성: 성공 애니메이션과 함께 계속할지 그만할지 묻는다 ======= -->
+<div class="overlay hidden" id="goalOverlay">
+  <div class="sheet" style="max-width:460px" role="dialog" aria-label="목표 달성" data-i18n-aria="goalAria">
+    <div class="body winbox">
+      <div class="goalburstwrap" id="goalBurst"><span class="goalburst">🏆</span><i style="--x:-72px;--y:-46px;--c:#ffd166;--d:.05s"></i><i style="--x:72px;--y:-46px;--c:#ff7a9e;--d:.12s"></i><i style="--x:-88px;--y:8px;--c:#7ee0c2;--d:.18s"></i><i style="--x:88px;--y:8px;--c:#8ecbff;--d:.08s"></i><i style="--x:-52px;--y:52px;--c:#ff9f6e;--d:.22s"></i><i style="--x:52px;--y:52px;--c:#ffd166;--d:.15s"></i><i style="--x:0px;--y:-76px;--c:#fff3c4;--d:.1s"></i></div>
+      <div class="big" id="goalTitle">목표 달성!</div>
+      <p id="goalSub" style="color:var(--muted)"></p>
+      <p data-i18n="goalAsk">계속하시겠어요, 그만하시겠어요?</p>
+      <div class="row">
+        <button class="primary" id="goalContinueBtn" data-i18n="goalContinue">계속하기</button>
+        <button id="goalQuitBtn" data-i18n="goalQuit">그만하기</button>
       </div>
     </div>
   </div>
@@ -2843,10 +2878,10 @@ ballChoiceLabel:{en:"My Cue Ball",zh:"选择我的母球",ko:"내 수구 선택"
 ballWhiteBtn:{en:"<span class=\"mball w\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>White<small>Use the white ball</small>",zh:"<span class=\"mball w\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>白球<small>用白球作母球</small>",ko:"<span class=\"mball w\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>흰 공<small>흰 공을 내 수구로</small>"},
 ballYellowBtn:{en:"<span class=\"mball y\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>Yellow<small>Use the yellow ball</small>",zh:"<span class=\"mball y\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>黄球<small>用黄球作母球</small>",ko:"<span class=\"mball y\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>노란 공<small>노란 공을 내 수구로</small>"},
 diffLabel:{en:"AI Level",zh:"AI 难度",ko:"AI 난이도"},
-diff0Btn:{en:"Beginner · 8–12<small>Scores sometimes · full guide</small>",zh:"初级 · 8~12<small>偶尔得分 · 完整引导</small>",ko:"초보 · 수지 8~12<small>가끔 득점 · 가이드 전체</small>"},
-diff1Btn:{en:"Intermediate · 15–21<small>Scores often · guide to 3rd cushion</small>",zh:"中级 · 15~21<small>经常得分 · 引导至第三库</small>",ko:"중수 · 수지 15~21<small>자주 득점 · 3쿠션 가이드</small>"},
-diff2Btn:{en:"Advanced · 22–27<small>Plays defense · guide to 2nd cushion</small>",zh:"高级 · 22~27<small>会防守 · 引导至第二库</small>",ko:"고수 · 수지 22~27<small>수비까지 · 2쿠션 가이드</small>"},
-diff3Btn:{en:"Master · 28–33+<small>Position play · guide to 1st cushion</small>",zh:"大师 · 28~33+<small>计算走位 · 引导至第一库</small>",ko:"마스터 · 수지 28~33+<small>포지션 계산 · 1쿠션 가이드</small>"},
+diff0Btn:{en:"Beginner · 8–12<small>Scores sometimes</small>",zh:"初级 · 8~12<small>偶尔得分</small>",ko:"초보 · 수지 8~12<small>가끔 득점</small>"},
+diff1Btn:{en:"Intermediate · 15–21<small>Scores often</small>",zh:"中级 · 15~21<small>经常得分</small>",ko:"중수 · 수지 15~21<small>자주 득점</small>"},
+diff2Btn:{en:"Advanced · 22–27<small>Plays defense</small>",zh:"高级 · 22~27<small>会防守</small>",ko:"고수 · 수지 22~27<small>수비까지</small>"},
+diff3Btn:{en:"Master · 28–33+<small>Position play</small>",zh:"大师 · 28~33+<small>计算走位</small>",ko:"마스터 · 수지 28~33+<small>포지션 계산</small>"},
 sub0Btn:{en:"Step 1<small>A bit easier</small>",zh:"1档<small>稍容易</small>",ko:"1단계<small>조금 쉽게</small>"},
 sub1Btn:{en:"Step 2<small>Standard</small>",zh:"2档<small>标准</small>",ko:"2단계<small>기본</small>"},
 sub2Btn:{en:"Step 3<small>A bit harder</small>",zh:"3档<small>稍难</small>",ko:"3단계<small>조금 어렵게</small>"},
@@ -2861,8 +2896,8 @@ target5Btn:{en:"<b>5 pts</b><small>Quick game</small>",zh:"<b>5 分</b><small>�
 target10Btn:{en:"<b>10 pts</b><small>Standard</small>",zh:"<b>10 分</b><small>标准</small>",ko:"<b>10점</b><small>표준</small>"},
 target15Btn:{en:"<b>15 pts</b><small>Long game</small>",zh:"<b>15 分</b><small>长局</small>",ko:"<b>15점</b><small>긴 승부</small>"},
 target20Btn:{en:"<b>20 pts</b><small>Tournament feel</small>",zh:"<b>20 分</b><small>比赛感觉</small>",ko:"<b>20점</b><small>대회 느낌</small>"},
-targetHintPractice:{en:"In solo practice, reaching the <b>target score</b> is announced as a goal achieved.",zh:"单人练习中达到<b>目标分数</b>时也会提示达成。",ko:"혼자 연습에서도 <b>목표 점수</b>에 닿으면 달성으로 알려드립니다."},
-targetHintMatch:{en:"Whoever reaches the <b>target score</b> first gives the opponent an equalizing inning.",zh:"先达到<b>目标分数</b>的一方，会给对手一次追平局的机会。",ko:"먼저 <b>목표 점수</b>에 닿으면 후구(동등 이닝) 기회가 상대에게 주어집니다."},
+targetHintPractice:{en:"Reaching the <b>target score</b> celebrates the goal and asks whether to keep playing or stop.",zh:"达到<b>目标分数</b>时会庆祝达成，并询问继续还是结束。",ko:"<b>목표 점수</b>에 닿으면 달성을 축하하고 계속할지 그만할지 묻습니다."},
+targetHintMatch:{en:"Reaching the <b>target score</b> celebrates the goal and asks whether to keep playing or stop. Continuing gives the opponent an equalizing inning.",zh:"达到<b>目标分数</b>时会庆祝达成，并询问继续还是结束。继续则给对手一次追平局的机会。",ko:"<b>목표 점수</b>에 닿으면 달성을 축하하고 계속할지 그만할지 묻습니다. 계속하면 후구(동등 이닝) 기회가 상대에게 주어집니다."},
 startMatch:{en:"Start Match →",zh:"开始比赛 →",ko:"경기 시작하기 →"},
 scoreboardAria:{en:"Scoreboard",zh:"记分牌",ko:"점수판"},
 aimStatus:{en:"Take aim",zh:"请瞄准",ko:"조준하세요"},
@@ -2970,6 +3005,10 @@ chatSwapToYt:{en:"YouTube",zh:"YouTube",ko:"유튜브"},
 chatSwapAria:{en:"Swap the bottom window between chat and YouTube",zh:"切换底部窗口：聊天与 YouTube",ko:"하단 창을 채팅과 유튜브로 바꾸기"},
 winDefault:{en:"Victory!",zh:"胜利！",ko:"승리!"},
 rematch:{en:"Rematch",zh:"再来一局",ko:"다시 대결"},
+goalAria:{en:"Target reached",zh:"达到目标",ko:"목표 달성"},
+goalAsk:{en:"Keep playing, or stop here?",zh:"继续，还是到此结束？",ko:"계속하시겠어요, 그만하시겠어요?"},
+goalContinue:{en:"Keep Playing",zh:"继续",ko:"계속하기"},
+goalQuit:{en:"Stop",zh:"结束",ko:"그만하기"},
 howHead1:{en:"Controls",zh:"操作",ko:"조작"},
 howto1:{en:"<b>Direction</b> : double-click (double-tap) the table and the cue points that way. Press and drag to rotate slowly following your fingertip; release to lock the direction.",zh:"<b>方向</b>：双击（双击轻点）球台，球杆指向该方向。按住拖动会跟随指尖缓慢旋转，松开后方向固定。",ko:"<b>방향</b> : 당구대를 더블 클릭(더블 탭)하면 그쪽으로 큐가 향합니다. 누른 채 드래그하면 손끝을 따라 천천히 회전하고, 놓으면 그 방향으로 고정됩니다."},
 howto2:{en:"<b>Fine aim</b> : ◀ ▶ buttons · mouse wheel · Q/E · left/right arrow keys. Holding longer moves faster.",zh:"<b>微调</b>：◀ ▶ 按钮 · 鼠标滚轮 · Q/E · 左右方向键。按住越久移动越快。",ko:"<b>미세 조정</b> : ◀ ▶ 버튼 · 마우스 휠 위아래 · Q/E · 방향키 좌우. 오래 누를수록 점점 빠르게 움직입니다."},
@@ -2979,7 +3018,7 @@ howto5:{en:"<b>Shoot · Cue speed</b> : hold the Shoot button (or Space) and the
 howto6:{en:"<b>Again</b> : go back to the position just before your last shot and shoot it again. Available in AI matches and practice.",zh:"<b>重来</b>：回到上一杆之前的位置重新击球。可在 AI 对战和练习中使用。",ko:"<b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. AI 대전·연습에서 쓸 수 있어요."},
 howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
 howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 수지 · 칭호"},
-howto8:{en:"<b>Guide</b> : Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). The AI's turn shows the full path, and in practice you can toggle it in Settings. Cushion numbers toggle there too.",zh:"<b>引导</b>：初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。AI 回合显示完整路线，练习时可在设置中开关。库边数字也在设置中开关。",ko:"<b>가이드</b> : 초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). AI 차례에는 전체가 보이고, 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
+howto8:{en:"<b>Guide</b> : in AI, human, and online matches it follows your own level — Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). Solo practice and 4-ball always show the full path, as does the AI's turn. In practice you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI、真人、在线对战中按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。单人练习和四球始终显示完整路线，AI 回合也一样。练习时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI·사람·온라인 대결에서는 내 수지 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 혼자 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
 howto9:{en:"<b>Absolute beginner (level 3 · 7)</b> : you control direction and power yourself from the start. Each win promotes you one level right away, so you reach Beginner (12) quickly.",zh:"<b>纯新手（水平 3 · 7）</b>：从一开始就自己控制方向和力度。赢一场立即升一级，很快就能到初级（12）。",ko:"<b>생초보(수지 3 · 7)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(수지 12)까지 빠르게 올라갑니다."},
 howto10:{en:"<b>Level up</b> : wins earn RP; 100 RP promotes you. Stronger opponents and better averages pay more, and higher levels gain RP more slowly. A loss drops you one level. Beat Intermediate or reach level 20 to unlock Advanced AI; beat Advanced or reach level 25 for Master AI.",zh:"<b>水平晋升</b>：获胜获得 RP，积满 100 RP 晋升。对手越强、平均分越高 RP 越多，水平越高涨得越慢。输球降一级。战胜中级或水平 20 解锁高级 AI，战胜高级或水平 25 解锁大师 AI。",ko:"<b>수지 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 수지 20이 되면 고수 AI, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다."},
 howto11:{en:"<b>Titles · Badges · Rankings</b> : earn badges for average, high run, bank shots, and lucky shots to gain titles; tap a badge to see the title list. The ranking table compares your ID, average, and high run with online opponents.",zh:"<b>称号 · 认证标记 · 排行榜</b>：获得平均分、最高连得、翻袋、幸运球认证标记即可得到称号；点击标记可查看称号列表。排行榜将你的 ID、平均分和最高连得与在线对手比较。",ko:"<b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다."},
@@ -3300,6 +3339,17 @@ function playerLabel(code){
   return code;
 }
 function playerLabels(codes){return codes.map(playerLabel).join(", ");}
+/* 점수판 흰공·노란공 팀 공간에서만 '나' 대신 내 아이디(닉네임#XXXX)를
+   보여 준다. 대련 상대도 아이디로 보여 주는데, 온라인 상대는 이미
+   @net 아이디라 그대로고 AI 상대는 단계까지 붙인 아이디로 낸다.
+   상태 문구·배너 등 다른 곳 표기는 playerLabel 그대로 둔다.
+   netMyId는 뒤쪽 온라인 스크립트에서 정의되므로 있을 때만 쓴다 */
+function scoreboardPlayerLabel(code){
+  if(code==="@me"&&typeof netMyId==="function"&&NET.account)return netMyId();
+  if(code&&code.indexOf("@ai:")===0)
+    return playerLabel(code)+"#"+tr("subStep",{n:(cfg.sub==null?1:cfg.sub)+1});
+  return playerLabel(code);
+}
 /* ================= constants ================= */
 var PW=1000, PH=500, RAIL=46, CW=PW+RAIL*2, CH=PH+RAIL*2, BR=11;
 var DT=1/180;
@@ -4518,15 +4568,15 @@ function drawParticles(){
    방향까지(AI가 칠 때 정한 길을 보여 주는 범위), c3=세 번째
    쿠션에서 튕기는 선까지, c2=두 번째 쿠션에서 튕기는 선까지,
    c1=첫 번째 쿠션에서 튕기는 선까지, none=가이드 없음.
-   초보는 길이 끝까지 다 보이고, 중수는 3쿠션에서 튕기는 길까지,
-   고수는 2쿠션, 마스터는 1쿠션까지 보인다.
-   AI전은 AI 단계로, 사람·온라인전은 내 수지(생초보·초보 구간
-   12까지 전체, 중수 구간 21까지 3쿠션, 고수 구간 22~27은 2쿠션,
-   마스터 구간 28부터 1쿠션)로 정한다.
-   연습·패턴·4구는 언제나 전체가 보인다(켜고 끄기는 설정에서) */
+   생초보·초보는 길이 끝까지 다 보이고, 중수는 3쿠션에서 튕기는
+   길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보인다.
+   AI·사람·온라인 대결 세 가지 모두 상대 단계가 아니라 내 수지
+   (생초보·초보 구간 12까지 전체, 중수 구간 21까지 3쿠션, 고수
+   구간 22~27은 2쿠션, 마스터 구간 28부터 1쿠션)로 정한다.
+   혼자 연습·4구·패턴은 수지와 상관없이 언제나 길 끝까지
+   보인다(켜고 끄기는 설정에서) */
 function guideTier(){
-  if(!G||G.practice||G.solo)return "full";
-  if(cfg.mode==="ai")return ["full","c3","c2","c1"][cfg.diff]||"full";
+  if(!G||G.practice||G.solo)return "full"; // 혼자 연습·4구·패턴은 끝까지
   var s=profileSuji();
   return s<=12?"full":s<=21?"c3":s<=27?"c2":"c1";
 }
@@ -6852,6 +6902,10 @@ function endShot(){
           :fourFoul?tr("fourFoulStatus",{ball:tr("ball_"+cueIdOf(G.turn))})
           :scored?tr("fourScoredStatus",{ball:tr("ball_"+cueIdOf(G.turn)),score:team.score,run:G.run})
           :tr("fourMissStatus",{ball:tr("ball_"+cueIdOf(G.turn))}));
+        if(fourGoal)askGoalContinue(
+          tr("fourGoalBanner",{ball:tr("ball_"+cueIdOf(shooter)),target:G.target}),
+          tr("fourGoalSub",{ballA:tr("ballShort_"+cueIdOf(0)),scoreA:G.teams[0].score,
+            ballB:tr("ballShort_"+cueIdOf(1)),scoreB:G.teams[1].score}));
         return;
       }
       if(!scored)G.run=0;
@@ -6872,6 +6926,9 @@ function endShot(){
       setStatus(goalReached?tr("soloGoalStatus",{target:G.target})
         :scored?tr("soloScoredStatus",{score:G.teams[0].score,run:G.run})
         :tr("soloMissStatus"));
+      if(goalReached)askGoalContinue(tr("soloGoalBanner",{target:G.target}),
+        tr("soloGoalSub",{shots:G.solo.shots,
+          rate:Math.round((G.solo.made||0)/G.solo.shots*100)}));
       return;
     }
     if(G.practice){
@@ -6893,10 +6950,13 @@ function endShot(){
         // tied at target: keep shooting to break the tie
         continueRun();return;
       }
-      // first team reached target: second team gets the equalizing inning
+      // first team reached target: celebrate and ask keep playing or stop;
+      // continuing gives the second team the equalizing inning
       G.equalizing=true;
       showBanner(tr("targetReached"),tr("equalSub",{names:playerLabels(other.players)}));
-      setTimeout(function(){if(G&&G.token===token)passTurn();},1500);
+      askGoalContinue(tr("targetReached"),
+        tr("equalSub",{names:playerLabels(other.players)}),
+        function(){if(G&&G.token===token)passTurn();});
       return;
     }
     if(scored){continueRun();return;}
@@ -7027,6 +7087,23 @@ function settleProfile(winner){
   syncProfileUI();
   return lines;
 }
+/* 목표 달성 성공 애니메이션을 처음부터 다시 튼다 */
+function playGoalBurst(id){
+  var el=$(id);if(!el)return;
+  el.classList.remove("play");void el.offsetWidth;el.classList.add("play");
+}
+/* 목표 점수에 닿으면 어떤 모드든 성공 애니메이션과 함께
+   계속할지 그만할지 묻는다. 계속하기를 누르면 onContinue로
+   원래 흐름(후구 진행 등)을 잇고, 그만하기는 메뉴로 나간다
+   (온라인 대결 중이면 기존 나가기와 같은 기권 처리) */
+var goalContinueFn=null;
+function askGoalContinue(title,sub,onContinue){
+  goalContinueFn=onContinue||null;
+  $("goalTitle").textContent=title;
+  $("goalSub").textContent=sub||"";
+  $("goalOverlay").classList.remove("hidden");
+  playGoalBurst("goalBurst");
+}
 function finishGame(winner){
   G.phase="over";G.winner=winner;updateUI();
   /* 순위표 기록: AI전·온라인전 완료 경기를 내 통산에 쌓고,
@@ -7045,7 +7122,10 @@ function finishGame(winner){
   var reward=$("winReward");reward.innerHTML="";
   var rewardLines=settleProfile(winner);
   if(rewardLines.length)reward.innerHTML=rewardLines.join("<br>");
-  setTimeout(function(){$("winOverlay").classList.remove("hidden");},700);
+  setTimeout(function(){
+    $("winOverlay").classList.remove("hidden");
+    playGoalBurst("winBurst"); // 승리도 성공 애니메이션과 함께 다시 대결/메뉴를 묻는다
+  },700);
 }
 function avg(t){return t.score/Math.max(1,t.innings);}
 function aiFallbackChoice(){
@@ -7291,7 +7371,7 @@ function updateUI(){
     if(icon)icon.className="mball "+(cueIdOf(ti)==="white"?"w":"y");
     $("players"+sfx).innerHTML=team.players.map(function(code,i){
       var cur=G.turn===ti&&team.playerIdx===i&&G.phase!=="over";
-      var label=escapeHtml(playerLabel(code));
+      var label=escapeHtml(scoreboardPlayerLabel(code));
       return cur?'<span class="cur">▶ '+label+"</span>":label;
     }).join(" · ");
     $("stats"+sfx).textContent=G.lag
@@ -8347,6 +8427,15 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&!$("restartOverlay").classList.contains("hidden"))rejectRestart();
 });
 $("winMenuBtn").addEventListener("click",function(){backToMenu(true);});
+$("goalContinueBtn").addEventListener("click",function(){
+  $("goalOverlay").classList.add("hidden");
+  var fn=goalContinueFn;goalContinueFn=null;
+  if(fn)fn();
+});
+$("goalQuitBtn").addEventListener("click",function(){
+  goalContinueFn=null;
+  backToMenu(true);
+});
 $("rematchBtn").addEventListener("click",function(){
   if(cfg.mode==="online"&&typeof netRequestRematch==="function")netRequestRematch();
   else if(cfg.mode==="practice")startSolo();
@@ -8381,6 +8470,7 @@ function backToMenu(intentional){
   $("practiceBar").classList.add("hidden");
   $("game").classList.add("hidden");
   $("winOverlay").classList.add("hidden");
+  $("goalOverlay").classList.add("hidden");goalContinueFn=null;
   $("menu").classList.remove("hidden");
   window.scrollTo(0,0);
   /* 메뉴로 나가도 듣던 BGM은 계속 나온다. 라이브를 닫으면 closeLive가
@@ -10454,6 +10544,20 @@ function netApplyState(st){
     updateUI();updateChips();
   }else{
     updateChips();
+  }
+  /* 온라인 게스트도 목표 점수에 닿으면 성공 애니메이션과 함께
+     계속할지 그만할지 묻는다. 계속하기는 창만 닫고, 실제 후구
+     진행은 호스트가 계속하기를 눌러야 이어진다. 그만하기는
+     기존 나가기와 같은 기권 처리다 */
+  if(!G.equalizing)G.goalAskedOnline=false;
+  else if(!G.goalAskedOnline&&G.phase!=="over"){
+    var reached=G.teams[0].score>=G.target?0:
+      (G.teams[1].score>=G.target?1:-1);
+    if(reached>=0){
+      G.goalAskedOnline=true;
+      askGoalContinue(tr("targetReached"),
+        tr("equalSub",{names:playerLabels(G.teams[1-reached].players)}));
+    }
   }
   if(G.phase==="aim"&&G.turn!==NET.myTeam){
     var waitText=tr("onlineWaitTurn",
