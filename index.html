@@ -2257,17 +2257,21 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
 }
 /* ===== 핸드폰 가로만: 점수판은 우측으로, 당구대는 최대한 크게 =====
    왼쪽은 당구대가 위아래를 전부 쓰고, 점수판은 우측 상단에 둔다.
-   그 아래 가운데 열은 위쪽 당점 공, 아래쪽 유튜브 순서이며 공과
-   유튜브 너비는 같은 열이라 동일하다. 우측 열은 상단부터 미세
-   조정 버튼, 그립, 큐 속도, 치기, 다시 순서로 쌓고 치기 버튼은
-   종전보다 줄인다. 세로·태블릿·PC·메인 배치는 바꾸지 않는다 */
+   그 아래 가운데 열은 정사각형 당점 공, 공 하단의 두께 인포,
+   그 아래 유튜브 순서이며 공·인포·유튜브 너비는 같은 열이라
+   동일하다. 우측 열은 너비를 줄여 유튜브 열을 넓히고, 상단부터
+   미세 조정 버튼, 세로 방향 그립·큐 속도, 치기, 다시 순서로
+   쌓는다. 미세 조정과 그립·큐 속도 블록을 합친 높이는 공
+   높이와 같게 맞춘다. 세로·태블릿·PC·메인 배치는 바꾸지 않는다 */
 @media (orientation:landscape) and (max-height:560px){
   body.in-game .wrap{padding:4px 6px
     calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  body.in-game #game:not(.hidden){display:grid;gap:4px 5px;min-height:0;
-    grid-template-columns:minmax(0,1fr) clamp(124px,17.5vw,150px)
-      clamp(124px,17.5vw,150px);
-    grid-template-rows:auto auto auto minmax(0,1fr) auto 48px 40px}
+  body.in-game #game:not(.hidden){--midcol:clamp(148px,20vw,176px);
+    --rightcol:clamp(92px,13vw,108px);
+    display:grid;gap:4px 5px;min-height:0;
+    grid-template-columns:minmax(0,1fr) var(--midcol) var(--rightcol);
+    grid-template-rows:auto auto 46px calc(var(--midcol) - 50px)
+      minmax(0,1fr) 48px 40px}
   body.in-game #game .layout,
   body.in-game #game .controls,
   body.in-game #game .controls .side-left,
@@ -2304,23 +2308,28 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   body.in-game #game .midinfo .target{font-size:11px}
   body.in-game #game .midinfo .mode{display:none}
   body.in-game #game .statusbar{display:none}
-  /* 가운데 열 위쪽: 당점 공 */
+  /* 가운데 열 위쪽: 당점 공. 위아래 폭을 줄여 열 너비와 같은
+     정사각형으로 만들고, 남은 아래 공간은 인포와 유튜브가 쓴다 */
   body.in-game #game .centerball{grid-column:2;grid-row:3/span 3;
-    min-width:0;min-height:0;align-self:stretch;justify-content:center;
-    --ball:clamp(68px,min(24dvh,9.8vw),86px);
+    min-width:0;min-height:0;aspect-ratio:1/1;align-self:start;
+    justify-content:center;
+    --ball:clamp(84px,min(27dvh,11.5vw),108px);
     padding:5px 4px;gap:2px;border-radius:14px;
     background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
     border:1px solid rgba(201,164,92,.45)}
   body.in-game #game .ballstage{width:calc(var(--ball)*1.62);max-width:100%}
   body.in-game #game .centerball .spinlabel{max-width:100%;font-size:11px}
   body.in-game #game .spinquickctl{display:none}
-  /* 가운데 열 아래쪽: 유튜브·라이브(공과 같은 너비, 항상 보인다) */
-  body.in-game #game .mediadock{grid-column:2;grid-row:6/span 2;
-    display:block;width:100%;height:auto;min-height:0;margin:0;
-    justify-self:stretch;align-self:stretch}
+  /* 가운데 열 아래쪽: 유튜브·라이브(공과 같은 너비, 항상 보인다).
+     정사각형 공과 그 하단 인포 아래부터 화면 하단까지를 전부 쓴다 */
+  body.in-game #game .mediadock{grid-column:2;grid-row:3/span 5;
+    display:block;width:100%;min-height:0;margin:0;
+    height:calc(100% - var(--midcol) - 28px);
+    justify-self:stretch;align-self:end}
   body.in-game.yt-dock #game .mediadock,
   body.in-game.live-dock #game .mediadock{
-    width:100%;height:auto;aspect-ratio:auto;flex:none}
+    width:100%;height:calc(100% - var(--midcol) - 28px);
+    aspect-ratio:auto;flex:none}
   body.in-game #game .mediaempty{gap:5px;padding:6px}
   body.in-game #game .mediasearch{width:100%}
   body.in-game #game .mediasearch input{min-height:32px;padding:0 10px;
@@ -2336,30 +2345,48 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   body.in-game #game .mediasearchitem{padding:4px;gap:7px}
   body.in-game #game .mediasearchitem img{width:56px;height:32px}
   body.in-game #game .mediasearchtitle{font-size:12px}
-  /* 우측 열 상단부터: 미세 조정 버튼 */
+  /* 우측 열 상단부터: 미세 조정 버튼(제목은 접어 높이를 아낀다) */
   body.in-game #game .finectl{grid-column:3;grid-row:3;min-width:0;
     margin:0;display:flex;flex-direction:column;gap:3px;
     padding:6px;border-radius:14px;
     background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
     border:1px solid rgba(201,164,92,.45)}
-  body.in-game #game .finectl h3{display:block;margin:0;font-size:11px}
-  body.in-game #game .fineaim{display:grid;
+  body.in-game #game .finectl h3{display:none}
+  body.in-game #game .fineaim{display:grid;flex:1;
     grid-template-columns:1fr 1fr;gap:5px;min-height:0}
   body.in-game #game .fineaim button{min-height:34px;padding:2px}
-  /* 우측 열: 그립, 그 아래 큐 속도 */
+  body.in-game #game .fineaim button .steplabel{font-size:9.5px}
+  /* 우측 열: 그립과 큐 속도를 세로 방향 막대로 나란히 둔다.
+     미세 조정(46px)과 이 블록을 합친 높이가 공 높이와 같다 */
   body.in-game #game .sliders{grid-column:3;grid-row:4;min-width:0;
-    min-height:0;margin:0;display:flex;flex-direction:column;
-    justify-content:center;gap:10px;padding:6px 9px;border-radius:14px;
+    min-height:0;margin:0;display:grid;
+    grid-template-columns:1fr 1fr;gap:4px;padding:5px 4px;
+    border-radius:14px;
     background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
     border:1px solid rgba(201,164,92,.45)}
-  body.in-game #game .sliders .ctlhead{flex-wrap:nowrap;row-gap:0}
-  body.in-game #game .sliders .ctlhead h3{font-size:11px;min-width:0;
-    overflow:hidden;text-overflow:ellipsis}
-  body.in-game #game .sliders .ctlhead output{font-size:11.5px}
-  body.in-game #game .sliders input[type=range],
-  body.in-game #game .sliders .cuegauge{height:18px}
-  body.in-game #game .thickread{grid-column:3;grid-row:5;min-width:0;
-    min-height:20px;font-size:10.5px;padding:2px 6px}
+  body.in-game #game .sliders>div{display:flex;flex-direction:column;
+    align-items:center;min-width:0;min-height:0}
+  body.in-game #game .sliders .ctlhead{flex-direction:column;
+    align-items:center;gap:1px;text-align:center;line-height:1.15}
+  body.in-game #game .sliders .ctlhead h3{font-size:10px;min-width:0;
+    white-space:nowrap}
+  body.in-game #game .sliders .ctlhead output{font-size:9.5px;
+    white-space:nowrap;letter-spacing:-.02em}
+  body.in-game #game .sliders .powerrow{flex:1;min-height:0;width:100%;
+    justify-content:center;align-items:stretch;position:relative}
+  /* 그립 슬라이더는 아래가 약하게, 위가 세게인 세로 막대다 */
+  body.in-game #game .sliders input[type=range]{
+    writing-mode:vertical-lr;direction:rtl;
+    -webkit-appearance:slider-vertical;appearance:slider-vertical;
+    width:24px;height:100%;min-height:0;margin:0}
+  /* 큐 속도 게이지는 가로 게이지를 돌려 아래에서 위로 차오르게 한다 */
+  body.in-game #game .sliders .cuegauge{position:absolute;left:50%;top:50%;
+    flex:none;width:calc(var(--midcol) - 87px);height:18px;
+    transform:translate(-50%,-50%) rotate(-90deg)}
+  /* 두께 인포는 치기 버튼 위가 아니라 정사각형 공 하단에 둔다 */
+  body.in-game #game .thickread{grid-column:2;grid-row:3/span 3;
+    align-self:start;margin-top:calc(var(--midcol) + 4px);min-width:0;
+    height:20px;min-height:20px;font-size:10.5px;padding:2px 6px}
   /* 우측 열 아래: 치기, 그 아래 다시 순서로 쌓고 버튼은 줄인다 */
   body.in-game #game .shootrow{grid-column:3;grid-row:6/span 2;
     display:flex;flex-direction:column;gap:4px;width:100%;
@@ -2376,16 +2403,14 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
    당구대와 공이 화면 밖으로 잘리지 않게 한다 */
 @media (orientation:landscape) and (max-height:400px){
   body.in-game #game:not(.hidden){
-    grid-template-rows:auto auto auto minmax(0,1fr) auto 44px 36px}
+    grid-template-rows:auto auto 46px calc(var(--midcol) - 50px)
+      minmax(0,1fr) 44px 36px}
   body.in-game #game .teamcard .score{font-size:22px}
   body.in-game #game .teamcard .tname{font-size:11.5px}
   body.in-game #game .teamcard .players{font-size:10px}
   body.in-game #game .midinfo .inning{font-size:12px}
-  body.in-game #game .centerball{--ball:clamp(62px,min(22dvh,9.8vw),82px)}
+  body.in-game #game .centerball{--ball:clamp(78px,min(25dvh,11.5vw),100px)}
   body.in-game #game .fineaim button{min-height:30px}
-  body.in-game #game .sliders{gap:7px}
-  body.in-game #game .sliders input[type=range],
-  body.in-game #game .sliders .cuegauge{height:15px}
   body.in-game #game .shootbtn{height:44px;min-height:44px}
   body.in-game #game .retrybtn{height:36px;min-height:36px}
 }
