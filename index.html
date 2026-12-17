@@ -1761,6 +1761,25 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
   body.yt-dock.yt-large #game .mediadock{width:100%;height:auto;min-height:0;
     align-self:stretch;aspect-ratio:auto}
 }
+/* 태블릿(터치) 가로만: 유튜브를 켜도 오른쪽 열 배치를 유튜브를
+   끈 상태와 똑같이 둔다. 확대 도크가 마지막 행의 남는 높이를
+   전부 가져가면 영상(16:9) 위아래에 빈 여백이 생기고, 공 칸이
+   내용 높이로 접히면서 당점 공까지 함께 줄어들기 때문이다.
+   유튜브 창은 열 너비에 맞춘 16:9로 두고, 남는 높이는 종전처럼
+   공 칸이 흡수한다. 아울러 치기 버튼은 테이블 좌측 하단으로,
+   치는 방법 버튼은 우측 하단으로 서로 자리를 바꾼다 */
+@media (orientation:landscape) and (min-width:921px) and (max-width:1366px) and (min-height:561px) and (pointer:coarse){
+  body.yt-dock.yt-large #game{
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto}
+  body.yt-dock.yt-large.online-game #game{
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto auto}
+  body.yt-dock.yt-large #game .centerball{align-self:stretch}
+  body.yt-dock.yt-large #game .mediadock{
+    width:min(100%,calc(25dvh * 16 / 9));height:auto;min-height:0;
+    align-self:end;justify-self:center;aspect-ratio:16/9}
+  #game .shootrow{justify-self:start}
+  #game .howtoshootbtn{justify-self:end}
+}
 </style>
 </head>
 <body>
