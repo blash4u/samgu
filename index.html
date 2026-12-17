@@ -2153,6 +2153,47 @@ body.in-game .retrybtn .retryicon{font-size:16px}
     height:clamp(82px,25dvh,100px)}
   body.in-game #game .retrybtn{height:clamp(50px,15dvh,64px)}
 }
+/* 테이블 위 인포창 맨 앞의 모드 제목은 폰 세로에서만 보인다 */
+.notice-mode{display:none}
+/* ===== 폰 세로만: 공 아래 인포·버튼·상단 정리 =====
+   공 아래 두께 인포는 글자 높이에 맞춰 줄이고, 줄어든 만큼
+   당점 공을 키운다(왼쪽 열 너비와 조작부 전체 높이는 그대로).
+   치기·다시는 서로 자리를 바꿔 다시가 왼쪽 정사각형으로 서고
+   치기가 남은 너비를 전부 쓴다. 좌측 최상단 모드 제목(AI 대련
+   등)은 테이블 위 인포창 맨 앞에 고정으로 넣고, 제목 줄이
+   빠진 만큼 하단 유튜브 공간이 커진다. 상단 이전 곡·다음 곡
+   버튼은 남는 너비를 나눠 가져 빈 여백이 남지 않는다 */
+@media (orientation:portrait) and (max-width:600px){
+  body.in-game #game .modetitle{display:none}
+  body.in-game #game .sb-actions #prevTrackBtnGame,
+  body.in-game #game .sb-actions #nextTrackBtnGame{
+    flex:1 1 0;min-width:0;justify-content:center}
+  body.in-game #game .tablenotice{display:flex;align-items:center;
+    gap:7px;text-align:left}
+  body.in-game #game .notice-mode{display:block;flex:none;
+    color:#e8c87e;font-weight:900;white-space:nowrap;
+    padding-right:7px;border-right:1px solid rgba(232,200,126,.45)}
+  body.in-game #game .tablenotice>span{flex:1 1 auto;min-width:0;
+    overflow:hidden;text-overflow:ellipsis}
+  body.in-game #game .tablenotice.marquee>span{
+    max-width:none;text-overflow:clip}
+  body.in-game .controls{--ballbase:clamp(84px,min(12dvh,27vw),96px);
+    grid-template-columns:calc(var(--ballbase)*1.62) minmax(0,1fr);
+    grid-template-areas:"ball fine" "ball sliders" "ball shoot"}
+  body.in-game .centerball{align-self:start;
+    --ball:calc(var(--ballbase) + var(--shoot-h) - 22px)}
+  body.in-game .ballstage{width:100%}
+  body.in-game .thickread{grid-area:ball;align-self:end;
+    height:22px;min-height:22px;padding:2px 4px}
+  body.in-game #game .shootrow .retrybtn{order:1;flex:0 0 var(--shoot-h);
+    width:var(--shoot-h);height:var(--shoot-h);min-height:var(--shoot-h);
+    aspect-ratio:1/1;padding:5px 2px;justify-content:center}
+  body.in-game #game .shootrow .shootbtn{order:2;flex:1 1 0;
+    width:auto;min-width:0}
+}
+@media (orientation:portrait) and (max-width:600px) and (max-height:700px){
+  body.in-game .controls{--ballbase:clamp(76px,min(12dvh,25vw),88px)}
+}
 </style>
 </head>
 <body>
@@ -2378,7 +2419,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
 
     <div class="layout">
       <div class="tablecol">
-        <div class="tablenotice" id="tableNotice" aria-live="polite"><span id="tableNoticeText"></span></div>
+        <div class="tablenotice" id="tableNotice" aria-live="polite"><b class="notice-mode" id="noticeMode"></b><span id="tableNoticeText"></span></div>
         <div class="tablewrap" id="tableWrap">
           <canvas id="table" width="1092" height="592" role="img" aria-label="당구대, 드래그해 조준하고 마우스 휠로 미세 조정하며 오른쪽 버튼을 누른 채 끌면 확대·축소됩니다" data-i18n-aria="tableAria"></canvas>
           <div class="aithink" id="aiThink">AI가 길을 읽는 중<span class="dots"></span></div>
@@ -3053,6 +3094,7 @@ lagWinner:{en:"{name} breaks first!",zh:"{name}先手！",ko:"{name} 선공!"},
 lagWinnerSub:{en:"{a} {ra} · {b} {rb} — the winner takes the break shot",zh:"{a} {ra} · {b} {rb} — 先手方开球",ko:"{a} {ra} · {b} {rb} — 선공이 초구를 칩니다"},
 lagWinnerStatus:{en:"{name} has the break — setting up the opening layout",zh:"{name}获得先手 — 正在摆开球球形",ko:"{name} 선공(공수권) — 초구 배치를 준비합니다"},
 turnStatus:{en:"{name} to shoot",zh:"轮到{name}击球",ko:"{name} 차례"},
+myTurnStatus:{en:"Your turn",zh:"轮到你击球",ko:"내 차례"},
 equalInning:{en:" — equalizing inning chance!",zh:" — 追平局机会！",ko:" — 후구(동등 이닝) 기회!"},
 breakFirst:{en:" — hit the red ball first on the break",zh:" — 开球先击红球",ko:" — 초구는 빨간 공을 먼저 맞히세요"},
 aiReading:{en:" — AI is reading the table…",zh:" — AI 正在看球路…",ko:" — AI가 길을 읽는 중…"},
@@ -6366,6 +6408,12 @@ function canAim(){return G&&G.phase==="aim"&&!isAITurn()&&
 function currentPlayerName(){
   var team=G.teams[G.turn];return playerLabel(team.players[team.playerIdx]);
 }
+/* 내 차례일 때는 '나 차례'가 아니라 '내 차례'로 낸다 */
+function turnStatusText(){
+  var team=G.teams[G.turn];
+  return team.players[team.playerIdx]==="@me"?tr("myTurnStatus"):
+    tr("turnStatus",{name:currentPlayerName()});
+}
 function rollCondition(standard){
   TABLE_COND=standard?{cushion:1,cloth:1}
     :{cushion:0.92+Math.random()*0.16,cloth:0.85+Math.random()*0.33};
@@ -6529,7 +6577,7 @@ function beginVisit(first){
   setAimLocked(true);
   resetChips();
   updateUI();
-  setStatus(tr("turnStatus",{name:currentPlayerName()})+(G.equalizing?tr("equalInning"):"")+
+  setStatus(turnStatusText()+(G.equalizing?tr("equalInning"):"")+
     (first?tr("breakFirst"):"")+
     (isAITurn()?tr("aiReading"):tr("dragHint")));
   if(isAITurn())scheduleAI();
@@ -7120,7 +7168,10 @@ function measureFlow(container){
   container.classList.remove("marquee");
   requestAnimationFrame(function(){
     var cs=getComputedStyle(container);
-    var avail=container.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    /* 인포창 맨 앞 고정 제목이 있으면 문구가 쓸 수 있는 너비는
+       문구 칸 자체의 너비다 */
+    var avail=span.clientWidth||
+      container.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     var w=span.scrollWidth;
     if(avail>0&&w>avail+2){
       var shift=w-avail;
@@ -7207,6 +7258,8 @@ function updateUI(){
     cfg.mode==="ai"?tr("titleAi"):
     cfg.mode==="online"?tr("titleOnline",{name:playerLabel(G.teams[NET.myTeam===1?0:1].players[0])}):
     tr("titleHuman",{name:playerLabels(G.teams[1].players)});
+  /* 폰 세로에서는 이 제목이 테이블 위 인포창 맨 앞에 고정으로 붙는다 */
+  $("noticeMode").textContent=$("modeTitle").textContent;
   var modeText=cfg.mode==="online"?(NET.randomMatch?tr("modeRandomLabel")
       :tr("modeOnlineLabel",{code:NET.code||""})):
     cfg.mode==="ai"?tr("modeAi",{diff:diffName(cfg.diff)+" "+tr("subStep",{n:cfg.sub+1})}):
@@ -9430,7 +9483,7 @@ function applyLanguage(lang){
       else if(G.solo)setStatus(tr("soloMissStatus"));
       else if(G.practice)setStatus(tr("practiceStatus",{name:patName(G.practice)}));
       else if(G.lag)setStatus(tr("lagStatus",{name:currentPlayerName()}));
-      else setStatus(tr("turnStatus",{name:currentPlayerName()}));
+      else setStatus(turnStatusText());
     }
   }else{
     setStatus(tr("aimStatus"));
