@@ -7518,7 +7518,14 @@ function canAim(){return G&&G.phase==="aim"&&!isAITurn()&&
 function currentPlayerName(){
   var team=G.teams[G.turn];return playerLabel(team.players[team.playerIdx]);
 }
-/* 내 차례일 때는 '나 차례'가 아니라 '내 차례'로 낸다 */
+/* 내 차례일 때는 '나 차례'가 아니라 '내 차례'로 낸다.
+   뱅킹샷·선공처럼 공·차례 앞의 소유 표기도 '나'가 아니라 '내'로 낸다 */
+function possessiveName(code){
+  return code==="@me"&&LANG==="ko"?"내":playerLabel(code);
+}
+function currentPossessiveName(){
+  var team=G.teams[G.turn];return possessiveName(team.players[team.playerIdx]);
+}
 function turnStatusText(){
   var team=G.teams[G.turn];
   return team.players[team.playerIdx]==="@me"?tr("myTurnStatus"):
@@ -7592,7 +7599,7 @@ function beginLagTurn(){
   if(G.lag.idx===0&&G.lag.round===1)
     /* 설명 문장이 길어 기본 1.4초로는 읽을 수 없으므로 5초간 보여 준다 */
     showBanner(tr("lagBanner"),tr("lagBannerSub"),false,5000);
-  setStatus(tr("lagStatus",{name:currentPlayerName()})+
+  setStatus(tr("lagStatus",{name:currentPossessiveName()})+
     (isAITurn()?tr("lagAiFirst"):tr("lagPowerHint")));
   if(isAITurn())scheduleAI();
 }
@@ -7614,7 +7621,7 @@ function endLagShot(){
   showBanner(foul?tr("lagFoulBanner",{name:currentPlayerName()})
       :tr("lagGapBanner",{name:currentPlayerName(),cm:lagGapCm(gap)}),
     foul?foul:(G.lag.idx===0?tr("lagNextOpp"):tr("lagJudging")));
-  setStatus(tr("lagResultStatus",{name:currentPlayerName(),
+  setStatus(tr("lagResultStatus",{name:currentPossessiveName(),
     result:foul?tr("lagResultFoul",{foul:foul}):tr("lagResultGap",{cm:lagGapCm(gap)})}));
   setTimeout(function(){
     if(!G||G.token!==token||!G.lag)return;
@@ -7644,9 +7651,9 @@ function decideLag(){
     return;
   }
   G.first=winner;
-  showBanner(tr("lagWinner",{name:playerLabel(G.teams[winner].players[0])}),
+  showBanner(tr("lagWinner",{name:possessiveName(G.teams[winner].players[0])}),
     tr("lagWinnerSub",{a:name0,ra:lagResultText(0),b:name1,rb:lagResultText(1)}));
-  setStatus(tr("lagWinnerStatus",{name:playerLabel(G.teams[winner].players[0])}));
+  setStatus(tr("lagWinnerStatus",{name:possessiveName(G.teams[winner].players[0])}));
   setTimeout(function(){
     if(!G||G.token!==token)return;
     G.lag=null;
@@ -7748,7 +7755,7 @@ function shoot(angle,pwr,sx,sy){
     showBanner(tr("miscue"),tr("miscueSub"));
     setStatus(tr("miscueStatus",{name:currentPlayerName()}));
   }else if(G.lag){
-    setStatus(tr("lagShotStatus",{name:currentPlayerName()}));
+    setStatus(tr("lagShotStatus",{name:currentPossessiveName()}));
   }else if(G.four){
     setStatus(tr("fourShotStatus",{ball:tr("ball_"+cueId)}));
   }else{
@@ -8374,7 +8381,7 @@ function updateChips(){
     rows=[0,1].map(function(ti){
       var r=G.lag.results[ti];
       return [ti===0?"chipObj1":"chipObj2",
-        playerLabel(G.teams[ti].players[0])+" "+(r?lagResultText(ti):(G.turn===ti?tr("chipLagTurn"):tr("chipWaiting"))),
+        (G.turn===ti&&!r?possessiveName(G.teams[ti].players[0]):playerLabel(G.teams[ti].players[0]))+" "+(r?lagResultText(ti):(G.turn===ti?tr("chipLagTurn"):tr("chipWaiting"))),
         "chip"+(r?(r.foul?" warn":" hit"):"")];
     });
   }else{
@@ -10713,7 +10720,7 @@ function applyLanguage(lang){
       if(G.solo&&G.four)setStatus(tr("fourTurnStatus",{ball:tr("ball_"+cueIdOf(G.turn))}));
       else if(G.solo)setStatus(tr("soloMissStatus"));
       else if(G.practice)setStatus(tr("practiceStatus",{name:patName(G.practice)}));
-      else if(G.lag)setStatus(tr("lagStatus",{name:currentPlayerName()}));
+      else if(G.lag)setStatus(tr("lagStatus",{name:currentPossessiveName()}));
       else setStatus(turnStatusText());
     }
   }else{
