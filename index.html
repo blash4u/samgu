@@ -2425,6 +2425,103 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   body.in-game #game #liveBtnGame{display:none}
   .ytplayer .ytlivebtn{display:inline-flex}
 }
+/* 세로모드: 튜토리얼을 나가기 버튼 앞으로 옮긴다. 폰 세로에서는
+   튜토리얼·나가기가 왼쪽에 나란히 서고 나머지는 오른쪽에 모이며
+   사이는 비어 있다(나가기의 margin-right:auto가 그 간격을 만든다) */
+@media (orientation:portrait){
+  body.in-game #game .sb-actions #practiceTutorialBtn{order:-2}
+  body.in-game #game .sb-actions #exitBtn{order:-1}
+}
+/* ===== 핸드폰 가로만: 유튜브는 팝업으로, 치기·다시와 그립·큐 속도 교체 =====
+   유튜브·라이브 화면은 배치 안에 자리를 차지하지 않고 당구대 왼쪽
+   아래에 팝업(PiP)으로 떠서, 실제 영상 창(고정 위치인 ytplayer·
+   liveWin)은 이 팝업 상자 크기를 재서 그 위에 정확히 얹힌다.
+   비어 있을 때의 검색·LIVE·유튜브 버튼도 같은 팝업 안에 있고,
+   검색하면 팝업이 커져 결과 목록이 들어간다. 유튜브 창의 크기
+   버튼(⤢)으로 팝업을 줄였다 키웠다 하고, 라이브 확대도 마찬가지다.
+   치기·다시는 종전 그립·큐 속도 자리(우측 열, 미세 조정 아래)로
+   옮기고, 그립·큐 속도는 다시 가로 방향 막대로 제일 하단에
+   당점 공 열과 치기 버튼 열에 걸쳐 길게 둔다. 당구대·점수판·
+   당점 공·두께 인포·미세 조정과 세로·태블릿·PC 배치는 그대로다 */
+@media (orientation:landscape) and (max-height:560px){
+  /* 유튜브·라이브 팝업: 당구대 왼쪽 아래에 떠 있는 작은 창 */
+  body.in-game #game .mediadock,
+  body.in-game.yt-dock #game .mediadock,
+  body.in-game.live-dock #game .mediadock{
+    position:fixed;left:8px;right:auto;top:auto;
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:44;display:block;width:clamp(204px,29vw,252px);height:auto;
+    aspect-ratio:16/9;margin:0;border-radius:14px;
+    box-shadow:0 18px 50px rgba(0,0,0,.65)}
+  /* 유튜브 크기 버튼으로 줄인 상태와 라이브 확대 상태 */
+  body.in-game.yt-dock:not(.yt-large) #game .mediadock{
+    width:clamp(168px,23vw,204px)}
+  body.in-game.live-dock.live-large #game .mediadock{
+    width:min(340px,42vw)}
+  /* 검색 중에는 팝업이 커져 결과 목록이 스크롤로 들어간다.
+     영상이 재생되면 검색 상태가 남아 있어도 팝업은 영상 크기로 돌아간다 */
+  body.in-game:not(.yt-dock):not(.live-dock) #game .mediadock:has(.mediaempty.search-mode){
+    width:min(320px,44vw);height:min(76dvh,300px);aspect-ratio:auto}
+  /* 우측 열: 미세 조정 아래 종전 그립·큐 속도 자리에 치기, 그 아래 다시 */
+  body.in-game #game .shootrow{grid-column:3;grid-row:4/span 2;
+    display:flex;flex-direction:column;gap:5px;width:100%;
+    min-width:0;min-height:0;align-items:stretch}
+  body.in-game #game .shootbtn{flex:1.25 1 0;width:100%;min-width:0;
+    height:auto;min-height:0;padding:6px 4px;font-size:18px}
+  body.in-game #game .retrybtn{flex:1 1 0;width:100%;height:auto;
+    min-height:0;aspect-ratio:auto;padding:5px 4px;font-size:15px;
+    justify-content:center}
+  body.in-game #game .retrybtn .retrylabel{display:inline}
+  body.in-game #game .retrybtn.hidden{display:none}
+  /* 제일 하단: 그립·큐 속도를 가로 방향 막대로, 당점 공 열과
+     치기 버튼 열에 걸쳐 길게 쌓는다 */
+  body.in-game #game .sliders{grid-column:2/span 2;grid-row:6/span 2;
+    min-width:0;min-height:0;margin:0;display:flex;flex-direction:column;
+    justify-content:center;gap:7px;padding:7px 12px;border-radius:14px;
+    background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
+    border:1px solid rgba(201,164,92,.45)}
+  body.in-game #game .sliders>div{display:block;min-width:0;min-height:0}
+  body.in-game #game .sliders .ctlhead{flex-direction:row;
+    align-items:baseline;justify-content:space-between;gap:8px;
+    text-align:left;line-height:1.2}
+  body.in-game #game .sliders .ctlhead h3{font-size:11.5px;min-width:0;
+    white-space:nowrap}
+  body.in-game #game .sliders .ctlhead output{font-size:11.5px;
+    white-space:nowrap}
+  body.in-game #game .sliders .powerrow{flex:none;width:auto;
+    position:static;display:flex;align-items:center;justify-content:flex-start}
+  body.in-game #game .sliders input[type=range]{
+    writing-mode:horizontal-tb;direction:ltr;
+    -webkit-appearance:auto;appearance:auto;
+    flex:1;min-width:0;width:auto;height:18px;min-height:0;margin:0}
+  body.in-game #game .sliders .cuegauge{position:relative;left:auto;top:auto;
+    flex:1;min-width:0;width:auto;height:18px;transform:none}
+  body.in-game #game .sliders .relation{display:none}
+  /* 최상단 LIVE 버튼을 다시 둔다: 팝업을 닫은 뒤에는 이 버튼을
+     누르면 팝업이 다시 나오고, 팝업이 떠 있을 때는 종전처럼
+     라이브를 켜고 끈다. 세로모드는 종전대로 숨긴다 */
+  body.in-game #game #liveBtnGame{display:inline-flex}
+  /* 팝업 닫기(✕): 비어 있을 때·검색 중에는 팝업 안에, 영상이
+     나올 때는 유튜브·라이브 창의 ✕가 그 자리다. 닫아도 영상은
+     멈추지 않고 소리만 이어지며, 멈춤·다시 재생은 상단 미디어
+     버튼(이전 곡·재생/정지·다음 곡)으로 한다 */
+  body.in-game #game .mediaempty{padding-right:38px}
+  body.in-game #game .mediapopupclose{position:absolute;z-index:3;
+    top:4px;right:4px;width:26px;height:26px;min-height:26px;padding:0;
+    border-radius:50%;border:1px solid rgba(255,255,255,.5);
+    background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1;
+    display:flex;align-items:center;justify-content:center}
+  /* 팝업을 닫은 상태: 팝업 상자는 사라지고, 유튜브 창은 소리만
+     이어지게 작은 자리로 접히며(yt-dock 해제), 라이브 창도 같은
+     크기로 접힌다. 세로로 돌리면 종전 도크가 다시 보인다 */
+  body.media-popup-hidden.in-game #game .mediadock{display:none}
+  body.media-popup-hidden.live-dock #liveWin{
+    left:0 !important;right:auto !important;top:auto !important;
+    bottom:0 !important;width:2px !important;height:2px !important;
+    opacity:.01;pointer-events:none;box-shadow:none}
+}
+/* 팝업 닫기 버튼은 핸드폰 가로 팝업에서만 보인다 */
+.mediapopupclose{display:none}
 </style>
 </head>
 <body>
@@ -2748,6 +2845,8 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
             <button class="mediaytbtn" id="mediaYtBtn" data-i18n="ytLabel">유튜브 BGM</button>
           </div>
         </div>
+        <!-- 핸드폰 가로 팝업 닫기: 닫아도 소리는 이어지고, 상단 LIVE 버튼으로 다시 연다 -->
+        <button type="button" class="mediapopupclose" id="mediaPopupCloseBtn" aria-label="팝업 닫기, 소리는 계속 나옵니다" title="팝업 닫기, 소리는 계속 나옵니다" data-i18n-aria="mediaPopupClose" data-i18n-title="mediaPopupClose">✕</button>
       </div>
       <!-- 모바일 온라인 대전 전용: 하단 유튜브 창과 채팅창 스왑 -->
       <button type="button" class="chatswapbtn" id="chatSwapBtn" aria-pressed="false"
@@ -3427,6 +3526,7 @@ ytApply:{en:"Apply",zh:"应用",ko:"적용"},
 ytHint:{en:"Applying a link plays it as BGM instead of the built-in music, and it keeps playing when you go back to the menu. Use the play/stop button between the previous and next track buttons to pause or resume. In game the YouTube video shows in the media space at the bottom. Clear the link and apply to return to the built-in BGM.",zh:"应用链接后将播放 YouTube 音乐代替内置音乐，回到菜单也会继续播放。用上一首与下一首之间的播放/停止按钮暂停或继续。游戏中 YouTube 画面会显示在下方的媒体空间。清空链接并应用即可恢复内置音乐。",ko:"링크를 적용하면 내장 BGM 대신 유튜브 음원이 재생되고, 메뉴로 나와도 계속 나옵니다. 이전 곡과 다음 곡 사이의 재생/정지 버튼으로 멈추거나 다시 재생하세요. 게임 중에는 유튜브 화면이 아래쪽 미디어 공간에 나옵니다. 링크를 지우고 적용하면 내장 BGM으로 돌아옵니다."},
 ytInvalid:{en:"That doesn't look like a YouTube link. Paste a youtube.com or youtu.be video link.",zh:"这不像 YouTube 链接。请粘贴 youtube.com 或 youtu.be 的视频链接。",ko:"유튜브 링크가 아닌 것 같습니다. youtube.com 또는 youtu.be 영상 링크를 붙여 넣어 주세요."},
 ytClose:{en:"Turn off YouTube BGM",zh:"关闭 YouTube 音乐",ko:"유튜브 BGM 끄기"},
+mediaPopupClose:{en:"Close popup, sound keeps playing",zh:"关闭弹窗，声音继续播放",ko:"팝업 닫기, 소리는 계속 나옵니다"},
 maandooLabel:{en:"Latest Hits BGM",zh:"最新流行音乐",ko:"최신가요 BGM"},
 maandooPlay:{en:"Play latest hits",zh:"播放最新流行音乐",ko:"최신가요 재생"},
 maandooStop:{en:"Back to built-in BGM",zh:"恢复内置音乐",ko:"내장 BGM으로 돌아가기"},
@@ -5789,6 +5889,8 @@ function bgmTick(){
   }
 }
 var liveOpen=false; /* 생중계 창이 열려 있는 동안 BGM은 쉬어 겹치지 않는다 */
+var liveUserPaused=false; /* 미디어 재생/정지 버튼으로 라이브를 직접 멈춘 상태 */
+var liveCurrentTime=0; /* 상단 이전/다음 버튼으로 라이브를 앞뒤로 옮길 때 쓴다 */
 function startBgm(){
   if(document.hidden||pageAudioHidden)return; /* 화면을 벗어난 상태에서는 어떤 경우에도 시작하지 않는다 */
   if(!bgmOn||!soundOn||liveOpen||bgmUserPaused)return;
@@ -5838,12 +5940,21 @@ function stopBuiltInBgm(){
   syncBgmUI();
 }
 function isBgmPlaying(){
+  if(liveOpen)return !liveUserPaused;
   if(ytVideoId)return ytState===1||ytState===3;
   return bgmPlaying&&!!audioCtx&&audioCtx.state==="running";
 }
 /* 이전 곡과 다음 곡 사이의 재생/정지 버튼: 멈추면 메뉴·게임 어디서든
    멈춘 채로 있고, 재생하면 그 자리에서 바로 이어서 나온다 */
 function togglePlayPauseBgm(){
+  /* 라이브 중에는 이 버튼이 라이브를 멈추고 다시 재생한다.
+     팝업을 닫아 소리만 나오는 동안에도 그대로 동작한다 */
+  if(liveOpen){
+    liveUserPaused=!liveUserPaused;
+    if(liveUserPaused)liveCommand("pauseVideo");
+    else{liveCommand("unMute");liveCommand("playVideo");}
+    syncBgmUI();return;
+  }
   if(isBgmPlaying()){
     bgmUserPaused=true;
     if(ytVideoId){ytUserPaused=true;ytPauseProgrammatic();}
@@ -5864,6 +5975,7 @@ function syncBgmUI(){
     menuBtn.classList.toggle("off",!bgmOn);
     /* 자동재생이 막혀 컨텍스트가 멈춰 있으면 재생 중으로 표시하지 않는다 */
     menuBtn.classList.toggle("playing",
+      (liveOpen&&!liveUserPaused)||
       (bgmPlaying&&!!audioCtx&&audioCtx.state==="running")||
       (!!ytVideoId&&bgmOn&&soundOn&&ytState===1));
     menuBtn.setAttribute("aria-pressed",bgmOn?"true":"false");
@@ -5886,8 +5998,9 @@ function syncBgmUI(){
     var text=b.querySelector(".playlabel");
     if(text)text.textContent=label;
   });
+  /* 이전/다음 버튼은 유튜브 영상 하나일 때도 10초 앞뒤 이동으로 동작한다 */
   ["nextTrackBtnGame","ytNextBtn","prevTrackBtnGame","ytPrevBtn"].forEach(function(id){
-    var b=$(id);if(b)b.disabled=!!ytVideoId&&!maandooActive&&!ytListId;
+    var b=$(id);if(b)b.disabled=false;
   });
   var mp=$("maandooPlayBtn"),mn=$("maandooNextBtn"),mnow=$("maandooNow");
   if(mp){
@@ -5942,6 +6055,15 @@ var maandooActive=false,maandooIdx=0,maandooErrors=0;
 function nextBgmTrack(){stepBgmTrack(1);}
 function prevBgmTrack(){stepBgmTrack(-1);}
 function stepBgmTrack(dir){
+  /* 최상단 미디어 버튼은 지금 나오는 유튜브를 제어한다.
+     라이브 중이면 라이브를, 최신가요·재생목록이면 곡을 바꾸고,
+     영상 하나면 10초 앞뒤로 옮긴다. 팝업을 닫아 소리만 나오는
+     동안에도 그대로 동작한다 */
+  if(liveOpen){
+    liveCurrentTime=Math.max(0,liveCurrentTime+dir*10);
+    liveCommand("seekTo",[liveCurrentTime,true]);
+    syncBgmUI();return;
+  }
   /* 곡을 바꾸는 동작은 재생 의사다. 메뉴에서도 바로 재생된다 */
   bgmArmed=true;bgmUserPaused=false;ytUserPaused=false;
   if(!bgmOn)setBgmOn(true);
@@ -5949,6 +6071,11 @@ function stepBgmTrack(dir){
   if(ytVideoId){
     if(ytListId){ytCommand(dir>0?"nextVideo":"previousVideo");
       setTimeout(function(){if(ytVideoId&&!bgmUserPaused&&!document.hidden&&!pageAudioHidden)ytCommand("playVideo");},350);}
+    else{
+      ytCurrentTime=Math.max(0,ytCurrentTime+dir*10);
+      ytCommand("seekTo",[ytCurrentTime,true]);
+      if(ytState!==1&&ytState!==3)ytCommand("playVideo");
+    }
     syncBgmUI();return;
   }
   var wasPlaying=bgmPlaying;
@@ -5987,10 +6114,10 @@ function makeYtFrame(src,title){
   frame.setAttribute("allowfullscreen","");
   return frame;
 }
-function ytCommand(func){
+function ytCommand(func,args){
   var frame=$("ytFrame").querySelector("iframe");
   if(frame&&frame.contentWindow)
-    frame.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:[]}),"https://www.youtube.com");
+    frame.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:args||[]}),"https://www.youtube.com");
 }
 /* 우리가 멈춘 것(메뉴로 나가기·화면 벗어나기·라이브 열기)은 사용자가
    직접 멈춘 것으로 오인하지 않게 표시해 둔다. 이 표시가 없으면
@@ -6005,6 +6132,7 @@ function ytPauseProgrammatic(){
    멈추면 다시 재생해, 게임을 눌러도 음악이 꺼지지 않게 한다.
    설정창 안에서 직접 멈춘 경우는 의도한 정지로 보고 건드리지 않는다. */
 var ytState=-1,ytUserPaused=false,ytResumeTries=0,ytHasPlayed=false;
+var ytCurrentTime=0; /* 상단 이전/다음 버튼으로 유튜브를 앞뒤로 옮길 때 쓴다 */
 window.addEventListener("message",function(e){
   if(e.origin!=="https://www.youtube.com")return;
   var data;
@@ -6028,6 +6156,7 @@ window.addEventListener("message",function(e){
     return;
   }
   if(data.event!=="infoDelivery"||!data.info)return;
+  if(typeof data.info.currentTime==="number")ytCurrentTime=data.info.currentTime;
   if(typeof data.info.playerState!=="number")return;
   var prev=ytState;ytState=data.info.playerState;
   if(ytState===1){ // 재생 중
@@ -6073,6 +6202,7 @@ function applyYouTubeBgm(){
   if(!id){err.textContent=tr("ytInvalid");err.classList.remove("hidden");return;}
   maandooActive=false; /* 유튜브 링크를 적용하면 maandoo는 끈다 — 하나만 재생 */
   ytListId=parseYouTubeList(raw);
+  mediaPopupHidden=false; /* 새로 적용한 영상은 팝업으로 다시 보인다 */
   loadYouTubeBgm(id,!ytListId);
 }
 function playMaandoo(idx){
@@ -6081,7 +6211,7 @@ function playMaandoo(idx){
   loadYouTubeBgm(MAANDOO_TRACKS[maandooIdx].id,false);
 }
 function loadYouTubeBgm(id,loop){
-  ytVideoId=id;ytState=-1;ytUserPaused=false;ytResumeTries=0;ytHasPlayed=false;
+  ytVideoId=id;ytState=-1;ytUserPaused=false;ytResumeTries=0;ytHasPlayed=false;ytCurrentTime=0;
   stopBuiltInBgm(); // 내장 BGM은 멈추고 유튜브로 바꾼다
   setBgmOn(true);soundOn=true;bgmArmed=true;bgmUserPaused=false;
   $("soundBtnGame").textContent=tr("soundOn");
@@ -6241,6 +6371,7 @@ function playMediaSearchResult(id){
   maandooActive=false;ytListId=null;
   $("ytInput").value="https://www.youtube.com/watch?v="+id;
   if(liveOpen)closeLive(true);
+  mediaPopupHidden=false;
   loadYouTubeBgm(id,false);
 }
 function refreshMediaSearchLanguage(){
@@ -6359,12 +6490,44 @@ function updateDockRect(){
   st.setProperty("--ytw",yw+"px");
   st.setProperty("--yth",yh+"px");
 }
+/* 핸드폰 가로 팝업을 닫은 상태. 닫아도 영상·소리는 멈추지 않고
+   창만 접히며, 상단 LIVE 버튼을 누르면 팝업이 다시 나온다.
+   세로·태블릿·PC 도크는 이 상태와 상관없이 종전대로 보인다 */
+var mediaPopupHidden=false;
+function isPhoneLandscape(){
+  return window.matchMedia("(orientation: landscape) and (max-height: 560px)").matches;
+}
+function hideMediaPopup(){
+  mediaPopupHidden=true;
+  syncLiveDockClass();
+}
+function showMediaPopup(){
+  mediaPopupHidden=false;
+  syncLiveDockClass();
+}
 function syncLiveDockClass(){
   var inGame=isLiveInGame();
+  var popupHidden=mediaPopupHidden&&inGame&&isPhoneLandscape();
   document.body.classList.toggle("in-game",inGame);
+  document.body.classList.toggle("media-popup-hidden",popupHidden);
   document.body.classList.toggle("live-dock",liveOpen&&inGame);
-  /* 유튜브 화면은 게임 중 아래 미디어 공간에, 라이브가 켜지면 라이브가 그 자리를 쓴다 */
-  document.body.classList.toggle("yt-dock",inGame&&!!ytVideoId&&!liveOpen);
+  /* 유튜브 화면은 게임 중 아래 미디어 공간에, 라이브가 켜지면 라이브가 그 자리를 쓴다.
+     가로 팝업을 닫으면 유튜브 창은 소리만 이어지는 작은 자리로 접힌다 */
+  document.body.classList.toggle("yt-dock",inGame&&!!ytVideoId&&!liveOpen&&!popupHidden);
+  /* 가로 팝업에서 ✕는 끄기가 아니라 소리를 남기고 창만 닫는 것이다 */
+  var popupClose=inGame&&isPhoneLandscape()&&
+    $("settingsOverlay").classList.contains("hidden");
+  var ytCloseBtn=$("ytCloseBtn"),liveCloseBtn=$("liveCloseBtn");
+  if(ytCloseBtn){
+    var ytCloseLabel=popupClose?tr("mediaPopupClose"):tr("ytClose");
+    ytCloseBtn.setAttribute("aria-label",ytCloseLabel);
+    ytCloseBtn.title=ytCloseLabel;
+  }
+  if(liveCloseBtn){
+    liveCloseBtn.setAttribute("aria-label",
+      popupClose?tr("mediaPopupClose"):tr("liveClose"));
+    liveCloseBtn.title=popupClose?tr("mediaPopupClose"):tr("close");
+  }
   document.body.classList.toggle("yt-in-settings",
     !!ytVideoId&&!$("settingsOverlay").classList.contains("hidden"));
   document.body.classList.toggle("live-large",liveLarge);
@@ -6407,18 +6570,18 @@ function loadLiveSource(key,forceReplay){
   liveShowingReplay=!!forceReplay||(!isLive&&!!liveChecked[liveSource]);
   liveReplayManual=!!forceReplay;
   liveReplayRandomized=false;liveWinPlaying=false;
-  syncLiveReplayBtn();
+  syncLiveReplayBtn();syncBgmUI();
   var frame;
   if(liveShowingReplay){
     /* 채널의 지난 라이브 목록(UULV…)을 반복 재생한다. 시작 위치는
        플레이어 메시지를 받아 랜덤으로 옮긴다(onLiveWinMessage) */
     frame=makeYtFrame("https://www.youtube.com/embed/videoseries?list=UULV"+
       ch.channel.slice(2)+
-      "&autoplay="+((document.hidden||pageAudioHidden)?"0":"1")+"&playsinline=1&rel=0&enablejsapi=1&loop=1",
+      "&autoplay="+((document.hidden||pageAudioHidden||liveUserPaused)?"0":"1")+"&playsinline=1&rel=0&enablejsapi=1&loop=1",
       ch.name+" "+tr("liveReplay"));
   }else{
     frame=makeYtFrame("https://www.youtube.com/embed/live_stream?channel="+ch.channel+
-      "&autoplay="+((document.hidden||pageAudioHidden)?"0":"1")+"&playsinline=1&rel=0&enablejsapi=1",ch.name+" LIVE");
+      "&autoplay="+((document.hidden||pageAudioHidden||liveUserPaused)?"0":"1")+"&playsinline=1&rel=0&enablejsapi=1",ch.name+" LIVE");
   }
   frame.addEventListener("load",function(){
     if(frame.contentWindow)
@@ -6432,7 +6595,7 @@ function loadLiveSource(key,forceReplay){
   if(liveShowingReplay){
     /* 플레이어 메시지가 오지 않아도 랜덤 이동을 한 번 시도한다 */
     setTimeout(function(){
-      if(liveOpen&&liveShowingReplay&&!liveReplayRandomized&&
+      if(liveOpen&&liveShowingReplay&&!liveReplayRandomized&&!liveUserPaused&&
          !document.hidden&&!pageAudioHidden&&
          $("liveFrame").querySelector("iframe")===frame){
         liveReplayRandomized=true;
@@ -6449,9 +6612,11 @@ function loadLiveSource(key,forceReplay){
    생중계를 다시보기로 멋대로 바꾸지 않게 한다 */
 function onLiveWinMessage(data){
   if(!liveOpen||data.event!=="infoDelivery"||!data.info)return;
+  if(typeof data.info.currentTime==="number")liveCurrentTime=data.info.currentTime;
   if(document.hidden||pageAudioHidden){ /* 벗어난 동안에는 다시 재생시키지 않고 멈춘다 */
     liveMutedForHidden=true;liveCommand("mute");liveCommand("pauseVideo");return;
   }
+  if(liveUserPaused)return; /* 미디어 버튼으로 멈춘 동안에는 멋대로 다시 틀지 않는다 */
   if(!liveShowingReplay){
     var vd=data.info.videoData||{};
     if(vd.isLive===true||((data.info.playerState===1||data.info.playerState===3)&&vd.video_id))
@@ -6475,7 +6640,8 @@ function onLiveWinMessage(data){
 }
 function openLive(key){
   if(key)liveSource=key;
-  liveOpen=true;liveDockDismissed=false;
+  liveOpen=true;liveDockDismissed=false;liveUserPaused=false;
+  mediaPopupHidden=false; /* 라이브를 열면 닫아 둔 팝업도 다시 나온다 */
   $("liveWin").classList.remove("hidden");
   $("liveTicker").classList.add("hidden");
   hideLiveAlert();
@@ -6493,8 +6659,9 @@ function closeLive(keepDockChoice){
   var liveFrameEl=$("liveFrame").querySelector("iframe");
   if(liveFrameEl)liveFrameEl.remove(); /* 닫으면 영상도 완전히 멈춘다(다시보기 아이콘은 남긴다) */
   liveShowingReplay=false;liveReplayManual=false;liveWinPlaying=false;
+  liveUserPaused=false;liveCurrentTime=0;
   syncLiveReplayBtn();
-  syncLiveBtns();syncLiveDockClass();
+  syncLiveBtns();syncLiveDockClass();syncBgmUI();
   if(bgmOn&&soundOn)startBgm(); /* 보던 BGM으로 복귀 */
   updateLiveTicker();
 }
@@ -8881,7 +9048,7 @@ function resumeAudioOnVisible(){
   pageAudioHidden=false;
   if(ytMutedForHidden){ytMutedForHidden=false;if(ytVideoId)ytCommand("unMute");}
   if(liveMutedForHidden){liveMutedForHidden=false;if(liveOpen)liveCommand("unMute");}
-  if(liveOpen)liveCommand("playVideo");
+  if(liveOpen&&!liveUserPaused)liveCommand("playVideo");
   startBgm(); // 처음 메뉴·꺼짐·정지·라이브 중이면 startBgm 안에서 그대로 반환된다
 }
 window.addEventListener("pageshow",resumeAudioOnVisible);
@@ -9782,6 +9949,7 @@ function applyLanguage(lang){
     b.setAttribute("aria-pressed",on?"true":"false");
   });
   syncTargetField();syncStartBtn();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();updateLiveTicker();syncFsBtns();
+  syncLiveDockClass(); /* 팝업 닫기 버튼 설명도 언어·화면 방향에 맞춘다 */
   syncProfileUI(); // 내 수지·칭호·AI 해금 표시도 언어를 따라간다
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
   syncPowerUI(); // 그립·큐 속도·당점 라벨
@@ -9846,7 +10014,7 @@ $("prevTrackBtnGame").addEventListener("click",prevBgmTrack);
 $("ytPrevBtn").addEventListener("click",prevBgmTrack);
 $("maandooPlayBtn").addEventListener("click",function(){
   if(maandooActive)clearYouTubeBgm(); /* 내장 BGM으로 복귀 */
-  else{maandooErrors=0;playMaandoo(maandooIdx);}
+  else{maandooErrors=0;mediaPopupHidden=false;playMaandoo(maandooIdx);}
 });
 $("maandooNextBtn").addEventListener("click",function(){
   if(maandooActive)playMaandoo(maandooIdx+1);
@@ -9870,9 +10038,22 @@ window.addEventListener("resize",function(){
   measureFlow($("tableNotice"));measureFlow($("practiceBar"));
 });
 $("liveBtnMenu").addEventListener("click",toggleLive);
-$("liveBtnGame").addEventListener("click",toggleLive);
+/* 게임 중 상단 LIVE 버튼: 가로 팝업을 닫아 둔 상태에서는 팝업을
+   다시 띄우고(소리는 그대로 이어진다), 팝업이 떠 있을 때는
+   종전처럼 라이브를 켜고 끈다 */
+$("liveBtnGame").addEventListener("click",function(){
+  if(mediaPopupHidden&&isPhoneLandscape()&&isLiveInGame())showMediaPopup();
+  else toggleLive();
+});
 $("ytLiveBtn").addEventListener("click",toggleLive);
-$("liveCloseBtn").addEventListener("click",function(){closeLive();});
+/* 가로 팝업의 ✕는 소리를 남기고 창만 닫는다. 그 밖에서는 종전처럼
+   라이브를 완전히 닫는다 */
+$("liveCloseBtn").addEventListener("click",function(){
+  if(isPhoneLandscape()&&isLiveInGame()&&
+     $("settingsOverlay").classList.contains("hidden"))hideMediaPopup();
+  else closeLive();
+});
+$("mediaPopupCloseBtn").addEventListener("click",hideMediaPopup);
 /* 화면을 돌려도 게임 중에는 하단 도크, 메인에서는 별도 창 형태를 유지하고,
    라이브를 자동으로 열지는 않는다 */
 window.addEventListener("resize",maybeOpenLiveDock);
@@ -9889,6 +10070,7 @@ document.querySelector("#settingsOverlay .sheet")
 /* 우측 하단 다시보기 아이콘: 누를 때마다 지난 라이브 다시보기가
    랜덤으로 새로 나온다(생중계 중이어도 다시보기로 바꾼다) */
 $("liveReplayBtn").addEventListener("click",function(){
+  liveUserPaused=false;
   loadLiveSource(liveSource,true);
 });
 $("liveSizeBtn").addEventListener("click",function(){
@@ -9904,7 +10086,7 @@ $("liveSizeBtn").addEventListener("click",function(){
   if(r.bottom>window.innerHeight)w.style.top=Math.max(4,window.innerHeight-r.height-4)+"px";
 });
 document.querySelectorAll("#liveWin [data-live]").forEach(function(b){
-  b.addEventListener("click",function(){loadLiveSource(b.getAttribute("data-live"));});
+  b.addEventListener("click",function(){liveUserPaused=false;loadLiveSource(b.getAttribute("data-live"));});
 });
 $("liveHead").addEventListener("pointerdown",function(e){liveDrag(e,"move");});
 $("liveResize").addEventListener("pointerdown",function(e){liveDrag(e,"resize");});
@@ -9942,7 +10124,13 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden)checkLiveChannels();
 });
 $("ytApplyBtn").addEventListener("click",applyYouTubeBgm);
-$("ytCloseBtn").addEventListener("click",clearYouTubeBgm);
+/* 가로 팝업의 ✕는 유튜브를 끄지 않고 창만 닫아 소리가 이어진다.
+   설정창 안이나 세로모드에서는 종전처럼 유튜브 BGM을 끈다 */
+$("ytCloseBtn").addEventListener("click",function(){
+  if(isPhoneLandscape()&&isLiveInGame()&&
+     $("settingsOverlay").classList.contains("hidden"))hideMediaPopup();
+  else clearYouTubeBgm();
+});
 $("ytInput").addEventListener("keydown",function(e){
   if(e.key==="Enter"){e.preventDefault();applyYouTubeBgm();}
 });
