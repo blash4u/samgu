@@ -3007,14 +3007,10 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     justify-content:flex-start}
   body.human-mode.in-game #game .tablecol{flex:1 1 auto;min-height:0;
     justify-content:center}
-  /* 당구대는 가로가 아니라 세로로 길게 놓는다: 캔버스를 -90도
-     돌려 긴 쪽이 위아래를 향하게 하고(헤드 쪽이 아래 플레이어
-     쪽), 남은 세로 공간을 다 써서 가로로 놓을 때보다 크게 낸다.
-     실제 크기는 fitCanvas가 돌린 뒤의 가로·세로에 맞춰 정하고,
-     터치 좌표도 돌린 방향으로 되돌려 읽는다 */
+  /* 당구대는 가로로 놓는다: 남은 세로 공간 한가운데에
+     가로폭에 맞춘 크기로 둔다 */
   body.human-mode.in-game #game .tablewrap{flex:1 1 auto;width:100%;
     min-height:0;aspect-ratio:auto;margin:0}
-  body.human-mode.in-game #game canvas#table{transform:rotate(-90deg)}
 }
 </style>
 </head>
@@ -5286,23 +5282,8 @@ var BALL_SPOTS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 var lastFitKey="";
 /* 득점 배너 영역을 테이블 캔버스와 정확히 겹쳐, 메시지가
    테이블 정중앙에 뜨게 한다 */
-function isHumanPortrait(){
-  return document.body.classList.contains("human-mode")&&
-    window.matchMedia("(orientation: portrait)").matches;
-}
 function syncBannerRect(){
   var b=$("banner");if(!b||!canvas)return;
-  if(isHumanPortrait()){
-    /* 캔버스가 -90도 돌아간 상태라 배너는 돌아간 뒤의
-       가로·세로를 바꿔 테이블 정중앙에 맞춘다 */
-    var wrapEl=$("tableWrap");
-    var vw=canvas.offsetHeight,vh=canvas.offsetWidth;
-    b.style.left=Math.round((wrapEl.clientWidth-vw)/2)+"px";
-    b.style.top=Math.round((wrapEl.clientHeight-vh)/2)+"px";
-    b.style.width=vw+"px";
-    b.style.height=vh+"px";
-    return;
-  }
   b.style.left=canvas.offsetLeft+"px";
   b.style.top=canvas.offsetTop+"px";
   b.style.width=canvas.offsetWidth+"px";
@@ -5382,10 +5363,7 @@ function fitCanvas(){
   var reserve=tabletLand&&shootRow&&shootRow.offsetHeight>0
     ?shootRow.offsetHeight+(cueCtl&&cueCtl.offsetHeight>0?cueCtl.offsetHeight+7:0)+8:64;
   var availH=pcLand?Math.max(120,ah-reserve):ah;
-  /* 둘이 치기 세로모드: 테이블을 세로로 길게 돌려 놓으므로
-     돌린 뒤의 너비(CH)·높이(CW)가 공간에 들어가게 맞춘다 */
-  var scale=isHumanPortrait()?Math.min(aw/CH,ah/CW)
-    :Math.min(aw/CW,availH/CH);
+  var scale=Math.min(aw/CW,availH/CH);
   var w=Math.max(50,Math.floor(CW*scale)),h=Math.max(27,Math.floor(CH*scale));
   /* 하단 미디어 공간 위치가 바뀌면 유튜브·모바일 채팅 자리도 함께 맞춘다 */
   if(typeof updateDockRect==="function")updateDockRect();
@@ -9156,14 +9134,6 @@ function isDoubleTableTap(p){
 }
 function screenLogical(e){
   var r=canvas.getBoundingClientRect();
-  if(isHumanPortrait()){
-    /* 캔버스가 -90도 돌아간 상태: 화면 좌표를 테이블 논리
-       좌표로 되돌린다(화면 위쪽이 테이블 오른쪽, 화면
-       오른쪽이 테이블 아래쪽이다) */
-    var sx=e.clientX-(r.left+r.width/2),sy=e.clientY-(r.top+r.height/2);
-    return {lx:CW/2-sy*(CW/Math.max(1,r.height)),
-            ly:CH/2+sx*(CH/Math.max(1,r.width)),rect:r};
-  }
   return {lx:(e.clientX-r.left)/r.width*CW, ly:(e.clientY-r.top)/r.height*CH, rect:r};
 }
 function canvasPoint(e){
@@ -9321,14 +9291,8 @@ canvas.addEventListener("pointermove",function(e){
   }
   if(panDrag&&panDrag.id===e.pointerId){
     var r=canvas.getBoundingClientRect();
-    if(isHumanPortrait()){
-      var k=CW/Math.max(1,r.height);
-      view.cx=panDrag.cx+(e.clientY-panDrag.py)*k/view.zoom;
-      view.cy=panDrag.cy-(e.clientX-panDrag.px)*k/view.zoom;
-    }else{
-      view.cx=panDrag.cx-(e.clientX-panDrag.px)*(CW/r.width)/view.zoom;
-      view.cy=panDrag.cy-(e.clientY-panDrag.py)*(CH/r.height)/view.zoom;
-    }
+    view.cx=panDrag.cx-(e.clientX-panDrag.px)*(CW/r.width)/view.zoom;
+    view.cy=panDrag.cy-(e.clientY-panDrag.py)*(CH/r.height)/view.zoom;
     clampView();
     return;
   }
