@@ -992,7 +992,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .winbox p.forfeitwarn{color:#ff8589 !important;font-weight:900;line-height:1.55}
 .winbox .row button.forfeitbtn{border-color:rgba(255,122,126,.75);color:#ff9a9e}
 .practicegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
-.practicecard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.practicecard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
 .practicecard h4{margin:0 0 6px;font-size:16px}
 .practicecard p{margin:4px 0;font-size:13.5px;color:var(--muted);line-height:1.6}
 .practicecard button{margin-top:10px;width:100%;padding:11px;border:none;border-radius:10px;font-weight:900;
@@ -1959,7 +1959,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
           <span data-i18n="feat1">AI 12단계 · 수지 8~33+</span>
           <span data-i18n="feat2">사람 대결 1:1 ~ 4:4</span>
           <span data-i18n="feat3">혼자 연습 · 랜덤 배치</span>
-          <span data-i18n="feat4">시스템 교육자료 · 패턴 실습</span>
+          <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
         </div>
         <p class="hero-foot"><span class="note" aria-hidden="true">♪</span><span id="bgmState">재즈 BGM은 게임에 들어가면 재생됩니다</span><button class="nexttrackbtn" id="prevTrackBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn playpausebtn" id="playPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn" id="nextTrackBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button></p>
       </div>
@@ -2084,6 +2084,8 @@ body.in-game .retrybtn .retryicon{font-size:16px}
     <div class="topbar">
       <h2 class="modetitle" id="modeTitle">연습하기</h2>
       <span class="sb-actions">
+        <!-- 튜토리얼은 연습모드 화면과 설정 둘 다에 둔다 -->
+        <button class="exitbtn hidden" id="practiceTutorialBtn" data-i18n="eduTitle">튜토리얼</button>
         <button class="exitbtn" id="exitBtn" aria-label="메뉴로 나가기" title="메뉴로 나가기" data-i18n-aria="exitAria" data-i18n-title="exitAria"><span aria-hidden="true">←</span><span data-i18n="exitBtn">Exit</span></button>
         <button class="livebtn" id="liveBtnGame" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
         <button class="gearbtn" id="settingsBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
@@ -2239,13 +2241,13 @@ body.in-game .retrybtn .retryicon{font-size:16px}
   </section>
 </div>
 
-<!-- ======= EDUCATION ======= -->
+<!-- ======= TUTORIAL (핵심 패턴이 제일 앞) ======= -->
 <div class="overlay hidden" id="eduOverlay">
-  <div class="sheet" role="dialog" aria-label="당구 교육자료" data-i18n-aria="eduTitle">
-    <header><h2 data-i18n="eduTitle">당구 교육자료</h2><button class="close" id="eduClose" data-i18n="close">닫기</button></header>
+  <div class="sheet" role="dialog" aria-label="튜토리얼" data-i18n-aria="eduTitle">
+    <header><h2 data-i18n="eduTitle">튜토리얼</h2><button class="close" id="eduClose" data-i18n="close">닫기</button></header>
     <div class="tabs" id="eduTabs">
-      <button data-tab="rules" class="on" data-i18n="eduTabRules">3쿠션 규칙</button>
-      <button data-tab="patterns" data-i18n="eduTabPatterns">핵심 패턴 6선</button>
+      <button data-tab="patterns" class="on" data-i18n="eduTabPatterns">핵심 패턴 6선</button>
+      <button data-tab="rules" data-i18n="eduTabRules">3쿠션 규칙</button>
       <button data-tab="system" data-i18n="eduTabSystem">파이브앤하프</button>
       <button data-tab="spin" data-i18n="eduTabSpin">당점과 회전</button>
       <button data-tab="glossary" data-i18n="eduTabGlossary">용어 사전</button>
@@ -2309,20 +2311,21 @@ body.in-game .retrybtn .retryicon{font-size:16px}
   </div>
 </div>
 
-<!-- ======= 설정: 메인에서는 조작법·당구 교육자료만, 경기 중에는 가이드·소리·처음부터·메뉴로까지 ======= -->
+<!-- ======= 설정: 메인에서는 조작법·튜토리얼만, 경기 중에는 가이드·소리·처음부터·메뉴로까지 ======= -->
 <div class="overlay hidden" id="settingsOverlay">
   <div class="sheet" style="max-width:420px" role="dialog" aria-label="설정" data-i18n-aria="settings">
     <header><h2 data-i18n="settings">설정</h2><button class="close" id="settingsClose" data-i18n="close">닫기</button></header>
     <div class="settingsgrid">
       <button id="practiceReset" class="wide hidden" data-practice-only>다시 배치</button>
       <button id="practiceNext" class="wide hidden" data-practice-only>다음 패턴</button>
+      <button id="practiceTutorial" class="wide hidden" data-practice-only data-i18n="eduTitle">튜토리얼</button>
       <button id="practiceExit" class="wide hidden" data-practice-only data-i18n="endPractice">연습 종료</button>
       <div class="ytbox">
         <div class="langlabel" data-i18n="idChangeLabel">아이디 변경</div>
         <input id="settingsNick" maxlength="12" autocomplete="off" spellcheck="false" aria-label="새 닉네임" data-i18n-aria="idChangeAria" placeholder="닉네임" data-i18n-ph="onlineNickPh">
         <button id="settingsNickBtn" data-i18n="idChangeBtn">아이디 변경</button>
         <p class="nowplaying" id="settingsIdNow"></p>
-        <p class="ythint" data-i18n="idChangeHint">닉네임을 바꾸면 아이디 앞부분이 바뀝니다. 뒤의 #XXXX는 기록 구분용이라 그대로 유지돼요. 온라인 대결 칸에서도 바꿀 수 있어요.</p>
+        <p class="ythint" id="settingsIdHint" data-i18n="idChangeHint">아이디 변경은 구글 로그인 후 1번만 가능합니다. 이미 쓰는 아이디는 중복으로 막히고, 뒤의 #XXXX는 그대로 유지돼요.</p>
       </div>
       <div class="langbox" role="group" aria-label="Language">
         <div class="langlabel" id="langLabel" data-i18n="language">Language</div>
@@ -2348,7 +2351,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
       </div>
       <button id="guideBtn" class="on" data-game-only>가이드 켜짐</button>
       <button id="cushionLabelBtn" class="on" data-game-only>쿠션 숫자 켜짐</button>
-      <button id="eduBtnGame" data-i18n="eduTitle">당구 교육자료</button>
+      <button id="eduBtnGame" data-i18n="eduTitle">튜토리얼</button>
       <button id="howtoBtn" data-i18n="howto">도움말</button>
       <button id="soundBtnGame" data-game-only>소리 켜짐</button>
       <button id="restartBtn" class="wide" data-game-only data-i18n="restart">처음부터</button>
@@ -2381,14 +2384,14 @@ body.in-game .retrybtn .retryicon{font-size:16px}
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 수지 · 칭호</li>
         <li data-i18n-html="howto8"><b>가이드</b> : 초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). AI 차례에는 전체가 보이고, 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
-        <li data-i18n-html="howto9"><b>생초보(수지 3 · 7)</b> : 방향만 맞추면 힘은 자동으로 맞춰 줍니다. 이기면 한 단계씩 바로 승급해 초보(수지 12)까지 빠르게 올라갑니다.</li>
+        <li data-i18n-html="howto9"><b>생초보(수지 3 · 7)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(수지 12)까지 빠르게 올라갑니다.</li>
         <li data-i18n-html="howto10"><b>수지 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 수지 20이 되면 고수 AI, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다.</li>
         <li data-i18n-html="howto11"><b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다.</li>
         <li class="howhead" data-i18n="howHead3">대전 · 계정</li>
         <li data-i18n-html="howto12"><b>대전 방식</b> : 혼자 연습 · 4구 · AI와 겨루기(초보~마스터, 단계마다 3단계) · 같은 기기에서 사람과 겨루기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다.</li>
         <li data-i18n-html="howto13"><b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요.</li>
-        <li data-i18n-html="howto14"><b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 아이디 변경은 설정이나 온라인 대결 칸에서 합니다. 구글로 로그인하면 기기를 바꿔도 아이디 · 수지 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다.</li>
-        <li data-i18n-html="howto15"><b>당구 교육자료</b> : 설정에서 시스템 계산법 · 패턴 실습 · 용어를 볼 수 있습니다.</li>
+        <li data-i18n-html="howto14"><b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 구글로 로그인한 뒤 설정이나 온라인 대결 칸에서 1번만 바꿀 수 있고, 이미 쓰는 아이디는 중복으로 막힙니다. 로그인하면 기기를 바꿔도 아이디 · 수지 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다.</li>
+        <li data-i18n-html="howto15"><b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요.</li>
         <li class="howhead" data-i18n="howHead4">설정 · 음악</li>
         <li data-i18n-html="howto16"><b>음악</b> : 재즈 BGM · 최신가요 · 유튜브 링크 BGM을 설정에서 고릅니다. 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다.</li>
         <li data-i18n-html="howto17"><b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 처음부터 · 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다.</li>
@@ -2453,7 +2456,7 @@ titleMain:{en:"SAMGU: Carom Master",zh:"SAMGU: Carom Master",ko:"SAMGU: Carom Ma
 feat1:{en:"AI 12 levels · average 8–33+",zh:"AI 十二档 · 水平 8~33+",ko:"AI 12단계 · 수지 8~33+"},
 feat2:{en:"Online versus · 1:1 – 4:4",zh:"在线对战 · 1:1 ~ 4:4",ko:"온라인 대결 · 사람 대결 1:1 ~ 4:4"},
 feat3:{en:"Solo practice · random layouts",zh:"单人练习 · 随机摆球",ko:"혼자 연습 · 랜덤 배치"},
-feat4:{en:"System lessons · pattern drills",zh:"系统教学 · 球形练习",ko:"시스템 교육자료 · 패턴 실습"},
+feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리얼 · 패턴 실습"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
 fullscreen:{en:"Fullscreen",zh:"全屏",ko:"전체화면"},
 fullscreenExit:{en:"Exit fullscreen",zh:"退出全屏",ko:"전체화면 끄기"},
@@ -2496,7 +2499,7 @@ benefitNowSubFast:{en:"Win once to jump straight to level {next} · Career AVG {
 benefitNowSub:{en:"{rp}/100 RP to level {next} · Career AVG {avg} · High run {high}",zh:"距水平 {next} 还差 {rp}/100 RP · 总平均 {avg} · 最高连得 {high}",ko:"수지 {next}까지 {rp}/100 RP · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitNowMax:{en:"Top level reached · Career AVG {avg} · High run {high}",zh:"已达最高水平 · 总平均 {avg} · 最高连得 {high}",ko:"최고 수지 달성 · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitSujiT:{en:"Level up & titles",zh:"水平晋升与称号",ko:"수지 승급과 칭호"},
-benefitSujiD:{en:"Win matches to earn RP and climb from level 3 to 40 — stronger opponents and better averages pay more, higher levels gain RP more slowly, and a loss drops you one level, so promotion takes steady wins. At levels 3 and 7 (absolute beginner) you only aim: shot power is set automatically, and each win promotes you one level right away, so you reach Beginner (12) quickly. Your title rises from Absolute beginner to Pro class.",zh:"赢下比赛获得 RP，水平从 3 升至 40——对手越强、平均分越高 RP 越多，水平越高 RP 涨得越慢，输球降一级，需要持续获胜才能晋升。水平 3 和 7（纯新手）只需瞄准方向，力度自动调节，赢一场立即升一级，很快就能到初级（12）。称号从纯新手升至职业级。",ko:"대결에서 이기면 RP를 받아 수지 3에서 40까지 오릅니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 RP가 천천히 오르며, 지면 한 단계 강등돼 꾸준히 이겨야 승급합니다. 생초보 수지 3·7에서는 방향만 맞추면 힘은 자동으로 맞춰 주고, 이기면 한 단계씩 바로 승급해 초보 수지 12까지 빠르게 올라갑니다. 칭호도 생초보에서 프로급까지 올라갑니다."},
+benefitSujiD:{en:"Win matches to earn RP and climb from level 3 to 40 — stronger opponents and better averages pay more, higher levels gain RP more slowly, and a loss drops you one level, so promotion takes steady wins. At levels 3 and 7 (absolute beginner) you control direction and power yourself from the start, and each win promotes you one level right away, so you reach Beginner (12) quickly. Your title rises from Absolute beginner to Pro class.",zh:"赢下比赛获得 RP，水平从 3 升至 40——对手越强、平均分越高 RP 越多，水平越高 RP 涨得越慢，输球降一级，需要持续获胜才能晋升。水平 3 和 7（纯新手）从一开始就自己控制方向和力度，赢一场立即升一级，很快就能到初级（12）。称号从纯新手升至职业级。",ko:"대결에서 이기면 RP를 받아 수지 3에서 40까지 오릅니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 RP가 천천히 오르며, 지면 한 단계 강등돼 꾸준히 이겨야 승급합니다. 생초보 수지 3·7에서도 처음부터 방향과 세기를 직접 조절하고, 이기면 한 단계씩 바로 승급해 초보 수지 12까지 빠르게 올라갑니다. 칭호도 생초보에서 프로급까지 올라갑니다."},
 benefitAiT:{en:"Stronger AI unlocked",zh:"解锁更强的 AI",ko:"강한 AI 해금"},
 benefitAiD:{en:"Beat Intermediate (or reach level 20) to unlock Advanced; beat Advanced (or reach level 25) to unlock Master.",zh:"战胜中级（或水平 20）解锁高级；战胜高级（或水平 25）解锁大师。",ko:"중수를 이기거나 수지 20이 되면 고수, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다."},
 benefitBadgeT:{en:"Badges",zh:"认证徽章",ko:"인증 마크"},
@@ -2588,7 +2591,6 @@ tableAria:{en:"Billiard table. Drag to aim, roll the mouse wheel to fine-aim, ho
 gripLabel:{en:"Grip",zh:"握杆力度",ko:"그립(손힘)"},
 gripAria:{en:"Adjust grip",zh:"调节握杆力度",ko:"그립(손힘) 조절"},
 cueSpeed:{en:"Cue Speed",zh:"球杆速度",ko:"큐 속도"},
-autoPower:{en:"Auto power — just aim",zh:"力度自动 — 只需瞄准方向",ko:"힘 자동 — 방향만 맞추세요"},
 cueAria:{en:"Cue speed gauge. It starts at the far left and, while you hold Shoot, fills to the right then comes back to the left, going back and forth",zh:"球杆速度计量条，默认在最左侧，按住击球时向右填充，到头后回到左侧来回往复",ko:"큐 속도 게이지, 기본값은 제일 좌측이고 치기를 누르고 있으면 오른쪽으로 차오르다 끝에 닿으면 다시 왼쪽으로 돌아오며 왕복합니다"},
 fineAim:{en:"Fine Aim",zh:"微调",ko:"미세 조정"},
 aimLAria:{en:"Fine aim left, tiny step (Q key on PC). Hold longer to move faster and farther",zh:"向左微调（小步，PC 按 Q 键）。按住越久移动越快越远",ko:"왼쪽으로 아주 조금 미세 조정, PC에서는 Q 키, 오래 누를수록 점점 빠르게 연속 이동"},
@@ -2616,7 +2618,7 @@ luckyAction:{en:"LUCKY!",zh:"幸运！",ko:"럭키!"},
 luckyBanner:{en:"Lucky shot! {score} pts",zh:"幸运球！{score} 分",ko:"행운샷! {score}점"},
 luckySubKiss:{en:"Lucky! The kiss opened the way",zh:"幸运！吻球打开了路线",ko:"럭키! 키스가 길을 열어 줬어요"},
 luckySubMiscue:{en:"Lucky! Scored even after the miscue",zh:"幸运！滑杆后居然得分",ko:"럭키! 미스큐에도 득점했어요"},
-eduTitle:{en:"Billiards Lessons",zh:"台球教学",ko:"당구 교육자료"},
+eduTitle:{en:"Tutorial",zh:"教程",ko:"튜토리얼"},
 close:{en:"Close",zh:"关闭",ko:"닫기"},
 eduTabRules:{en:"3-Cushion Rules",zh:"三库规则",ko:"3쿠션 규칙"},
 eduTabPatterns:{en:"6 Key Patterns",zh:"六大经典球路",ko:"핵심 패턴 6선"},
@@ -2640,7 +2642,17 @@ idChangeBtn:{en:"Change ID",zh:"更改 ID",ko:"아이디 변경"},
 idChanged:{en:"Changed",zh:"已更改",ko:"변경됐어요"},
 idChangeAria:{en:"New nickname",zh:"新昵称",ko:"새 닉네임"},
 idNow:{en:"Current ID: {id}",zh:"当前 ID：{id}",ko:"현재 아이디: {id}"},
-idChangeHint:{en:"Changing your nickname changes the first part of your ID. The #XXXX suffix stays, so your records stay yours. You can also change it in the Online Match section.",zh:"更改昵称会改变 ID 的前半部分。后面的 #XXXX 保持不变，记录不会丢失。也可以在在线对战栏中更改。",ko:"닉네임을 바꾸면 아이디 앞부분이 바뀝니다. 뒤의 #XXXX는 기록 구분용이라 그대로 유지돼요. 온라인 대결 칸에서도 바꿀 수 있어요."},
+idChangeHint:{en:"You can change your ID only once, after signing in with Google. IDs already in use are blocked as duplicates, and the #XXXX suffix stays the same.",zh:"ID 只能在用 Google 登录后更改一次。已被使用的 ID 会因重复被拒绝，后面的 #XXXX 保持不变。",ko:"아이디 변경은 구글 로그인 후 1번만 가능합니다. 이미 쓰는 아이디는 중복으로 막히고, 뒤의 #XXXX는 그대로 유지돼요."},
+idChangeUsedHint:{en:"Your ID has already been changed once, so it cannot be changed again.",zh:"你的 ID 已经更改过一次，不能再次更改。",ko:"아이디는 이미 1번 변경해서 더 바꿀 수 없어요."},
+idAlreadyChanged:{en:"Already changed",zh:"已更改过",ko:"이미 변경함"},
+idDuplicate:{en:"ID in use",zh:"ID 已被使用",ko:"중복 아이디"},
+idNeedLogin:{en:"Sign in first",zh:"请先登录",ko:"로그인 필요"},
+idCheckError:{en:"Check failed",zh:"检查失败",ko:"확인 실패"},
+idChecking:{en:"Checking…",zh:"检查中…",ko:"확인 중…"},
+idDuplicateMsg:{en:"That ID is already in use. Try a different one — your one change is not used up.",zh:"该 ID 已被使用。请换一个，你的一次更改机会不会被消耗。",ko:"이미 쓰는 아이디예요. 다른 아이디로 해 보세요. 변경 기회는 그대로 남아요."},
+idNeedLoginMsg:{en:"Sign in with Google first — the ID can be changed only once, and duplicates are checked on your account.",zh:"请先用 Google 登录 — ID 只能更改一次，重复检查在账号上进行。",ko:"구글로 먼저 로그인해 주세요. 아이디는 1번만 바꿀 수 있고, 중복 확인은 계정으로 합니다."},
+idAlreadyMsg:{en:"Your ID has already been changed once, so it cannot be changed again.",zh:"你的 ID 已经更改过一次，不能再次更改。",ko:"아이디는 이미 1번 변경해서 더 바꿀 수 없어요."},
+idErrorMsg:{en:"Could not check for duplicates. Please try again in a moment — your one change is not used up.",zh:"无法检查重复。请稍后再试，你的一次更改机会不会被消耗。",ko:"중복 확인을 못 했어요. 잠시 뒤 다시 해 보세요. 변경 기회는 그대로 남아요."},
 shootHowBtn:{en:"How to Shoot",zh:"击球方法",ko:"치는 방법"},
 soundOn:{en:"Sound On",zh:"声音开",ko:"소리 켜짐"},
 soundOff:{en:"Sound Off",zh:"声音关",ko:"소리 꺼짐"},
@@ -2681,14 +2693,14 @@ howto6:{en:"<b>Again</b> : go back to the position just before your last shot an
 howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
 howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 수지 · 칭호"},
 howto8:{en:"<b>Guide</b> : Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). The AI's turn shows the full path, and in practice you can toggle it in Settings. Cushion numbers toggle there too.",zh:"<b>引导</b>：初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。AI 回合显示完整路线，练习时可在设置中开关。库边数字也在设置中开关。",ko:"<b>가이드</b> : 초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). AI 차례에는 전체가 보이고, 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
-howto9:{en:"<b>Absolute beginner (level 3 · 7)</b> : just aim — shot power is set automatically. Each win promotes you one level right away, so you reach Beginner (12) quickly.",zh:"<b>纯新手（水平 3 · 7）</b>：只需瞄准方向，力度自动调节。赢一场立即升一级，很快就能到初级（12）。",ko:"<b>생초보(수지 3 · 7)</b> : 방향만 맞추면 힘은 자동으로 맞춰 줍니다. 이기면 한 단계씩 바로 승급해 초보(수지 12)까지 빠르게 올라갑니다."},
+howto9:{en:"<b>Absolute beginner (level 3 · 7)</b> : you control direction and power yourself from the start. Each win promotes you one level right away, so you reach Beginner (12) quickly.",zh:"<b>纯新手（水平 3 · 7）</b>：从一开始就自己控制方向和力度。赢一场立即升一级，很快就能到初级（12）。",ko:"<b>생초보(수지 3 · 7)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(수지 12)까지 빠르게 올라갑니다."},
 howto10:{en:"<b>Level up</b> : wins earn RP; 100 RP promotes you. Stronger opponents and better averages pay more, and higher levels gain RP more slowly. A loss drops you one level. Beat Intermediate or reach level 20 to unlock Advanced AI; beat Advanced or reach level 25 for Master AI.",zh:"<b>水平晋升</b>：获胜获得 RP，积满 100 RP 晋升。对手越强、平均分越高 RP 越多，水平越高涨得越慢。输球降一级。战胜中级或水平 20 解锁高级 AI，战胜高级或水平 25 解锁大师 AI。",ko:"<b>수지 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 수지 20이 되면 고수 AI, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다."},
 howto11:{en:"<b>Titles · Badges · Rankings</b> : earn badges for average, high run, bank shots, and lucky shots to gain titles; tap a badge to see the title list. The ranking table compares your ID, average, and high run with online opponents.",zh:"<b>称号 · 认证标记 · 排行榜</b>：获得平均分、最高连得、翻袋、幸运球认证标记即可得到称号；点击标记可查看称号列表。排行榜将你的 ID、平均分和最高连得与在线对手比较。",ko:"<b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다."},
 howHead3:{en:"Matches · Account",zh:"对战 · 账号",ko:"대전 · 계정"},
 howto12:{en:"<b>Match types</b> : solo practice · four-ball · vs AI (Beginner to Master, 3 steps each) · vs a person on the same device · online match. You also pick the target score.",zh:"<b>对战方式</b>：独自练习 · 四球 · 对战 AI（初级到大师，每档 3 级）· 同一设备双人 · 在线对战。还可以选择目标分数。",ko:"<b>대전 방식</b> : 혼자 연습 · 4구 · AI와 겨루기(초보~마스터, 단계마다 3단계) · 같은 기기에서 사람과 겨루기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다."},
 howto13:{en:"<b>Online match</b> : play 1:1 with someone on another device via random match or a room code. You can chat during the match.",zh:"<b>在线对战</b>：通过随机匹配或房间代码与另一台设备的人 1:1 对战。比赛中可以聊天。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요."},
-howto14:{en:"<b>ID · Google sign-in</b> : your ID looks like Nickname#XXXX. Change it in Settings or in the Online Match section. Sign in with Google and your ID, level, and records follow you to any device; without signing in, records stay on this device.",zh:"<b>ID · Google 登录</b>：你的 ID 形如昵称#XXXX。可在设置或在线对战栏中更改。用 Google 登录后，换设备也能继续使用 ID、水平和记录；不登录则只保存在这台设备上。",ko:"<b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 아이디 변경은 설정이나 온라인 대결 칸에서 합니다. 구글로 로그인하면 기기를 바꿔도 아이디 · 수지 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다."},
-howto15:{en:"<b>Billiard lessons</b> : open them from Settings for systems, pattern drills, and terms.",zh:"<b>台球教材</b>：在设置中打开，可查看系统计算法、球型练习和术语。",ko:"<b>당구 교육자료</b> : 설정에서 시스템 계산법 · 패턴 실습 · 용어를 볼 수 있습니다."},
+howto14:{en:"<b>ID · Google sign-in</b> : your ID looks like Nickname#XXXX. After signing in with Google you can change it only once (in Settings or the Online Match section), and IDs already in use are blocked as duplicates. Sign in and your ID, level, and records follow you to any device; without signing in, records stay on this device.",zh:"<b>ID · Google 登录</b>：你的 ID 形如昵称#XXXX。用 Google 登录后只能更改一次（在设置或在线对战栏），已被使用的 ID 会因重复被拒绝。登录后换设备也能继续使用 ID、水平和记录；不登录则只保存在这台设备上。",ko:"<b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 구글로 로그인한 뒤 설정이나 온라인 대결 칸에서 1번만 바꿀 수 있고, 이미 쓰는 아이디는 중복으로 막힙니다. 로그인하면 기기를 바꿔도 아이디 · 수지 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다."},
+howto15:{en:"<b>Tutorial</b> : open it from Settings — key patterns come first, and tapping a pattern places the balls for an easy drill. Systems and terms are there too, and in practice mode you can open it right from Settings.",zh:"<b>教程</b>：在设置中打开 — 核心球路排在最前面，点击球路就会摆好球形轻松练习。里面也有系统计算法和术语，练习模式中可直接从设置打开。",ko:"<b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요."},
 howHead4:{en:"Settings · Music",zh:"设置 · 音乐",ko:"설정 · 음악"},
 howto16:{en:"<b>Music</b> : choose jazz BGM, latest hits, or a YouTube link in Settings. Only one plays at a time, and it keeps playing after you close Settings.",zh:"<b>音乐</b>：在设置中选择爵士 BGM、最新歌曲或 YouTube 链接 BGM。一次只播放一种，关闭设置后音乐继续播放。",ko:"<b>음악</b> : 재즈 BGM · 최신가요 · 유튜브 링크 BGM을 설정에서 고릅니다. 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다."},
 howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. During a match, Settings also has Restart and Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。比赛中设置里还有重新开始和返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 처음부터 · 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
@@ -3061,8 +3073,7 @@ function profileTitle(){
   return tr(s>=30?"titlePro":s>=25?"titleHigh":s>=20?"titleMid":
     s<=7?"titleNew":"titleClub");
 }
-/* 생초보(수지 3·7)는 방향만 맞추면 힘은 자동으로 맞춰 준다 */
-function autoPowerOn(){return profileSuji()<=7;}
+/* 생초보(수지 3·7)부터 세기도 직접 조절한다(자동 힘 없음) */
 function careerAvg(){return profile.innings?profile.points/profile.innings:0;}
 function unlockedDiff(){
   var can2=profileSuji()>=20||profile.beatDiff>=1;
@@ -3734,19 +3745,21 @@ function* aiChooseShotGen(){
 <script>
 /* ================= pattern practice (블래쉬 협업 배치) ================= */
 var PRACTICE_ORDER=["front","side","back","thin","cross","grand"];
+/* 배치는 정답 배치에서 너무 멀지 않게 공끼리 가깝게 모아 쉽게
+   성공할 수 있게 했다(추천 당점·세기로 득점 길이 열리는지 확인함) */
 var PRACTICE={
   front:{spinX:0.35,spinY:0.55,power:0.7,
-    balls:{white:[260,360],yellow:[470,250],red:[760,140]}},
+    balls:{white:[334,322],yellow:[470,250],red:[673,173]}},
   side:{spinX:0.65,spinY:0.25,power:0.72,
-    balls:{white:[220,140],yellow:[430,300],red:[820,360]}},
+    balls:{white:[314,212],yellow:[430,300],red:[644,333]}},
   back:{spinX:-0.3,spinY:-0.55,power:0.66,
-    balls:{white:[300,250],yellow:[520,210],red:[760,390]}},
+    balls:{white:[377,236],yellow:[520,210],red:[688,336]}},
   thin:{spinX:0.55,spinY:0.1,power:0.78,
-    balls:{white:[200,380],yellow:[460,330],red:[800,120]}},
+    balls:{white:[317,358],yellow:[460,330],red:[647,214]}},
   cross:{spinX:0.6,spinY:0.3,power:0.8,
-    balls:{white:[180,110],yellow:[420,170],red:[840,400]}},
+    balls:{white:[216,119],yellow:[420,170],red:[651,296]}},
   grand:{spinX:0.75,spinY:0.45,power:0.92,
-    balls:{white:[240,400],yellow:[500,320],red:[780,110]}}
+    balls:{white:[357,364],yellow:[500,320],red:[654,204]}}
 };
 function findPracticeAim(pat){
   if(pat._aim!==undefined)return pat._aim;
@@ -3769,7 +3782,24 @@ function findPracticeAim(pat){
       if(run>bestRun){bestRun=run;bestIdx=i;}
     }
     if(bestIdx>=0){
-      pat._aim={angle:bestIdx/N*Math.PI*2,power:combos[c][0],spinX:combos[c][1],spinY:combos[c][2]};
+      var baseAngle=bestIdx/N*Math.PI*2;
+      /* 득점 구간의 한가운데를 겨냥하게 다듬어 각도 여유를 넓힌다 */
+      function scoredAt(off){
+        return simulate(balls,"white",baseAngle+off,combos[c][0],
+          combos[c][1],combos[c][2]).scored;
+      }
+      function boundary(sign){
+        var hi=Math.PI/180; /* 1도까지만 본다 */
+        if(scoredAt(sign*hi))return sign*hi;
+        var lo=0;
+        for(var b=0;b<8;b++){
+          var mid=(lo+hi)/2;
+          if(scoredAt(sign*mid))lo=mid;else hi=mid;
+        }
+        return sign*lo;
+      }
+      var center=(boundary(-1)+boundary(1))/2;
+      pat._aim={angle:baseAngle+center,power:combos[c][0],spinX:combos[c][1],spinY:combos[c][2]};
       return pat._aim;
     }
   }
@@ -3814,7 +3844,9 @@ function resetPractice(){
     aimAngle=Math.atan2(yel.y-cue.y,yel.x-cue.x);
     presetPower=pat.power;
   }
-  setSpin(0,0); // 당점은 매번 중앙에서 시작한다
+  /* 쉽게 시작하도록 당점도 추천값으로 맞춘다(방향·세기와 함께
+     정답에 가까운 상태에서 출발해 조금씩 바꿔 보며 익힌다) */
+  setSpin(aim?aim.spinX:pat.spinX,aim?aim.spinY:pat.spinY);
   resetCueSpeed(); // 게이지는 제일 좌측에서 시작해 추천 속도까지 오른쪽으로 차오른다
   requestAnimationFrame(function(){
     if(G&&G.practice&&G.phase==="aim"&&!charging&&!gesture){
@@ -6992,6 +7024,7 @@ function updateUI(){
   $("retryBtn").disabled=isPractice?!canAim()
     :(!G.aiRetry||!!G.lag||G.phase==="over");
   document.body.classList.toggle("practice-mode",isPractice);
+  $("practiceTutorialBtn").classList.toggle("hidden",!isPractice);
   document.body.classList.toggle("ai-mode",isAiMatch);
   syncGuideBtn();
   syncCushionLabelBtn();
@@ -7012,38 +7045,6 @@ function escapeHtml(s){
      치기를 누르고 있는 동안 채움이 오른쪽으로 차오르며, 놓는 순간의 속도로 발사된다
    - 공 속도 = 큐 속도 x 전달계수(그립) */
 var CUE_DEFAULT_POWER=0.02; // 게이지 제일 좌측이 기본값
-/* 생초보 자동 힘: 지금 조준 방향·당점 그대로 후보 세기들을
-   시뮬레이션해 가장 좋은 세기를 고른다. 뱅킹샷은 기준 세기 고정.
-   방향이 고정된 동안만 다시 계산해 게이지와 가이드에 반영한다 */
-var autoPowerKey="";
-function autoPowerFor(){
-  if(G.lag)return 0.46;
-  var cueId=cueIdOf(G.turn),best=0.55,bestVal=-1e18;
-  [0.3,0.4,0.5,0.6,0.7,0.8,0.9].forEach(function(pw){
-    var r=simulate(G.balls,cueId,aimAngle,pw,spinX,spinY,false,DT,
-      G.breakPending?"red":null);
-    var v=r.value-Math.abs(pw-0.55)*120;
-    if(v>bestVal){bestVal=v;best=pw;}
-  });
-  [best-0.05,best+0.05].forEach(function(pw){
-    if(pw<0.2||pw>0.95)return;
-    var r=simulate(G.balls,cueId,aimAngle,pw,spinX,spinY,false,DT,
-      G.breakPending?"red":null);
-    var v=r.value-Math.abs(pw-0.55)*120;
-    if(v>bestVal){bestVal=v;best=pw;}
-  });
-  return best;
-}
-function refreshAutoPower(force){
-  if(!autoPowerOn()||!canAim())return;
-  var key=[aimAngle.toFixed(3),spinX.toFixed(2),spinY.toFixed(2),
-    G.turn,G.lag?1:0,G.breakPending?1:0,
-    G.balls.map(function(b){return b.x.toFixed(0)+","+b.y.toFixed(0);}).join(";")].join("|");
-  if(!force&&key===autoPowerKey)return;
-  autoPowerKey=key;
-  power=autoPowerFor();
-  syncPowerUI();
-}
 function resetCueSpeed(){
   power=CUE_DEFAULT_POWER;syncPowerUI();
   var g=$("cueGauge");g.classList.add("live");
@@ -7077,8 +7078,7 @@ function syncPowerUI(){
   $("cueOut").textContent=vc.toFixed(2)+"m/s";
   /* 세기는 소수 한 자리까지 보여 줘 힘 단계를 잘게 나눠 고를 수 있게 한다 */
   $("powerRelation").innerHTML=tr("powerRelation",{grip:gripLabel(grip),
-    vc:vc.toFixed(2),vb:vb.toFixed(2),power:(power*100).toFixed(1)})+
-    (autoPowerOn()&&G&&canAim()?" · "+tr("autoPower"):"");
+    vc:vc.toFixed(2),vb:vb.toFixed(2),power:(power*100).toFixed(1)});
   updateSpinLabel();
 }
 $("gripRange").addEventListener("input",function(){
@@ -7152,7 +7152,22 @@ function markThicknessAdjusting(holdMs){
 /* 좌우 조작은 길 안내선 끝이 아니라 큐 뒷부분이 움직이는 방향과
    맞춘다. ◀(음수)를 누르면 큐가 왼쪽으로 가고 안내선은 반대쪽으로
    꺾이므로, 조준 각도는 입력 부호와 반대로 돌린다 */
-function fineAim(deg){if(canAim()){aimAngle-=deg*Math.PI/180;setAimLocked(true);markThicknessAdjusting();}}
+/* 가이드가 공과 만난 구간에서는 방향 전환을 약간 느리게(0.72배) 해
+   두께를 맞추기 쉽게 하고, 공과 상관없이 방향만 바꿀 때는 종전
+   속도 그대로 움직인다 */
+var GUIDE_BALL_SLOW=0.72;
+function guideTouchesBall(){
+  if(!G||G.lag||!guideOn||!guideAllowed())return false;
+  var cue=ballById(G.balls,cueIdOf(G.turn));
+  if(!cue)return false;
+  var hit=firstContact(cue);
+  if(!hit)return false;
+  var tier=guideTier();
+  var maxCushion=tier==="c1"?1:(tier==="c2"?2:(tier==="c3"?3:99));
+  return hit.cushions<=maxCushion;
+}
+function aimSpeedFactor(){return guideTouchesBall()?GUIDE_BALL_SLOW:1;}
+function fineAim(deg){if(canAim()){aimAngle-=deg*Math.PI/180*aimSpeedFactor();setAimLocked(true);markThicknessAdjusting();}}
 /* 왼쪽 위 미세 조정 버튼은 왼쪽·오른쪽 두 개만 두고, 토글 없이
    항상 가장 작은 움직임으로만 움직인다.
    한 번 누르면 가장 조금(◀ ▶ 0.002도) 움직인다. 누르고 있으면
@@ -7315,7 +7330,9 @@ window.addEventListener("blur",function(){kbKeys={};kbSyncKeyUI();});
    - 누른 채 드래그하면 손끝이 수구 둘레를 도는 방향을 따라
      큐 방향이 상대적으로 회전한다. 작은 각은 아주 천천히, 큰 각은
      조금 더 돌지만, 전체적으로 가이드가 눈으로 따라갈 수 있게
-     손끝 각도보다 훨씬 느리게 움직인다
+     손끝 각도보다 훨씬 느리게 움직인다. 가이드가 공과 만난
+     구간에서는 약간 더 느리게 지나가고, 공과 상관없이 방향만
+     바꿀 때는 종전 속도 그대로다
    - 손을 떼는 순간 마지막 방향 그대로 고정된다
    - 테이블 드래그는 조준만 한다. 뒤로 당기듯 끌어도 발사되지 않으며,
      발사는 치기 버튼(또는 스페이스)을 눌렀다 놓을 때만 된다 */
@@ -7384,6 +7401,7 @@ function aimDragFactor(delta){
   t=t*t*(3-2*t); // 각이 커질수록 서서히 빨라진다
   return 0.10+0.24*t;
 }
+function aimDragOffset(delta){return delta*aimDragFactor(delta);}
 function wrapAngle(a){
   while(a>Math.PI)a-=Math.PI*2;
   while(a<-Math.PI)a+=Math.PI*2;
@@ -7514,10 +7532,15 @@ canvas.addEventListener("pointermove",function(e){
     var fa=fingerAngleAt(p);
     if(fa!==null){
       if(gesture.baseFinger===null){
-        gesture.baseFinger=fa;gesture.baseAim=aimAngle;
+        gesture.baseFinger=fa;gesture.baseAim=aimAngle;gesture.prevDelta=0;
       }else{
         var delta=wrapAngle(fa-gesture.baseFinger);
-        aimAngle=gesture.baseAim+delta*aimDragFactor(delta);
+        /* 종전 곡선의 증분만큼만 움직인다. 가이드가 공과 만난
+           구간에서는 증분을 약간 줄여 천천히 지나가고, 공과
+           상관없는 구간에서는 종전 속도와 정확히 같다 */
+        var step=aimDragOffset(delta)-aimDragOffset(gesture.prevDelta||0);
+        aimAngle+=step*aimSpeedFactor();
+        gesture.prevDelta=delta;
       }
       markThicknessAdjusting();
     }
@@ -7597,14 +7620,6 @@ var shootBtn=$("shootBtn");
 var chargeDir=1; // 게이지 왕복 방향: 1이면 커지고, -1이면 작아진다
 function startCharge(){
   if(charging||!canAim())return;
-  if(autoPowerOn()){
-    /* 생초보: 힘 조절 없이 방향만으로 친다. 누르는 순간 지금
-       방향에 맞는 힘을 자동으로 골라 바로 발사한다 */
-    refreshAutoPower(true);
-    syncPowerUI();
-    shoot(aimAngle,power,spinX,spinY);
-    return;
-  }
   power=CUE_DEFAULT_POWER; // 항상 제일 좌측 기본값에서 시작
   chargeDir=1;
   charging=true;
@@ -7764,9 +7779,15 @@ $("practiceNext").addEventListener("click",function(){
   var i=PRACTICE_ORDER.indexOf(G.practice);
   startPractice(PRACTICE_ORDER[(i+1)%PRACTICE_ORDER.length]);
 });
+$("practiceTutorial").addEventListener("click",function(){
+  closeSettings();openEdu(); /* 연습 중에도 튜토리얼을 불러온다 */
+});
+$("practiceTutorialBtn").addEventListener("click",function(){
+  openEdu(); /* 연습모드 화면에서 바로 튜토리얼을 불러온다 */
+});
 $("practiceExit").addEventListener("click",backToMenu);
 function openSettings(fromMenu){
-  /* 메인 화면 설정창에는 조작법·당구 교육자료만 보이고,
+  /* 메인 화면 설정창에는 조작법·튜토리얼만 보이고,
      가이드·소리·처음부터·메뉴로는 경기 중에만 보인다 */
   document.querySelectorAll("#settingsOverlay [data-game-only]").forEach(function(b){
     b.classList.toggle("hidden",!!fromMenu);
@@ -8216,8 +8237,6 @@ function loop(now){
   requestAnimationFrame(loop);
   var dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
   updateAIAnim(now);
-  if(autoPowerOn()&&canAim()&&aimLocked&&!gesture&&!charging)
-    refreshAutoPower(false);
   if(charging&&canAim()){
     /* 큐 속도 게이지는 누르고 있는 동안 커졌다 작아졌다 왕복한다.
        오른쪽 끝에 닿으면 왼쪽으로 돌아오고, 제일 좌측에 닿으면 다시 차오른다.
@@ -8330,12 +8349,12 @@ patterns:
 "<p>각 패턴마다 공 배치·추천 당점·세기가 세팅된 실습 모드가 있습니다. <b>가이드 보기</b>를 켜면 적구를 맞히는 순간의 수구 위치인 "+
 "<b>고스트 볼</b>이 표시되니, 그 지점을 겨냥해 보세요. 방향은 테이블을 드래그해 정하고 놓으면 고정됩니다.</p>"+
 "<div class='practicegrid'>"+
-"<div class='practicecard'><h4>앞돌리기</h4><p>배치: 수구 왼쪽 아래 → 제1적구 중앙 → 빨간 공 오른쪽 위<br>추천 당점: 우상단(밀어치기+우회전) · 세기 70%</p><button data-practice='front'>앞돌리기 실습하기</button></div>"+
-"<div class='practicecard'><h4>옆돌리기</h4><p>배치: 수구 왼쪽 위 → 제1적구 중앙 아래 → 빨간 공 오른쪽 아래<br>추천 당점: 우회전 위주 · 세기 72%</p><button data-practice='side'>옆돌리기 실습하기</button></div>"+
-"<div class='practicecard'><h4>뒤돌리기</h4><p>배치: 수구 중앙 왼쪽 → 제1적구 중앙 → 빨간 공 오른쪽 아래<br>추천 당점: 좌하단(끌어치기) · 세기 66%</p><button data-practice='back'>뒤돌리기 실습하기</button></div>"+
-"<div class='practicecard'><h4>빗겨치기</h4><p>배치: 수구 왼쪽 아래 → 제1적구 얇게 스치기 → 빨간 공 오른쪽 위<br>추천 당점: 우회전 · 세기 78%</p><button data-practice='thin'>빗겨치기 실습하기</button></div>"+
-"<div class='practicecard'><h4>횡단샷</h4><p>배치: 수구 왼쪽 위 → 테이블 가로지르기 → 빨간 공 오른쪽 아래<br>추천 당점: 우상단 · 세기 80%</p><button data-practice='cross'>횡단샷 실습하기</button></div>"+
-"<div class='practicecard'><h4>대회전</h4><p>배치: 수구 왼쪽 아래 → 쿠션 4~5개 크게 돌기 → 빨간 공 오른쪽 위<br>추천 당점: 강한 우상단 · 세기 92%</p><button data-practice='grand'>대회전 실습하기</button></div>"+
+"<div class='practicecard' data-practice='front'><h4>앞돌리기</h4><p>배치: 수구 왼쪽 아래 → 제1적구 중앙 → 빨간 공 오른쪽 위<br>추천 당점: 우상단(밀어치기+우회전) · 세기 70%</p><button data-practice='front'>앞돌리기 실습하기</button></div>"+
+"<div class='practicecard' data-practice='side'><h4>옆돌리기</h4><p>배치: 수구 왼쪽 위 → 제1적구 중앙 아래 → 빨간 공 오른쪽 아래<br>추천 당점: 우회전 위주 · 세기 72%</p><button data-practice='side'>옆돌리기 실습하기</button></div>"+
+"<div class='practicecard' data-practice='back'><h4>뒤돌리기</h4><p>배치: 수구 중앙 왼쪽 → 제1적구 중앙 → 빨간 공 오른쪽 아래<br>추천 당점: 좌하단(끌어치기) · 세기 66%</p><button data-practice='back'>뒤돌리기 실습하기</button></div>"+
+"<div class='practicecard' data-practice='thin'><h4>빗겨치기</h4><p>배치: 수구 왼쪽 아래 → 제1적구 얇게 스치기 → 빨간 공 오른쪽 위<br>추천 당점: 우회전 · 세기 78%</p><button data-practice='thin'>빗겨치기 실습하기</button></div>"+
+"<div class='practicecard' data-practice='cross'><h4>횡단샷</h4><p>배치: 수구 왼쪽 위 → 테이블 가로지르기 → 빨간 공 오른쪽 아래<br>추천 당점: 우상단 · 세기 80%</p><button data-practice='cross'>횡단샷 실습하기</button></div>"+
+"<div class='practicecard' data-practice='grand'><h4>대회전</h4><p>배치: 수구 왼쪽 아래 → 쿠션 4~5개 크게 돌기 → 빨간 공 오른쪽 위<br>추천 당점: 강한 우상단 · 세기 92%</p><button data-practice='grand'>대회전 실습하기</button></div>"+
 "</div>"+
 "<h3>꼭 알아야 할 핵심 패턴 6선</h3>"+
 "<p>3쿠션의 대부분의 배치는 아래 여섯 가지 길 중 하나로 풀립니다. 공 배치를 보면 먼저 어떤 패턴인지부터 떠올리는 습관이 중요합니다.</p>"+
@@ -8606,12 +8625,12 @@ rules:"<h3>What is 3-cushion carom?</h3>"+
 patterns:"<h3>Pattern drill layouts</h3>"+
 "<p>Each pattern has a drill with the layout, suggested tip position, and power set up. Turn the <b>guide</b> on to see the <b>ghost ball</b> — where your cue ball will be at contact — and aim at that spot. Drag on the table to set the direction and release to lock it.</p>"+
 "<div class='practicegrid'>"+
-"<div class='practicecard'><h4>Natural Angle</h4><p>Layout: cue ball lower left → 1st object center → red upper right<br>Tip: upper right (follow + right spin) · Power 70%</p><button data-practice='front'>Drill Natural Angle</button></div>"+
-"<div class='practicecard'><h4>Side Angle</h4><p>Layout: cue ball upper left → 1st object lower center → red lower right<br>Tip: mostly right spin · Power 72%</p><button data-practice='side'>Drill Side Angle</button></div>"+
-"<div class='practicecard'><h4>Reverse Angle</h4><p>Layout: cue ball center left → 1st object center → red lower right<br>Tip: lower left (draw) · Power 66%</p><button data-practice='back'>Drill Reverse Angle</button></div>"+
-"<div class='practicecard'><h4>Thin Cut</h4><p>Layout: cue ball lower left → graze the 1st object thin → red upper right<br>Tip: right spin · Power 78%</p><button data-practice='thin'>Drill Thin Cut</button></div>"+
-"<div class='practicecard'><h4>Cross Table</h4><p>Layout: cue ball upper left → across the table → red lower right<br>Tip: upper right · Power 80%</p><button data-practice='cross'>Drill Cross Table</button></div>"+
-"<div class='practicecard'><h4>Grand Tour</h4><p>Layout: cue ball lower left → around 4–5 cushions → red upper right<br>Tip: strong upper right · Power 92%</p><button data-practice='grand'>Drill Grand Tour</button></div>"+
+"<div class='practicecard' data-practice='front'><h4>Natural Angle</h4><p>Layout: cue ball lower left → 1st object center → red upper right<br>Tip: upper right (follow + right spin) · Power 70%</p><button data-practice='front'>Drill Natural Angle</button></div>"+
+"<div class='practicecard' data-practice='side'><h4>Side Angle</h4><p>Layout: cue ball upper left → 1st object lower center → red lower right<br>Tip: mostly right spin · Power 72%</p><button data-practice='side'>Drill Side Angle</button></div>"+
+"<div class='practicecard' data-practice='back'><h4>Reverse Angle</h4><p>Layout: cue ball center left → 1st object center → red lower right<br>Tip: lower left (draw) · Power 66%</p><button data-practice='back'>Drill Reverse Angle</button></div>"+
+"<div class='practicecard' data-practice='thin'><h4>Thin Cut</h4><p>Layout: cue ball lower left → graze the 1st object thin → red upper right<br>Tip: right spin · Power 78%</p><button data-practice='thin'>Drill Thin Cut</button></div>"+
+"<div class='practicecard' data-practice='cross'><h4>Cross Table</h4><p>Layout: cue ball upper left → across the table → red lower right<br>Tip: upper right · Power 80%</p><button data-practice='cross'>Drill Cross Table</button></div>"+
+"<div class='practicecard' data-practice='grand'><h4>Grand Tour</h4><p>Layout: cue ball lower left → around 4–5 cushions → red upper right<br>Tip: strong upper right · Power 92%</p><button data-practice='grand'>Drill Grand Tour</button></div>"+
 "</div>"+
 "<h3>The six key patterns</h3>"+
 "<p>Most layouts in 3-cushion are solved by one of these six routes. Make a habit of naming the pattern first when you see a layout.</p>"+
@@ -8830,12 +8849,12 @@ rules:"<h3>什么是三库开伦？</h3>"+
 patterns:"<h3>球形练习摆位</h3>"+
 "<p>每个球形都有摆好球位、建议击球点和力度的练习模式。打开<b>引导</b>可看到<b>虚拟球</b>——母球撞击瞬间的所在位置——瞄准那里。在球台上拖动确定方向，松开锁定。</p>"+
 "<div class='practicegrid'>"+
-"<div class='practicecard'><h4>顺向球</h4><p>摆位：母球左下 → 第一目标球中央 → 红球右上<br>击球点：右上（推杆+右塞）· 力度 70%</p><button data-practice='front'>练习顺向球</button></div>"+
-"<div class='practicecard'><h4>侧向球</h4><p>摆位：母球左上 → 第一目标球中下 → 红球右下<br>击球点：以右塞为主 · 力度 72%</p><button data-practice='side'>练习侧向球</button></div>"+
-"<div class='practicecard'><h4>反向球</h4><p>摆位：母球中左 → 第一目标球中央 → 红球右下<br>击球点：左下（拉杆）· 力度 66%</p><button data-practice='back'>练习反向球</button></div>"+
-"<div class='practicecard'><h4>薄切球</h4><p>摆位：母球左下 → 薄擦第一目标球 → 红球右上<br>击球点：右塞 · 力度 78%</p><button data-practice='thin'>练习薄切球</button></div>"+
-"<div class='practicecard'><h4>横台球</h4><p>摆位：母球左上 → 横穿球台 → 红球右下<br>击球点：右上 · 力度 80%</p><button data-practice='cross'>练习横台球</button></div>"+
-"<div class='practicecard'><h4>大回转</h4><p>摆位：母球左下 → 绕 4~5 库 → 红球右上<br>击球点：强右上 · 力度 92%</p><button data-practice='grand'>练习大回转</button></div>"+
+"<div class='practicecard' data-practice='front'><h4>顺向球</h4><p>摆位：母球左下 → 第一目标球中央 → 红球右上<br>击球点：右上（推杆+右塞）· 力度 70%</p><button data-practice='front'>练习顺向球</button></div>"+
+"<div class='practicecard' data-practice='side'><h4>侧向球</h4><p>摆位：母球左上 → 第一目标球中下 → 红球右下<br>击球点：以右塞为主 · 力度 72%</p><button data-practice='side'>练习侧向球</button></div>"+
+"<div class='practicecard' data-practice='back'><h4>反向球</h4><p>摆位：母球中左 → 第一目标球中央 → 红球右下<br>击球点：左下（拉杆）· 力度 66%</p><button data-practice='back'>练习反向球</button></div>"+
+"<div class='practicecard' data-practice='thin'><h4>薄切球</h4><p>摆位：母球左下 → 薄擦第一目标球 → 红球右上<br>击球点：右塞 · 力度 78%</p><button data-practice='thin'>练习薄切球</button></div>"+
+"<div class='practicecard' data-practice='cross'><h4>横台球</h4><p>摆位：母球左上 → 横穿球台 → 红球右下<br>击球点：右上 · 力度 80%</p><button data-practice='cross'>练习横台球</button></div>"+
+"<div class='practicecard' data-practice='grand'><h4>大回转</h4><p>摆位：母球左下 → 绕 4~5 库 → 红球右上<br>击球点：强右上 · 力度 92%</p><button data-practice='grand'>练习大回转</button></div>"+
 "</div>"+
 "<h3>六大经典球路</h3>"+
 "<p>三库的大多数球形都能用这六条路线之一解决。看到球形先想到是哪种球路，是很好的习惯。</p>"+
@@ -9033,10 +9052,10 @@ gear:"<h3>装备常识</h3>"+
 "<li>记录自己的平均分，看它的变化。</li></ul>"
 };
 var EDU_ALL={en:EDU_EN,zh:EDU_ZH,ko:EDU_KO};
-var eduTab="rules";
+var eduTab="patterns";
 function openEdu(){
   $("eduOverlay").classList.remove("hidden");
-  showEduTab("rules");
+  showEduTab("patterns"); /* 핵심 패턴이 제일 앞에 나온다 */
 }
 function showEduTab(name){
   eduTab=name;
@@ -9294,11 +9313,13 @@ function netLoadAccount(){
     var raw=localStorage.getItem(NET_ACCOUNT_KEY);
     if(raw){var a=JSON.parse(raw);
       if(a&&a.uid){a.name=netSanitizeName(a.name)||
-        tr("onlineDefaultName",{code:netUidSuffix(a.uid)});return a;}}
+        tr("onlineDefaultName",{code:netUidSuffix(a.uid)});
+        a.nameChanged=!!a.nameChanged;return a;}}
   }catch(e){}
   var uid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
     ("u"+Date.now().toString(36)+Math.random().toString(36).slice(2,12));
-  var acc={uid:uid,name:tr("onlineDefaultName",{code:netUidSuffix(uid)})};
+  var acc={uid:uid,name:tr("onlineDefaultName",{code:netUidSuffix(uid)}),
+    nameChanged:false};
   NET.account=acc;netSaveAccount();
   return acc;
 }
@@ -9525,6 +9546,15 @@ function netSyncUI(){
   if(document.activeElement!==nick)nick.value=NET.account.name;
   var snick=$("settingsNick");
   if(snick&&document.activeElement!==snick)snick.value=NET.account.name;
+  /* 아이디 변경은 1번만: 이미 바꿨거나 중복 확인 중이면 입력을 잠근다 */
+  var idLocked=!!NET.account.nameChanged||!!NET.idChanging;
+  nick.disabled=idLocked;
+  if(snick)snick.disabled=idLocked;
+  var sbtn=$("settingsNickBtn");
+  if(sbtn)sbtn.disabled=idLocked;
+  var shint=$("settingsIdHint");
+  if(shint)shint.textContent=tr(NET.account.nameChanged?
+    "idChangeUsedHint":"idChangeHint");
   var snow=$("settingsIdNow");
   if(snow)snow.textContent=tr("idNow",{id:netMyId()});
   $("onlineMyId").textContent=netMyId();
@@ -10218,27 +10248,77 @@ $("onlineCodeInput").addEventListener("input",function(){
 $("onlineCodeInput").addEventListener("keydown",function(e){
   if(e.key==="Enter")netJoinRoom();
 });
-/* 아이디 변경: 닉네임 부분만 바꾸고 #XXXX는 그대로 둔다.
-   온라인 칸과 설정 칸 어디서 바꿔도 같은 아이디가 된다 */
-function netChangeName(raw){
+/* 아이디 변경: 1번만 가능하고, 이미 쓰는 아이디는 중복으로 막는다.
+   중복 확인·예약은 구글 계정으로만 할 수 있어 로그인 후에만 바꾼다.
+   예약은 samguIds/{아이디키}에 트랜잭션으로 먼저 잡은 사람이
+   가져가므로, 동시에 같은 아이디를 노려도 한 사람만 성공한다.
+   중복·확인 실패 때는 변경 기회를 쓰지 않는다 */
+function netIdKey(name){
+  var norm=String(name||"").normalize("NFC").replace(/\s+/g," ")
+    .trim().toLowerCase();
+  var bytes=new TextEncoder().encode(norm),hex="";
+  for(var i=0;i<bytes.length;i++)
+    hex+=("0"+bytes[i].toString(16)).slice(-2);
+  return "n"+hex;
+}
+function netChangeName(raw,done){
+  done=done||function(){};
   var name=netSanitizeName(raw);
-  if(!name)name=tr("onlineDefaultName",{code:netUidSuffix(NET.account.uid)});
-  NET.account.name=name;
-  netSaveAccount(); /* 구글 로그인 중이면 계정 저장이 이어받는다 */
-  if(NET.connected)netSendHello();
-  netSyncUI();
-  syncRankingUI();
-  if(typeof syncAccountUI==="function")syncAccountUI();
-  return name;
+  if(!name||name===NET.account.name){netSyncUI();done("same");return;}
+  if(NET.account.nameChanged){netSyncUI();done("already");return;}
+  if(!window.__samguLinked||typeof firebase==="undefined"||
+     !firebase.database){netSyncUI();done("needLogin");return;}
+  var uid=NET.account.uid,ref;
+  try{ref=firebase.database().ref("samguIds/"+netIdKey(name));}
+  catch(e){done("error");return;}
+  NET.idChanging=true;netSyncUI();done("checking");
+  ref.transaction(function(cur){
+    if(cur&&cur.uid&&cur.uid!==uid)return; /* 이미 쓰는 아이디: 중단 */
+    return {uid:uid,name:name,id:netDisplayId(name,uid),
+      updatedAt:Date.now()};
+  },function(err,committed){
+    NET.idChanging=false;
+    if(err){netSyncUI();done("error");return;}
+    if(!committed){netSyncUI();done("duplicate");return;}
+    NET.account.name=name;
+    NET.account.nameChanged=true; /* 1번 변경 완료 */
+    netSaveAccount(); /* 구글 로그인 중이면 계정 저장이 이어받는다 */
+    if(typeof acctSave==="function")acctSave(true);
+    if(NET.connected)netSendHello();
+    netSyncUI();
+    syncRankingUI();
+    if(typeof syncAccountUI==="function")syncAccountUI();
+    done("ok");
+  });
+}
+function netIdStatusMsg(st){
+  return st==="duplicate"?tr("idDuplicateMsg"):
+    st==="needLogin"?tr("idNeedLoginMsg"):
+    st==="already"?tr("idAlreadyMsg"):
+    st==="error"?tr("idErrorMsg"):"";
 }
 $("onlineNick").addEventListener("change",function(){
-  this.value=netChangeName(this.value);
+  var input=this;
+  netChangeName(input.value,function(st){
+    input.value=NET.account.name;
+    var msg=netIdStatusMsg(st);
+    if(msg)netSetStatus(msg);
+  });
 });
 $("settingsNickBtn").addEventListener("click",function(){
   var btn=this;
-  $("settingsNick").value=netChangeName($("settingsNick").value);
-  btn.textContent=tr("idChanged");
-  setTimeout(function(){btn.textContent=tr("idChangeBtn");},1400);
+  netChangeName($("settingsNick").value,function(st){
+    $("settingsNick").value=NET.account.name;
+    if(st==="checking"){btn.textContent=tr("idChecking");return;}
+    if(st==="same")return;
+    btn.textContent=st==="ok"?tr("idChanged"):
+      st==="already"?tr("idAlreadyChanged"):
+      st==="duplicate"?tr("idDuplicate"):
+      st==="needLogin"?tr("idNeedLogin"):tr("idCheckError");
+    var msg=netIdStatusMsg(st),now=$("settingsIdNow");
+    if(msg&&now)now.textContent=msg;
+    setTimeout(function(){btn.textContent=tr("idChangeBtn");},1800);
+  });
 });
 $("settingsNick").addEventListener("keydown",function(e){
   if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){
@@ -10380,6 +10460,7 @@ function acctMergeRank(local,cloud){
 }
 function acctSnapshot(){
   return JSON.stringify({name:NET.account.name,
+    nameChanged:!!NET.account.nameChanged,
     profile:acctCleanProfile(profile),rank:acctCleanRank(RANK)});
 }
 function acctSave(force){
@@ -10440,8 +10521,10 @@ function acctLink(user){
     if(done)return;done=true;clearTimeout(timer);
     if(acctUid!==user.uid)return;
     var cloud=snap.val();
-    var name=netSanitizeName(cloud&&cloud.name)||NET.account.name;
-    NET.account={uid:user.uid,name:name};
+    var cloudName=netSanitizeName(cloud&&cloud.name);
+    var name=cloudName||NET.account.name;
+    NET.account={uid:user.uid,name:name,
+      nameChanged:cloudName?!!cloud.nameChanged:!!NET.account.nameChanged};
     var mergedProfile=acctMergeProfile(profile,cloud&&cloud.profile);
     Object.keys(mergedProfile).forEach(function(k){
       profile[k]=mergedProfile[k];
@@ -10450,10 +10533,28 @@ function acctLink(user){
     acctLoaded=true;
     acctApplyAll();
     acctSave(true); /* 합친 기록을 계정에 맞춘다 */
+    acctReserveCurrentId(); /* 지금 아이디가 중복으로 넘어가지 않게 예약 */
   }).catch(function(){
     if(done)return;done=true;clearTimeout(timer);
     acctFailLoad();
   });
+}
+/* 지금 쓰는 아이디를 예약 목록에 올려 둔다. 이미 다른 사람이
+   예약한 아이디면 건드리지 않고, 예약이 실패해도 플레이는 그대로다.
+   기본 이름(선수 XXXX)은 예약하지 않는다 */
+function acctReserveCurrentId(){
+  try{
+    if(typeof netIdKey!=="function"||typeof firebase==="undefined"||
+       !firebase.database)return;
+    var name=NET.account.name,uid=NET.account.uid;
+    if(!name||/^(선수|Player|选手) [A-Z0-9]{4}$/.test(name))return;
+    firebase.database().ref("samguIds/"+netIdKey(name))
+      .transaction(function(cur){
+        if(cur&&cur.uid&&cur.uid!==uid)return;
+        return {uid:uid,name:name,id:netDisplayId(name,uid),
+          updatedAt:Date.now()};
+      },function(){});
+  }catch(e){}
 }
 /* 계정 기록을 못 불러오면 덮어쓰지 않도록 로그인을 풀고
    이 기기 기록 그대로 계속 플레이하게 한다 */
