@@ -934,10 +934,13 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .sheet .body h3{margin:20px 0 6px;font-size:17px}
 .sheet .body h3:first-child{margin-top:4px}
 .sheet .body p{margin:6px 0}
-/* 조작법: 긴 설명 없이 항목 : 방법 한 줄씩만 */
+/* 도움말: 기능을 묶음별로 정리해 한 항목씩 설명한다 */
 .sheet .body ul.howtolist{list-style:none;margin:2px 0;padding:0}
-.howtolist li{padding:10px 2px;border-bottom:1px solid var(--line);
-  font-size:16px;line-height:1.4}
+.howtolist li{padding:9px 2px;border-bottom:1px solid var(--line);
+  font-size:14.5px;line-height:1.55;word-break:keep-all}
+.howtolist li.howhead{padding:16px 2px 4px;border-bottom:none;
+  font-size:13px;font-weight:900;color:var(--brass2);letter-spacing:.04em}
+.howtolist li.howhead:first-child{padding-top:2px}
 .howtolist li:last-child{border-bottom:none}
 .sheet .body ul{margin:6px 0;padding-left:20px}
 .sheet .body li{margin:4px 0}
@@ -2314,6 +2317,13 @@ body.in-game .retrybtn .retryicon{font-size:16px}
       <button id="practiceReset" class="wide hidden" data-practice-only>다시 배치</button>
       <button id="practiceNext" class="wide hidden" data-practice-only>다음 패턴</button>
       <button id="practiceExit" class="wide hidden" data-practice-only data-i18n="endPractice">연습 종료</button>
+      <div class="ytbox">
+        <div class="langlabel" data-i18n="idChangeLabel">아이디 변경</div>
+        <input id="settingsNick" maxlength="12" autocomplete="off" spellcheck="false" aria-label="새 닉네임" data-i18n-aria="idChangeAria" placeholder="닉네임" data-i18n-ph="onlineNickPh">
+        <button id="settingsNickBtn" data-i18n="idChangeBtn">아이디 변경</button>
+        <p class="nowplaying" id="settingsIdNow"></p>
+        <p class="ythint" data-i18n="idChangeHint">닉네임을 바꾸면 아이디 앞부분이 바뀝니다. 뒤의 #XXXX는 기록 구분용이라 그대로 유지돼요. 온라인 대결 칸에서도 바꿀 수 있어요.</p>
+      </div>
       <div class="langbox" role="group" aria-label="Language">
         <div class="langlabel" id="langLabel" data-i18n="language">Language</div>
         <button data-lang="en" aria-pressed="false">English</button>
@@ -2339,7 +2349,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
       <button id="guideBtn" class="on" data-game-only>가이드 켜짐</button>
       <button id="cushionLabelBtn" class="on" data-game-only>쿠션 숫자 켜짐</button>
       <button id="eduBtnGame" data-i18n="eduTitle">당구 교육자료</button>
-      <button id="howtoBtn" data-i18n="howto">조작법</button>
+      <button id="howtoBtn" data-i18n="howto">도움말</button>
       <button id="soundBtnGame" data-game-only>소리 켜짐</button>
       <button id="restartBtn" class="wide" data-game-only data-i18n="restart">처음부터</button>
       <button id="menuBtn" class="wide" data-game-only data-i18n="toMenu">메뉴로</button>
@@ -2357,16 +2367,31 @@ body.in-game .retrybtn .retryicon{font-size:16px}
 
 <!-- ======= 조작법 (메인 화면에서 설정창 안으로 이동) ======= -->
 <div class="overlay hidden" id="howtoOverlay">
-  <div class="sheet" style="max-width:440px" role="dialog" aria-label="조작법" data-i18n-aria="howto">
-    <header><h2 data-i18n="howto">조작법</h2><button class="close" id="howtoClose" data-i18n="close">닫기</button></header>
+  <div class="sheet" style="max-width:440px" role="dialog" aria-label="도움말" data-i18n-aria="howto">
+    <header><h2 data-i18n="howto">도움말</h2><button class="close" id="howtoClose" data-i18n="close">닫기</button></header>
     <div class="body">
       <ul class="howtolist">
-        <li data-i18n-html="howto1"><b>방향</b> : 더블 클릭 · 드래그</li>
-        <li data-i18n-html="howto2"><b>미세조정</b> : 휠 위아래</li>
-        <li data-i18n-html="howto3"><b>당점</b> : WASD · 당점 공 드래그</li>
-        <li data-i18n-html="howto4"><b>확대·축소</b> : 우클릭 드래그</li>
-        <li data-i18n-html="howto5"><b>치기</b> : 버튼 누르고 있다 놓기</li>
-        <li data-i18n-html="howto6"><b>다시</b> : 다시 버튼</li>
+        <li class="howhead" data-i18n="howHead1">조작</li>
+        <li data-i18n-html="howto1"><b>방향</b> : 당구대를 더블 클릭(더블 탭)하면 그쪽으로 큐가 향합니다. 누른 채 드래그하면 손끝을 따라 천천히 회전하고, 놓으면 그 방향으로 고정됩니다.</li>
+        <li data-i18n-html="howto2"><b>미세 조정</b> : ◀ ▶ 버튼 · 마우스 휠 위아래 · Q/E · 방향키 좌우. 오래 누를수록 점점 빠르게 움직입니다.</li>
+        <li data-i18n-html="howto3"><b>당점</b> : WASD · 당점 공 드래그 · 빠른 선택 버튼으로 고릅니다.</li>
+        <li data-i18n-html="howto7"><b>그립(손힘)</b> : 슬라이더로 조절합니다. 같은 큐 속도라도 공에 전달되는 비율이 달라집니다.</li>
+        <li data-i18n-html="howto5"><b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다.</li>
+        <li data-i18n-html="howto6"><b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. AI 대전·연습에서 쓸 수 있어요.</li>
+        <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
+        <li class="howhead" data-i18n="howHead2">가이드 · 수지 · 칭호</li>
+        <li data-i18n-html="howto8"><b>가이드</b> : 초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). AI 차례에는 전체가 보이고, 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
+        <li data-i18n-html="howto9"><b>생초보(수지 3 · 7)</b> : 방향만 맞추면 힘은 자동으로 맞춰 줍니다. 이기면 한 단계씩 바로 승급해 초보(수지 12)까지 빠르게 올라갑니다.</li>
+        <li data-i18n-html="howto10"><b>수지 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 수지 20이 되면 고수 AI, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다.</li>
+        <li data-i18n-html="howto11"><b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다.</li>
+        <li class="howhead" data-i18n="howHead3">대전 · 계정</li>
+        <li data-i18n-html="howto12"><b>대전 방식</b> : 혼자 연습 · 4구 · AI와 겨루기(초보~마스터, 단계마다 3단계) · 같은 기기에서 사람과 겨루기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다.</li>
+        <li data-i18n-html="howto13"><b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요.</li>
+        <li data-i18n-html="howto14"><b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 아이디 변경은 설정이나 온라인 대결 칸에서 합니다. 구글로 로그인하면 기기를 바꿔도 아이디 · 수지 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다.</li>
+        <li data-i18n-html="howto15"><b>당구 교육자료</b> : 설정에서 시스템 계산법 · 패턴 실습 · 용어를 볼 수 있습니다.</li>
+        <li class="howhead" data-i18n="howHead4">설정 · 음악</li>
+        <li data-i18n-html="howto16"><b>음악</b> : 재즈 BGM · 최신가요 · 유튜브 링크 BGM을 설정에서 고릅니다. 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다.</li>
+        <li data-i18n-html="howto17"><b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 처음부터 · 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다.</li>
       </ul>
     </div>
   </div>
@@ -2467,10 +2492,11 @@ titleList:{en:"Titles",zh:"称号列表",ko:"칭호 목록"},
 titleListBtn:{en:"View titles",zh:"查看称号列表",ko:"칭호 목록 보기"},
 titleListSub:{en:"Earn a badge to win its title. Earned medals light up in gold; your highest title shows on the main screen.",zh:"获得徽章即可赢得对应称号。已获得的徽章会亮起金色，最高称号显示在主画面。",ko:"인증 마크를 받으면 그 칭호를 얻습니다. 받은 마크는 금색으로 켜지고, 가장 높은 칭호가 메인 화면에 표시됩니다."},
 benefitNow:{en:"My level {n} · {title}",zh:"我的水平 {n} · {title}",ko:"내 수지 {n} · {title}"},
+benefitNowSubFast:{en:"Win once to jump straight to level {next} · Career AVG {avg} · High run {high}",zh:"赢一场立即升到水平 {next} · 总平均 {avg} · 最高连得 {high}",ko:"이기면 바로 수지 {next}로 승급 · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitNowSub:{en:"{rp}/100 RP to level {next} · Career AVG {avg} · High run {high}",zh:"距水平 {next} 还差 {rp}/100 RP · 总平均 {avg} · 最高连得 {high}",ko:"수지 {next}까지 {rp}/100 RP · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitNowMax:{en:"Top level reached · Career AVG {avg} · High run {high}",zh:"已达最高水平 · 总平均 {avg} · 最高连得 {high}",ko:"최고 수지 달성 · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitSujiT:{en:"Level up & titles",zh:"水平晋升与称号",ko:"수지 승급과 칭호"},
-benefitSujiD:{en:"Win matches to earn RP and climb from level 3 to 40 — stronger opponents and better averages pay more, higher levels gain RP more slowly, and a loss drops you one level, so promotion takes steady wins. At levels 3 and 7 (absolute beginner) you only aim: shot power is set automatically. Your title rises from Absolute beginner to Pro class.",zh:"赢下比赛获得 RP，水平从 3 升至 40——对手越强、平均分越高 RP 越多，水平越高 RP 涨得越慢，输球降一级，需要持续获胜才能晋升。水平 3 和 7（纯新手）只需瞄准方向，力度自动调节。称号从纯新手升至职业级。",ko:"대결에서 이기면 RP를 받아 수지 3에서 40까지 오릅니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 RP가 천천히 오르며, 지면 한 단계 강등돼 꾸준히 이겨야 승급합니다. 생초보 수지 3·7에서는 방향만 맞추면 힘은 자동으로 맞춰 줍니다. 칭호도 생초보에서 프로급까지 올라갑니다."},
+benefitSujiD:{en:"Win matches to earn RP and climb from level 3 to 40 — stronger opponents and better averages pay more, higher levels gain RP more slowly, and a loss drops you one level, so promotion takes steady wins. At levels 3 and 7 (absolute beginner) you only aim: shot power is set automatically, and each win promotes you one level right away, so you reach Beginner (12) quickly. Your title rises from Absolute beginner to Pro class.",zh:"赢下比赛获得 RP，水平从 3 升至 40——对手越强、平均分越高 RP 越多，水平越高 RP 涨得越慢，输球降一级，需要持续获胜才能晋升。水平 3 和 7（纯新手）只需瞄准方向，力度自动调节，赢一场立即升一级，很快就能到初级（12）。称号从纯新手升至职业级。",ko:"대결에서 이기면 RP를 받아 수지 3에서 40까지 오릅니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 RP가 천천히 오르며, 지면 한 단계 강등돼 꾸준히 이겨야 승급합니다. 생초보 수지 3·7에서는 방향만 맞추면 힘은 자동으로 맞춰 주고, 이기면 한 단계씩 바로 승급해 초보 수지 12까지 빠르게 올라갑니다. 칭호도 생초보에서 프로급까지 올라갑니다."},
 benefitAiT:{en:"Stronger AI unlocked",zh:"解锁更强的 AI",ko:"강한 AI 해금"},
 benefitAiD:{en:"Beat Intermediate (or reach level 20) to unlock Advanced; beat Advanced (or reach level 25) to unlock Master.",zh:"战胜中级（或水平 20）解锁高级；战胜高级（或水平 25）解锁大师。",ko:"중수를 이기거나 수지 20이 되면 고수, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다."},
 benefitBadgeT:{en:"Badges",zh:"认证徽章",ko:"인증 마크"},
@@ -2608,7 +2634,13 @@ cushionLabelOff:{en:"Cushion Numbers Off",zh:"库边数字关",ko:"쿠션 숫자
 cushionLabelTitle:{en:"Toggle the cushion number labels on the table",zh:"开关球台上的库边数字标注",ko:"테이블 안 쿠션 숫자 표시 켜기/끄기"},
 cushionLabelNone:{en:"No Cushion Numbers",zh:"无库边数字",ko:"쿠션 숫자 없음"},
 cushionLabelTitleOff:{en:"Cushion numbers hide as the level rises",zh:"水平升高后不显示库边数字",ko:"수지가 오르면 쿠션 숫자는 표시되지 않습니다"},
-howto:{en:"How to Play",zh:"操作说明",ko:"조작법"},
+howto:{en:"Help",zh:"帮助",ko:"도움말"},
+idChangeLabel:{en:"Change ID",zh:"更改 ID",ko:"아이디 변경"},
+idChangeBtn:{en:"Change ID",zh:"更改 ID",ko:"아이디 변경"},
+idChanged:{en:"Changed",zh:"已更改",ko:"변경됐어요"},
+idChangeAria:{en:"New nickname",zh:"新昵称",ko:"새 닉네임"},
+idNow:{en:"Current ID: {id}",zh:"当前 ID：{id}",ko:"현재 아이디: {id}"},
+idChangeHint:{en:"Changing your nickname changes the first part of your ID. The #XXXX suffix stays, so your records stay yours. You can also change it in the Online Match section.",zh:"更改昵称会改变 ID 的前半部分。后面的 #XXXX 保持不变，记录不会丢失。也可以在在线对战栏中更改。",ko:"닉네임을 바꾸면 아이디 앞부분이 바뀝니다. 뒤의 #XXXX는 기록 구분용이라 그대로 유지돼요. 온라인 대결 칸에서도 바꿀 수 있어요."},
 shootHowBtn:{en:"How to Shoot",zh:"击球方法",ko:"치는 방법"},
 soundOn:{en:"Sound On",zh:"声音开",ko:"소리 켜짐"},
 soundOff:{en:"Sound Off",zh:"声音关",ko:"소리 꺼짐"},
@@ -2639,12 +2671,27 @@ chatSwapToYt:{en:"YouTube",zh:"YouTube",ko:"유튜브"},
 chatSwapAria:{en:"Swap the bottom window between chat and YouTube",zh:"切换底部窗口：聊天与 YouTube",ko:"하단 창을 채팅과 유튜브로 바꾸기"},
 winDefault:{en:"Victory!",zh:"胜利！",ko:"승리!"},
 rematch:{en:"Rematch",zh:"再来一局",ko:"다시 대결"},
-howto1:{en:"<b>Direction</b> : double-click · drag",zh:"<b>方向</b> : 双击 · 拖动",ko:"<b>방향</b> : 더블 클릭 · 드래그"},
-howto2:{en:"<b>Fine aim</b> : wheel up / down",zh:"<b>微调</b> : 滚轮上下",ko:"<b>미세조정</b> : 휠 위아래"},
-howto3:{en:"<b>Tip</b> : WASD · drag the tip ball",zh:"<b>击球点</b> : WASD · 拖动击球点球",ko:"<b>당점</b> : WASD · 당점 공 드래그"},
-howto4:{en:"<b>Zoom</b> : right-click drag",zh:"<b>缩放</b> : 右键拖动",ko:"<b>확대·축소</b> : 우클릭 드래그"},
-howto5:{en:"<b>Shoot</b> : hold the button, then release",zh:"<b>击球</b> : 按住按钮再松开",ko:"<b>치기</b> : 버튼 누르고 있다 놓기"},
-howto6:{en:"<b>Again</b> : Again button",zh:"<b>重来</b> : 重来按钮",ko:"<b>다시</b> : 다시 버튼"},
+howHead1:{en:"Controls",zh:"操作",ko:"조작"},
+howto1:{en:"<b>Direction</b> : double-click (double-tap) the table and the cue points that way. Press and drag to rotate slowly following your fingertip; release to lock the direction.",zh:"<b>方向</b>：双击（双击轻点）球台，球杆指向该方向。按住拖动会跟随指尖缓慢旋转，松开后方向固定。",ko:"<b>방향</b> : 당구대를 더블 클릭(더블 탭)하면 그쪽으로 큐가 향합니다. 누른 채 드래그하면 손끝을 따라 천천히 회전하고, 놓으면 그 방향으로 고정됩니다."},
+howto2:{en:"<b>Fine aim</b> : ◀ ▶ buttons · mouse wheel · Q/E · left/right arrow keys. Holding longer moves faster.",zh:"<b>微调</b>：◀ ▶ 按钮 · 鼠标滚轮 · Q/E · 左右方向键。按住越久移动越快。",ko:"<b>미세 조정</b> : ◀ ▶ 버튼 · 마우스 휠 위아래 · Q/E · 방향키 좌우. 오래 누를수록 점점 빠르게 움직입니다."},
+howto3:{en:"<b>Tip</b> : WASD · drag the tip ball · quick-select buttons.",zh:"<b>击球点</b>：WASD · 拖动击球点球 · 快捷选择按钮。",ko:"<b>당점</b> : WASD · 당점 공 드래그 · 빠른 선택 버튼으로 고릅니다."},
+howto7:{en:"<b>Grip</b> : adjust with the slider. At the same cue speed, it changes how much power reaches the ball.",zh:"<b>握杆力度</b>：用滑杆调节。球杆速度相同时，它改变传递到母球的力量比例。",ko:"<b>그립(손힘)</b> : 슬라이더로 조절합니다. 같은 큐 속도라도 공에 전달되는 비율이 달라집니다."},
+howto5:{en:"<b>Shoot · Cue speed</b> : hold the Shoot button (or Space) and the cue-speed gauge fills, then comes back at the end. Releasing shoots at that speed.",zh:"<b>击球 · 球杆速度</b>：按住击球按钮（或空格），球杆速度计量条会填充，到头后返回。松开时以该速度击球。",ko:"<b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다."},
+howto6:{en:"<b>Again</b> : go back to the position just before your last shot and shoot it again. Available in AI matches and practice.",zh:"<b>重来</b>：回到上一杆之前的位置重新击球。可在 AI 对战和练习中使用。",ko:"<b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. AI 대전·연습에서 쓸 수 있어요."},
+howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
+howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 수지 · 칭호"},
+howto8:{en:"<b>Guide</b> : Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). The AI's turn shows the full path, and in practice you can toggle it in Settings. Cushion numbers toggle there too.",zh:"<b>引导</b>：初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。AI 回合显示完整路线，练习时可在设置中开关。库边数字也在设置中开关。",ko:"<b>가이드</b> : 초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). AI 차례에는 전체가 보이고, 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
+howto9:{en:"<b>Absolute beginner (level 3 · 7)</b> : just aim — shot power is set automatically. Each win promotes you one level right away, so you reach Beginner (12) quickly.",zh:"<b>纯新手（水平 3 · 7）</b>：只需瞄准方向，力度自动调节。赢一场立即升一级，很快就能到初级（12）。",ko:"<b>생초보(수지 3 · 7)</b> : 방향만 맞추면 힘은 자동으로 맞춰 줍니다. 이기면 한 단계씩 바로 승급해 초보(수지 12)까지 빠르게 올라갑니다."},
+howto10:{en:"<b>Level up</b> : wins earn RP; 100 RP promotes you. Stronger opponents and better averages pay more, and higher levels gain RP more slowly. A loss drops you one level. Beat Intermediate or reach level 20 to unlock Advanced AI; beat Advanced or reach level 25 for Master AI.",zh:"<b>水平晋升</b>：获胜获得 RP，积满 100 RP 晋升。对手越强、平均分越高 RP 越多，水平越高涨得越慢。输球降一级。战胜中级或水平 20 解锁高级 AI，战胜高级或水平 25 解锁大师 AI。",ko:"<b>수지 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 수지 20이 되면 고수 AI, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다."},
+howto11:{en:"<b>Titles · Badges · Rankings</b> : earn badges for average, high run, bank shots, and lucky shots to gain titles; tap a badge to see the title list. The ranking table compares your ID, average, and high run with online opponents.",zh:"<b>称号 · 认证标记 · 排行榜</b>：获得平均分、最高连得、翻袋、幸运球认证标记即可得到称号；点击标记可查看称号列表。排行榜将你的 ID、平均分和最高连得与在线对手比较。",ko:"<b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 인증 마크를 누르면 칭호 목록이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다."},
+howHead3:{en:"Matches · Account",zh:"对战 · 账号",ko:"대전 · 계정"},
+howto12:{en:"<b>Match types</b> : solo practice · four-ball · vs AI (Beginner to Master, 3 steps each) · vs a person on the same device · online match. You also pick the target score.",zh:"<b>对战方式</b>：独自练习 · 四球 · 对战 AI（初级到大师，每档 3 级）· 同一设备双人 · 在线对战。还可以选择目标分数。",ko:"<b>대전 방식</b> : 혼자 연습 · 4구 · AI와 겨루기(초보~마스터, 단계마다 3단계) · 같은 기기에서 사람과 겨루기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다."},
+howto13:{en:"<b>Online match</b> : play 1:1 with someone on another device via random match or a room code. You can chat during the match.",zh:"<b>在线对战</b>：通过随机匹配或房间代码与另一台设备的人 1:1 对战。比赛中可以聊天。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요."},
+howto14:{en:"<b>ID · Google sign-in</b> : your ID looks like Nickname#XXXX. Change it in Settings or in the Online Match section. Sign in with Google and your ID, level, and records follow you to any device; without signing in, records stay on this device.",zh:"<b>ID · Google 登录</b>：你的 ID 形如昵称#XXXX。可在设置或在线对战栏中更改。用 Google 登录后，换设备也能继续使用 ID、水平和记录；不登录则只保存在这台设备上。",ko:"<b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 아이디 변경은 설정이나 온라인 대결 칸에서 합니다. 구글로 로그인하면 기기를 바꿔도 아이디 · 수지 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다."},
+howto15:{en:"<b>Billiard lessons</b> : open them from Settings for systems, pattern drills, and terms.",zh:"<b>台球教材</b>：在设置中打开，可查看系统计算法、球型练习和术语。",ko:"<b>당구 교육자료</b> : 설정에서 시스템 계산법 · 패턴 실습 · 용어를 볼 수 있습니다."},
+howHead4:{en:"Settings · Music",zh:"设置 · 音乐",ko:"설정 · 음악"},
+howto16:{en:"<b>Music</b> : choose jazz BGM, latest hits, or a YouTube link in Settings. Only one plays at a time, and it keeps playing after you close Settings.",zh:"<b>音乐</b>：在设置中选择爵士 BGM、最新歌曲或 YouTube 链接 BGM。一次只播放一种，关闭设置后音乐继续播放。",ko:"<b>음악</b> : 재즈 BGM · 최신가요 · 유튜브 링크 BGM을 설정에서 고릅니다. 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다."},
+howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. During a match, Settings also has Restart and Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。比赛中设置里还有重新开始和返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 처음부터 · 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
 bgmOn:{en:"BGM On",zh:"音乐开",ko:"BGM 켜짐"},
 bgmOff:{en:"BGM Off",zh:"音乐关",ko:"BGM 꺼짐"},
 bgmStateOff:{en:"Jazz BGM off",zh:"爵士音乐已关",ko:"재즈 BGM 꺼짐"},
@@ -2873,6 +2920,7 @@ accountErrNotEnabled:{en:"Google sign-in isn't switched on yet. Please try again
 accountErrDomain:{en:"Google sign-in can't be used at this address. Please sign in at the game address (blash4u.github.io/samgu).",zh:"此地址无法使用 Google 登录，请在游戏地址（blash4u.github.io/samgu）登录。",ko:"이 주소에서는 구글 로그인을 쓸 수 없어요. 게임 주소(blash4u.github.io/samgu)에서 로그인해 주세요."},
 accountErrGeneric:{en:"Sign-in failed. Check your network and try again.",zh:"登录失败，请检查网络后重试。",ko:"로그인에 실패했어요. 네트워크를 확인하고 다시 시도해 주세요."},
 profileStats:{en:"Career AVG <b>{avg}</b> · Best AVG <b>{best}</b> · High run <b>{high}</b> · <b>{wins}</b>W <b>{losses}</b>L",zh:"总平均 <b>{avg}</b> · 最高平均 <b>{best}</b> · 最高连得 <b>{high}</b> · <b>{wins}</b>胜 <b>{losses}</b>负",ko:"통산 에버리지 <b>{avg}</b> · 최고 에버리지 <b>{best}</b> · 하이런 <b>{high}</b> · <b>{wins}</b>승 <b>{losses}</b>패"},
+profileNextFast:{en:"Win once to jump straight to level {next}",zh:"赢一场立即升到水平 {next}",ko:"이기면 바로 수지 {next}로 승급"},
 profileNext:{en:"{rp}/100 RP to level {next} · beat Intermediate to unlock Advanced",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜中级解锁高级",ko:"수지 {next}까지 {rp}/100 RP · 중수를 이기면 고수 해금"},
 profileNextMaster:{en:"{rp}/100 RP to level {next} · beat Advanced to unlock Master",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜高级解锁大师",ko:"수지 {next}까지 {rp}/100 RP · 고수를 이기면 마스터 해금"},
 profileMax:{en:"Top level reached",zh:"已达最高水平",ko:"최고 수지에 도달했어요"},
@@ -3116,9 +3164,12 @@ function syncProfileUI(){
       high:profile.bestHigh,wins:profile.wins,
       losses:profile.matches-profile.wins})+
     '</div>'+badgeChipsHtml()+
-    (next?'<div class="pbar"><i style="width:'+profile.rp+'%"></i></div>'+
+    (next?(profile.sujiIdx<=1
+      /* 생초보는 이기면 바로 승급하므로 RP 진행도 대신 그렇게 안내한다 */
+      ?'<div class="pnext">'+tr("profileNextFast",{next:next})+'</div>'
+      :'<div class="pbar"><i style="width:'+profile.rp+'%"></i></div>'+
       '<div class="pnext">'+tr(max<2?"profileNext":"profileNextMaster",
-        {rp:profile.rp,next:next})+'</div>'
+        {rp:profile.rp,next:next})+'</div>')
       :'<div class="pnext">'+tr("profileMax")+'</div>');
 }
 /* 득점 샷의 기술 태그: 쿠션 순서·두께·당점으로 판정한다 */
@@ -6601,6 +6652,10 @@ function settleProfile(winner){
     var perf=Math.min(18,Math.round(myAvg*18))+Math.min(10,me.high*2);
     var levelScale=[1.25,1.15,1.05,1,.92,.84,.76,.68,.6,.5,.42][profile.sujiIdx];
     rp=Math.max(6,Math.round((oppBase+perf)*levelScale));
+    /* 생초보(수지 3·7)에서는 한 번 이기면 한 단계씩 바로 승급해
+       초보(수지 12)까지 빠르게 올라간다. 초보부터는 종전대로
+       100 RP를 꾸준히 쌓아야 승급한다 */
+    if(profile.sujiIdx<=1)rp=Math.max(rp,100-profile.rp);
     profile.rp+=rp;
     while(profile.rp>=100&&profile.sujiIdx<SUJI_LADDER.length-1){
       profile.rp-=100;profile.sujiIdx++;
@@ -7746,7 +7801,8 @@ function syncBenefitUI(){
   var avgVal=rec?(rec.innings?rec.points/rec.innings:0):careerAvg();
   var highVal=rec?Math.max(rec.high,profile.bestHigh):profile.bestHigh;
   var nowSub=next
-    ?tr("benefitNowSub",{rp:profile.rp,next:next,
+    ?tr(profile.sujiIdx<=1?"benefitNowSubFast":"benefitNowSub",
+        {rp:profile.rp,next:next,
         avg:avgVal.toFixed(3),high:highVal})
     :tr("benefitNowMax",{avg:avgVal.toFixed(3),high:highVal});
   var unlocked=unlockedDiff();
@@ -8165,9 +8221,9 @@ function loop(now){
   if(charging&&canAim()){
     /* 큐 속도 게이지는 누르고 있는 동안 커졌다 작아졌다 왕복한다.
        오른쪽 끝에 닿으면 왼쪽으로 돌아오고, 제일 좌측에 닿으면 다시 차오른다.
-       차오르는 속도를 늦춰(약 2초에 최고 힘) 힘 단계를 잘게 골라
+       차오르는 속도를 늦춰(약 2.3초에 최고 힘) 힘 단계를 잘게 골라
        원하는 주행 거리에서 놓을 수 있게 한다 */
-    power+=chargeDir*dt*0.48;
+    power+=chargeDir*dt*0.42;
     if(power>=1){power=2-power;chargeDir=-1;}
     else if(power<=CUE_DEFAULT_POWER){power=2*CUE_DEFAULT_POWER-power;chargeDir=1;}
     power=clamp(power,CUE_DEFAULT_POWER,1);
@@ -9467,6 +9523,10 @@ function netSyncUI(){
   if(!NET.account)return;
   var nick=$("onlineNick");
   if(document.activeElement!==nick)nick.value=NET.account.name;
+  var snick=$("settingsNick");
+  if(snick&&document.activeElement!==snick)snick.value=NET.account.name;
+  var snow=$("settingsIdNow");
+  if(snow)snow.textContent=tr("idNow",{id:netMyId()});
   $("onlineMyId").textContent=netMyId();
   $("onlineOppRow").classList.toggle("hidden",!NET.opp);
   if(NET.opp)$("onlineOppId").textContent=netOppId();
@@ -10158,15 +10218,33 @@ $("onlineCodeInput").addEventListener("input",function(){
 $("onlineCodeInput").addEventListener("keydown",function(e){
   if(e.key==="Enter")netJoinRoom();
 });
-$("onlineNick").addEventListener("change",function(){
-  var name=netSanitizeName(this.value);
+/* 아이디 변경: 닉네임 부분만 바꾸고 #XXXX는 그대로 둔다.
+   온라인 칸과 설정 칸 어디서 바꿔도 같은 아이디가 된다 */
+function netChangeName(raw){
+  var name=netSanitizeName(raw);
   if(!name)name=tr("onlineDefaultName",{code:netUidSuffix(NET.account.uid)});
   NET.account.name=name;
-  netSaveAccount();
-  this.value=name;
+  netSaveAccount(); /* 구글 로그인 중이면 계정 저장이 이어받는다 */
   if(NET.connected)netSendHello();
   netSyncUI();
   syncRankingUI();
+  if(typeof syncAccountUI==="function")syncAccountUI();
+  return name;
+}
+$("onlineNick").addEventListener("change",function(){
+  this.value=netChangeName(this.value);
+});
+$("settingsNickBtn").addEventListener("click",function(){
+  var btn=this;
+  $("settingsNick").value=netChangeName($("settingsNick").value);
+  btn.textContent=tr("idChanged");
+  setTimeout(function(){btn.textContent=tr("idChangeBtn");},1400);
+});
+$("settingsNick").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){
+    e.preventDefault();
+    $("settingsNickBtn").click();
+  }
 });
 function netCopyText(btn,text,restoreKey){
   function done(){
