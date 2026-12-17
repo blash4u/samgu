@@ -2703,6 +2703,45 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
     height:var(--fs-media-h,var(--livedock));aspect-ratio:auto;
     min-height:0;max-height:none;margin-top:0}
 }
+/* 세로모드 당점 볼은 조금 줄여 조작부가 꽉 차지 않게 한다.
+   왼쪽 열 너비도 같은 비율로 줄어 오른쪽 메뉴가 그만큼 넓어지고,
+   나머지 배치·버튼 크기는 종전 그대로다 */
+@media (orientation:portrait){
+  body.in-game .controls{--ball:clamp(76px,min(11dvh,24.5vw),87px)}
+  body.in-game .centerball{--ball:clamp(76px,min(11dvh,24.5vw),87px)}
+}
+@media (orientation:portrait) and (max-height:700px){
+  body.in-game .controls{--ball:clamp(70px,min(11dvh,23vw),80px)}
+  body.in-game .centerball{--ball:clamp(70px,min(11dvh,23vw),80px)}
+}
+@media (orientation:portrait) and (min-width:921px){
+  body.in-game .controls{--ball:clamp(98px,min(12dvh,13.5vw),128px)}
+  body.in-game .centerball{--ball:clamp(98px,min(12dvh,13.5vw),128px)}
+}
+@media (orientation:portrait) and (max-width:600px){
+  body.in-game .controls{--ballbase:clamp(76px,min(11dvh,24.5vw),87px)}
+  body.in-game .centerball{--ball:calc(var(--ballbase) + var(--shoot-h) - 22px)}
+}
+@media (orientation:portrait) and (max-width:600px) and (max-height:700px){
+  body.in-game .controls{--ballbase:clamp(70px,min(11dvh,23vw),80px)}
+}
+/* 인게임 유튜브 화면(유튜브 BGM·프로 대회 생중계 모두)은 미디어
+   공간을 여백 없이 꽉 채운다. 영상 비율(16:9) 그대로 공간보다
+   크게 키워 가운데에 두고 넘치는 쪽만 잘라 내므로, 공간 비율이
+   영상과 달라도 좌우·위아래 검은 여백이 남지 않는다. 공간
+   크기·배치는 종전 그대로다 */
+body.yt-dock .ytplayer{container-type:size}
+body.yt-dock .ytplayer .ytframe,
+body.yt-dock:not(.yt-in-settings) .ytplayer .ytframe{
+  left:50%;right:auto;top:50%;bottom:auto;aspect-ratio:auto;
+  transform:translate(-50%,-50%);
+  width:100%;height:100%;
+  width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw)}
+body.live-dock #liveWin .liveframe{container-type:size;overflow:hidden}
+body.live-dock #liveWin .liveframe iframe{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;
+  width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw)}
 </style>
 </head>
 <body>
@@ -5549,9 +5588,19 @@ function updateObjGhost(hit){
      읽기)는 그대로 유지한다. 정면에서도 뒤 공이 삐져나오지 않는다. */
   var off=clamp(hit.signed/(BR*2),-1,1)*100; // 뒤 적구가 옮겨 가는 양(지름의 %)
   off+=(off<0?-1:1)*3; // 뒤 공 축소(0.94배) 보정: 간격을 지름의 3% 넓힌다
-  var key=hit.ball.id+"|"+off.toFixed(2);
+  /* 얇은 두께에서는 뒤 적구가 공 무대를 벗어나 옆 메뉴(미세 조정·
+     그립·치기 등) 위까지 넘어가 메뉴를 다 가린다. 무대 밖으로
+     넘어간 만큼 적구를 흐리게(투명하게) 해 메뉴 글자가 비쳐
+     보이게 하고, 무대 안에 있을 때는 종전처럼 또렷하게 둔다 */
+  var stage=el.parentElement;
+  var stageHalf=stage&&el.clientWidth?
+    stage.clientWidth/el.clientWidth*50:100; // 무대 반너비(지름의 %)
+  var beyond=Math.abs(off)+47-stageHalf; // 무대 밖으로 나간 양(지름의 %)
+  var fade=clamp(1-Math.max(0,beyond-6)/55,.35,1);
+  var fadeStr=fade.toFixed(3);
+  var key=hit.ball.id+"|"+off.toFixed(2)+"|"+fadeStr;
   /* 키가 같아도 요소가 숨겨진 상태면(메뉴 왕복 등) 다시 켠다 */
-  if(key===lastObjGhost&&el.style.opacity==="1")return;
+  if(key===lastObjGhost&&el.style.opacity===fadeStr)return;
   lastObjGhost=key;
   var st=BALL_STYLE[hit.ball.id];
   var dot=st.dot?("radial-gradient(circle at 68% 36%, "+st.dot+" 0 4.5%, transparent 5.5%),"):"";
@@ -5559,7 +5608,7 @@ function updateObjGhost(hit){
     "radial-gradient(circle at 36% 30%, rgba(255,255,255,.92) 0%, "+st.base+" 34%, "+st.edge+" 100%)";
   el.style.transform="translateX("+off.toFixed(2)+"%) scale(.94)";
   if(pad)pad.style.transform=""; // 흰 볼은 고정, 뒤 적구만 움직인다
-  el.style.opacity="1";
+  el.style.opacity=fadeStr;
 }
 function updateThickness(cue,paint){
   var show=G.phase==="aim"&&!isAITurn()&&!G.lag;
