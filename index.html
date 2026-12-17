@@ -2255,6 +2255,151 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   body.in-game #game .sb-actions #nextTrackBtnGame{
     width:27px;height:27px;min-width:27px;min-height:27px}
 }
+/* ===== 핸드폰 가로만: 점수판은 우측으로, 당구대는 최대한 크게 =====
+   왼쪽은 당구대가 위아래를 전부 쓰고, 점수판은 우측 상단에 둔다.
+   그 아래 가운데 열은 위쪽 당점 공, 아래쪽 유튜브 순서이며 공과
+   유튜브 너비는 같은 열이라 동일하다. 우측 열은 상단부터 미세
+   조정 버튼, 그립, 큐 속도, 치기, 다시 순서로 쌓고 치기 버튼은
+   종전보다 줄인다. 세로·태블릿·PC·메인 배치는 바꾸지 않는다 */
+@media (orientation:landscape) and (max-height:560px){
+  body.in-game .wrap{padding:4px 6px
+    calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.in-game #game:not(.hidden){display:grid;gap:4px 5px;min-height:0;
+    grid-template-columns:minmax(0,1fr) clamp(124px,17.5vw,150px)
+      clamp(124px,17.5vw,150px);
+    grid-template-rows:auto auto auto minmax(0,1fr) auto 48px 40px}
+  body.in-game #game .layout,
+  body.in-game #game .controls,
+  body.in-game #game .controls .side-left,
+  body.in-game #game .controls .side-right{display:contents}
+  body.in-game #game .topbar{grid-column:1/-1;grid-row:1;min-width:0}
+  /* 왼쪽: 당구대 최대 크기 */
+  body.in-game #game .tablecol{grid-column:1;grid-row:2/-1;
+    min-width:0;min-height:0;gap:4px}
+  body.in-game #game .tablewrap{flex:1 1 auto;min-height:0;min-width:0}
+  body.in-game #game .tablenotice{display:block;flex:none;text-align:center;
+    font-weight:800;font-size:12px;line-height:1.3;color:var(--ink);
+    background:linear-gradient(180deg,#161e28,#10161f);
+    border:1px solid var(--line);border-radius:10px;padding:3px 8px;
+    white-space:nowrap;overflow:hidden}
+  body.in-game #game .tablenotice>span{display:inline-block;max-width:100%;
+    vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+  body.in-game #game .tablenotice.marquee{text-align:left}
+  body.in-game #game .tablenotice.marquee>span{max-width:none;
+    text-overflow:clip}
+  body.in-game #game .tablenotice:has(>span:empty){display:none}
+  body.in-game #game .practiceinfo{font-size:11.5px;line-height:1.3;
+    white-space:nowrap;overflow:hidden}
+  /* 우측 상단: 점수판(가운데·우측 열 너비를 함께 쓴다) */
+  body.in-game #game .scoreboard{grid-column:2/span 2;grid-row:2;min-width:0;
+    padding:4px 6px;border-radius:14px}
+  body.in-game #game .sb-main{display:grid;gap:5px;align-items:center;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  body.in-game #game .teamcard{gap:5px;padding:2px 6px;min-width:0}
+  body.in-game #game .teamcard .tname{font-size:12px;gap:5px}
+  body.in-game #game .teamcard .players{font-size:10px;line-height:1.25}
+  body.in-game #game .teamcard .score{font-size:24px;min-width:1em}
+  body.in-game #game .midinfo{min-width:54px;padding:0 4px}
+  body.in-game #game .midinfo .inning{font-size:13px}
+  body.in-game #game .midinfo .target{font-size:11px}
+  body.in-game #game .midinfo .mode{display:none}
+  body.in-game #game .statusbar{display:none}
+  /* 가운데 열 위쪽: 당점 공 */
+  body.in-game #game .centerball{grid-column:2;grid-row:3/span 3;
+    min-width:0;min-height:0;align-self:stretch;justify-content:center;
+    --ball:clamp(68px,min(24dvh,9.8vw),86px);
+    padding:5px 4px;gap:2px;border-radius:14px;
+    background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
+    border:1px solid rgba(201,164,92,.45)}
+  body.in-game #game .ballstage{width:calc(var(--ball)*1.62);max-width:100%}
+  body.in-game #game .centerball .spinlabel{max-width:100%;font-size:11px}
+  body.in-game #game .spinquickctl{display:none}
+  /* 가운데 열 아래쪽: 유튜브·라이브(공과 같은 너비, 항상 보인다) */
+  body.in-game #game .mediadock{grid-column:2;grid-row:6/span 2;
+    display:block;width:100%;height:auto;min-height:0;margin:0;
+    justify-self:stretch;align-self:stretch}
+  body.in-game.yt-dock #game .mediadock,
+  body.in-game.live-dock #game .mediadock{
+    width:100%;height:auto;aspect-ratio:auto;flex:none}
+  body.in-game #game .mediaempty{gap:5px;padding:6px}
+  body.in-game #game .mediasearch{width:100%}
+  body.in-game #game .mediasearch input{min-height:32px;padding:0 10px;
+    font-size:13px}
+  body.in-game #game .mediasearchbtn{min-height:32px;padding:0 9px}
+  body.in-game #game .mediasearchbtn span{display:none}
+  body.in-game #game .mediasearchback{width:32px;min-height:32px}
+  body.in-game #game .mediabtns{flex-wrap:nowrap;gap:5px}
+  body.in-game #game .mediaempty .livebtn,
+  body.in-game #game .mediaempty .mediaytbtn{
+    min-height:28px;padding:3px 8px;font-size:11px;white-space:nowrap}
+  body.in-game #game .mediaempty.search-mode{padding:5px;gap:5px}
+  body.in-game #game .mediasearchitem{padding:4px;gap:7px}
+  body.in-game #game .mediasearchitem img{width:56px;height:32px}
+  body.in-game #game .mediasearchtitle{font-size:12px}
+  /* 우측 열 상단부터: 미세 조정 버튼 */
+  body.in-game #game .finectl{grid-column:3;grid-row:3;min-width:0;
+    margin:0;display:flex;flex-direction:column;gap:3px;
+    padding:6px;border-radius:14px;
+    background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
+    border:1px solid rgba(201,164,92,.45)}
+  body.in-game #game .finectl h3{display:block;margin:0;font-size:11px}
+  body.in-game #game .fineaim{display:grid;
+    grid-template-columns:1fr 1fr;gap:5px;min-height:0}
+  body.in-game #game .fineaim button{min-height:34px;padding:2px}
+  /* 우측 열: 그립, 그 아래 큐 속도 */
+  body.in-game #game .sliders{grid-column:3;grid-row:4;min-width:0;
+    min-height:0;margin:0;display:flex;flex-direction:column;
+    justify-content:center;gap:10px;padding:6px 9px;border-radius:14px;
+    background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
+    border:1px solid rgba(201,164,92,.45)}
+  body.in-game #game .sliders .ctlhead{flex-wrap:nowrap;row-gap:0}
+  body.in-game #game .sliders .ctlhead h3{font-size:11px;min-width:0;
+    overflow:hidden;text-overflow:ellipsis}
+  body.in-game #game .sliders .ctlhead output{font-size:11.5px}
+  body.in-game #game .sliders input[type=range],
+  body.in-game #game .sliders .cuegauge{height:18px}
+  body.in-game #game .thickread{grid-column:3;grid-row:5;min-width:0;
+    min-height:20px;font-size:10.5px;padding:2px 6px}
+  /* 우측 열 아래: 치기, 그 아래 다시 순서로 쌓고 버튼은 줄인다 */
+  body.in-game #game .shootrow{grid-column:3;grid-row:6/span 2;
+    display:flex;flex-direction:column;gap:4px;width:100%;
+    min-width:0;min-height:0;align-items:stretch}
+  body.in-game #game .shootbtn{flex:none;width:100%;min-width:0;
+    height:48px;min-height:48px;padding:6px 4px;font-size:17px}
+  body.in-game #game .retrybtn{flex:none;width:100%;height:40px;
+    min-height:40px;aspect-ratio:auto;padding:5px 4px;font-size:14px;
+    justify-content:center}
+  body.in-game #game .retrybtn .retrylabel{display:inline}
+  body.in-game #game .retrybtn.hidden{display:none}
+}
+/* 높이가 더 낮은 핸드폰 가로: 점수판과 버튼을 조금 더 압축해
+   당구대와 공이 화면 밖으로 잘리지 않게 한다 */
+@media (orientation:landscape) and (max-height:400px){
+  body.in-game #game:not(.hidden){
+    grid-template-rows:auto auto auto minmax(0,1fr) auto 44px 36px}
+  body.in-game #game .teamcard .score{font-size:22px}
+  body.in-game #game .teamcard .tname{font-size:11.5px}
+  body.in-game #game .teamcard .players{font-size:10px}
+  body.in-game #game .midinfo .inning{font-size:12px}
+  body.in-game #game .centerball{--ball:clamp(62px,min(22dvh,9.8vw),82px)}
+  body.in-game #game .fineaim button{min-height:30px}
+  body.in-game #game .sliders{gap:7px}
+  body.in-game #game .sliders input[type=range],
+  body.in-game #game .sliders .cuegauge{height:15px}
+  body.in-game #game .shootbtn{height:44px;min-height:44px}
+  body.in-game #game .retrybtn{height:36px;min-height:36px}
+}
+/* 핸드폰 가로·세로 모두 최상단 라이브 버튼은 삭제하고, 유튜브
+   화면 안의 라이브 아이콘으로 대체한다(영상이 없을 때는 미디어
+   공간 안의 LIVE 버튼이 그 자리다). 태블릿·PC는 종전대로 둔다 */
+.ytplayer .ytlivebtn{display:none;min-height:26px;padding:3px 9px;
+  font-size:11px;gap:5px;background:rgba(8,11,16,.78);
+  box-shadow:0 2px 10px rgba(0,0,0,.55)}
+@media (orientation:portrait) and (max-width:600px),
+  (orientation:landscape) and (max-height:560px){
+  body.in-game #game #liveBtnGame{display:none}
+  .ytplayer .ytlivebtn{display:inline-flex}
+}
 </style>
 </head>
 <body>
@@ -2710,7 +2855,7 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
      취급되지 않는다. 위치는 설정창 슬롯 / 게임 미디어 공간으로 옮긴다 -->
 <div class="ytplayer hidden" id="ytPlayerBox">
   <div class="ytframe" id="ytFrame"></div>
-  <span class="ytcontrols"><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytplay" id="ytPlayPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button><button class="nexttrackbtn ytsize" id="ytSizeBtn" aria-pressed="true" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize">⤢</button></span>
+  <span class="ytcontrols"><button class="livebtn ytlivebtn" id="ytLiveBtn" aria-pressed="false" aria-label="프로 대회 생중계 보기" title="프로 대회 생중계 보기" data-i18n-aria="liveAria" data-i18n-title="liveAria"><i aria-hidden="true"></i>LIVE</button><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytplay" id="ytPlayPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button><button class="nexttrackbtn ytsize" id="ytSizeBtn" aria-pressed="true" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize">⤢</button></span>
   <button class="ytclose" id="ytCloseBtn" aria-label="유튜브 BGM 끄기" title="유튜브 BGM 끄기" data-i18n-aria="ytClose" data-i18n-title="ytClose">✕</button>
 </div>
 
@@ -6211,7 +6356,7 @@ function maybeOpenLiveDock(){
   syncLiveDockClass();
 }
 function syncLiveBtns(){
-  ["liveBtnMenu","liveBtnGame"].forEach(function(id){
+  ["liveBtnMenu","liveBtnGame","ytLiveBtn"].forEach(function(id){
     var b=$(id);if(!b)return;
     b.classList.toggle("on",liveOpen);
     b.setAttribute("aria-pressed",liveOpen?"true":"false");
@@ -6495,7 +6640,7 @@ function updateLiveTicker(){
   if(typeof liveFound==="undefined")return;
   var keys=Object.keys(liveFound),ticker=$("liveTicker");
   /* 라이브 중인 채널이 있으면 LIVE 버튼을 붉게 맥동시킨다 */
-  ["liveBtnMenu","liveBtnGame","mediaLiveBtn"].forEach(function(id){
+  ["liveBtnMenu","liveBtnGame","mediaLiveBtn","ytLiveBtn"].forEach(function(id){
     var b=$(id);if(b)b.classList.toggle("has-live",keys.length>0);
   });
   /* 이미 보고 있는 채널만 라이브면 티커는 필요 없다. 다른 대회가
@@ -9701,6 +9846,7 @@ window.addEventListener("resize",function(){
 });
 $("liveBtnMenu").addEventListener("click",toggleLive);
 $("liveBtnGame").addEventListener("click",toggleLive);
+$("ytLiveBtn").addEventListener("click",toggleLive);
 $("liveCloseBtn").addEventListener("click",function(){closeLive();});
 /* 화면을 돌려도 게임 중에는 하단 도크, 메인에서는 별도 창 형태를 유지하고,
    라이브를 자동으로 열지는 않는다 */
