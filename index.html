@@ -132,6 +132,64 @@ button{min-height:40px;cursor:pointer}
   border:1px solid var(--line);color:var(--muted);white-space:nowrap;margin-top:2px}
 .benefitstate.done{border-color:rgba(120,220,160,.55);color:#8fe3b0;background:rgba(46,160,90,.14)}
 .benefitstate.ing{border-color:rgba(201,164,92,.7);color:#e8c87e;background:rgba(201,164,92,.14)}
+/* 인증 마크·칭호: 받으면 금색 메달과 칭호가 눈에 보이게 뜬다 */
+.profilecard .btitle{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
+  font-size:12.5px;font-weight:900;color:#241a05;white-space:nowrap;
+  background:linear-gradient(180deg,#f6dd9a,#e3bc67 55%,#c9a45c);border:1px solid #8a6d33;
+  box-shadow:0 4px 14px rgba(201,164,92,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.profilecard .btitle svg{width:13px;height:13px;display:block;flex:none}
+.badgerow{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.badgechip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;
+  border:1px solid rgba(232,200,126,.75);background:linear-gradient(180deg,rgba(201,164,92,.30),rgba(201,164,92,.12));
+  box-shadow:0 4px 14px rgba(201,164,92,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+.badgechip .bchipmain{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.badgechip .bchiptitle{font-size:13px;font-weight:900;color:#fdf6e3;white-space:nowrap}
+.badgechip .bchipname{font-size:10.5px;font-weight:800;color:var(--brass2);white-space:nowrap}
+.medal{position:relative;flex:none;width:34px;height:34px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;color:#241a05;
+  background:radial-gradient(circle at 32% 28%,#fff3cf 0%,#f6dd9a 34%,#e3bc67 62%,#b98f3e 100%);
+  border:1.5px solid #8a6d33;
+  box-shadow:inset 0 0 0 2.5px rgba(255,248,220,.65),inset 0 -3px 6px rgba(122,84,20,.45),0 3px 9px rgba(0,0,0,.45)}
+.medal .mval{font-weight:900;font-size:15px;line-height:1;letter-spacing:-.02em}
+.medal.long .mval{font-size:9.5px;letter-spacing:-.03em}
+.medal svg{width:17px;height:17px;display:block}
+.medal .mcheck{position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(180deg,#3fae6a,#1f7a44);border:1.5px solid #0d3d22;
+  box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.medal .mcheck svg{width:9px;height:9px}
+.badgegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin-top:10px}
+.badgetile{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+  padding:10px 5px 8px;border-radius:13px;border:1px dashed rgba(255,255,255,.22);
+  background:rgba(255,255,255,.03)}
+.badgetile .medal{width:44px;height:44px;filter:grayscale(1);opacity:.38;box-shadow:none}
+.badgetile .medal .mval{font-size:18px}
+.badgetile .medal.long .mval{font-size:11.5px}
+.badgetile .medal svg{width:21px;height:21px}
+.badgetile .btname{font-size:11.5px;font-weight:800;line-height:1.35;color:var(--muted);word-break:keep-all}
+.badgetile .bttitle{font-size:11px;font-weight:700;line-height:1.35;color:var(--muted);opacity:.75;word-break:keep-all}
+.badgetile.earned{border:1px solid rgba(232,200,126,.85);
+  background:linear-gradient(180deg,rgba(201,164,92,.30),rgba(201,164,92,.10));
+  box-shadow:0 6px 18px rgba(201,164,92,.32),inset 0 1px 0 rgba(255,255,255,.18)}
+.badgetile.earned .medal{filter:none;opacity:1;
+  box-shadow:inset 0 0 0 3px rgba(255,248,220,.65),inset 0 -3px 6px rgba(122,84,20,.45),0 0 16px rgba(232,200,126,.55)}
+.badgetile.earned .btname{color:#fff}
+.badgetile.earned .bttitle{color:#e8c87e;opacity:1;font-weight:900}
+/* 순위표 창: 순위가 제일 위에 바로 나온다 */
+.sheetrank{margin-bottom:14px}
+.sheetrank .rankhead{margin-bottom:2px}
+.sheetrank .rankhead h3{margin:0;font-size:17px;font-weight:900;color:#fdf6e3}
+.sheetrank .ranksub{color:var(--muted)}
+.sheet .ranktable th{color:var(--muted);border-bottom-color:var(--line)}
+.sheet .ranktable td{color:var(--ink)}
+.sheet .rankempty{color:var(--muted)}
+.titlelistbtn{display:inline-flex;align-items:center;gap:7px;margin-top:10px;min-height:38px;
+  padding:7px 16px;border-radius:999px;font-weight:900;font-size:13.5px;color:#241a05;
+  border:1px solid #8a6d33;background:linear-gradient(180deg,#f6dd9a,#e3bc67 55%,#c9a45c);
+  box-shadow:0 5px 16px rgba(201,164,92,.4),inset 0 1px 0 rgba(255,255,255,.7)}
+.titlelistbtn svg{width:15px;height:15px;display:block}
+.titlelistbtn:hover,.titlelistbtn:active{filter:brightness(1.07)}
+.badgegrid.titlegrid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));margin-top:4px}
 .hero-copy{margin-top:auto}
 .hero-balls{display:flex;gap:7px;margin-bottom:12px}
 .mball{width:20px;height:20px;border-radius:50%;display:inline-block;box-shadow:inset -4px -5px 7px rgba(0,0,0,.35), inset 3px 4px 6px rgba(255,255,255,.55)}
@@ -1813,7 +1871,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
       <div class="hero-top">
         <span class="hero-badge">THREE-CUSHION CAROM</span>
         <div class="hero-actions">
-          <button class="benefitbtn" id="benefitBtn" aria-haspopup="dialog" aria-label="혜택 보기" title="혜택" data-i18n-aria="benefitAria" data-i18n-title="benefit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg><span data-i18n="benefit">혜택</span></button>
+          <button class="benefitbtn" id="benefitBtn" aria-haspopup="dialog" aria-label="순위표 보기" title="순위표" data-i18n-aria="benefitAria" data-i18n-title="benefit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3.6v10zm6.2 0V4h3.6v16zm6.2 0v-7H20v7z"/></svg><span data-i18n="benefit">순위표</span></button>
           <button class="livebtn" id="liveBtnMenu" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
           <button class="gearbtn" id="settingsBtnMenu" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
           <button class="bgmbtn" id="bgmBtn" aria-pressed="true" aria-label="재즈 BGM 켜기 끄기" data-i18n-aria="bgmAria">
@@ -2159,11 +2217,19 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
   <div class="liveresize" id="liveResize" aria-hidden="true"></div>
 </div>
 
-<!-- ======= 혜택: 수지 승급·AI 해금·인증 마크·순위표 기록 ======= -->
+<!-- ======= 순위표: 순위 맨 위, 아래에 승급·해금·인증 마크·칭호 ======= -->
 <div class="overlay hidden" id="benefitOverlay">
-  <div class="sheet" style="max-width:520px" role="dialog" aria-label="혜택" data-i18n-aria="benefit">
-    <header><h2 data-i18n="benefit">혜택</h2><button class="close" id="benefitClose" data-i18n="close">닫기</button></header>
+  <div class="sheet" style="max-width:520px" role="dialog" aria-label="순위표" data-i18n-aria="benefit">
+    <header><h2 data-i18n="benefit">순위표</h2><button class="close" id="benefitClose" data-i18n="close">닫기</button></header>
     <div class="body" id="benefitBody"></div>
+  </div>
+</div>
+
+<!-- ======= 칭호 목록 팝업: 인증 마크에서 연다 ======= -->
+<div class="overlay hidden" id="titleOverlay">
+  <div class="sheet" style="max-width:520px" role="dialog" aria-label="칭호 목록" data-i18n-aria="titleList">
+    <header><h2 data-i18n="titleList">칭호 목록</h2><button class="close" id="titleClose" data-i18n="close">닫기</button></header>
+    <div class="body" id="titleBody"></div>
   </div>
 </div>
 
@@ -2322,8 +2388,11 @@ rankColRank:{en:"Rank",zh:"名次",ko:"순위"},
 rankColId:{en:"ID",zh:"ID",ko:"아이디"},
 rankColRecord:{en:"W-L",zh:"胜-负",ko:"전적"},
 rankMe:{en:"me",zh:"我",ko:"나"},
-benefit:{en:"Rewards",zh:"奖励",ko:"혜택"},
-benefitAria:{en:"View rewards",zh:"查看奖励",ko:"혜택 보기"},
+benefit:{en:"Rankings",zh:"排行榜",ko:"순위표"},
+benefitAria:{en:"View rankings",zh:"查看排行榜",ko:"순위표 보기"},
+titleList:{en:"Titles",zh:"称号列表",ko:"칭호 목록"},
+titleListBtn:{en:"View titles",zh:"查看称号列表",ko:"칭호 목록 보기"},
+titleListSub:{en:"Earn a badge to win its title. Earned medals light up in gold; your highest title shows on the main screen.",zh:"获得徽章即可赢得对应称号。已获得的徽章会亮起金色，最高称号显示在主画面。",ko:"인증 마크를 받으면 그 칭호를 얻습니다. 받은 마크는 금색으로 켜지고, 가장 높은 칭호가 메인 화면에 표시됩니다."},
 benefitNow:{en:"My level {n} · {title}",zh:"我的水平 {n} · {title}",ko:"내 수지 {n} · {title}"},
 benefitNowSub:{en:"{rp}/100 RP to level {next} · Career AVG {avg} · High run {high}",zh:"距水平 {next} 还差 {rp}/100 RP · 总平均 {avg} · 最高连得 {high}",ko:"수지 {next}까지 {rp}/100 RP · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitNowMax:{en:"Top level reached · Career AVG {avg} · High run {high}",zh:"已达最高水平 · 总平均 {avg} · 最高连得 {high}",ko:"최고 수지 달성 · 통산 에버리지 {avg} · 하이런 {high}"},
@@ -2332,7 +2401,7 @@ benefitSujiD:{en:"Finish AI matches to earn RP and climb from level 18 to 40. Yo
 benefitAiT:{en:"Stronger AI unlocked",zh:"解锁更强的 AI",ko:"강한 AI 해금"},
 benefitAiD:{en:"Beat Intermediate (or reach level 20) to unlock Advanced; beat Advanced (or reach level 25) to unlock Master.",zh:"战胜中级（或水平 20）解锁高级；战胜高级（或水平 25）解锁大师。",ko:"중수를 이기거나 수지 20이 되면 고수, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다."},
 benefitBadgeT:{en:"Badges",zh:"认证徽章",ko:"인증 마크"},
-benefitBadgeD:{en:"Earn badges for AVG 0.500 / 0.800 / 1.000, high runs of 5 / 7 / 10, a bank shot, and a bank-shot 2-point score.",zh:"平均 0.500 / 0.800 / 1.000、最高连得 5 / 7 / 10、先库球得分、先库球两分均可获得徽章。",ko:"에버리지 0.500·0.800·1.000, 하이런 5·7·10, 빈 쿠션치기 득점, 빈 쿠션치기 2점으로 인증 마크를 받습니다."},
+benefitBadgeD:{en:"Earn a badge and a title for AVG 0.500 / 0.800 / 1.000, high runs of 5 / 7 / 10, a bank shot, a bank-shot 2-point score, and a lucky shot.",zh:"平均 0.500 / 0.800 / 1.000、最高连得 5 / 7 / 10、先库球得分、先库球两分、幸运球均可获得徽章和称号。",ko:"에버리지 0.500·0.800·1.000, 하이런 5·7·10, 빈 쿠션치기 득점, 빈 쿠션치기 2점, 럭키샷 득점으로 인증 마크와 칭호를 받습니다."},
 benefitRankT:{en:"Ranking record",zh:"排行榜记录",ko:"순위표 기록"},
 benefitRankD:{en:"Your ID, average, and high run are recorded and compared with opponents you meet in online matches.",zh:"你的 ID、平均和最高连得会被记录，并与在线对战中遇到的对手比较。",ko:"내 아이디·에버리지·하이런이 기록돼 온라인에서 만난 상대와 순위표에서 비교됩니다."},
 benefitDone:{en:"Unlocked",zh:"已解锁",ko:"해금됨"},
@@ -2737,6 +2806,16 @@ badgeHigh7:{en:"High run 7",zh:"连得 7",ko:"하이런 7"},
 badgeHigh10:{en:"High run 10",zh:"连得 10",ko:"하이런 10"},
 badgeBank:{en:"Bank shot",zh:"先库球得分",ko:"빈 쿠션치기 득점"},
 badgeBank2:{en:"Bank shot 2 pts",zh:"先库球两分",ko:"빈 쿠션치기 2점"},
+badgeTitleAvg050:{en:"Rising Intermediate",zh:"新晋中手",ko:"떠오르는 중수"},
+badgeTitleAvg080:{en:"Proven Advanced",zh:"公认高手",ko:"인정받는 고수"},
+badgeTitleAvg100:{en:"Grand Master",zh:"超高手",ko:"초고수"},
+badgeTitleHigh5:{en:"Streak Master",zh:"连得高手",ko:"연속 득점 고수"},
+badgeTitleHigh7:{en:"High-Run Grand Master",zh:"连得超高手",ko:"하이런 초고수"},
+badgeTitleHigh10:{en:"Emperor of the High Run",zh:"连得皇帝",ko:"하이런의 황제"},
+badgeTitleBank:{en:"Bank-Shot Magician",zh:"先库球魔术师",ko:"빈 쿠션 마술사"},
+badgeTitleBank2:{en:"Emperor of the Bank Shot",zh:"先库球皇帝",ko:"빈 쿠션의 황제"},
+badgeLucky:{en:"Lucky shot",zh:"幸运球得分",ko:"럭키샷 득점"},
+badgeTitleLucky:{en:"Emperor of Lucky Shots",zh:"幸运球皇帝",ko:"럭키샷의 황제"},
 tagBank:{en:"Bank shot",zh:"先库球",ko:"빈 쿠션치기"},
 tagBank2:{en:"Two-cushion bank shot",zh:"两库先库球",ko:"2쿠션 빈 쿠션치기"},
 tagBank3:{en:"Three-cushion bank shot",zh:"三库先库球",ko:"3쿠션 빈 쿠션치기"},
@@ -2748,7 +2827,7 @@ tagFollow:{en:"Follow shot",zh:"推杆",ko:"밀어치기"},
 tagSpin:{en:"Strong english",zh:"强侧旋",ko:"강한 회전"},
 highRunAlert:{en:"High run {run} in progress!",zh:"连得 {run} 进行中！",ko:"하이런 {run} 진행 중!"},
 highRunRecord:{en:"New personal high run {run}!",zh:"个人连得新纪录 {run}！",ko:"개인 하이런 신기록 {run}!"},
-badgeEarned:{en:"Badge earned: {name}",zh:"获得徽章：{name}",ko:"인증 마크 획득: {name}"},
+badgeEarned:{en:"★ Badge earned: {name} · Title \u201C{title}\u201D",zh:"★ 获得徽章：{name} · 称号「{title}」",ko:"★ 인증 마크 획득: {name} · 칭호 「{title}」 획득"},
 unlockAdvanced:{en:"Locked · beat Intermediate or reach level 20",zh:"未解锁 · 战胜中级或水平 20",ko:"잠김 · 중수 승리 또는 수지 20"},
 unlockMaster:{en:"Locked · beat Advanced or reach level 25",zh:"未解锁 · 战胜高级或水平 25",ko:"잠김 · 고수 승리 또는 수지 25"},
 rewardReport:{en:"Match report: {score} pts / {inning} innings / AVG {avg} / high run {high}",zh:"比赛报告：{score} 分 / {inning} 轮 / 平均 {avg} / 最高连得 {high}",ko:"경기 리포트: {score}점 / {inning}이닝 / 에버리지 {avg} / 하이런 {high}"},
@@ -2758,7 +2837,7 @@ rewardGradeFloor:{en:"Lowest level {suji} · 0/100 RP",zh:"最低水平 {suji} �
 rewardAvgDrop:{en:"Career AVG {before} → {after}",zh:"总平均 {before} → {after}",ko:"통산 에버리지 {before} → {after}"},
 rewardPromote:{en:"Promoted to level {suji}!",zh:"升至水平 {suji}！",ko:"수지 {suji}점으로 승급!"},
 rewardUnlock:{en:"{name} AI unlocked!",zh:"{name} AI 已解锁！",ko:"{name} AI 해금!"},
-rewardBadges:{en:"New badges: {list}",zh:"新徽章：{list}",ko:"새 인증 마크: {list}"},
+rewardBadges:{en:"★ New badges & titles: {list}",zh:"★ 新徽章与称号：{list}",ko:"★ 새 인증 마크·칭호: {list}"},
 rewardCareer:{en:"Career AVG {avg} · high run {high} · {wins}W {losses}L",zh:"总平均 {avg} · 最高连得 {high} · {wins}胜 {losses}负",ko:"통산 에버리지 {avg} · 하이런 {high} · {wins}승 {losses}패"}
 };
 function tr(key,vars){
@@ -2860,6 +2939,70 @@ function earnBadge(key){
 function badgeNames(){
   return Object.keys(profile.badges).map(function(k){return tr(k);});
 }
+/* 인증 마크 8종: 메달에 새길 값과, 받으면 얻는 칭호, 대표 칭호 우선순위 */
+var BADGE_DEFS=[
+  {key:"badgeAvg050",mark:".500",rank:3},
+  {key:"badgeAvg080",mark:".800",rank:6},
+  {key:"badgeAvg100",mark:"1.00",rank:9},
+  {key:"badgeHigh5",mark:"5",rank:2},
+  {key:"badgeHigh7",mark:"7",rank:5},
+  {key:"badgeHigh10",mark:"10",rank:8},
+  {key:"badgeBank",mark:"bank",rank:1},
+  {key:"badgeBank2",mark:"2",rank:7},
+  {key:"badgeLucky",mark:"star",rank:4}];
+function badgeEsc(t){
+  return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function badgeTitleKey(key){
+  return "badgeTitle"+key.replace(/^badge/,"");
+}
+function badgeDef(key){
+  for(var i=0;i<BADGE_DEFS.length;i++)
+    if(BADGE_DEFS[i].key===key)return BADGE_DEFS[i];
+  return null;
+}
+/* 받은 칭호 중 가장 높은 것을 대표 칭호로 메인에 표시한다 */
+function topBadgeTitle(){
+  var best=null;
+  BADGE_DEFS.forEach(function(d){
+    if(profile.badges[d.key]&&(!best||d.rank>best.rank))best=d;
+  });
+  return best?tr(badgeTitleKey(best.key)):"";
+}
+function badgeMedalHtml(def,earned){
+  var inner=def.mark==="star"
+    ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'
+    :def.mark==="bank"
+    ?'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 12 8l8 12"/><circle cx="12" cy="8" r="1.6" fill="currentColor" stroke="none"/></svg>'
+    :'<span class="mval">'+def.mark+"</span>";
+  return '<span class="medal'+(def.mark.length>2?" long":"")+'" aria-hidden="true">'+inner+
+    (earned?'<span class="mcheck"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>':"")+
+    "</span>";
+}
+/* 메인 내 기록: 받은 마크만 금색 메달+칭호 칩으로 보인다 */
+function badgeChipsHtml(){
+  var earned=BADGE_DEFS.filter(function(d){return profile.badges[d.key];});
+  if(!earned.length)return "";
+  return '<div class="badgerow">'+earned.map(function(d){
+    return '<span class="badgechip">'+badgeMedalHtml(d,true)+
+      '<span class="bchipmain"><span class="bchiptitle">'+
+      badgeEsc(tr(badgeTitleKey(d.key)))+'</span>'+
+      '<span class="bchipname">'+badgeEsc(tr(d.key))+"</span></span></span>";
+  }).join("")+"</div>";
+}
+/* 칭호 목록 팝업: 9종 전부 보이고, 받은 것만 금색으로 켜진다 */
+function badgeGridHtml(){
+  return '<p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">'+
+    badgeEsc(tr("titleListSub"))+'</p><div class="badgegrid titlegrid">'+
+    BADGE_DEFS.map(function(d){
+    var earned=!!profile.badges[d.key];
+    return '<div class="badgetile'+(earned?" earned":"")+'">'+
+      badgeMedalHtml(d,earned)+
+      '<span class="btname">'+badgeEsc(tr(d.key))+"</span>"+
+      '<span class="bttitle">'+badgeEsc(tr(badgeTitleKey(d.key)))+"</span></div>";
+  }).join("")+"</div>";
+}
 function syncProfileUI(){
   var card=$("profileCard");if(!card)return;
   var max=unlockedDiff();
@@ -2872,17 +3015,18 @@ function syncProfileUI(){
       "<small>🔒 "+tr(d===2?"unlockAdvanced":"unlockMaster")+"</small>":"");
   });
   var next=SUJI_LADDER[profile.sujiIdx+1];
-  var badges=badgeNames();
+  var bTitle=topBadgeTitle();
   card.innerHTML=
     '<div class="prow"><span class="psuji">'+tr("profileSuji",{n:profileSuji()})+
     '</span><span class="ptitle">'+profileTitle()+'</span>'+
+    (bTitle?'<span class="btitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'+
+      badgeEsc(bTitle)+"</span>":"")+
     '<span class="psession">'+tr("profileSession")+'</span></div>'+
     '<div class="pstats">'+tr("profileStats",{
       avg:careerAvg().toFixed(3),best:profile.bestAvg.toFixed(3),
       high:profile.bestHigh,wins:profile.wins,
       losses:profile.matches-profile.wins})+
-    (badges.length?'<br>'+tr("profileBadges",{list:badges.join(" · ")}):"")+
-    '</div>'+
+    '</div>'+badgeChipsHtml()+
     (next?'<div class="pbar"><i style="width:'+profile.rp+'%"></i></div>'+
       '<div class="pnext">'+tr(max<2?"profileNext":"profileNextMaster",
         {rp:profile.rp,next:next})+'</div>'
@@ -6153,8 +6297,9 @@ function endShot(){
       if(G.run>=10&&earnBadge("badgeHigh10"))newBadges.push("badgeHigh10");
       if(!G.four&&(shot.cushionBeforeFirst||0)>0&&earnBadge("badgeBank"))newBadges.push("badgeBank");
       if(bankShot&&earnBadge("badgeBank2"))newBadges.push("badgeBank2");
+      if(lucky&&earnBadge("badgeLucky"))newBadges.push("badgeLucky");
       newBadges.forEach(function(k){
-        sub+=" · "+tr("badgeEarned",{name:tr(k)});
+        sub+=" · "+tr("badgeEarned",{name:tr(k),title:tr(badgeTitleKey(k))});
       });
       if(newBadges.length)syncProfileUI();
     }
@@ -6360,7 +6505,7 @@ function settleProfile(winner){
   if(unlockedDiff()>prevUnlocked)
     lines.push("<b>"+tr("rewardUnlock",{name:diffName(unlockedDiff())})+"</b>");
   if(newBadges.length)
-    lines.push(tr("rewardBadges",{list:newBadges.map(function(k){return tr(k);}).join(" · ")}));
+    lines.push(tr("rewardBadges",{list:newBadges.map(function(k){return tr(k)+" 「"+tr(badgeTitleKey(k))+"」";}).join(" · ")}));
   if(!won&&prevAvg>0)
     lines.push(tr("rewardAvgDrop",{before:prevAvg.toFixed(3),
       after:careerAvg().toFixed(3)}));
@@ -7490,20 +7635,31 @@ function syncBenefitUI(){
     {icon:"M12 2.6l2.35 5.6 6.05.55-4.55 4 1.4 5.9L12 15.5l-5.25 3.15 1.4-5.9-4.55-4 6.05-.55z",
      title:tr("benefitBadgeT"),desc:tr("benefitBadgeD"),
      state:tr("benefitBadgeCount",{n:badgeCount}),
-     cls:badgeCount>0?"ing":""},
-    {icon:"M4 20V10h3.6v10zm6.2 0V4h3.6v16zm6.2 0v-7H20v7z",
-     title:tr("benefitRankT"),desc:tr("benefitRankD"),
-     state:(rec&&rec.matches>0)?tr("benefitIng"):tr("benefitLocked"),
-     cls:(rec&&rec.matches>0)?"ing":""}
+     cls:badgeCount>0?"ing":"",
+     extra:'<button type="button" class="titlelistbtn" id="titleListBtn">'+
+       '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'+
+       escapeHtml(tr("titleListBtn"))+"</button>"}
   ];
+  var rankHtml=(typeof rankTableHtml==="function")?rankTableHtml():"";
   body.innerHTML=
+    '<div class="sheetrank"><div class="rankhead">'+
+      "<h3>"+escapeHtml(tr("rankTitle"))+"</h3>"+
+      '<span class="ranksub">'+escapeHtml(tr("rankSub"))+"</span>"+
+      '<span class="ranktabs" role="tablist">'+
+      '<button type="button" data-sheetrank="avg" class="'+
+        ((typeof rankTab==="undefined"||rankTab==="avg")?"on":"")+'">'+
+        escapeHtml(tr("rankAvg"))+"</button>"+
+      '<button type="button" data-sheetrank="high" class="'+
+        ((typeof rankTab!=="undefined"&&rankTab==="high")?"on":"")+'">'+
+        escapeHtml(tr("rankHigh"))+"</button></span></div>"+
+      rankHtml+"</div>"+
     '<div class="benefitnow"><div class="bnow-title">'+
       escapeHtml(tr("benefitNow",{n:profileSuji(),title:profileTitle()}))+
       '</div><div class="bnow-sub">'+escapeHtml(nowSub)+"</div></div>"+
     rows.map(function(r){
       return '<div class="benefitrow">'+benefitIcon(r.icon)+
         '<div class="benefitmain"><h3>'+escapeHtml(r.title)+"</h3><p>"+
-        escapeHtml(r.desc)+"</p></div>"+
+        escapeHtml(r.desc)+"</p>"+(r.extra||"")+"</div>"+
         '<span class="benefitstate '+r.cls+'">'+escapeHtml(r.state)+
         "</span></div>";
     }).join("");
@@ -7519,8 +7675,33 @@ $("benefitOverlay").addEventListener("click",function(e){
   if(e.target===this)this.classList.add("hidden");
 });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&!$("benefitOverlay").classList.contains("hidden"))
+  if(e.key==="Escape"&&$("titleOverlay").classList.contains("hidden")&&
+     !$("benefitOverlay").classList.contains("hidden"))
     $("benefitOverlay").classList.add("hidden");
+});
+/* 순위표 창 안: 에버리지/하이런 탭과 칭호 목록 팝업 열기 */
+$("benefitBody").addEventListener("click",function(e){
+  var tab=e.target.closest?e.target.closest("[data-sheetrank]"):null;
+  if(tab){
+    if(typeof rankTab!=="undefined")rankTab=tab.getAttribute("data-sheetrank");
+    if(typeof syncRankingUI==="function")syncRankingUI();
+    syncBenefitUI();
+    return;
+  }
+  if(e.target.closest&&e.target.closest("#titleListBtn")){
+    $("titleBody").innerHTML=badgeGridHtml();
+    $("titleOverlay").classList.remove("hidden");
+  }
+});
+$("titleClose").addEventListener("click",function(){
+  $("titleOverlay").classList.add("hidden");
+});
+$("titleOverlay").addEventListener("click",function(e){
+  if(e.target===this)this.classList.add("hidden");
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!$("titleOverlay").classList.contains("hidden"))
+    $("titleOverlay").classList.add("hidden");
 });
 $("settingsBtn").addEventListener("click",function(){openSettings(false);});
 $("settingsBtnMenu").addEventListener("click",function(){openSettings(true);});
@@ -9031,10 +9212,8 @@ function rankUpsertOpp(opp,rec){
   rankSave();
   syncRankingUI();
 }
-function syncRankingUI(){
-  var body=$("rankBody");if(!body||!NET.account)return;
-  $("rankTabAvg").classList.toggle("on",rankTab==="avg");
-  $("rankTabHigh").classList.toggle("on",rankTab==="high");
+function rankTableHtml(){
+  if(!NET.account||!RANK.me)return "";
   var rows=[{id:netMyId(),me:true,rec:RANK.me}];
   Object.keys(RANK.opps).forEach(function(k){
     rows.push({id:RANK.opps[k].id,me:false,rec:RANK.opps[k]});
@@ -9068,7 +9247,13 @@ function syncRankingUI(){
   html+="</tbody></table>";
   if(rows.length<2)
     html+='<p class="rankempty">'+escapeHtml(tr("rankEmpty"))+"</p>";
-  body.innerHTML=html;
+  return html;
+}
+function syncRankingUI(){
+  var body=$("rankBody");if(!body||!NET.account)return;
+  $("rankTabAvg").classList.toggle("on",rankTab==="avg");
+  $("rankTabHigh").classList.toggle("on",rankTab==="high");
+  body.innerHTML=rankTableHtml();
 }
 /* ---------- 온라인 채팅 ----------
    PC 가로 화면 왼쪽 하단 검은 박스에서 상대와 주고받는다.
