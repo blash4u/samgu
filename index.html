@@ -2627,6 +2627,63 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   #liveWin #liveSizeBtn,
   #liveWin .livereplaybtn{display:none}
 }
+/* 세로모드 유튜브도 프로 대회 생중계와 같은 비율로 나온다.
+   생중계 창이 미디어 공간(도크)을 가로·세로 가득 채우는 것처럼
+   유튜브 창도 도크 상자에 정확히 맞추고, 영상은 생중계처럼
+   창 안에서 비율을 유지한다. 도크 높이도 생중계 높이
+   (--livedock)를 그대로 써서 두 창의 비율이 같아진다.
+   폰 세로(전체화면 아님)는 생중계처럼 남은 높이를 채운다 */
+@media (orientation:portrait){
+  body.yt-dock:not(.yt-in-settings) .ytplayer:not(.hidden){
+    left:var(--dockx);top:var(--docky);
+    width:var(--dockw);height:var(--dockh)}
+  body.yt-dock:not(.yt-in-settings) .ytplayer .ytframe{
+    top:0;bottom:0;aspect-ratio:auto;transform:none}
+}
+@media (orientation:portrait) and (min-width:601px){
+  body.in-game.yt-dock.yt-large .mediadock,
+  body.in-game.yt-dock:not(.yt-large) .mediadock,
+  body.is-fullscreen.in-game.yt-dock.yt-large .mediadock,
+  body.is-fullscreen.in-game.yt-dock:not(.yt-large) .mediadock{
+    flex:0 1 auto;width:100%;height:var(--livedock);aspect-ratio:auto;
+    min-height:0;max-height:none;margin-top:0}
+}
+/* 세로모드에서는 테이블·중간 제어부·유튜브(라이브) 화면
+   세 가지의 간격을 화면 높이에 맞춰 자동으로 조절한다.
+   우측 상단 최대화(전체화면) 버튼을 눌러도 위·아래 여백이
+   남지 않게 전체 높이를 채우고, 당구대와 영상 창 비율은
+   그대로 둔 채 남은 높이를 세 부분 사이 간격으로 나눈다.
+   폰 세로처럼 미디어 공간이 남은 높이를 채우는 경우에는
+   남는 간격이 없어 종전과 같다 */
+@media (orientation:portrait){
+  body.in-game #game,
+  body.in-game.yt-dock #game,
+  body.is-fullscreen.in-game #game,
+  body.is-fullscreen.in-game.yt-dock #game,
+  body.is-fullscreen.in-game.yt-dock.yt-large #game{
+    justify-content:flex-start}
+  body.in-game .layout,
+  body.in-game.yt-dock .layout,
+  body.in-game.yt-dock.yt-large .layout,
+  body.is-fullscreen.in-game .layout,
+  body.is-fullscreen.in-game.yt-dock .layout,
+  body.is-fullscreen.in-game.yt-dock.yt-large .layout{
+    flex:1 1 auto;min-height:0;justify-content:space-between}
+  body.in-game .tablecol,
+  body.is-fullscreen.in-game.yt-dock.yt-large .tablecol{margin-top:0}
+  body.in-game .controls,
+  body.in-game.yt-dock .controls,
+  body.is-fullscreen.in-game .controls,
+  body.is-fullscreen.in-game.yt-dock .controls,
+  body.is-fullscreen.in-game.yt-dock.yt-large .controls{
+    flex:0 1 auto;min-height:min-content;margin-top:0}
+}
+@media (orientation:portrait) and (max-width:600px){
+  body.is-fullscreen.in-game.yt-dock.yt-large .mediadock,
+  body.is-fullscreen.in-game.yt-dock:not(.yt-large) .mediadock{
+    flex:none;width:100%;height:var(--livedock);aspect-ratio:auto;
+    min-height:0;max-height:none;margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -6732,16 +6789,25 @@ function loadLiveSource(key,forceReplay){
   liveReplayRandomized=false;liveWinPlaying=false;
   syncLiveReplayBtn();syncBgmUI();
   var frame;
+  /* 세로모드에서만 fs=0으로 유튜브 자체 화면최대화(전체화면)
+     버튼을 꺼, 우측 하단 버튼을 눌러 동영상만 전체 화면으로
+     재생되지 않게 한다. 가로모드에서는 종전 그대로 둔다 */
+  var portraitLive=window.matchMedia("(orientation: portrait)").matches;
+  var fsParam=portraitLive?"&fs=0":"";
   if(liveShowingReplay){
     /* 채널의 지난 라이브 목록(UULV…)을 반복 재생한다. 시작 위치는
        플레이어 메시지를 받아 랜덤으로 옮긴다(onLiveWinMessage) */
     frame=makeYtFrame("https://www.youtube.com/embed/videoseries?list=UULV"+
       ch.channel.slice(2)+
-      "&autoplay="+((document.hidden||pageAudioHidden||liveUserPaused)?"0":"1")+"&playsinline=1&rel=0&enablejsapi=1&loop=1",
+      "&autoplay="+((document.hidden||pageAudioHidden||liveUserPaused)?"0":"1")+"&playsinline=1&rel=0"+fsParam+"&enablejsapi=1&loop=1",
       ch.name+" "+tr("liveReplay"));
   }else{
     frame=makeYtFrame("https://www.youtube.com/embed/live_stream?channel="+ch.channel+
-      "&autoplay="+((document.hidden||pageAudioHidden||liveUserPaused)?"0":"1")+"&playsinline=1&rel=0&enablejsapi=1",ch.name+" LIVE");
+      "&autoplay="+((document.hidden||pageAudioHidden||liveUserPaused)?"0":"1")+"&playsinline=1&rel=0"+fsParam+"&enablejsapi=1",ch.name+" LIVE");
+  }
+  if(portraitLive){
+    frame.removeAttribute("allowfullscreen");
+    frame.setAttribute("allow","autoplay; encrypted-media");
   }
   frame.addEventListener("load",function(){
     if(frame.contentWindow)
@@ -10252,6 +10318,17 @@ $("liveWin").addEventListener("pointerdown",mediaPopupDrag);
    라이브를 자동으로 열지는 않는다 */
 window.addEventListener("resize",maybeOpenLiveDock);
 window.addEventListener("orientationchange",function(){setTimeout(maybeOpenLiveDock,80);});
+/* 라이브를 열어 둔 채 화면을 돌리면, 세로모드에서만 화면최대화
+   버튼이 없도록 새 방향에 맞춰 플레이어를 다시 불러온다.
+   멈춰 둔 상태(liveUserPaused)는 그대로 유지된다 */
+var livePortraitMq=window.matchMedia("(orientation: portrait)");
+function onLiveOrientationChange(){
+  if(liveOpen)loadLiveSource(liveSource,liveReplayManual);
+}
+if(livePortraitMq.addEventListener)
+  livePortraitMq.addEventListener("change",onLiveOrientationChange);
+else if(livePortraitMq.addListener)
+  livePortraitMq.addListener(onLiveOrientationChange);
 if(window.visualViewport)window.visualViewport.addEventListener("resize",updateDockRect);
 if(window.ResizeObserver){
   var dockRO=new ResizeObserver(updateDockRect);
