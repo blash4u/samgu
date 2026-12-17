@@ -434,6 +434,11 @@ body.ticker-on .wrap{padding-top:50px}
 .profilecard .pbar i{display:block;height:100%;border-radius:999px;
   background:linear-gradient(90deg,#c9a45c,#e8c87e);transition:width .4s ease}
 .profilecard .pnext{margin-top:5px;font-size:11.5px;color:var(--club-muted);font-weight:700}
+/* 구글 연결 표시: 내 점수 아랫줄에 구글 아이콘과 아이디만 보인다 */
+.profilecard .paccount{display:flex;align-items:center;gap:7px;margin-top:7px;min-width:0;
+  font-size:13px;font-weight:800;color:#e6dcc4;line-height:1.4}
+.profilecard .paccount svg{width:16px;height:16px;display:block;flex:none}
+.profilecard .paccount .pid{min-width:0;overflow-wrap:anywhere}
 /* 구글 계정 바: 로그인하면 아이디·기록이 기기가 바뀌어도 그대로 이어진다 */
 .accountbar{margin-top:8px;padding:9px 12px;border:1px solid var(--club-line);
   border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
@@ -2216,7 +2221,11 @@ body.in-game .retrybtn .retryicon{font-size:16px}
     gap:7px;text-align:left}
   body.in-game #game .notice-mode{display:block;flex:none;
     color:#e8c87e;font-weight:900;white-space:nowrap;
-    padding-right:7px;border-right:1px solid rgba(232,200,126,.45)}
+    padding-right:7px;border-right:1px solid rgba(232,200,126,.45);
+    /* 흐르는 인포 문구가 왼쪽 제목 위를 덮쳐 지나가지 않게,
+       제목 칸에 배경을 깔고 문구보다 위에 둔다 */
+    position:relative;z-index:1;margin-left:-10px;padding-left:10px;
+    background:linear-gradient(180deg,#161e28,#10161f)}
   body.in-game #game .tablenotice>span{flex:1 1 auto;min-width:0;
     overflow:hidden;text-overflow:ellipsis}
   body.in-game #game .tablenotice.marquee>span{
@@ -2882,6 +2891,99 @@ body.match-mode.in-game #game .shootbtn{
 @media (orientation:landscape) and (max-height:560px){
   /* 오른쪽 열을 위아래로 채우는 배치라 높이는 그대로 두고 글자만 키운다 */
   body.match-mode.in-game #game .shootbtn{min-height:0;font-size:21px}
+}
+/* ===== 사람과 치기: 마주보고 플레이 =====
+   미디어 화면을 없애고 당구대를 중앙에 두며, 제어판을 위아래에
+   하나씩 둔다. 위쪽 제어판은 마주 앉은 사람이 읽을 수 있게
+   180도 뒤집어 둔다(JS가 아래 제어판을 복제해 만든다) */
+.controls.human-top{display:none}
+.scoreboard.human-top{display:none}
+body.human-mode.in-game #game{display:flex !important;flex-direction:column}
+/* 인포 메시지(테이블 위 안내줄·점수판 상태줄)는 사람과 치기에서 없앤다 */
+body.human-mode.in-game #game .tablenotice,
+body.human-mode.in-game #game .statusbar{display:none !important}
+/* 점수판도 위아래 하나씩: 위쪽은 마주 앉은 사람용으로 뒤집는다 */
+body.human-mode.in-game #game .scoreboard{display:block !important;
+  flex:none;width:100%;padding:5px 10px}
+body.human-mode.in-game #game .scoreboard.human-top{
+  transform:rotate(180deg)}
+body.human-mode.in-game #game .teamcard .score{
+  font-size:clamp(28px,5dvh,40px)}
+body.human-mode.in-game #game .teamcard .players,
+body.human-mode.in-game #game .teamcard .stats{font-size:11px}
+body.human-mode.in-game #game .layout{display:flex !important;
+  flex-direction:column;flex:1 1 auto;min-height:0;gap:6px}
+body.human-mode.in-game #game .mediadock,
+body.human-mode.in-game #game .chatswapbtn,
+body.human-mode.in-game #liveBtnGame,
+body.human-mode.in-game .ytplayer,
+body.human-mode.in-game #liveWin{display:none !important}
+body.human-mode.in-game #game .tablecol{flex:1 1 auto;min-height:0;
+  min-width:0;width:100%}
+body.human-mode.in-game #game .howtoshootbtn{display:none !important}
+body.human-mode.in-game #game .controls{display:grid !important;
+  flex:none;width:min(100%,1180px);
+  margin:0 auto;padding:6px 10px;gap:8px;align-items:center;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-rows:none;grid-template-areas:none !important}
+body.human-mode.in-game #game .controls.human-top{
+  transform:rotate(180deg)}
+/* 다른 모드의 격자 배치(display:contents·grid-area)가 제어판
+   내부까지 깨뜨리지 않게 원래 세 칸 구조로 되돌린다 */
+body.human-mode.in-game #game .controls .side-left,
+body.human-mode.in-game #game .controls .side-right{
+  display:flex !important;flex-direction:column;gap:5px;
+  min-width:0;justify-content:center}
+body.human-mode.in-game #game .controls .finectl,
+body.human-mode.in-game #game .controls .centerball,
+body.human-mode.in-game #game .controls .thickread,
+body.human-mode.in-game #game .controls .sliders,
+body.human-mode.in-game #game .controls .spinquickctl,
+body.human-mode.in-game #game .controls .shootrow{
+  grid-area:auto !important;grid-column:auto !important;
+  grid-row:auto !important;width:auto;min-width:0}
+body.human-mode.in-game #game .centerball{
+  --ball:clamp(56px,min(13dvh,15vw),84px) !important;
+  align-self:stretch;justify-content:flex-start}
+/* 가운데 공은 박스 상단부터 아래 인포(당점 설명)까지의 높이
+   한가운데에 오게 한다. 공 무대 너비는 지름의 2배로 고정해
+   양쪽 칸을 침범하지 않는다 */
+body.human-mode.in-game #game .ballwrap{flex:1 1 auto;width:100%;
+  justify-content:center}
+body.human-mode.in-game #game .ballstage{
+  width:calc(var(--ball)*2) !important}
+body.human-mode.in-game #game .finectl{display:block}
+body.human-mode.in-game #game .balltitle,
+body.human-mode.in-game #game .relation{display:none}
+body.human-mode.in-game #game .spinlabel{font-size:11.5px}
+body.human-mode.in-game #game .spinpresets{
+  grid-template-columns:repeat(3,1fr);gap:4px}
+body.human-mode.in-game #game .spinpresets button{
+  min-height:24px;padding:2px 3px;font-size:11.5px;white-space:nowrap}
+body.human-mode.in-game #game .fineaim button{min-height:36px}
+body.human-mode.in-game #game .shootrow{width:100%}
+body.human-mode.in-game #game .shootbtn{
+  min-height:50px;height:auto;font-size:19px}
+body.human-mode.in-game #game .thickread{height:auto;min-height:0}
+/* 폰 가로처럼 높이가 낮으면 점수판과 제어판을 더 압축해
+   중앙 당구대 자리를 지킨다 */
+@media (orientation:landscape) and (max-height:560px){
+  body.human-mode.in-game #game .statusbar,
+  body.human-mode.in-game #game .teamcard .players,
+  body.human-mode.in-game #game .teamcard .stats,
+  body.human-mode.in-game #game .spinpresets,
+  body.human-mode.in-game #game .spinlabel,
+  body.human-mode.in-game #game .thickread{display:none}
+  body.human-mode.in-game #game .centerball{
+    --ball:clamp(50px,17dvh,68px)}
+  body.human-mode.in-game #game .controls{padding:4px 8px;gap:6px}
+  body.human-mode.in-game #game .shootbtn{min-height:42px;font-size:17px}
+  body.human-mode.in-game #game .fineaim button{min-height:30px}
+  body.human-mode.in-game #game .scoreboard{padding:2px 8px}
+  body.human-mode.in-game #game .teamcard .score{font-size:24px}
+  body.human-mode.in-game #game .midinfo .inning{font-size:16px}
+  body.human-mode.in-game #game .midinfo .target{font-size:12px}
+  body.human-mode.in-game #game .midinfo .mode{display:none}
 }
 </style>
 </head>
@@ -4244,6 +4346,16 @@ function badgeGridHtml(){
       '<span class="bttitle">'+badgeEsc(tr(badgeTitleKey(d.key)))+"</span></div>";
   }).join("")+"</div>";
 }
+/* 구글 연결 표시: 내 점수 아랫줄에 구글 아이콘과 아이디만 보인다.
+   기록을 불러오는 중에는 아이디 대신 불러오는 중 문구를 보인다 */
+function profileAccountHtml(){
+  if(!window.__samguLinked)return "";
+  var loaded=typeof acctLoaded!=="undefined"&&acctLoaded;
+  var label=loaded&&typeof netMyId==="function"
+    ?netMyId():tr("accountLoading");
+  return '<div class="paccount"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg><span class="pid">'+
+    badgeEsc(label)+"</span></div>";
+}
 function syncProfileUI(){
   var card=$("profileCard");if(!card)return;
   var max=unlockedDiff();
@@ -4262,7 +4374,10 @@ function syncProfileUI(){
     '</span><span class="ptitle">'+profileTitle()+'</span>'+
     (bTitle?'<span class="btitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'+
       badgeEsc(bTitle)+"</span>":"")+
-    '<span class="psession">'+tr(window.__samguLinked?"profileAccount":"profileSession")+'</span></div>'+
+    /* 구글 연결 표시는 아랫줄 아이콘·아이디로 옮겼으므로
+       이 자리에는 연결 문구를 다시 내지 않는다 */
+    '<span class="psession">'+(window.__samguLinked?"":tr("profileSession"))+'</span></div>'+
+    profileAccountHtml()+
     '<div class="pstats">'+tr("profileStats",{
       avg:careerAvg().toFixed(3),best:profile.bestAvg.toFixed(3),
       high:profile.bestHigh,wins:profile.wins,
@@ -5132,10 +5247,11 @@ function syncBannerRect(){
    들어가는 (칸 너비-20)/2까지, 높이는 인포와 위아래 여백을
    뺀 칸 높이까지다 */
 function fitBallBox(){
-  var box=document.querySelector("#game .centerball");
+  var box=document.querySelector("#game .controls:not(.human-top) .centerball");
   if(!box)return;
   var pc=window.matchMedia(
-    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches;
+    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches&&
+    !document.body.classList.contains("human-mode");
   /* 라이브 창은 남은 높이를 다 써야 하므로 그때는 기본 크기로
      되돌려 라이브 공간을 줄이지 않는다 */
   if(!pc||document.body.classList.contains("live-dock")){
@@ -5162,12 +5278,13 @@ function fitBallBox(){
 /* 태블릿(터치) 가로에서는 큐 속도만 치기·다시 줄 바로 위로
    옮기고, 다른 화면에서는 원래 자리(그립 아래)로 되돌린다 */
 function placeCueCtl(){
-  var cue=document.querySelector("#game .cuectl");
-  var sliders=document.querySelector("#game .sliders");
-  var shootRow=document.querySelector("#game .shootrow");
+  var cue=document.querySelector("#game .controls:not(.human-top) .cuectl");
+  var sliders=document.querySelector("#game .controls:not(.human-top) .sliders");
+  var shootRow=document.querySelector("#game .controls:not(.human-top) .shootrow");
   if(!cue||!sliders||!shootRow)return;
   var tabletLand=window.matchMedia(
-    "(orientation: landscape) and (min-width: 921px) and (max-width: 1366px) and (min-height: 561px) and (pointer: coarse)").matches;
+    "(orientation: landscape) and (min-width: 921px) and (max-width: 1366px) and (min-height: 561px) and (pointer: coarse)").matches&&
+    !document.body.classList.contains("human-mode");
   if(tabletLand){
     if(cue.parentNode!==shootRow.parentNode)
       shootRow.parentNode.insertBefore(cue,shootRow);
@@ -5190,8 +5307,8 @@ function fitCanvas(){
      버튼의 실제 높이만큼 비워 당구대 하단이 가려지지 않게 한다 */
   var tabletLand=window.matchMedia(
     "(orientation: landscape) and (min-width: 921px) and (max-width: 1366px) and (min-height: 561px) and (pointer: coarse)").matches;
-  var shootRow=document.querySelector("#game .shootrow");
-  var cueCtl=document.querySelector("#game .cuectl");
+  var shootRow=document.querySelector("#game .controls:not(.human-top) .shootrow");
+  var cueCtl=document.querySelector("#game .controls:not(.human-top) .cuectl");
   var reserve=tabletLand&&shootRow&&shootRow.offsetHeight>0
     ?shootRow.offsetHeight+(cueCtl&&cueCtl.offsetHeight>0?cueCtl.offsetHeight+7:0)+8:64;
   var availH=pcLand?Math.max(120,ah-reserve):ah;
@@ -5224,7 +5341,7 @@ if(window.ResizeObserver){
   var pracInfo=document.querySelector("#game .practiceinfo");
   if(sbMain)infoRO.observe(sbMain);
   if(pracInfo)infoRO.observe(pracInfo);
-  var ballBox=document.querySelector("#game .centerball");
+  var ballBox=document.querySelector("#game .controls:not(.human-top) .centerball");
   if(ballBox)new ResizeObserver(function(){fitBallBox();}).observe(ballBox);
 }
 
@@ -5801,11 +5918,17 @@ function updateThickRead(text){
   if(text===lastThickRead)return;
   lastThickRead=text;
   var el=$("thickRead");if(el)el.textContent=text;
+  /* 사람과 치기 위쪽 제어판의 두께 표시도 같이 맞춘다 */
+  var top=document.querySelector(".controls.human-top .thickread");
+  if(top)top.textContent=text;
 }
 function updateObjGhost(hit){
   var el=$("objGhost"),pad=$("spinPad");if(!el)return;
+  /* 사람과 치기 위쪽 제어판의 뒤 적구(마주 본 쪽이라 좌우 반대) */
+  var topGhost=document.querySelector(".controls.human-top .objbehind");
   if(!hit){
     if(lastObjGhost!==""||el.style.opacity!=="0"){lastObjGhost="";lastGhostFadeKey="";el.style.opacity="0";
+      if(topGhost)topGhost.style.opacity="0";
       if(pad)pad.style.transform="";}
     return;
   }
@@ -5854,7 +5977,8 @@ function updateObjGhost(hit){
   var fadeStr=fade.toFixed(3);
   var key=hit.ball.id+"|"+off.toFixed(2)+"|"+fadeStr;
   /* 키가 같아도 요소가 숨겨진 상태면(메뉴 왕복 등) 다시 켠다 */
-  if(key===lastObjGhost&&el.style.opacity===fadeStr)return;
+  if(key===lastObjGhost&&el.style.opacity===fadeStr&&
+     (!topGhost||topGhost.style.opacity===fadeStr))return;
   lastObjGhost=key;
   var st=BALL_STYLE[hit.ball.id];
   var dot=st.dot?("radial-gradient(circle at 68% 36%, "+st.dot+" 0 4.5%, transparent 5.5%),"):"";
@@ -5863,6 +5987,11 @@ function updateObjGhost(hit){
   el.style.transform="translateX("+off.toFixed(2)+"%) scale(.94)";
   if(pad)pad.style.transform=""; // 흰 볼은 고정, 뒤 적구만 움직인다
   el.style.opacity=fadeStr;
+  if(topGhost){
+    topGhost.style.background=el.style.background;
+    topGhost.style.transform="translateX("+(-off).toFixed(2)+"%) scale(.94)";
+    topGhost.style.opacity=fadeStr;
+  }
 }
 function updateThickness(cue,paint){
   var show=G.phase==="aim"&&!isAITurn()&&!G.lag;
@@ -8502,11 +8631,16 @@ function updateUI(){
      AI·사람·온라인 대련에서는 다시를 없애고 치기 버튼을 크게 쓴다 */
   var isPractice=!!(G.solo||G.practice);
   var isAiMatch=cfg.mode==="ai"&&!isPractice;
-  var isMatch=!isPractice&&(isAiMatch||cfg.mode==="human"||cfg.mode==="online");
+  var isHumanMatch=cfg.mode==="human"&&!isPractice;
+  var isMatch=!isPractice&&(isAiMatch||isHumanMatch||cfg.mode==="online");
   $("retryBtn").classList.toggle("hidden",!isPractice);
   $("retryBtn").disabled=!canAim();
   document.body.classList.toggle("practice-mode",isPractice);
   document.body.classList.toggle("match-mode",isMatch);
+  /* 사람과 치기: 미디어 화면 없이 당구대를 중앙에 두고
+     제어판을 위아래에 하나씩 둔다(위쪽은 마주 앉은 사람용으로 뒤집힘) */
+  document.body.classList.toggle("human-mode",isHumanMatch);
+  if(typeof syncHumanLayout==="function")syncHumanLayout(isHumanMatch);
   $("practiceTutorialBtn").classList.toggle("hidden",!isPractice);
   document.body.classList.toggle("ai-mode",isAiMatch);
   syncGuideBtn();
@@ -8563,6 +8697,7 @@ function syncPowerUI(){
   $("powerRelation").innerHTML=tr("powerRelation",{grip:gripLabel(grip),
     vc:vc.toFixed(2),vb:vb.toFixed(2),power:(power*100).toFixed(1)});
   updateSpinLabel();
+  if(typeof syncHumanPanel==="function")syncHumanPanel();
 }
 $("gripRange").addEventListener("input",function(){
   var vc=cueSpeedOf(power);          // 큐 속도는 그대로 두고 전달 비율만 바꾼다
@@ -8597,6 +8732,7 @@ function setSpin(sx,sy){
     var v=b.getAttribute("data-spin").split(",").map(Number);
     b.classList.toggle("on",Math.abs(v[0]-spinX)<0.06&&Math.abs(v[1]-spinY)<0.06);
   });
+  if(typeof syncHumanPanel==="function")syncHumanPanel();
 }
 (function(){
   var pad=$("spinPad"),dragging=false;
@@ -8624,12 +8760,14 @@ document.querySelectorAll(".spinpresets button").forEach(function(b){
    서서히 원래대로 돌아온다. */
 var thickAdjustTimer=null;
 function markThicknessAdjusting(holdMs){
-  var stage=document.querySelector(".ballstage");
-  if(!stage)return;
-  stage.classList.add("adjusting");
+  /* 사람과 치기 위쪽 제어판의 당점 공도 함께 반투명하게 유지한다 */
+  var stages=document.querySelectorAll(".ballstage");
+  if(!stages.length)return;
+  stages.forEach(function(s){s.classList.add("adjusting");});
   if(thickAdjustTimer)clearTimeout(thickAdjustTimer);
   thickAdjustTimer=setTimeout(function(){
-    stage.classList.remove("adjusting");thickAdjustTimer=null;
+    stages.forEach(function(s){s.classList.remove("adjusting");});
+    thickAdjustTimer=null;
   },holdMs||1500);
 }
 /* 좌우 조작은 길 안내선 끝이 아니라 큐 뒷부분이 움직이는 방향과
@@ -8687,8 +8825,9 @@ function syncFineLabels(){
     if(cfg){var v=cfg.tap;el.textContent=v.toFixed(v<0.01?3:2)+"°";}
   });
 }
-function bindFineButton(id,dir,kind){
-  var btn=$(id);if(!btn)return;
+function bindFineButton(id,dir,kind){bindFineButtonEl($(id),dir,kind);}
+function bindFineButtonEl(btn,dir,kind){
+  if(!btn)return;
   var raf=null,suppressNextClick=false;
   function step(){fineAim(dir*FINE_STEPS[kind].tap);}
   function stop(){
@@ -9161,6 +9300,140 @@ function releaseShoot(cancelled){
 }
 shootBtn.addEventListener("pointerup",function(){releaseShoot(false);});
 shootBtn.addEventListener("pointercancel",function(){releaseShoot(true);});
+/* 사람과 치기 위쪽 제어판: 아래 제어판을 복제해 당구대 위에 180도
+   뒤집어 둔다. 마주 앉은 사람이 자기 쪽에서 그대로 조작할 수 있게
+   미세 조정 좌우·당점 좌표·그립 슬라이더 방향을 뒤집어 맞추고,
+   표시(게이지·당점·두께·버튼 상태)는 아래쪽과 항상 같게 유지한다 */
+var humanTopPanel=null;
+var humanTopScore=null;
+/* 위쪽 점수판은 아래쪽 점수판 내용을 그대로 복사해 보여 준다 */
+function syncHumanScore(){
+  if(!humanTopScore)return;
+  var orig=document.querySelector("#game .scoreboard:not(.human-top)");
+  if(!orig)return;
+  humanTopScore.innerHTML=orig.innerHTML;
+  humanTopScore.querySelectorAll("[id]").forEach(function(el){
+    el.removeAttribute("id");});
+}
+/* 사람과 치기 배치: 위쪽 점수판(뒤집힘)·위쪽 제어판(뒤집힘)·당구대·
+   아래쪽 제어판·아래쪽 점수판 순서로 둔다. 원래 점수판은 아래쪽으로
+   옮기고, 다른 모드로 돌아가면 제자리(테이블 위)로 되돌린다 */
+function syncHumanLayout(on){
+  var layout=document.querySelector("#game .layout");
+  var orig=document.querySelector("#game .scoreboard:not(.human-top)");
+  if(!layout||!orig)return;
+  if(on){
+    if(!humanTopScore){
+      humanTopScore=orig.cloneNode(true);
+      humanTopScore.classList.add("human-top");
+      humanTopScore.removeAttribute("id");
+      humanTopScore.querySelectorAll("[id]").forEach(function(el){
+        el.removeAttribute("id");});
+      layout.insertBefore(humanTopScore,
+        humanTopPanel||layout.firstChild);
+    }
+    if(orig.parentElement!==layout)layout.appendChild(orig);
+  }else if(orig.parentElement===layout){
+    $("game").insertBefore(orig,layout);
+  }
+  syncHumanScore();
+  syncHumanPanel();
+}
+function syncHumanPanel(){
+  var p=humanTopPanel;if(!p)return;
+  var q=function(s){return p.querySelector(s);};
+  var gripIn=q('input[type="range"]');
+  if(gripIn)gripIn.value=(1.5-grip).toFixed(2); /* 뒤집힌 슬라이더 보정 */
+  var fill=q(".cuefill"),marker=q(".cuemarker"),gauge=q(".cuegauge");
+  var srcFill=$("cueFill"),srcMarker=$("cueMarker"),srcGauge=$("cueGauge");
+  if(fill&&srcFill){fill.style.width=srcFill.style.width;
+    fill.style.backgroundSize=srcFill.style.backgroundSize;}
+  if(marker&&srcMarker)marker.style.left=srcMarker.style.left;
+  if(gauge&&srcGauge){gauge.className=srcGauge.className;
+    gauge.setAttribute("aria-valuenow",
+      srcGauge.getAttribute("aria-valuenow"));}
+  var outs=p.querySelectorAll("output");
+  if(outs[0])outs[0].textContent=$("gripOut").textContent;
+  if(outs[1])outs[1].textContent=$("cueOut").textContent;
+  var rel=q(".relation");
+  if(rel)rel.innerHTML=$("powerRelation").innerHTML;
+  var lab=q(".spinlabel"),srcLab=$("spinLabel");
+  if(lab&&srcLab){lab.textContent=srcLab.textContent;
+    lab.className=srcLab.className;}
+  var tip=q(".tip");
+  if(tip){tip.style.left=(50-spinX*44)+"%";
+    tip.style.top=(50+spinY*44)+"%";}
+  var thick=q(".thickread");
+  if(thick)thick.textContent=$("thickRead").textContent;
+  var shoot=q(".shootbtn");
+  if(shoot)shoot.disabled=$("shootBtn").disabled;
+  var retry=q(".retrybtn"),srcRetry=$("retryBtn");
+  if(retry&&srcRetry){retry.disabled=srcRetry.disabled;
+    retry.classList.toggle("hidden",srcRetry.classList.contains("hidden"));}
+}
+(function buildHumanTopPanel(){
+  var orig=document.querySelector("#game .controls:not(.human-top)");
+  var layout=document.querySelector("#game .layout");
+  var tableCol=document.querySelector("#game .tablecol");
+  if(!orig||!layout||!tableCol)return;
+  var clone=orig.cloneNode(true);
+  clone.classList.add("human-top");
+  clone.removeAttribute("id");
+  clone.querySelectorAll("[id]").forEach(function(el){
+    el.removeAttribute("id");});
+  layout.insertBefore(clone,tableCol);
+  humanTopPanel=clone;
+  /* 미세 조정: 마주 앉은 쪽에서는 좌우가 반대다 */
+  var fine=clone.querySelectorAll(".fineaim button");
+  if(fine[0])bindFineButtonEl(fine[0],1,"small");
+  if(fine[1])bindFineButtonEl(fine[1],-1,"small");
+  /* 당점 패드: 뒤집힌 화면 좌표를 원래 당점으로 되돌린다 */
+  var pad=clone.querySelector(".spinpad"),dragging=false;
+  if(pad){
+    function fromEvent(e){
+      var r=pad.getBoundingClientRect();
+      var x=((e.clientX-r.left)/r.width-0.5)*2;
+      var y=-((e.clientY-r.top)/r.height-0.5)*2;
+      setSpin(-x,-y);
+    }
+    pad.addEventListener("pointerdown",function(e){
+      dragging=true;
+      try{pad.setPointerCapture(e.pointerId);}catch(err){}
+      fromEvent(e);e.preventDefault();
+    });
+    pad.addEventListener("pointermove",function(e){
+      if(dragging)fromEvent(e);});
+    pad.addEventListener("pointerup",function(){dragging=false;});
+    pad.addEventListener("pointercancel",function(){dragging=false;});
+  }
+  clone.querySelectorAll(".spinpresets button").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.getAttribute("data-spin").split(",").map(Number);
+      setSpin(v[0],v[1]);
+    });
+  });
+  var gripIn=clone.querySelector('input[type="range"]');
+  if(gripIn)gripIn.addEventListener("input",function(){
+    var vc=cueSpeedOf(power);
+    grip=1.5-parseFloat(this.value); /* 뒤집힌 슬라이더 보정 */
+    power=powerFromCueSpeed(vc);
+    syncPowerUI();
+  });
+  var shoot=clone.querySelector(".shootbtn");
+  if(shoot){
+    shoot.addEventListener("pointerdown",function(e){
+      ensureAudio();
+      if(!canAim())return;
+      startCharge();
+      try{shoot.setPointerCapture(e.pointerId);}catch(err){}
+      e.preventDefault();
+    });
+    shoot.addEventListener("pointerup",function(){releaseShoot(false);});
+    shoot.addEventListener("pointercancel",function(){
+      releaseShoot(true);});
+  }
+  syncHumanPanel();
+})();
 document.addEventListener("keydown",function(e){
   var tag=e.target&&e.target.tagName;
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
@@ -9568,6 +9841,8 @@ function backToMenu(intentional){
   document.body.classList.remove("practice-mode");
   document.body.classList.remove("ai-mode");
   document.body.classList.remove("match-mode");
+  document.body.classList.remove("human-mode");
+  if(typeof syncHumanLayout==="function")syncHumanLayout(false);
   $("confirmOverlay").classList.add("hidden");
   $("restartOverlay").classList.add("hidden");
   closeSettings();
@@ -12150,21 +12425,23 @@ function acctMsg(key){
   el.classList.remove("hidden");
 }
 function syncAccountUI(){
-  var state=$("accountState"),login=$("googleLoginBtn"),
-      out=$("googleLogoutBtn");
+  var bar=$("accountBar"),state=$("accountState"),
+      login=$("googleLoginBtn"),out=$("googleLogoutBtn");
   if(!state||!login||!out)return;
   login.disabled=acctBusy;
   if(window.__samguLinked){
-    state.innerHTML='<span class="linkeddot" aria-hidden="true"></span>';
-    state.appendChild(document.createTextNode(
-      acctLoaded?tr("accountLinked",{id:netMyId()}):tr("accountLoading")));
+    /* 연결 표시는 내 점수 아랫줄(profileAccountHtml)로 옮겼으므로
+       아래 계정 바는 숨긴다. 로그아웃은 설정창에 그대로 있다 */
+    if(bar)bar.classList.add("hidden");
     login.classList.add("hidden");
     out.classList.remove("hidden");
   }else{
+    if(bar)bar.classList.remove("hidden");
     state.textContent=tr("accountGuest");
     login.classList.remove("hidden");
     out.classList.add("hidden");
   }
+  if(typeof syncProfileUI==="function")syncProfileUI();
 }
 function acctApplyAll(){
   syncProfileUI();
