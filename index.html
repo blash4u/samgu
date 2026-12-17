@@ -1858,13 +1858,16 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
 }
 /* 치기 버튼 높이: 기기 화면 높이에 비례해 달라지게 해, 폰·태블릿·PC
    어디서든 엄지·마우스가 닿기 좋은 크기로 둔다(--shoot-h의 2배).
-   다시 버튼은 치기 우측에 붙고, 높이는 치기와 똑같이 맞춘다 */
+   다시 버튼은 치기 우측에 붙고, 가로·세로가 같은 정사각형으로
+   높이는 치기와 똑같이 맞춘다 */
 body.in-game{--shoot-h:clamp(52px,7dvh,64px)}
 body.in-game .shootrow{align-items:center}
 /* 치기 버튼은 종전 높이의 2배로 키우고, 다시 버튼 높이도 치기와
    같게 맞춘다. 두께 문구는 --shoot-h 그대로라 크기가 변하지 않는다 */
 body.in-game .shootbtn{min-height:calc(var(--shoot-h)*2)}
 body.in-game .retrybtn{min-height:calc(var(--shoot-h)*2);
+  width:calc(var(--shoot-h)*2);height:calc(var(--shoot-h)*2);
+  aspect-ratio:1/1;flex:0 0 auto;justify-content:center;
   padding:6px 9px;font-size:13.5px;border-radius:11px}
 body.in-game .retrybtn .retryicon{font-size:16px}
 @media (orientation:portrait){
@@ -1887,9 +1890,10 @@ body.in-game .retrybtn .retryicon{font-size:16px}
 @media (orientation:landscape) and (min-width:921px) and (min-height:561px){
   body.in-game{--shoot-h:clamp(54px,7.2dvh,70px)}
   #game .shootbtn{min-height:calc(var(--shoot-h)*2)}
-  /* 다시 버튼 높이도 치기와 똑같이 맞춘다 */
+  /* 다시 버튼은 가로·세로가 같은 정사각형, 높이는 치기와 똑같이 맞춘다 */
   #game .retrybtn{min-height:calc(var(--shoot-h)*2);
-    height:calc(var(--shoot-h)*2);align-self:center;
+    width:calc(var(--shoot-h)*2);height:calc(var(--shoot-h)*2);
+    aspect-ratio:1/1;align-self:center;justify-content:center;
     padding:6px 9px;font-size:13.5px}
 }
 @media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:860px){
@@ -2002,7 +2006,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
         <span class="flabel"><span class="step">03</span><span data-i18n="diffLabel">AI 난이도</span></span>
         <div class="seg" id="diffSeg">
           <button data-diff="0" data-i18n-html="diff0Btn">초보 · 수지 8~12<small>가끔 득점 · 가이드 전체</small></button>
-          <button data-diff="1" class="on" data-i18n-html="diff1Btn">중수 · 수지 15~21<small>자주 득점 · 가이드 전체</small></button>
+          <button data-diff="1" class="on" data-i18n-html="diff1Btn">중수 · 수지 15~21<small>자주 득점 · 3쿠션 가이드</small></button>
           <button data-diff="2" data-i18n-html="diff2Btn">고수 · 수지 22~27<small>수비까지 · 2쿠션 가이드</small></button>
           <button data-diff="3" data-i18n-html="diff3Btn">마스터 · 수지 28~33+<small>포지션 계산 · 1쿠션 가이드</small></button>
         </div>
@@ -2466,7 +2470,7 @@ benefitNow:{en:"My level {n} · {title}",zh:"我的水平 {n} · {title}",ko:"�
 benefitNowSub:{en:"{rp}/100 RP to level {next} · Career AVG {avg} · High run {high}",zh:"距水平 {next} 还差 {rp}/100 RP · 总平均 {avg} · 最高连得 {high}",ko:"수지 {next}까지 {rp}/100 RP · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitNowMax:{en:"Top level reached · Career AVG {avg} · High run {high}",zh:"已达最高水平 · 总平均 {avg} · 最高连得 {high}",ko:"최고 수지 달성 · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitSujiT:{en:"Level up & titles",zh:"水平晋升与称号",ko:"수지 승급과 칭호"},
-benefitSujiD:{en:"Finish AI matches to earn RP and climb from level 18 to 40. Your title rises from Club player to Pro class.",zh:"完成 AI 比赛获得 RP，水平从 18 升至 40，称号从俱乐部球手升至职业级。",ko:"AI전을 마치면 RP를 받아 수지 18에서 40까지 오르고, 칭호도 동호인에서 프로급까지 올라갑니다."},
+benefitSujiD:{en:"Win matches to earn RP and climb from level 3 to 40 — stronger opponents and better averages pay more, higher levels gain RP more slowly, and a loss drops you one level, so promotion takes steady wins. At levels 3 and 7 (absolute beginner) you only aim: shot power is set automatically. Your title rises from Absolute beginner to Pro class.",zh:"赢下比赛获得 RP，水平从 3 升至 40——对手越强、平均分越高 RP 越多，水平越高 RP 涨得越慢，输球降一级，需要持续获胜才能晋升。水平 3 和 7（纯新手）只需瞄准方向，力度自动调节。称号从纯新手升至职业级。",ko:"대결에서 이기면 RP를 받아 수지 3에서 40까지 오릅니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 수지가 높을수록 RP가 천천히 오르며, 지면 한 단계 강등돼 꾸준히 이겨야 승급합니다. 생초보 수지 3·7에서는 방향만 맞추면 힘은 자동으로 맞춰 줍니다. 칭호도 생초보에서 프로급까지 올라갑니다."},
 benefitAiT:{en:"Stronger AI unlocked",zh:"解锁更强的 AI",ko:"강한 AI 해금"},
 benefitAiD:{en:"Beat Intermediate (or reach level 20) to unlock Advanced; beat Advanced (or reach level 25) to unlock Master.",zh:"战胜中级（或水平 20）解锁高级；战胜高级（或水平 25）解锁大师。",ko:"중수를 이기거나 수지 20이 되면 고수, 고수를 이기거나 수지 25가 되면 마스터 AI가 열립니다."},
 benefitBadgeT:{en:"Badges",zh:"认证徽章",ko:"인증 마크"},
@@ -2524,7 +2528,7 @@ ballWhiteBtn:{en:"<span class=\"mball w\" style=\"width:15px;height:15px;vertica
 ballYellowBtn:{en:"<span class=\"mball y\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>Yellow<small>Use the yellow ball</small>",zh:"<span class=\"mball y\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>黄球<small>用黄球作母球</small>",ko:"<span class=\"mball y\" style=\"width:15px;height:15px;vertical-align:-3px;margin-right:7px\"></span>노란 공<small>노란 공을 내 수구로</small>"},
 diffLabel:{en:"AI Level",zh:"AI 难度",ko:"AI 난이도"},
 diff0Btn:{en:"Beginner · 8–12<small>Scores sometimes · full guide</small>",zh:"初级 · 8~12<small>偶尔得分 · 完整引导</small>",ko:"초보 · 수지 8~12<small>가끔 득점 · 가이드 전체</small>"},
-diff1Btn:{en:"Intermediate · 15–21<small>Scores often · full guide</small>",zh:"中级 · 15~21<small>经常得分 · 完整引导</small>",ko:"중수 · 수지 15~21<small>자주 득점 · 가이드 전체</small>"},
+diff1Btn:{en:"Intermediate · 15–21<small>Scores often · guide to 3rd cushion</small>",zh:"中级 · 15~21<small>经常得分 · 引导至第三库</small>",ko:"중수 · 수지 15~21<small>자주 득점 · 3쿠션 가이드</small>"},
 diff2Btn:{en:"Advanced · 22–27<small>Plays defense · guide to 2nd cushion</small>",zh:"高级 · 22~27<small>会防守 · 引导至第二库</small>",ko:"고수 · 수지 22~27<small>수비까지 · 2쿠션 가이드</small>"},
 diff3Btn:{en:"Master · 28–33+<small>Position play · guide to 1st cushion</small>",zh:"大师 · 28~33+<small>计算走位 · 引导至第一库</small>",ko:"마스터 · 수지 28~33+<small>포지션 계산 · 1쿠션 가이드</small>"},
 sub0Btn:{en:"Step 1<small>A bit easier</small>",zh:"1档<small>稍容易</small>",ko:"1단계<small>조금 쉽게</small>"},
@@ -2558,6 +2562,7 @@ tableAria:{en:"Billiard table. Drag to aim, roll the mouse wheel to fine-aim, ho
 gripLabel:{en:"Grip",zh:"握杆力度",ko:"그립(손힘)"},
 gripAria:{en:"Adjust grip",zh:"调节握杆力度",ko:"그립(손힘) 조절"},
 cueSpeed:{en:"Cue Speed",zh:"球杆速度",ko:"큐 속도"},
+autoPower:{en:"Auto power — just aim",zh:"力度自动 — 只需瞄准方向",ko:"힘 자동 — 방향만 맞추세요"},
 cueAria:{en:"Cue speed gauge. It starts at the far left and, while you hold Shoot, fills to the right then comes back to the left, going back and forth",zh:"球杆速度计量条，默认在最左侧，按住击球时向右填充，到头后回到左侧来回往复",ko:"큐 속도 게이지, 기본값은 제일 좌측이고 치기를 누르고 있으면 오른쪽으로 차오르다 끝에 닿으면 다시 왼쪽으로 돌아오며 왕복합니다"},
 fineAim:{en:"Fine Aim",zh:"微调",ko:"미세 조정"},
 aimLAria:{en:"Fine aim left, tiny step (Q key on PC). Hold longer to move faster and farther",zh:"向左微调（小步，PC 按 Q 键）。按住越久移动越快越远",ko:"왼쪽으로 아주 조금 미세 조정, PC에서는 Q 키, 오래 누를수록 점점 빠르게 연속 이동"},
@@ -2872,6 +2877,7 @@ profileNext:{en:"{rp}/100 RP to level {next} · beat Intermediate to unlock Adva
 profileNextMaster:{en:"{rp}/100 RP to level {next} · beat Advanced to unlock Master",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜高级解锁大师",ko:"수지 {next}까지 {rp}/100 RP · 고수를 이기면 마스터 해금"},
 profileMax:{en:"Top level reached",zh:"已达最高水平",ko:"최고 수지에 도달했어요"},
 profileBadges:{en:"Badges: {list}",zh:"徽章：{list}",ko:"인증 마크: {list}"},
+titleNew:{en:"Absolute beginner",zh:"纯新手",ko:"생초보"},
 titleClub:{en:"Club player",zh:"俱乐部球手",ko:"동호인"},
 titleMid:{en:"Strong club player",zh:"俱乐部强手",ko:"중상급자"},
 titleHigh:{en:"Advanced player",zh:"高级球手",ko:"상급자"},
@@ -2996,14 +3002,19 @@ var G=null; // game
    게임머니 대신 에버리지·하이런·수지 승급으로 보상한다.
    기록은 이번 접속 안에서 쌓이고, 고수·마스터 AI는 수지 승급이나
    아래 단계 승리로 해금된다. 게임비 면제는 다음 단계에서 넣는다. */
-var SUJI_LADDER=[18,20,22,25,28,30,35,40];
-var profile={sujiIdx:0,rp:0,matches:0,wins:0,points:0,innings:0,
+/* 수지 단계: 생초보 3·7에서 시작해 초보 12, 중수 18·20,
+   고수 22·25, 마스터 28·30·35·40으로 오른다 */
+var SUJI_LADDER=[3,7,12,18,20,22,25,28,30,35,40];
+var profile={sujiIdx:0,sujiVer:2,rp:0,matches:0,wins:0,points:0,innings:0,
   bestAvg:0,bestHigh:0,beatDiff:-1,badges:{}};
 function profileSuji(){return SUJI_LADDER[profile.sujiIdx];}
 function profileTitle(){
   var s=profileSuji();
-  return tr(s>=30?"titlePro":s>=25?"titleHigh":s>=20?"titleMid":"titleClub");
+  return tr(s>=30?"titlePro":s>=25?"titleHigh":s>=20?"titleMid":
+    s<=7?"titleNew":"titleClub");
 }
+/* 생초보(수지 3·7)는 방향만 맞추면 힘은 자동으로 맞춰 준다 */
+function autoPowerOn(){return profileSuji()<=7;}
 function careerAvg(){return profile.innings?profile.points/profile.innings:0;}
 function unlockedDiff(){
   var can2=profileSuji()>=20||profile.beatDiff>=1;
@@ -4110,28 +4121,29 @@ function drawParticles(){
 }
 /* 가이드 단계는 수지가 높을수록 짧아진다.
    full=가이드 전체(길의 끝까지), full2=두 번째 공을 맞은 뒤
-   방향까지(AI가 칠 때 정한 길을 보여 주는 범위), c2=두 번째
-   쿠션에서 튕기는 선까지, c1=첫 번째 쿠션에서 튕기는 선까지,
-   none=가이드 없음.
-   대전에서는 유저 중수까지 길이 다 나오고(초보·중수 전체),
-   고수는 두 번째 쿠션까지, 마스터는 첫 번째 쿠션까지 보인다.
-   AI전은 AI 단계로, 사람·온라인전은 내 수지(중수인 22까지 전체,
-   고수 구간 27까지 2쿠션, 마스터 구간 28부터 1쿠션)로 정한다.
+   방향까지(AI가 칠 때 정한 길을 보여 주는 범위), c3=세 번째
+   쿠션에서 튕기는 선까지, c2=두 번째 쿠션에서 튕기는 선까지,
+   c1=첫 번째 쿠션에서 튕기는 선까지, none=가이드 없음.
+   초보는 길이 끝까지 다 보이고, 중수는 3쿠션에서 튕기는 길까지,
+   고수는 2쿠션, 마스터는 1쿠션까지 보인다.
+   AI전은 AI 단계로, 사람·온라인전은 내 수지(생초보·초보 구간
+   12까지 전체, 중수 구간 21까지 3쿠션, 고수 구간 22~27은 2쿠션,
+   마스터 구간 28부터 1쿠션)로 정한다.
    연습·패턴·4구는 언제나 전체가 보인다(켜고 끄기는 설정에서) */
 function guideTier(){
   if(!G||G.practice||G.solo)return "full";
-  if(cfg.mode==="ai")return ["full","full","c2","c1"][cfg.diff]||"full";
+  if(cfg.mode==="ai")return ["full","c3","c2","c1"][cfg.diff]||"full";
   var s=profileSuji();
-  return s<=22?"full":s<=27?"c2":"c1";
+  return s<=12?"full":s<=21?"c3":s<=27?"c2":"c1";
 }
 function guideAllowed(){
   return guideTier()!=="none";
 }
 function cushionNumbersAllowed(){
-  // 쿠션 숫자는 가장 긴 가이드 단계에서만. 그 위 단계에서는 가이드
+  // 쿠션 숫자는 중수(3쿠션 가이드)까지만. 고수 이상에서는 가이드
   // 선·링만 남기고 테이블 라벨과 상단 포인트 칩의 숫자는 숨긴다
   var t=guideTier();
-  return t==="full"||t==="full2";
+  return t==="full"||t==="full2"||t==="c3";
 }
 function syncGuideBtn(){
   var btn=$("guideBtn");if(!btn)return;
@@ -4274,14 +4286,14 @@ function drawGuide(cue){
   // 선 자체가 실제 큐 속도로 갈 수 있는 만큼 길어졌다 짧아진다.
   // 게이지가 왕복하면 선 끝이 길 위를 오가며 길이가 변한다.
   // 최대 범위는 가이드 단계(guideTier)가 정한다: 연습은 길의 끝까지,
-  // full2는 두 번째 공을 맞은 뒤 꺾이는 방향까지, c2는 2쿠션,
-  // c1은 1쿠션에서 튕기는 방향까지. AI가 칠 때는 단계와 무관하게
+  // full2는 두 번째 공을 맞은 뒤 꺾이는 방향까지, c3는 3쿠션,
+  // c2는 2쿠션, c1은 1쿠션에서 튕기는 방향까지. AI가 칠 때는 단계와 무관하게
   // full2로 정한 길을 보여 준다.
   // 연습·full2는 치기를 누르기 전 처음 조준할 때 길 전체(full2는
   // 두 번째 공 뒤 방향까지)를 먼저 보여 주고, 게이지를 올리는
   // 동안에만 선이 힘에 따라 길어졌다 짧아진다.
   var tier=aiGuide?"full":guideTier(); // AI가 칠 때는 정한 길을 끝까지 다 보여 준다
-  var limitedGuide=tier==="c2"||tier==="c1";
+  var limitedGuide=tier==="c3"||tier==="c2"||tier==="c1";
   var beginnerGuide=tier==="full2";
   var practiceGuide=tier==="full";
   var fullRouteGuide=practiceGuide||beginnerGuide;
@@ -4468,11 +4480,12 @@ function drawGuide(cue){
     cushionReflect(actualGv,side,spin);
     actualSpeed=Math.hypot(actualGv.vx,actualGv.vy);
     var isBaseCushion=cushions===baseCushion;
-    /* 단계별 끝 쿠션: c2는 2쿠션, c1은 1쿠션이되 기본 쿠션(첫 공을
+    /* 단계별 끝 쿠션: c3는 3쿠션, c2는 2쿠션, c1은 1쿠션이되 기본 쿠션(첫 공을
        맞힌 뒤 다음 쿠션)이 그보다 뒤면 기본 쿠션까지 간다. 연습은
        끝까지, full2는 두 번째 공 맞은 뒤 방향까지라 쿠션 수로는
        끊지 않는다(종료는 길의 끝·두 번째 공이 정한다) */
-    var endCushion=tier==="c2"?Math.max(2,baseCushion):
+    var endCushion=tier==="c3"?Math.max(3,baseCushion):
+      tier==="c2"?Math.max(2,baseCushion):
       tier==="c1"?Math.max(1,baseCushion):
       (fullRouteGuide?Infinity:Math.max(4,baseCushion));
     var actualReach=guideReach(actualSpeed);
@@ -4481,7 +4494,7 @@ function drawGuide(cue){
        그 이상으로 길어진다. 연습·초보·AI 차례는 여기서 끊지 않고 길을 잇는다 */
     if(cushions>=endCushion||(isBaseCushion&&actualReach<118&&!fullRouteGuide)){
       /* 끝 쿠션에서는 튕기는 방향 구간을 보여 주고 끝낸다.
-         고수(2쿠션)·마스터(1쿠션) 가이드는 쿠션을 맞고 다음 쿠션까지
+         중수(3쿠션)·고수(2쿠션)·마스터(1쿠션) 가이드는 쿠션을 맞고 다음 쿠션까지
          가는 길의 중간까지는 나오게 해, 튕긴 뒤 방향이 또렷이 읽힌다.
          그보다 힘이 세면 힘에 따라 더 길어진다 */
       if(isBaseCushion||limitedGuide){
@@ -6575,10 +6588,19 @@ function settleProfile(winner){
     if(myAvg>=0.8&&earnBadge("badgeAvg080"))newBadges.push("badgeAvg080");
     if(myAvg>=1.0&&earnBadge("badgeAvg100"))newBadges.push("badgeAvg100");
   }
+  /* 수지 올리기는 어렵게: 한 번 이겨서는 승급하지 못하고, 단계마다
+     100 RP를 꾸준히 쌓아야 한다. 승리 RP는 상대가 강할수록 크고
+     (초보 상대 farming으로는 조금만 오른다) 에버리지·하이런 보너스가
+     붙지만, 수지가 높을수록 같은 승리로 받는 RP가 줄어든다.
+     패배하면 종전대로 한 단계 강등되고, 강등된 단계의 중간
+     (50 RP)에서 다시 시작한다. 최저 수지(생초보 3)에서는 더
+     떨어질 단계가 없어 RP만 일부 깎인다 */
   var rp;
   if(won){
-    rp=60+Math.min(30,Math.round(myAvg*30))+
-      Math.min(20,me.high*2)+(cfg.mode==="ai"?cfg.diff*10:0);
+    var oppBase=cfg.mode==="ai"?[14,26,40,54][cfg.diff]:32;
+    var perf=Math.min(18,Math.round(myAvg*18))+Math.min(10,me.high*2);
+    var levelScale=[1.25,1.15,1.05,1,.92,.84,.76,.68,.6,.5,.42][profile.sujiIdx];
+    rp=Math.max(6,Math.round((oppBase+perf)*levelScale));
     profile.rp+=rp;
     while(profile.rp>=100&&profile.sujiIdx<SUJI_LADDER.length-1){
       profile.rp-=100;profile.sujiIdx++;
@@ -6586,13 +6608,9 @@ function settleProfile(winner){
     if(profile.sujiIdx>=SUJI_LADDER.length-1)
       profile.rp=Math.min(profile.rp,100);
   }else{
-    /* 패배하면 등급(수지)이 한 단계 떨어진다. 강등된 단계의
-       중간(50 RP)에서 다시 시작하므로, 다음에 이기면 한 단계
-       올라가고 또 지면 한 단계 더 떨어진다. 최저 수지에서는
-       더 떨어질 단계가 없어 RP만 0으로 비운다 */
     rp=0;
     if(profile.sujiIdx>0){profile.sujiIdx--;profile.rp=50;}
-    else profile.rp=0;
+    else profile.rp=Math.max(0,profile.rp-30);
   }
   var lines=[
     tr("rewardReport",{score:me.score,inning:G.inning,
@@ -6939,6 +6957,38 @@ function escapeHtml(s){
      치기를 누르고 있는 동안 채움이 오른쪽으로 차오르며, 놓는 순간의 속도로 발사된다
    - 공 속도 = 큐 속도 x 전달계수(그립) */
 var CUE_DEFAULT_POWER=0.02; // 게이지 제일 좌측이 기본값
+/* 생초보 자동 힘: 지금 조준 방향·당점 그대로 후보 세기들을
+   시뮬레이션해 가장 좋은 세기를 고른다. 뱅킹샷은 기준 세기 고정.
+   방향이 고정된 동안만 다시 계산해 게이지와 가이드에 반영한다 */
+var autoPowerKey="";
+function autoPowerFor(){
+  if(G.lag)return 0.46;
+  var cueId=cueIdOf(G.turn),best=0.55,bestVal=-1e18;
+  [0.3,0.4,0.5,0.6,0.7,0.8,0.9].forEach(function(pw){
+    var r=simulate(G.balls,cueId,aimAngle,pw,spinX,spinY,false,DT,
+      G.breakPending?"red":null);
+    var v=r.value-Math.abs(pw-0.55)*120;
+    if(v>bestVal){bestVal=v;best=pw;}
+  });
+  [best-0.05,best+0.05].forEach(function(pw){
+    if(pw<0.2||pw>0.95)return;
+    var r=simulate(G.balls,cueId,aimAngle,pw,spinX,spinY,false,DT,
+      G.breakPending?"red":null);
+    var v=r.value-Math.abs(pw-0.55)*120;
+    if(v>bestVal){bestVal=v;best=pw;}
+  });
+  return best;
+}
+function refreshAutoPower(force){
+  if(!autoPowerOn()||!canAim())return;
+  var key=[aimAngle.toFixed(3),spinX.toFixed(2),spinY.toFixed(2),
+    G.turn,G.lag?1:0,G.breakPending?1:0,
+    G.balls.map(function(b){return b.x.toFixed(0)+","+b.y.toFixed(0);}).join(";")].join("|");
+  if(!force&&key===autoPowerKey)return;
+  autoPowerKey=key;
+  power=autoPowerFor();
+  syncPowerUI();
+}
 function resetCueSpeed(){
   power=CUE_DEFAULT_POWER;syncPowerUI();
   var g=$("cueGauge");g.classList.add("live");
@@ -6972,7 +7022,8 @@ function syncPowerUI(){
   $("cueOut").textContent=vc.toFixed(2)+"m/s";
   /* 세기는 소수 한 자리까지 보여 줘 힘 단계를 잘게 나눠 고를 수 있게 한다 */
   $("powerRelation").innerHTML=tr("powerRelation",{grip:gripLabel(grip),
-    vc:vc.toFixed(2),vb:vb.toFixed(2),power:(power*100).toFixed(1)});
+    vc:vc.toFixed(2),vb:vb.toFixed(2),power:(power*100).toFixed(1)})+
+    (autoPowerOn()&&G&&canAim()?" · "+tr("autoPower"):"");
   updateSpinLabel();
 }
 $("gripRange").addEventListener("input",function(){
@@ -7206,7 +7257,9 @@ window.addEventListener("blur",function(){kbKeys={};kbSyncKeyUI();});
    - 한 번 누른 것만으로는 방향이 바뀌지 않는다. 같은 자리를 두 번
      누르면(더블 클릭·더블 탭) 수구에서 그 지점을 향하는 방향으로
      큐가 바라본다. 적구를 두 번 누르면 그 공 쪽으로 방향이 간다
-   - 누른 채 드래그하면 손가락(마우스) 지점을 따라 방향이 바뀐다
+   - 누른 채 드래그하면 손끝이 수구 둘레를 도는 방향을 따라
+     큐 방향이 상대적으로 회전한다. 작은 각은 천천히, 큰 각은
+     크게 돌고, 전체 회전 속도는 손끝 각도보다 조금 느리다
    - 손을 떼는 순간 마지막 방향 그대로 고정된다
    - 테이블 드래그는 조준만 한다. 뒤로 당기듯 끌어도 발사되지 않으며,
      발사는 치기 버튼(또는 스페이스)을 눌렀다 놓을 때만 된다 */
@@ -7262,86 +7315,29 @@ function aimAtClickedBall(p){
   aimAngle=Math.atan2(best.y-cue.y,best.x-cue.x);
   return true;
 }
-/* 조준선이 공에 맞는 구간인지, 공 외곽에서 얼마나 빠졌는지를 잰다.
-   두께 표시(firstContact)와 같은 길(쿠션 반사 포함)을 따라가며,
-   닿는 공이 있으면 0, 없으면 가장 가까운 공의 외곽을 벗어난
-   거리(테이블 단위)를 돌려준다. 뱅킹샷에서도 속도 조절용으로만
-   같은 계산을 쓴다(두께 표시는 종전대로 숨긴다).
-   4구는 예외다. 공이 네 개라 쿠션 반사까지 따라가면 어느 방향으로
-   돌려도 어느 공엔가 닿는 구간에 걸려 방향 전환이 내내 미세
-   속도로 느려진다. 쿠션 수와 무관하게 빨간 공 두 개를 맞히는
-   경기이므로, 직접 닿는 첫 구간에서 빨간 공만 보고 느려진다.
-   상대 공(파울) 근처에서는 느려지지 않는다. */
-function aimBallExcess(){
-  var cue=ballById(G.balls,cueIdOf(G.turn));
-  var four=!!(G&&G.four);
-  var dirx=Math.cos(aimAngle),diry=Math.sin(aimAngle);
-  var px=cue.x,py=cue.y,spin=spinX,minExcess=Infinity;
-  var speed=guideBaseSpeed(shotSpeedOf(power));
-  for(var step=0;step<(four?1:7);step++){
-    var tx=dirx>0.0001?(PW-BR-px)/dirx:(dirx<-0.0001?(BR-px)/dirx:1e9);
-    var ty=diry>0.0001?(PH-BR-py)/diry:(diry<-0.0001?(BR-py)/diry:1e9);
-    var tC=Math.min(tx,ty);
-    var hit=false;
-    G.balls.forEach(function(b){
-      if(b.id===cue.id)return;
-      if(four&&b.id!=="red"&&b.id!=="red2")return; // 4구는 빨간 공에서만 느려진다
-      var ox=b.x-px,oy=b.y-py;
-      var proj=ox*dirx+oy*diry;
-      if(proj<=0||proj>tC)return; // 이 구간 안에서 가장 가까워지는 공만 본다
-      var perp=Math.sqrt(Math.max(0,ox*ox+oy*oy-proj*proj));
-      if(perp<BR*2)hit=true; // 공에 맞는 구간
-      else if(perp-BR*2<minExcess)minExcess=perp-BR*2;
-    });
-    if(hit)return 0;
-    if(tC>=1e8)break;
-    var ex=px+dirx*tC,ey=py+diry*tC;
-    var side=tx<ty?(dirx>0?"r":"l"):(diry>0?"b":"t");
-    var cushSpeed=Math.max(decayedSpeed(speed,tC),160);
-    spin*=Math.exp(-0.22*decayTime(speed,cushSpeed))*0.55;
-    var gv={vx:dirx*cushSpeed,vy:diry*cushSpeed};
-    cushionReflect(gv,side,spin);
-    var ns=Math.hypot(gv.vx,gv.vy)||1;
-    dirx=gv.vx/ns;diry=gv.vy/ns;speed=ns;
-    px=ex;py=ey;
-  }
-  return minExcess;
+/* 드래그 회전 곡선: 손끝이 수구 둘레를 돈 각도(delta)를 큐
+   방향 회전으로 바꿀 때 곱하는 비율이다. 작은 각에서는 0.32배로
+   천천히 돌아 두께를 잘게 맞추기 쉽고, 각이 커질수록 비율이
+   부드럽게 올라 90도 이상에서는 0.90배까지 커져 크게 돈다.
+   전체적으로는 손끝 각도보다 조금 느리게 돌아 방향이 튀지 않는다.
+   드래그 시작점 기준 각도에 적용하므로 손끝을 되돌리면 같은
+   곡선을 거꾸로 따라 원래 방향으로 정확히 돌아온다 */
+function aimDragFactor(delta){
+  var t=clamp(Math.abs(delta)/(Math.PI/2),0,1);
+  t=t*t*(3-2*t); // 각이 커질수록 서서히 빨라진다
+  return 0.32+0.58*t;
 }
-/* 손가락 드래그 1px당 조준이 도는 양(도).
-   공에 맞는 동안은 미세하게(0.015도/px) 움직여 두께를 잘게 맞추고,
-   공 외곽으로 빠지기 시작하면 빠진 거리에 따라 부드럽게 빨라져
-   공 지름 한 개 반만큼 벗어나면 0.085도/px까지 오른다. 외곽을 막
-   벗어난 자리에서는 속도가 끊기지 않고 이어지며, 반대로 공 쪽으로
-   다가올 때는 외곽에 가까워질수록 다시 느려져 공을 지나치지 않는다.
-   4구는 방향을 크게 바꿔 다른 빨간 공을 노리는 일이 잦고 쿠션
-   두께를 재는 경기가 아니므로, 빨간 공 위에서도 3배(0.045도/px),
-   밖에서는 약 2배(0.16도/px)로 돌리고, 외곽을 벗어난 뒤 최고
-   속도에 닿는 거리도 절반으로 줄인다. 더 잘게 맞출 때는 미세
-   조정 버튼이 그대로 있다.
-   여기에 긴 드래그 가속을 얹는다. 1적구에 맞춰 둔 방향에서 다른
-   공을 노리려면 크게 돌려야 하는데, 짧게 끄는 미세 조정 속도로는
-   손가락을 몇 번이나 다시 대야 했다. 한 번의 드래그에서 옆으로
-   40px까지는 종전 속도 그대로 두고, 그보다 길게 끌수록 점점
-   빨라져 180px에서 4구는 2.5배·그 밖의 모드는 2배까지 오른다.
-   길게 한 번 끌면 4구에서는 직각 가까이 돌아 다른 공을 바로
-   노릴 수 있고, 짧은 드래그의 두께 조정은 변하지 않는다.
-   가속은 드래그 시작점에서 옆으로 벗어난 거리로 정하므로,
-   손가락을 되돌리면 같은 속도를 거꾸로 따라 원래 방향으로
-   돌아온다. */
-var AIM_DRAG_ON_BALL=0.015,AIM_DRAG_OUTSIDE=0.085;
-var AIM_DRAG_FOUR_ON_BALL=0.045,AIM_DRAG_FOUR_OUTSIDE=0.16;
-function aimDragGain(dragPx){
-  var four=!!(G&&G.four);
-  var onBall=four?AIM_DRAG_FOUR_ON_BALL:AIM_DRAG_ON_BALL;
-  var outside=four?AIM_DRAG_FOUR_OUTSIDE:AIM_DRAG_OUTSIDE;
-  var dragT=clamp((Math.abs(dragPx||0)-40)/140,0,1);
-  dragT=dragT*dragT*(3-2*dragT); // 길게 끌수록 부드럽게 가속한다
-  var dragMult=1+((four?2.5:2)-1)*dragT;
-  var excess=aimBallExcess();
-  if(!isFinite(excess))return outside*dragMult;
-  var t=clamp(excess/(four?BR*1.5:BR*3),0,1);
-  t=t*t*(3-2*t); // 외곽을 벗어나는 순간부터 서서히 빨라진다
-  return (onBall+(outside-onBall)*t)*dragMult;
+function wrapAngle(a){
+  while(a>Math.PI)a-=Math.PI*2;
+  while(a<-Math.PI)a+=Math.PI*2;
+  return a;
+}
+/* 손끝 지점이 수구에서 보이는 각도. 수구에 너무 가까우면
+   각도가 튀므로 그때는 null을 돌려 방향을 그대로 둔다 */
+function fingerAngleAt(p){
+  var cue=ballById(G.balls,cueIdOf(G.turn));
+  if(Math.hypot(p.x-cue.x,p.y-cue.y)<=14)return null;
+  return Math.atan2(p.y-cue.y,p.x-cue.x);
 }
 /* 미세 조정: 마우스 휠(위로 굴리면 ◀, 아래로 굴리면 ▶ 방향).
    확대·축소: 마우스 오른쪽 버튼을 누른 채 끌기(위·오른쪽 확대,
@@ -7454,11 +7450,20 @@ canvas.addEventListener("pointermove",function(e){
     gesture.mode="aim";
   }
   if(gesture.mode==="aim"){
-    /* 누른 채 드래그하면 손가락(마우스) 지점을 따라 방향이 바뀐다.
-       수구에서 그 지점을 향하는 방향으로 큐가 바라보며, 손을 떼도
-       발사되지 않고 그 방향으로 고정된다 */
-    aimAt(p);
-    markThicknessAdjusting();
+    /* 누른 채 드래그하면 손끝이 수구 둘레를 도는 만큼 큐 방향이
+       따라 돈다. 누른 지점 각도로 바로 튀지 않고 드래그 시작
+       방향에서 상대적으로 회전하며, 작은 각은 천천히·큰 각은
+       크게 돈다. 손을 떼도 발사되지 않고 그 방향으로 고정된다 */
+    var fa=fingerAngleAt(p);
+    if(fa!==null){
+      if(gesture.baseFinger===null){
+        gesture.baseFinger=fa;gesture.baseAim=aimAngle;
+      }else{
+        var delta=wrapAngle(fa-gesture.baseFinger);
+        aimAngle=gesture.baseAim+delta*aimDragFactor(delta);
+      }
+      markThicknessAdjusting();
+    }
   }
 });
 canvas.addEventListener("pointerdown",function(e){
@@ -7497,7 +7502,7 @@ canvas.addEventListener("pointerdown",function(e){
   setAimLocked(false);
   gesture={id:e.pointerId,px:p.px,py:p.py,aim:aimAngle,mode:"undecided",point:p,startPower:power,
     touch:e.pointerType!=="mouse",sawPressure:e.pressure>0,
-    doubleTap:doubleTap,lastPerp:0};
+    doubleTap:doubleTap,baseAim:aimAngle,baseFinger:fingerAngleAt(p)};
   e.preventDefault();
 });
 function endGesture(e,cancelled){
@@ -7535,6 +7540,14 @@ var shootBtn=$("shootBtn");
 var chargeDir=1; // 게이지 왕복 방향: 1이면 커지고, -1이면 작아진다
 function startCharge(){
   if(charging||!canAim())return;
+  if(autoPowerOn()){
+    /* 생초보: 힘 조절 없이 방향만으로 친다. 누르는 순간 지금
+       방향에 맞는 힘을 자동으로 골라 바로 발사한다 */
+    refreshAutoPower(true);
+    syncPowerUI();
+    shoot(aimAngle,power,spinX,spinY);
+    return;
+  }
   power=CUE_DEFAULT_POWER; // 항상 제일 좌측 기본값에서 시작
   chargeDir=1;
   charging=true;
@@ -8145,6 +8158,8 @@ function loop(now){
   requestAnimationFrame(loop);
   var dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
   updateAIAnim(now);
+  if(autoPowerOn()&&canAim()&&aimLocked&&!gesture&&!charging)
+    refreshAutoPower(false);
   if(charging&&canAim()){
     /* 큐 속도 게이지는 누르고 있는 동안 커졌다 작아졌다 왕복한다.
        오른쪽 끝에 닿으면 왼쪽으로 돌아오고, 제일 좌측에 닿으면 다시 차오른다.
@@ -10211,10 +10226,13 @@ function acctNum(v,max){
   return isFinite(v)&&v>0?Math.min(v,max):0;
 }
 function acctCleanProfile(p){
-  var o={sujiIdx:0,rp:0,matches:0,wins:0,points:0,innings:0,
+  var o={sujiIdx:0,sujiVer:2,rp:0,matches:0,wins:0,points:0,innings:0,
     bestAvg:0,bestHigh:0,beatDiff:-1,badges:{}};
   if(!p||typeof p!=="object")return o;
-  o.sujiIdx=Math.min(acctNum(p.sujiIdx,99),SUJI_LADDER.length-1);
+  /* 생초보 3·7·초보 12 단계가 앞에 붙기 전 기록(sujiVer 없음)은
+     옛 단계표가 18부터였으므로 새 단계표의 같은 수지 위치로 옮긴다 */
+  o.sujiIdx=Math.min(acctNum(p.sujiIdx,99)+(+p.sujiVer>=2?0:3),
+    SUJI_LADDER.length-1);
   o.rp=Math.min(acctNum(p.rp,99),99);
   o.matches=acctNum(p.matches,1000000);
   o.wins=Math.min(acctNum(p.wins,1000000),o.matches);
