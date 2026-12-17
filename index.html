@@ -2183,16 +2183,16 @@ body.in-game .retrybtn .retryicon{font-size:16px}
    치기가 남은 너비를 전부 쓴다. 좌측 최상단 모드 제목(AI 대련
    등)은 테이블 위 인포창 맨 앞에 고정으로 넣고, 제목 줄이
    빠진 만큼 하단 유튜브 공간이 커진다. 상단 음악 버튼(이전 곡·
-   재생/정지·다음 곡)은 원형으로 두고, 글자 버튼(튜토리얼·
-   나가기·LIVE·BGM)이 남는 너비를 나눠 가져 상단 줄 전체가
-   가로 폭에 딱 맞게 정렬된다 */
+   재생/정지·다음 곡)은 원형으로 두고, 나가기 버튼은 내용 너비로
+   줄여 왼쪽에 두며 나머지 버튼은 오른쪽에 모아 사이는 비운다 */
 @media (orientation:portrait) and (max-width:600px){
   body.in-game #game .modetitle{display:none}
-  body.in-game #game .sb-actions{justify-content:space-between;gap:4px}
+  body.in-game #game .sb-actions{justify-content:flex-end;gap:4px}
   body.in-game #game .sb-actions .exitbtn,
   body.in-game #game .sb-actions .livebtn,
   body.in-game #game .sb-actions .bgmbtn{
-    flex:1 1 auto;min-width:0;justify-content:center}
+    flex:none;min-width:0;justify-content:center;padding:3px 10px}
+  body.in-game #game .sb-actions #exitBtn{order:-1;margin-right:auto}
   body.in-game #game .sb-actions #prevTrackBtnGame,
   body.in-game #game .sb-actions #playPauseBtnGame,
   body.in-game #game .sb-actions #nextTrackBtnGame{
