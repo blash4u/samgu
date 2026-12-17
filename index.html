@@ -414,6 +414,24 @@ body.ticker-on .wrap{padding-top:50px}
 .profilecard .pbar i{display:block;height:100%;border-radius:999px;
   background:linear-gradient(90deg,#c9a45c,#e8c87e);transition:width .4s ease}
 .profilecard .pnext{margin-top:5px;font-size:11.5px;color:var(--club-muted);font-weight:700}
+/* 구글 계정 바: 로그인하면 아이디·기록이 기기가 바뀌어도 그대로 이어진다 */
+.accountbar{margin-top:8px;padding:9px 12px;border:1px solid var(--club-line);
+  border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  display:flex;align-items:center;gap:10px;min-width:0}
+.accountstate{flex:1;min-width:0;font-size:12.5px;font-weight:800;line-height:1.45;color:#e6dcc4}
+.accountstate .linkeddot{display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:#3fae6a;box-shadow:0 0 7px rgba(63,174,106,.9);margin-right:7px;vertical-align:1px}
+.googlebtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;
+  padding:8px 16px;border-radius:999px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;
+  font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.googlebtn svg{width:18px;height:18px;display:block;flex:none}
+.googlebtn:hover,.googlebtn:active{background:#f2f2f2}
+.googlebtn:disabled{opacity:.55;cursor:default}
+.accountout{flex:none;min-height:36px;padding:6px 13px;border-radius:999px;font-weight:900;
+  font-size:12.5px;border:1px solid rgba(232,200,126,.6);background:transparent;
+  color:var(--brass2);white-space:nowrap}
+.accountout:hover,.accountout:active{border-color:#fff;color:#fff}
+.accountmsg{margin:7px 2px 0;font-size:12.5px;font-weight:700;line-height:1.55;color:#f0b3b3}
 /* 순위표: 내 기록과 만난 상대들의 에버리지·하이런 비교 */
 .rankcard{margin-top:10px;padding:11px 14px;border:1px solid var(--club-line);
   border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
@@ -1898,6 +1916,12 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
     <div class="menu-setup">
       <div class="setup-head"><h2 data-i18n="setupTitle">경기 설정</h2><span>MATCH SETUP</span></div>
       <div class="profilecard" id="profileCard" aria-live="polite"></div>
+      <div class="accountbar" id="accountBar">
+        <span class="accountstate" id="accountState"></span>
+        <button type="button" class="googlebtn" id="googleLoginBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg><span data-i18n="googleLogin">구글로 로그인</span></button>
+        <button type="button" class="accountout hidden" id="googleLogoutBtn" data-i18n="googleLogout">로그아웃</button>
+      </div>
+      <p class="accountmsg hidden" id="accountMsg" aria-live="polite"></p>
       <div class="rankcard" id="rankCard">
         <div class="rankhead">
           <h3 data-i18n="rankTitle">순위표</h3>
@@ -1983,7 +2007,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
             <button type="button" class="onlinecopy" id="onlineCopyBtn" data-i18n="onlineCopy">코드 복사</button>
           </div>
           <p class="onlinestatus" id="onlineStatus" aria-live="polite"></p>
-          <p class="onlinehint" data-i18n="onlineHint">랜덤 매칭은 지금 기다리는 상대와 자동으로 연결돼요. 내 아이디는 닉네임#XXXX 형태이며 이 기기에 저장돼요. 상대 아이디도 연결되면 위에 표시되고, 경기 중 점수판에도 양쪽 아이디가 나와요. 방 코드는 아는 사람과 칠 때 쓰세요.</p>
+          <p class="onlinehint" data-i18n="onlineHint">랜덤 매칭은 지금 기다리는 상대와 자동으로 연결돼요. 내 아이디는 닉네임#XXXX 형태이며 이 기기에 저장돼요. 구글 로그인하면 다른 기기에서도 같은 아이디와 기록을 그대로 써요. 상대 아이디도 연결되면 위에 표시되고, 경기 중 점수판에도 양쪽 아이디가 나와요. 방 코드는 아는 사람과 칠 때 쓰세요.</p>
         </div>
       </div>
 
@@ -2419,7 +2443,7 @@ onlineCodePh:{en:"CODE",zh:"代码",ko:"방 코드"},
 onlineRoomCode:{en:"Room code",zh:"房间代码",ko:"방 코드"},
 onlineCopy:{en:"Copy Code",zh:"复制代码",ko:"코드 복사"},
 onlineCopied:{en:"Copied",zh:"已复制",ko:"복사됨"},
-onlineHint:{en:"Random Match connects you automatically with someone waiting now. Your ID looks like Nickname#XXXX and is saved on this device. Your opponent's ID appears above once connected, and both IDs show on the scoreboard during the match. Use a room code to play someone you know.",zh:"随机匹配会自动连接正在等待的对手。你的 ID 形如昵称#XXXX，保存在这台设备上。连接后上方会显示对手 ID，比赛记分牌上也会显示双方 ID。与熟人对战请用房间代码。",ko:"랜덤 매칭은 지금 기다리는 상대와 자동으로 연결돼요. 내 아이디는 닉네임#XXXX 형태이며 이 기기에 저장돼요. 상대 아이디도 연결되면 위에 표시되고, 경기 중 점수판에도 양쪽 아이디가 나와요. 방 코드는 아는 사람과 칠 때 쓰세요."},
+onlineHint:{en:"Random Match connects you automatically with someone waiting now. Your ID looks like Nickname#XXXX and is saved on this device; sign in with Google and the same ID and records follow you to any device. Your opponent's ID appears above once connected, and both IDs show on the scoreboard during the match. Use a room code to play someone you know.",zh:"随机匹配会自动连接正在等待的对手。你的 ID 形如昵称#XXXX，保存在这台设备上；用 Google 登录后，换设备也能继续使用同一个 ID 和记录。连接后上方会显示对手 ID，比赛记分牌上也会显示双方 ID。与熟人对战请用房间代码。",ko:"랜덤 매칭은 지금 기다리는 상대와 자동으로 연결돼요. 내 아이디는 닉네임#XXXX 형태이며 이 기기에 저장돼요. 구글 로그인하면 다른 기기에서도 같은 아이디와 기록을 그대로 써요. 상대 아이디도 연결되면 위에 표시되고, 경기 중 점수판에도 양쪽 아이디가 나와요. 방 코드는 아는 사람과 칠 때 쓰세요."},
 onlineIdle:{en:"Press Random Match to connect with a waiting opponent, or create a room / join with a code.",zh:"按随机匹配即可连接等待中的对手，也可以创建房间或用代码加入。",ko:"랜덤 매칭을 누르면 기다리는 상대와 바로 연결돼요. 방을 만들거나 코드로 참가할 수도 있어요."},
 onlineSearching:{en:"Looking for an opponent… if someone is waiting, you'll connect right away.",zh:"正在寻找对手…有人等待时立即连接。",ko:"상대를 찾는 중… 기다리는 사람이 있으면 바로 연결돼요."},
 onlineWaitingRandom:{en:"Waiting for an opponent… you'll connect automatically when someone presses Random Match.",zh:"等待对手中…有人按随机匹配时自动连接。",ko:"상대를 기다리는 중… 다른 사람이 랜덤 매칭을 누르면 자동으로 연결돼요."},
@@ -2789,6 +2813,15 @@ ytSearchNone:{en:"No videos found. Try another search.",zh:"没有找到视频�
 ytSearchError:{en:"Couldn't load the search results here. Open the YouTube search instead, or paste a video link into this search box.",zh:"无法在这里加载搜索结果。请打开 YouTube 搜索，或把视频链接粘贴到这个搜索框。",ko:"여기서 검색 결과를 불러오지 못했어요. 유튜브 검색을 열거나, 영상 링크를 이 검색창에 붙여 넣어 주세요."},
 profileSuji:{en:"My level {n}",zh:"我的水平 {n}",ko:"내 수지 {n}"},
 profileSession:{en:"This session",zh:"本次记录",ko:"이번 접속 기록"},
+profileAccount:{en:"Google account",zh:"Google 账户记录",ko:"구글 계정 기록"},
+googleLogin:{en:"Sign in with Google",zh:"使用 Google 登录",ko:"구글로 로그인"},
+googleLogout:{en:"Log out",zh:"退出登录",ko:"로그아웃"},
+accountGuest:{en:"Sign in and your ID and records follow you to any device.",zh:"登录后，换设备也能继续使用你的 ID 和记录。",ko:"로그인하면 다른 기기에서도 내 아이디와 기록 그대로 이어져요."},
+accountLinked:{en:"Linked to your Google account · {id}",zh:"已关联 Google 账户 · {id}",ko:"구글 계정 연결됨 · {id}"},
+accountLoading:{en:"Loading your records…",zh:"正在加载记录…",ko:"기록을 불러오는 중…"},
+accountErrNotEnabled:{en:"Google sign-in isn't switched on yet. Please try again in a little while.",zh:"Google 登录尚未开启，请稍后再试。",ko:"구글 로그인이 아직 켜지지 않았어요. 잠시 뒤 다시 시도해 주세요."},
+accountErrDomain:{en:"Google sign-in can't be used at this address. Please sign in at the game address (blash4u.github.io/samgu).",zh:"此地址无法使用 Google 登录，请在游戏地址（blash4u.github.io/samgu）登录。",ko:"이 주소에서는 구글 로그인을 쓸 수 없어요. 게임 주소(blash4u.github.io/samgu)에서 로그인해 주세요."},
+accountErrGeneric:{en:"Sign-in failed. Check your network and try again.",zh:"登录失败，请检查网络后重试。",ko:"로그인에 실패했어요. 네트워크를 확인하고 다시 시도해 주세요."},
 profileStats:{en:"Career AVG <b>{avg}</b> · Best AVG <b>{best}</b> · High run <b>{high}</b> · <b>{wins}</b>W <b>{losses}</b>L",zh:"总平均 <b>{avg}</b> · 最高平均 <b>{best}</b> · 最高连得 <b>{high}</b> · <b>{wins}</b>胜 <b>{losses}</b>负",ko:"통산 에버리지 <b>{avg}</b> · 최고 에버리지 <b>{best}</b> · 하이런 <b>{high}</b> · <b>{wins}</b>승 <b>{losses}</b>패"},
 profileNext:{en:"{rp}/100 RP to level {next} · beat Intermediate to unlock Advanced",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜中级解锁高级",ko:"수지 {next}까지 {rp}/100 RP · 중수를 이기면 고수 해금"},
 profileNextMaster:{en:"{rp}/100 RP to level {next} · beat Advanced to unlock Master",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜高级解锁大师",ko:"수지 {next}까지 {rp}/100 RP · 고수를 이기면 마스터 해금"},
@@ -3021,7 +3054,7 @@ function syncProfileUI(){
     '</span><span class="ptitle">'+profileTitle()+'</span>'+
     (bTitle?'<span class="btitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'+
       badgeEsc(bTitle)+"</span>":"")+
-    '<span class="psession">'+tr("profileSession")+'</span></div>'+
+    '<span class="psession">'+tr(window.__samguLinked?"profileAccount":"profileSession")+'</span></div>'+
     '<div class="pstats">'+tr("profileStats",{
       avg:careerAvg().toFixed(3),best:profile.bestAvg.toFixed(3),
       high:profile.bestHigh,wins:profile.wins,
@@ -8898,6 +8931,7 @@ function applyLanguage(lang){
   });
   if(typeof netSyncUI==="function")netSyncUI();
   if(typeof syncRankingUI==="function")syncRankingUI();
+  if(typeof syncAccountUI==="function")syncAccountUI();
   document.querySelectorAll("[data-lang]").forEach(function(b){
     var on=b.getAttribute("data-lang")===LANG;
     b.classList.toggle("on",on);
@@ -9102,6 +9136,7 @@ function netUidSuffix(uid){
   return String(uid||"").replace(/[^a-z0-9]/gi,"").slice(-4).toUpperCase()||"0000";
 }
 function netSaveAccount(){
+  if(window.__samguLinked)return; /* 구글 로그인 중에는 계정 기록이 기준이다 */
   try{localStorage.setItem(NET_ACCOUNT_KEY,JSON.stringify(NET.account));}catch(e){}
 }
 function netLoadAccount(){
@@ -9164,6 +9199,7 @@ function rankLoad(){
 }
 var RANK=rankLoad();
 function rankSave(){
+  if(window.__samguLinked)return; /* 구글 로그인 중에는 계정 기록이 기준이다 */
   try{localStorage.setItem(RANK_KEY,JSON.stringify(RANK));}catch(e){}
 }
 function rankAvg(r){return r.innings?r.points/r.innings:0;}
@@ -10066,6 +10102,267 @@ $("rankTabHigh").addEventListener("click",function(){
 });
 netSyncUI();
 syncRankingUI();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+/* ================= 구글 로그인 계정 =================
+   구글 계정으로 로그인하면 아이디(닉네임#XXXX)·수지·칭호·통산 기록·
+   순위표가 계정에 저장돼, 기기를 바꿔도 그대로 이어진다.
+   가입 절차는 없다: 구글 계정 선택 한 번이면 끝이다.
+   보안: 비밀번호를 받지 않고 구글 인증만 쓴다. 기록은 본인 계정
+   공간(users/내UID/samgu)에만 저장되며, 데이터베이스 규칙이
+   본인만 읽고 쓸 수 있게 막고 있다. 이메일·실명은 저장하지 않고
+   게임 닉네임과 기록만 저장한다. 불러온 기록은 값을 검증·제한한
+   뒤에만 반영하고, 불러오기가 끝나기 전에는 절대 덮어쓰지 않는다.
+   로그인하지 않으면 지금까지처럼 이 기기 기록으로만 동작한다. */
+var SAMGU_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBGYDmO5oJ1qPtZpAhSnFCMS684566vfx8",
+    authDomain: "crazy-dopamine.firebaseapp.com",
+    databaseURL: "https://crazy-dopamine-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "crazy-dopamine",
+    storageBucket: "crazy-dopamine.firebasestorage.app",
+    messagingSenderId: "250194487195",
+    appId: "1:250194487195:web:6851e54e6c35a03b45e33e"
+  };
+var acctRef=null, acctLoaded=false, acctBusy=false, acctGuest=null,
+    acctLastSaved="", acctUid="";
+function acctClone(v){return JSON.parse(JSON.stringify(v));}
+function acctNum(v,max){
+  v=Math.floor(+v);
+  return isFinite(v)&&v>0?Math.min(v,max):0;
+}
+function acctCleanProfile(p){
+  var o={sujiIdx:0,rp:0,matches:0,wins:0,points:0,innings:0,
+    bestAvg:0,bestHigh:0,beatDiff:-1,badges:{}};
+  if(!p||typeof p!=="object")return o;
+  o.sujiIdx=Math.min(acctNum(p.sujiIdx,99),SUJI_LADDER.length-1);
+  o.rp=Math.min(acctNum(p.rp,99),99);
+  o.matches=acctNum(p.matches,1000000);
+  o.wins=Math.min(acctNum(p.wins,1000000),o.matches);
+  o.points=acctNum(p.points,1000000);
+  o.innings=acctNum(p.innings,1000000);
+  var ba=+p.bestAvg;
+  o.bestAvg=isFinite(ba)&&ba>0?Math.min(ba,5):0;
+  o.bestHigh=acctNum(p.bestHigh,1000);
+  var bd=Math.floor(+p.beatDiff);
+  o.beatDiff=isFinite(bd)?Math.max(-1,Math.min(bd,3)):-1;
+  if(p.badges&&typeof p.badges==="object")
+    BADGE_DEFS.forEach(function(d){
+      if(p.badges[d.key])o.badges[d.key]=true;
+    });
+  return o;
+}
+/* 이 기기 기록과 계정 기록을 합친다: 어느 쪽 기록도 잃지 않게
+   큰 쪽을 취하고 칭호는 합친다(같은 경기를 두 번 세지 않는다) */
+function acctMergeProfile(local,cloud){
+  var a=acctCleanProfile(local),b=acctCleanProfile(cloud),o={};
+  o.sujiIdx=Math.max(a.sujiIdx,b.sujiIdx);
+  o.rp=a.sujiIdx===b.sujiIdx?Math.max(a.rp,b.rp)
+    :(a.sujiIdx>b.sujiIdx?a.rp:b.rp);
+  ["matches","wins","points","innings","bestHigh"].forEach(function(k){
+    o[k]=Math.max(a[k],b[k]);
+  });
+  o.bestAvg=Math.max(a.bestAvg,b.bestAvg);
+  o.beatDiff=Math.max(a.beatDiff,b.beatDiff);
+  o.badges={};
+  BADGE_DEFS.forEach(function(d){
+    if(a.badges[d.key]||b.badges[d.key])o.badges[d.key]=true;
+  });
+  return o;
+}
+function acctCleanRank(r){
+  var o={me:rankBlank(),opps:{}};
+  if(!r||typeof r!=="object")return o;
+  o.me=rankClean(r.me);
+  if(r.opps&&typeof r.opps==="object")
+    Object.keys(r.opps).slice(0,200).forEach(function(k){
+      var e=r.opps[k];
+      if(e&&typeof e.id==="string"&&e.id){
+        var c=rankClean(e);
+        c.id=String(e.id).replace(/[<>&"'`\\|]/g,"").slice(0,24);
+        c.lastAt=+e.lastAt||0;
+        o.opps[String(k).slice(0,8)]=c;
+      }
+    });
+  return o;
+}
+function acctMergeRank(local,cloud){
+  var a=acctCleanRank(local),b=acctCleanRank(cloud),o={me:{},opps:{}};
+  ["points","innings","high","matches","wins"].forEach(function(k){
+    o.me[k]=Math.max(a.me[k],b.me[k]);
+  });
+  [a,b].forEach(function(src){
+    Object.keys(src.opps).forEach(function(k){
+      var cur=o.opps[k],e=src.opps[k];
+      if(!cur||e.matches>cur.matches||
+         (e.matches===cur.matches&&e.lastAt>cur.lastAt))
+        o.opps[k]=e;
+    });
+  });
+  return o;
+}
+function acctSnapshot(){
+  return JSON.stringify({name:NET.account.name,
+    profile:acctCleanProfile(profile),rank:acctCleanRank(RANK)});
+}
+function acctSave(force){
+  if(!window.__samguLinked||!acctLoaded||!acctRef)return;
+  var cur=acctSnapshot();
+  if(!force&&cur===acctLastSaved)return;
+  acctLastSaved=cur;
+  var payload=JSON.parse(cur);
+  payload.v=1;payload.updatedAt=Date.now();
+  acctRef.set(payload).catch(function(){
+    if(acctLastSaved===cur)acctLastSaved=""; /* 다음 점검 때 다시 저장 */
+  });
+}
+function acctMsg(key){
+  var el=$("accountMsg");if(!el)return;
+  if(!key){el.classList.add("hidden");el.textContent="";return;}
+  el.textContent=tr(key);
+  el.classList.remove("hidden");
+}
+function syncAccountUI(){
+  var state=$("accountState"),login=$("googleLoginBtn"),
+      out=$("googleLogoutBtn");
+  if(!state||!login||!out)return;
+  login.disabled=acctBusy;
+  if(window.__samguLinked){
+    state.innerHTML='<span class="linkeddot" aria-hidden="true"></span>';
+    state.appendChild(document.createTextNode(
+      acctLoaded?tr("accountLinked",{id:netMyId()}):tr("accountLoading")));
+    login.classList.add("hidden");
+    out.classList.remove("hidden");
+  }else{
+    state.textContent=tr("accountGuest");
+    login.classList.remove("hidden");
+    out.classList.add("hidden");
+  }
+}
+function acctApplyAll(){
+  syncProfileUI();
+  if(typeof netSyncUI==="function")netSyncUI();
+  if(typeof syncRankingUI==="function")syncRankingUI();
+  syncAccountUI();
+}
+function acctLink(user){
+  if(acctUid===user.uid&&window.__samguLinked)return;
+  acctUid=user.uid;
+  /* 로그아웃하면 이 기기 게스트 기록으로 정확히 돌아가게 보관한다 */
+  acctGuest={account:acctClone(NET.account),rank:acctClone(RANK),
+    profile:acctClone(profile)};
+  window.__samguLinked=true;
+  acctLoaded=false;acctLastSaved="";
+  acctRef=firebase.database().ref("users/"+user.uid+"/samgu");
+  acctMsg(null);syncAccountUI();
+  var done=false;
+  var timer=setTimeout(function(){
+    if(!done){done=true;acctFailLoad();}
+  },12000);
+  acctRef.once("value").then(function(snap){
+    if(done)return;done=true;clearTimeout(timer);
+    if(acctUid!==user.uid)return;
+    var cloud=snap.val();
+    var name=netSanitizeName(cloud&&cloud.name)||NET.account.name;
+    NET.account={uid:user.uid,name:name};
+    var mergedProfile=acctMergeProfile(profile,cloud&&cloud.profile);
+    Object.keys(mergedProfile).forEach(function(k){
+      profile[k]=mergedProfile[k];
+    });
+    RANK=acctMergeRank(RANK,cloud&&cloud.rank);
+    acctLoaded=true;
+    acctApplyAll();
+    acctSave(true); /* 합친 기록을 계정에 맞춘다 */
+  }).catch(function(){
+    if(done)return;done=true;clearTimeout(timer);
+    acctFailLoad();
+  });
+}
+/* 계정 기록을 못 불러오면 덮어쓰지 않도록 로그인을 풀고
+   이 기기 기록 그대로 계속 플레이하게 한다 */
+function acctFailLoad(){
+  acctMsg("accountErrGeneric");
+  try{firebase.auth().signOut();}catch(e){}
+  acctUnlink();
+}
+function acctUnlink(){
+  if(!window.__samguLinked&&!acctGuest)return;
+  window.__samguLinked=false;
+  acctRef=null;acctLoaded=false;acctUid="";acctLastSaved="";
+  if(acctGuest){
+    NET.account=acctGuest.account;
+    RANK=acctGuest.rank;
+    var gp=acctGuest.profile;
+    Object.keys(gp).forEach(function(k){profile[k]=gp[k];});
+    acctGuest=null;
+  }
+  acctApplyAll();
+}
+function acctAuthError(err){
+  var code=err&&err.code||"";
+  if(code==="auth/popup-closed-by-user"||
+     code==="auth/cancelled-popup-request")return; /* 본인이 닫음 */
+  if(code==="auth/operation-not-allowed"){
+    acctMsg("accountErrNotEnabled");return;
+  }
+  if(code==="auth/unauthorized-domain"||
+     code==="auth/operation-not-supported-in-this-environment"){
+    acctMsg("accountErrDomain");return;
+  }
+  acctMsg("accountErrGeneric");
+}
+function acctInit(){
+  syncAccountUI();
+  var login=$("googleLoginBtn"),out=$("googleLogoutBtn");
+  if(typeof firebase==="undefined"||!firebase.auth){
+    login.addEventListener("click",function(){
+      acctMsg("accountErrGeneric");
+    });
+    return;
+  }
+  try{firebase.initializeApp(SAMGU_FIREBASE_CONFIG);}catch(e){}
+  var auth=firebase.auth();
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+    .catch(function(){});
+  auth.getRedirectResult().catch(acctAuthError);
+  auth.onAuthStateChanged(function(user){
+    if(user&&!user.isAnonymous)acctLink(user);
+    else if(window.__samguLinked)acctUnlink();
+  });
+  login.addEventListener("click",function(){
+    if(acctBusy)return;
+    acctBusy=true;acctMsg(null);syncAccountUI();
+    var provider=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).then(function(){
+      acctBusy=false;syncAccountUI();
+    }).catch(function(err){
+      var code=err&&err.code||"";
+      if(code==="auth/popup-blocked"||
+         code==="auth/cancelled-popup-request"){
+        /* 팝업이 막힌 기기에서는 같은 창 이동으로 로그인한다 */
+        auth.signInWithRedirect(provider).catch(function(e2){
+          acctBusy=false;syncAccountUI();acctAuthError(e2);
+        });
+        return;
+      }
+      acctBusy=false;syncAccountUI();acctAuthError(err);
+    });
+  });
+  out.addEventListener("click",function(){
+    acctSave(true);
+    acctMsg(null);
+    auth.signOut().catch(function(){});
+  });
+  /* 기록이 바뀌면 계정에 저장한다(경기 종료·닉네임 변경 등) */
+  setInterval(function(){acctSave(false);},2000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)acctSave(false);
+  });
+  window.addEventListener("pagehide",function(){acctSave(false);});
+}
+acctInit();
 </script>
 </body>
 </html>
