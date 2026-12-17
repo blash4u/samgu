@@ -2932,17 +2932,6 @@ body.yt-popup .ytplayer .popdrag svg{
         <button type="button" class="accountout hidden" id="googleLogoutBtn" data-i18n="googleLogout">로그아웃</button>
       </div>
       <p class="accountmsg hidden" id="accountMsg" aria-live="polite"></p>
-      <div class="rankcard" id="rankCard">
-        <div class="rankhead">
-          <h3 data-i18n="rankTitle">순위표</h3>
-          <span class="ranksub" data-i18n="rankSub">이 기기에서 만난 상대와 비교 · AI전·온라인전 기준</span>
-          <span class="ranktabs" role="tablist">
-            <button type="button" id="rankTabAvg" class="on" data-i18n="rankAvg">에버리지</button>
-            <button type="button" id="rankTabHigh" data-i18n="rankHigh">하이런</button>
-          </span>
-        </div>
-        <div id="rankBody"></div>
-      </div>
 
       <div class="field">
         <span class="flabel"><span class="step">01</span><span data-i18n="modeLabel">대전 방식</span></span>
@@ -11994,12 +11983,6 @@ $("onlineCopyBtn").addEventListener("click",function(){
 });
 $("onlineCopyIdBtn").addEventListener("click",function(){
   netCopyText(this,netMyId(),"onlineCopyId");
-});
-$("rankTabAvg").addEventListener("click",function(){
-  rankTab="avg";syncRankingUI();
-});
-$("rankTabHigh").addEventListener("click",function(){
-  rankTab="high";syncRankingUI();
 });
 netSyncUI();
 syncRankingUI();
