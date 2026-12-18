@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1219">
+<meta name="samgu-version" content="20261218-1226">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -286,9 +286,24 @@ body.yt-ended .ytplayer .ytendshield{display:block}
    재생 바·음량 조작은 종전대로 둔다. 닫기·크기 버튼은 막보다 위에 있다 */
 .ytplayer .ytlinkshield{position:absolute;z-index:1;display:none;
   background:transparent;cursor:default;touch-action:none}
-.ytplayer .ytlinkshield-card{left:0;bottom:9%;width:44%;height:42%}
+.ytplayer .ytlinkshield-card{left:0;bottom:68px;width:44%;
+  height:max(0px,calc(51% - 68px))}
 .ytplayer .ytlinkshield-title{left:0;top:0;width:46%;height:16%}
 body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytlinkshield{display:block}
+/* 원래 재생바(탐색바)만 쓸 수 있게 한다. 영상 전체를 투명막으로
+   덮되, 재생바가 있는 하단 구간(아래에서 약 42~68px)만 비워
+   클릭·드래그가 iframe에 닿게 한다. 그 아래 재생·음량·설정·
+   유튜브 로고 버튼 줄은 좌우 막으로 가리고, 제목·채널·카드 등
+   내부 링크는 위쪽 막과 기존 링크 막으로 계속 차단한다.
+   막 위에서는 종전처럼 팝업 끌기가 시작된다 */
+.seekshield{position:absolute;z-index:1;background:transparent;
+  cursor:default;touch-action:none}
+.seekshield-top{left:0;right:0;top:0;
+  height:max(55%,calc(100% - 68px))}
+.seekshield-bl{left:0;bottom:0;width:min(46%,170px);
+  height:min(42px,38%)}
+.seekshield-br{right:0;bottom:0;width:min(46%,210px);
+  height:min(42px,38%)}
 .ytplayer .ytclose{position:absolute;z-index:2;top:4px;right:4px;width:26px;height:26px;min-height:26px;padding:0;
   border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.65);color:#fff;
   font-size:14px;line-height:1;display:none;align-items:center;justify-content:center}
@@ -302,6 +317,9 @@ body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytlinkshield{display:block}
   box-shadow:0 2px 10px rgba(0,0,0,.55)}
 .ytplayer .ytprev:disabled,.ytplayer .ytnext:disabled{opacity:.75}
 @media (max-width:430px){.ytplayer .ytcontrols{gap:4px}.ytplayer .ytcontrols .nexttrackbtn{padding:3px 7px}.ytplayer .ytcontrols .nexttrackbtn span{display:none}}
+/* 유튜브 확대·축소(⤢) 아이콘만 원에 맞게 키운다. 버튼 바깥
+   크기·자리는 종전 그대로라 안쪽 여백만 줄여 맞춘다 */
+.ytplayer .ytcontrols .ytsize{padding:0 5px;font-size:20px;line-height:1}
 /* 유튜브 창 오른쪽 아래 모서리를 끌면 크기를 수동으로 키우고 줄일 수 있다.
    메인 팝업과 가로모드 인게임 도크에서만 보이고, 설정창 안·세로모드는 종전 그대로다 */
 .ytplayer .ytresize{display:none;position:absolute;z-index:3;right:0;bottom:0;
@@ -2646,8 +2664,8 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   body.in-game #game .mediasearchresults{touch-action:pan-y;cursor:auto}
   body.in-game.yt-dock:not(.yt-in-settings) .ytplayer,
   body.in-game.live-dock #liveWin{cursor:move;touch-action:none}
-  body.in-game.yt-dock:not(.yt-in-settings) .ytplayer iframe,
-  body.in-game.live-dock #liveWin .liveframe iframe{pointer-events:none}
+  /* 영상 위 투명막(.seekshield)이 터치를 받아 끌기가 시작되고,
+     재생바 구간만 iframe에 닿아 건너뛰기를 할 수 있다 */
 }
 /* 팝업 닫기 버튼과 이동 손잡이는 핸드폰 가로 팝업에서만 보인다 */
 .mediapopupclose{display:none}
@@ -2663,9 +2681,8 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
     z-index:59;cursor:move;touch-action:none}
   body.media-zoom4.in-game.live-dock #liveWin{
     width:var(--dockw) !important;height:var(--dockh) !important}
-  body.media-zoom4.in-game.yt-dock:not(.yt-in-settings) .ytplayer iframe,
-  body.media-zoom4.in-game.live-dock #liveWin .liveframe iframe{
-    pointer-events:none}
+  /* 확대 상태에서도 재생바 구간만 iframe에 닿고, 나머지 영상
+     위 투명막에서는 끌기가 시작된다 */
 }
 /* 가로모드에서는 유튜브 창(유튜브 BGM·라이브 모두) 안에
    닫기(✕)와 확대·축소(⤢) 버튼만 남긴다. 라이브·이전 곡·
@@ -2680,7 +2697,9 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   body.yt-in-settings .ytplayer .ytsize{display:inline-flex}
   #liveWin .livereplaybtn,
   #liveWin .livefoot{display:none}
-  /* 인게임 가로 도크는 종전대로 제목·채널 아이콘 없이 닫기·크기만 겹친다.
+  /* 인게임 가로 도크는 작은 화면(핸드폰 가로)에서 종전대로
+     제목·채널 아이콘 없이 닫기·크기만 겹친다. 큰 화면과
+     확대한 라이브 창에서는 아래 규칙으로 채널 아이콘을 보인다.
      메인 팝업에서는 제목줄 안 채널 아이콘이 그대로 보인다 */
   body.live-dock #liveWin .livetabs{display:none}
   body.live-dock #liveWin{display:block}
@@ -2692,6 +2711,24 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
     min-height:26px;border-radius:50%;
     border:1px solid rgba(255,255,255,.5);
     background:rgba(0,0,0,.65);color:#fff}
+}
+/* 가로모드 라이브 채널 3개(PBA·BTV·UMB): 작은 화면(핸드폰 가로,
+   높이 560px 이하)에서는 위 규칙대로 숨겨 두고, 큰 화면
+   (태블릿·PC 가로, 높이 561px 이상)이 되면 세로모드처럼 채널을
+   보인다. 작은 화면이라도 라이브 창을 확대하면(media-zoom4)
+   큰 화면이 되므로 그때도 채널을 보인다. 채널은 영상 위 오른쪽에
+   겹친 닫기·크기 버튼 왼쪽에 같은 높이로 나란히 붙는다 */
+@media (orientation:landscape) and (min-height:561px){
+  body.live-dock #liveWin .livetabs{display:flex}
+}
+@media (orientation:landscape){
+  body.media-zoom4.live-dock #liveWin .livetabs{display:flex}
+  body.live-dock #liveWin .livehead .livetabs button[data-live]{
+    height:26px;min-height:26px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.5);
+    background:rgba(0,0,0,.65);color:#fff}
+  body.live-dock #liveWin .livehead .livetabs button[data-live].on{
+    border-color:#e8c87e;background:rgba(201,164,92,.45)}
 }
 /* 핸드폰 가로만: 공 아래 두께 인포 아래에 남던 여백을 없애고,
    그만큼 공 칸 높이를 늘린다. 공 칸은 인포 바로 위까지,
@@ -3483,11 +3520,10 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
    바꿔도 버튼이 같은 자리에 따라간다. 오른쪽 아래 크기 조절 손잡이와
    겹치지 않게 오른쪽으로 38px 비워 둔다. 세로모드·둘이 치기는 종전
    상단 자리 그대로다 */
-/* 유튜브·라이브 영상 안의 재생·탐색·링크 등 내부 제어는 클릭이
-   닿지 않게 막고 화면만 보이게 한다. 미디어 버튼 세 개와
-   닫기·크기·크기 조절 손잡이는 영상 밖에 있어 그대로 눌린다 */
-.ytplayer iframe,
-#liveWin .liveframe iframe{pointer-events:none}
+/* 유튜브·라이브 영상 안의 내부 링크·제어는 영상 위 투명막
+   (.seekshield)으로 막되, 원래 재생바 구간만 비워 건너뛰기를
+   할 수 있게 한다. 미디어 버튼 세 개와 닫기·크기·크기 조절
+   손잡이는 막보다 위에 있어 그대로 눌린다 */
 @media (orientation:landscape){
   body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
   body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame,
@@ -3963,7 +3999,7 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     <button id="liveSizeBtn" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize">⤢</button>
     <button id="liveCloseBtn" aria-label="생중계 창 닫기" title="닫기" data-i18n-aria="liveClose" data-i18n-title="close">✕</button>
   </div>
-  <div class="liveframe" id="liveFrame"><button type="button" class="livereplaybtn" id="liveReplayBtn" aria-pressed="false" aria-label="지난 라이브 다시보기 랜덤 재생" title="지난 라이브 다시보기 랜덤 재생" data-i18n-aria="liveReplayAria" data-i18n-title="liveReplayAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1.8L6.8 6 12 10.2V7a5.5 5.5 0 1 1-5.5 5.5H4.2A7.8 7.8 0 1 0 12 5z"/></svg><span data-i18n="liveReplay">다시보기</span></button></div>
+  <div class="liveframe" id="liveFrame"><button type="button" class="livereplaybtn" id="liveReplayBtn" aria-pressed="false" aria-label="지난 라이브 다시보기 랜덤 재생" title="지난 라이브 다시보기 랜덤 재생" data-i18n-aria="liveReplayAria" data-i18n-title="liveReplayAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1.8L6.8 6 12 10.2V7a5.5 5.5 0 1 1-5.5 5.5H4.2A7.8 7.8 0 1 0 12 5z"/></svg><span data-i18n="liveReplay">다시보기</span></button><!-- 원래 재생바 구간만 비우고 나머지 내부 링크·제어는 막는 투명막 --><div class="seekshield seekshield-top" aria-hidden="true"></div><div class="seekshield seekshield-bl" aria-hidden="true"></div><div class="seekshield seekshield-br" aria-hidden="true"></div></div>
   <div class="livefoot">
     <p class="livehint" data-i18n="liveHint">생중계가 없으면 지난 라이브 다시보기가 랜덤으로 재생됩니다. 우측 하단 다시보기 아이콘을 누르면 다른 다시보기가 랜덤으로 나옵니다.</p>
     <a class="livepage" id="livePageLink" href="https://www.youtube.com/@pbatv/live" target="_blank" rel="noopener" data-i18n="livePage">라이브 페이지 ↗</a>
@@ -4040,6 +4076,10 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
      취급되지 않는다. 위치는 설정창 슬롯 / 게임 미디어 공간으로 옮긴다 -->
 <div class="ytplayer hidden" id="ytPlayerBox">
   <div class="ytframe" id="ytFrame"></div>
+  <!-- 원래 재생바 구간만 비우고 나머지 내부 링크·제어는 막는 투명막 -->
+  <div class="seekshield seekshield-top" aria-hidden="true"></div>
+  <div class="seekshield seekshield-bl" aria-hidden="true"></div>
+  <div class="seekshield seekshield-br" aria-hidden="true"></div>
   <!-- 재생 종료 후 다른 곡 링크 소개 클릭 방지 투명막 -->
   <div class="ytendshield" id="ytEndShield" aria-hidden="true"></div>
   <!-- 왼쪽 광고·추천 카드와 채널·제목 링크 클릭 방지 투명막 -->
@@ -7458,9 +7498,10 @@ function makeYtFrame(src,title){
   /* src를 넣기 전에 정책부터 정해야 첫 요청부터 출처가 실린다 */
   frame.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
   frame.referrerPolicy="strict-origin-when-cross-origin";
-  /* 유튜브 자막은 기본으로 끈다. cc_load_policy=0만으로는
-     사용자의 유튜브 자막 설정이 켜져 있으면 자막이 다시 뜰 수
-     있어, 재생이 시작될 때 자막 모듈도 함께 내린다
+  /* 유튜브 자막은 나오지 않게 한다. cc_load_policy=0은 자막을
+     강제로 끄는 값이 아니라 사용자의 유튜브 자막 설정을 따르는
+     값이라, 설정이 켜져 있으면 자막이 뜬다. 그래서 재생이
+     시작될 때 자막 모듈을 내리고 트랙도 비운다
      (ytCaptionsOff·liveCaptionsOff) */
   if(src.indexOf("cc_load_policy=")<0)
     src+=(src.indexOf("?")<0?"?":"&")+"cc_load_policy=0";
@@ -7477,17 +7518,30 @@ function ytCommand(func,args){
   if(frame&&frame.contentWindow)
     frame.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:args||[]}),"https://www.youtube.com");
 }
-/* 자막 모듈을 내려 자막을 끈다. 모듈 이름이 플레이어 버전에
-   따라 captions·cc 두 가지라 둘 다 내린다. 영상이 바뀔 때마다
-   한 번씩만 보내면 되므로, 보낸 영상 아이디를 기억해 둔다 */
+/* 자막을 확실히 끈다. 모듈 이름이 플레이어 버전에 따라
+   captions·cc 두 가지라 둘 다, 트랙을 비우는 setOption과
+   모듈을 내리는 unloadModule을 함께 보낸다. 자막 모듈이
+   재생 시작보다 늦게 로드되면 먼저 보낸 명령이 닿지 않아
+   자막이 다시 뜨므로, 모듈이 로드되는 onApiChange 시점에도
+   다시 끄고, 새 영상이 시작될 때는 간격을 두고 몇 차례 더
+   끈다(ytCaptionsOffRetry·liveCaptionsOffRetry). 보낸 영상
+   아이디를 기억해 영상마다 한 번씩만 예약한다 */
 var ytCaptionOffVideoId=null,liveCaptionOffVideoId=null;
-function ytCaptionsOff(){
-  ytCommand("unloadModule",["captions"]);
-  ytCommand("unloadModule",["cc"]);
+function captionsOffCommands(cmd){
+  cmd("setOption",["captions","track",{}]);
+  cmd("setOption",["cc","track",{}]);
+  cmd("unloadModule",["captions"]);
+  cmd("unloadModule",["cc"]);
 }
-function liveCaptionsOff(){
-  liveCommand("unloadModule",["captions"]);
-  liveCommand("unloadModule",["cc"]);
+function ytCaptionsOff(){captionsOffCommands(ytCommand);}
+function liveCaptionsOff(){captionsOffCommands(liveCommand);}
+function ytCaptionsOffRetry(){
+  ytCaptionsOff();
+  [600,1800,4000].forEach(function(ms){setTimeout(ytCaptionsOff,ms);});
+}
+function liveCaptionsOffRetry(){
+  liveCaptionsOff();
+  [600,1800,4000].forEach(function(ms){setTimeout(liveCaptionsOff,ms);});
 }
 /* 우리가 멈춘 것(메뉴로 나가기·화면 벗어나기·라이브 열기)은 사용자가
    직접 멈춘 것으로 오인하지 않게 표시해 둔다. 이 표시가 없으면
@@ -7521,6 +7575,10 @@ window.addEventListener("message",function(e){
   if(!ytVideoId)return;
   var ytFrameEl=$("ytFrame").querySelector("iframe");
   if(!ytFrameEl||e.source!==ytFrameEl.contentWindow)return;
+  /* 자막 모듈이 늦게 로드되면 이 시점에 다시 꺼야 자막이 안 뜬다 */
+  if(data.event==="onApiChange"||data.event==="onReady"){
+    ytCaptionsOff();return;
+  }
   if(data.event==="onError"){
     /* 임베드가 막힌 곡이면 다음 곡으로 건너뛴다 (게임 화면에서만) */
     if(maandooActive&&maandooErrors<5&&!document.hidden&&!pageAudioHidden&&bgmOn&&soundOn&&!liveOpen&&!bgmUserPaused){
@@ -7538,7 +7596,7 @@ window.addEventListener("message",function(e){
   if(ytVd.video_id&&ytVd.video_id!==ytCaptionOffVideoId&&
      (data.info.playerState===1||data.info.playerState===3)){
     ytCaptionOffVideoId=ytVd.video_id;
-    ytCaptionsOff();
+    ytCaptionsOffRetry();
   }
   if(typeof data.info.playerState!=="number")return;
   var prev=ytState;ytState=data.info.playerState;
@@ -8277,6 +8335,10 @@ function loadLiveSource(key,forceReplay){
    생중계면 실제로 재생 중인지 표시해, 확인이 빗나가도 보고 있는
    생중계를 다시보기로 멋대로 바꾸지 않게 한다 */
 function onLiveWinMessage(data){
+  /* 자막 모듈이 늦게 로드되면 이 시점에 다시 꺼야 자막이 안 뜬다 */
+  if(liveOpen&&(data.event==="onApiChange"||data.event==="onReady")){
+    liveCaptionsOff();return;
+  }
   if(!liveOpen||data.event!=="infoDelivery"||!data.info)return;
   if(typeof data.info.currentTime==="number")liveCurrentTime=data.info.currentTime;
   /* 새 영상이 재생·버퍼링을 시작하면 자막을 기본으로 끈다.
@@ -8285,7 +8347,7 @@ function onLiveWinMessage(data){
   if(liveVd.video_id&&liveVd.video_id!==liveCaptionOffVideoId&&
      (data.info.playerState===1||data.info.playerState===3)){
     liveCaptionOffVideoId=liveVd.video_id;
-    liveCaptionsOff();
+    liveCaptionsOffRetry();
   }
   if(document.hidden||pageAudioHidden){ /* 벗어난 동안에는 다시 재생시키지 않고 멈춘다 */
     liveMutedForHidden=true;liveCommand("mute");liveCommand("pauseVideo");return;
