@@ -796,7 +796,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
   margin-left:calc(var(--ball)/-2);border-radius:50%;z-index:1;pointer-events:none;
   opacity:0;transition:opacity .08s;border:1.5px solid rgba(20,28,38,.45);
   /* 큐 방향에 카메라가 달린 시점: 뒤 적구는 앞 공보다 멀어
-     조금 어둡게 깔리고, 크기도 살짝 작게 그린다(아래 JS) */
+     조금 어둡게 깔리되, 크기는 당점 공과 같게 둔다 */
   filter:saturate(1.05) brightness(.93);
   box-shadow:inset -9px -11px 20px rgba(20,30,45,.45),0 5px 14px rgba(0,0,0,.30)}
 .spinpad{position:absolute;top:0;left:50%;margin-left:calc(var(--ball)/-2);
@@ -2818,13 +2818,12 @@ body.live-dock #liveWin .liveframe iframe{
     border:none;border-radius:12px;
     box-shadow:none}
 }
-/* 가운데 흰공(당점 공) 지름을 확 줄인다. 뒤 적구도 같은 비율로
-   줄여 두께 읽기가 그대로 유지되고, 공 칸 크기와 나머지 배치는
-   바꾸지 않는다. 흰 볼은 뒤 적구보다 반지름 2mm(지름 4mm) 크게
-   가운데에 그대로 두고, 뒤 적구 크기는 바꾸지 않는다 */
+/* 가운데 흰공(당점 공) 지름을 확 줄인다. 뒤 적구도 당점 공과
+   같은 크기로 맞춰 두께 읽기가 그대로 유지되고, 공 칸 크기와
+   나머지 배치는 바꾸지 않는다 */
 .centerball .objbehind{
-  width:calc(var(--ball)*.7);height:calc(var(--ball)*.7);
-  top:calc(var(--ball)*.15);margin-left:calc(var(--ball)*-.35)}
+  width:calc(var(--ball)*.7 + 4mm);height:calc(var(--ball)*.7 + 4mm);
+  top:calc(var(--ball)*.15 - 2mm);margin-left:calc(var(--ball)*-.35 - 2mm)}
 .centerball .spinpad{
   width:calc(var(--ball)*.7 + 4mm);height:calc(var(--ball)*.7 + 4mm);
   top:calc(var(--ball)*.15 - 2mm);margin-left:calc(var(--ball)*-.35 - 2mm)}
@@ -2832,15 +2831,14 @@ body.live-dock #liveWin .liveframe iframe{
    똑같이 한다. 가로모드 공 지름은
    clamp(79px,min(27dvh,10.8vw),104px)의 .7배인데, 세로에서는
    가로·세로가 바뀌므로 27vw와 10.8dvh로 바꿔 같은 값을 만든다.
-   뒤 적구는 같은 지름 그대로고, 흰 볼은 뒤 적구보다 반지름
-   2mm(지름 4mm) 커서 가로모드 흰 볼과 같은 크기가 된다.
+   뒤 적구도 당점 공과 같은 크기로 맞춘다.
    공 칸 크기와 나머지 배치는 바꾸지 않는다(공은 칸 가운데에 둔다) */
 @media (orientation:portrait) and (max-width:600px){
   .centerball{--ballvis:calc(clamp(79px,min(27vw,10.8dvh),104px)*.7)}
   .centerball .objbehind{
-    width:var(--ballvis);height:var(--ballvis);
-    top:calc((var(--ball) - var(--ballvis))/2);
-    margin-left:calc(var(--ballvis)/-2)}
+    width:calc(var(--ballvis) + 4mm);height:calc(var(--ballvis) + 4mm);
+    top:calc((var(--ball) - var(--ballvis))/2 - 2mm);
+    margin-left:calc(var(--ballvis)/-2 - 2mm)}
   .centerball .spinpad{
     width:calc(var(--ballvis) + 4mm);height:calc(var(--ballvis) + 4mm);
     top:calc((var(--ball) - var(--ballvis))/2 - 2mm);
@@ -6166,11 +6164,8 @@ function updateObjGhost(hit){
      1/8 두께가 절반 넘게 겹쳐 보여 실제보다 두껍게 읽히므로,
      뒤 적구가 간격 전체만큼 옮겨 간다. 정면이면 뒤 공이 다
      가려지고, 1/2 두께면 지름의 50%가 삐져나온다.
-     큐 방향 카메라 시점이라 뒤 공은 멀리 있는 만큼 0.94배로 작게
-     그리되, 작아진 만큼 간격을 넓혀 삐져나온 너비(두께
-     읽기)는 그대로 유지한다. 정면에서도 뒤 공이 삐져나오지 않는다. */
+     뒤 적구 크기는 당점 공과 같게 둔다. */
   var off=clamp(hit.signed/(BR*2),-1,1)*100; // 뒤 적구가 옮겨 가는 양(지름의 %)
-  off+=(off<0?-1:1)*3; // 뒤 공 축소(0.94배) 보정: 간격을 지름의 3% 넓힌다
   /* 얇은 두께에서는 뒤 적구가 옆 메뉴(미세 조정·그립·치기 등)
      위까지 넘어가 메뉴를 가릴 수 있다. 메뉴를 실제로 가릴 때만
      겹친 깊이만큼 흐리게(투명하게) 해 메뉴 글자가 비쳐 보이게
@@ -6185,7 +6180,7 @@ function updateObjGhost(hit){
     if(stage&&ballW){
       var sr=stage.getBoundingClientRect();
       var cx=sr.left+sr.width/2+off/100*ballW,cy=sr.top+sr.height/2;
-      var r=ballW*.47,overlap=0;
+      var r=ballW*.5,overlap=0;
       document.querySelectorAll(
         "#game .controls .finectl,#game .controls .sliders,"+
         "#game .controls .spinquickctl,#game .controls .shootrow"
@@ -6220,7 +6215,7 @@ function updateObjGhost(hit){
      마주 앉은 사람 기준 좌우가 맞는다 */
   if(activeGhost){
     activeGhost.style.background=bg;
-    activeGhost.style.transform="translateX("+off.toFixed(2)+"%) scale(.94)";
+    activeGhost.style.transform="translateX("+off.toFixed(2)+"%)";
     activeGhost.style.opacity=fadeStr;
   }
   if(idleGhost)idleGhost.style.opacity="0";
