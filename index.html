@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- 자동 업데이트 감지용 버전. index.html을 고쳐 배포할 때마다 아래 값을
+     반드시 바꿀 것(날짜-시각). 값이 그대로면 재접속해도 새 버전을 감지하지 못한다 -->
+<meta name="samgu-version" content="20261218-1102">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -3291,6 +3294,110 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
 </style>
 </head>
 <body>
+<script>
+/* 자동 업데이트: 접속할 때 서버의 최신 index.html 앞부분만 캐시 없이 받아
+   samgu-version 값을 지금 화면의 값과 비교한다. 다르면 "업데이트가 있습니다.
+   적용 중" 화면을 띄우고, 캐시를 새 파일로 갈아 끼운 뒤 자동으로 새로고침한다.
+   그래서 업데이트 후 재접속하면 캐시를 직접 지우지 않아도 새 버전이 뜬다.
+   앱을 백그라운드에서 다시 열 때도(경기 중이 아닐 때만) 같은 검사를 한다 */
+(function(){
+  if(!window.fetch||!/^https?:$/.test(location.protocol))return;
+  var meta=document.querySelector('meta[name="samgu-version"]');
+  if(!meta)return;
+  var CUR=meta.getAttribute("content");
+  var checking=false,applying=false,lastCheck=0;
+
+  function uParam(){
+    var m=location.search.match(/[?&]u=([^&]*)/);
+    return m?decodeURIComponent(m[1]):null;
+  }
+  function searchWithoutU(){
+    return location.search
+      .replace(/([?&])u=[^&]*&?/,"$1")
+      .replace(/[?&]$/,"");
+  }
+  function cleanU(){
+    if(uParam()===null)return;
+    try{
+      history.replaceState(null,"",
+        location.pathname+searchWithoutU()+location.hash);
+    }catch(e){}
+  }
+  function showOverlay(){
+    var st=document.createElement("style");
+    st.textContent="@keyframes samguUpdSpin{to{transform:rotate(360deg)}}"+
+      "@media (prefers-reduced-motion:reduce){.samgu-upd-spin{animation:none!important}}";
+    document.head.appendChild(st);
+    var ov=document.createElement("div");
+    ov.setAttribute("role","status");
+    ov.setAttribute("aria-live","polite");
+    ov.style.cssText="position:fixed;inset:0;z-index:99999;display:flex;"+
+      "flex-direction:column;align-items:center;justify-content:center;gap:16px;"+
+      "background:rgba(6,10,14,.92);color:#f2ead9;text-align:center;padding:24px;"+
+      "font-family:'Noto Sans KR',sans-serif";
+    ov.innerHTML='<div class="samgu-upd-spin" style="width:44px;height:44px;'+
+      'border-radius:50%;border:4px solid rgba(201,164,92,.25);'+
+      'border-top-color:#e8c87e;animation:samguUpdSpin .8s linear infinite"></div>'+
+      '<div style="font-size:20px;font-weight:700">업데이트가 있습니다</div>'+
+      '<div style="font-size:15px;color:#b7ab94">적용 중입니다…</div>';
+    document.body.appendChild(ov);
+  }
+  function applyUpdate(newV){
+    if(applying)return;
+    /* 이미 이 버전으로 새로고침했는데도 옛 화면이면 더 돌지 않는다 */
+    if(uParam()===newV){cleanU();return;}
+    applying=true;
+    showOverlay();
+    var done=false;
+    function go(){
+      if(done)return;done=true;
+      var s=searchWithoutU();
+      location.replace(location.pathname+s+(s?"&":"?")+
+        "u="+encodeURIComponent(newV)+location.hash);
+    }
+    /* 주소 그대로의 캐시도 새 파일로 갈아 끼워 다음 접속부터는 바로 새 버전이 뜬다 */
+    var refresh=fetch(location.pathname,{cache:"reload"}).catch(function(){});
+    var wait=new Promise(function(res){setTimeout(res,900);});
+    Promise.all([refresh,wait]).then(go);
+    setTimeout(go,3000);
+  }
+  function versionOf(text){
+    var m=text.match(/name="samgu-version"[^>]*content="([^"]+)"/);
+    return m?m[1]:null;
+  }
+  function checkUpdate(){
+    if(checking||applying)return;
+    checking=true;lastCheck=Date.now();
+    var url=location.pathname+"?chk="+Date.now();
+    fetch(url,{cache:"no-store",headers:{"Range":"bytes=0-2047"}})
+      .then(function(r){
+        if(!r.ok)throw new Error(r.status);
+        return r.text().then(function(t){return{v:versionOf(t),partial:r.status===206};});
+      })
+      .then(function(res){
+        if(res.v)return res.v;
+        if(!res.partial)return null;
+        /* 앞부분에서 버전을 못 찾으면 전체를 받아 다시 본다 */
+        return fetch(url,{cache:"no-store"})
+          .then(function(r){return r.ok?r.text():"";})
+          .then(versionOf);
+      })
+      .then(function(v){
+        if(v&&v!==CUR)applyUpdate(v);
+        else cleanU();
+      })
+      .catch(function(){/* 오프라인 등이면 그냥 지금 버전으로 진행 */})
+      .then(function(){checking=false;});
+  }
+  checkUpdate();
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)return;
+    if(Date.now()-lastCheck<180000)return;
+    if(document.body&&document.body.classList.contains("in-game"))return;
+    checkUpdate();
+  });
+})();
+</script>
 <script>
 /* 길게 눌러도 브라우저 팝업 메뉴가 뜨지 않게: 우클릭 메뉴·글자 선택·
    끌기를 문서 전체에서 막는다(캔버스만이 아니라 버튼·패널 위에서도).
