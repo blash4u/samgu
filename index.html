@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- 자동 업데이트 감지용 버전. index.html을 고쳐 배포할 때마다 아래 값을
      반드시 바꿀 것(날짜-시각). 값이 그대로면 재접속해도 새 버전을 감지하지 못한다 -->
-<meta name="samgu-version" content="20261218-1123">
+<meta name="samgu-version" content="20261218-1128">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -2623,8 +2623,8 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
 /* 팝업 닫기 버튼과 이동 손잡이는 핸드폰 가로 팝업에서만 보인다 */
 .mediapopupclose{display:none}
 .popdrag{display:none}
-/* 가로모드 인게임 미디어 4배 확대: 크기(⤢) 버튼을 누르면 미디어
-   상자가 현재 크기의 4배로 떠서 전체를 끌고 옮길 수 있고, 다시
+/* 가로모드 인게임 미디어 2배 확대: 크기(⤢) 버튼을 누르면 미디어
+   상자가 원래 크기의 2배로 떠서 전체를 끌고 옮길 수 있고, 다시
    누르면 원래 크기와 자리로 돌아간다. 영상 iframe이 터치를
    삼키지 않게 해 창 전체에서 끌기가 시작되게 한다 */
 @media (orientation:landscape){
@@ -3374,12 +3374,17 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     width:32px;min-width:32px;padding:0}
   /* 오른쪽 열 패널은 좌우 너비·안쪽 여백을 똑같이 맞춘다 */
   body:not(.human-mode).in-game #game .centerball{
-    align-self:stretch;min-height:0;padding:8px 10px;gap:3px;
+    align-self:stretch;min-height:0;padding:8px 10px 2px;gap:2px;
     justify-content:center}
-  /* 정면 두께 글자는 당점 인포(공 아래 설명) 쪽으로 조금 올려 둔다 */
+  /* 당점 표기 인포는 세로 폭을 조금 줄여 정면 두께 인포와 가깝게 둔다 */
+  body:not(.human-mode).in-game #game .centerball .spinlabel{
+    line-height:1.2}
+  /* 정면 두께 인포도 세로 폭을 조금 줄이고, 위로 밀어 올리던
+     이동을 없애 외곽 테두리 하단 여백이 다른 패널 사이 여백과
+     같아지게 한다. 글자가 당점 인포 아래에 붙는 위치는 공 칸
+     아래 여백을 줄인 것으로 유지한다 */
   body:not(.human-mode).in-game #game .thickread{
-    height:22px;min-height:22px;padding:1px 8px;font-size:12px;
-    transform:translateY(-8px)}
+    height:20px;min-height:20px;padding:0 8px;font-size:12px}
   body:not(.human-mode).in-game #game .finectl,
   body:not(.human-mode).in-game #game .sliders{
     padding:8px 10px;min-width:0}
@@ -3446,22 +3451,25 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
    samgu-version 값을 지금 화면의 값과 비교한다. 다르면 "업데이트가 있습니다.
    적용 중" 화면을 띄우고, 캐시를 새 파일로 갈아 끼운 뒤 자동으로 새로고침한다.
    그래서 업데이트 후 재접속하면 캐시를 직접 지우지 않아도 새 버전이 뜬다.
-   앱을 백그라운드에서 다시 열 때도(경기 중이 아닐 때만) 같은 검사를 한다 */
+   앱을 백그라운드에서 다시 열 때(재접속)도 같은 검사를 해 바로 적용하고,
+   배포 직후 서버 반영이 늦어 처음 검사에서 못 찾으면 열어 둔 동안에도
+   주기적으로 다시 검사한다. 경기 중에 찾은 업데이트는 경기를 방해하지
+   않게 게임 화면을 나갈 때 적용한다 */
 (function(){
   if(!window.fetch||!/^https?:$/.test(location.protocol))return;
   var meta=document.querySelector('meta[name="samgu-version"]');
   if(!meta)return;
   var CUR=meta.getAttribute("content");
-  var checking=false,applying=false,lastCheck=0;
+  var checking=false,applying=false,lastCheck=0,pendingV=null;
 
   function uParam(){
     var m=location.search.match(/[?&]u=([^&]*)/);
     return m?decodeURIComponent(m[1]):null;
   }
   function searchWithoutU(){
-    return location.search
-      .replace(/([?&])u=[^&]*&?/,"$1")
-      .replace(/[?&]$/,"");
+    var parts=location.search.replace(/^\?/,"").split("&")
+      .filter(function(p){return p&&!/^(u|t)=/.test(p);});
+    return parts.length?"?"+parts.join("&"):"";
   }
   function cleanU(){
     if(uParam()===null)return;
@@ -3499,8 +3507,9 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     function go(){
       if(done)return;done=true;
       var s=searchWithoutU();
+      /* 매번 다른 주소를 써서 캐시에 남은 옛 파일이 다시 뜨지 않게 한다 */
       location.replace(location.pathname+s+(s?"&":"?")+
-        "u="+encodeURIComponent(newV)+location.hash);
+        "u="+encodeURIComponent(newV)+"&t="+Date.now()+location.hash);
     }
     /* 주소 그대로의 캐시도 새 파일로 갈아 끼워 다음 접속부터는 바로 새 버전이 뜬다 */
     var refresh=fetch(location.pathname,{cache:"reload"}).catch(function(){});
@@ -3512,64 +3521,106 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     var m=text.match(/name="samgu-version"[^>]*content="([^"]+)"/);
     return m?m[1]:null;
   }
-  function fetchVersion(){
-    var url=location.pathname+"?chk="+Date.now();
-    return fetch(url,{cache:"no-store",headers:{"Range":"bytes=0-2047"}})
+  function bust(){
+    return Date.now()+"-"+Math.floor(Math.random()*1000000000);
+  }
+  function fetchVersionFrom(path){
+    return fetch(path+"?chk="+bust(),{cache:"no-store",
+        headers:{"Range":"bytes=0-2047","Cache-Control":"no-cache"}})
       .then(function(r){
         if(!r.ok)throw new Error(r.status);
-        return r.text().then(function(t){return{v:versionOf(t),partial:r.status===206};});
+        return r.text().then(function(t){
+          return{v:versionOf(t),partial:r.status===206};});
       })
       .then(function(res){
         if(res.v)return res.v;
         if(!res.partial)return null;
         /* 앞부분에서 버전을 못 찾으면 전체를 받아 다시 본다 */
-        return fetch(url,{cache:"no-store"})
+        return fetch(path+"?chk="+bust(),{cache:"no-store",
+            headers:{"Cache-Control":"no-cache"}})
           .then(function(r){return r.ok?r.text():"";})
           .then(versionOf);
       })
       .catch(function(){
         /* Range 요청을 막는 환경이면 헤더 없이 한 번 더 받아 본다 */
-        return fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"})
+        return fetch(path+"?chk="+bust(),{cache:"no-store",
+            headers:{"Cache-Control":"no-cache"}})
           .then(function(r){return r.ok?r.text():"";})
-          .then(versionOf);
+          .then(versionOf)
+          .catch(function(){return null;});
       });
   }
-  function checkUpdate(attempt){
+  function fetchVersion(){
+    /* 주소가 /samgu/ 든 /samgu/index.html 이든 두 형태를 모두 확인한다.
+       한쪽 주소의 캐시가 옛 파일로 남아 있어도 다른 쪽에서 새 버전을
+       찾으면 바로 적용된다 */
+    var path=location.pathname,alt=null;
+    if(/\/$/.test(path))alt=path+"index.html";
+    else if(/index\.html$/.test(path))alt=path.replace(/index\.html$/,"");
+    var jobs=[fetchVersionFrom(path)];
+    if(alt&&alt!==path)jobs.push(fetchVersionFrom(alt));
+    return Promise.all(jobs).then(function(vs){
+      for(var i=0;i<vs.length;i++)
+        if(vs[i]&&vs[i]!==CUR)return vs[i];
+      return vs[0]||vs[1]||null;
+    });
+  }
+  function inGame(){
+    return !!(document.body&&
+      document.body.classList.contains("in-game"));
+  }
+  function checkUpdate(attempt,forceApply){
     if(checking||applying)return;
     checking=true;lastCheck=Date.now();
     attempt=attempt||0;
     fetchVersion()
       .then(function(v){
         checking=false;
-        if(v&&v!==CUR){applyUpdate(v);return;}
-        if(v){cleanU();return;}
+        if(v&&v!==CUR){
+          /* 첫 접속·재접속이면 경기 중이어도 바로 적용하고,
+             열어 둔 동안 찾은 것은 게임 화면을 나갈 때 적용한다 */
+          if(forceApply||!inGame())applyUpdate(v);
+          else pendingV=v;
+          return;
+        }
+        if(v){pendingV=null;cleanU();return;}
         /* 버전을 못 읽었으면(네트워크가 아직 안 붙은 재접속 등)
            조용히 포기하지 말고 잠시 뒤 다시 검사한다 */
-        if(attempt<3)setTimeout(function(){checkUpdate(attempt+1);},
-          2000*(attempt+1));
+        if(attempt<3)setTimeout(function(){
+          checkUpdate(attempt+1,forceApply);},2000*(attempt+1));
       })
       .catch(function(){
         checking=false;
-        if(attempt<3)setTimeout(function(){checkUpdate(attempt+1);},
-          2000*(attempt+1));
+        if(attempt<3)setTimeout(function(){
+          checkUpdate(attempt+1,forceApply);},2000*(attempt+1));
       });
   }
-  function recheck(){
-    if(Date.now()-lastCheck<15000)return;
-    if(document.body&&document.body.classList.contains("in-game"))return;
-    checkUpdate();
+  function recheck(forceApply){
+    if(applying)return;
+    if(pendingV&&!inGame()){applyUpdate(pendingV);return;}
+    if(!forceApply&&Date.now()-lastCheck<15000)return;
+    checkUpdate(0,forceApply);
   }
-  checkUpdate();
+  checkUpdate(0,true);
   /* 재접속 경로를 모두 잡는다: 백그라운드에서 다시 열기,
      뒤로가기 캐시(bfcache)에서 복원되기, 창 포커스, 네트워크 복귀 */
   document.addEventListener("visibilitychange",function(){
-    if(!document.hidden)recheck();
+    if(!document.hidden)recheck(true);
   });
   window.addEventListener("pageshow",function(e){
-    if(e.persisted)recheck();
+    if(e.persisted)recheck(true);
   });
-  window.addEventListener("focus",recheck);
-  window.addEventListener("online",function(){lastCheck=0;recheck();});
+  window.addEventListener("focus",function(){recheck(false);});
+  window.addEventListener("online",function(){
+    lastCheck=0;recheck(false);});
+  /* 배포 직후에는 서버 반영이 늦을 수 있어, 열어 둔 동안에도
+     1분마다 다시 검사한다. 경기 중에 찾은 업데이트는 게임 화면을
+     나가는 즉시 적용한다 */
+  setInterval(function(){
+    if(applying||document.hidden)return;
+    if(pendingV){if(!inGame())applyUpdate(pendingV);return;}
+    if(Date.now()-lastCheck>=60000)checkUpdate();
+  },10000);
 })();
 </script>
 <script>
@@ -7757,7 +7808,7 @@ var liveChecked={},liveWinPlaying=false;
 /* 유튜브 창 크기는 생중계 확대 크기가 기본이고, 크기 버튼(⤢)으로
    라이브 창처럼 게임 안에서 확대·축소만 오간다 */
 var ytLarge=true;
-/* 가로모드 인게임 미디어 4배 확대 상태. 확대 전 미디어 상자의
+/* 가로모드 인게임 미디어 2배 확대 상태. 확대 전 미디어 상자의
    인라인 자리·크기를 mediaZoom4Orig에 남겨, 다시 누르면 원래
    크기와 자리로 정확히 되돌린다 */
 var mediaZoom4=false,mediaZoom4Orig=null;
@@ -7819,7 +7870,7 @@ function updateDockRect(){
       r=d.getBoundingClientRect();
     }
   }
-  /* 4배 확대 창은 화면보다 커질 수 있어, 크기 버튼이 있는
+  /* 2배 확대 창은 화면보다 커질 수 있어, 크기 버튼이 있는
      오른쪽 위 모서리가 화면 안에 남는 범위까지만 옮긴다 */
   if(mediaZoom4&&d.style.left){
     var zloX=Math.min(0,window.innerWidth-r.width);
@@ -7898,7 +7949,7 @@ function mediaPopupDrag(e){
   function move(ev){
     if(ev.pointerId!==pid)return;
     ev.preventDefault();
-    /* 4배 확대 창은 화면보다 커도 크기 버튼이 보이는 범위까지 옮긴다 */
+    /* 2배 확대 창은 화면보다 커도 크기 버튼이 보이는 범위까지 옮긴다 */
     var loX=zoomDrag?Math.min(0,window.innerWidth-r.width):0;
     var hiX=Math.max(0,window.innerWidth-r.width);
     var loY=zoomDrag?Math.min(0,window.innerHeight-r.height):0;
@@ -7919,8 +7970,8 @@ function mediaPopupDrag(e){
   document.addEventListener("pointerup",up);
   document.addEventListener("pointercancel",up);
 }
-/* 가로모드 인게임 미디어 4배 확대 토글: 크기(⤢) 버튼을 누르면
-   미디어 상자를 현재 크기의 4배(가로·세로 각각 4배)로 띄우고
+/* 가로모드 인게임 미디어 2배 확대 토글: 크기(⤢) 버튼을 누르면
+   미디어 상자를 원래 크기의 2배(가로·세로 각각 2배)로 띄우고
    전체를 끌고 옮길 수 있게 한다. 다시 누르면 확대 전 인라인
    자리·크기를 그대로 되돌려 원래 크기와 위치로 돌아간다 */
 function setMediaZoom4(on){
@@ -7928,7 +7979,7 @@ function setMediaZoom4(on){
   if(on===mediaZoom4)return;
   if(on){
     /* 미디어 상자 안 여백까지 키우지 않게, 실제 영상 창
-       (유튜브·라이브) 크기를 기준으로 4배로 키운다 */
+       (유튜브·라이브) 크기를 기준으로 2배로 키운다 */
     var win=liveOpen?$("liveWin"):$("ytPlayerBox");
     var r=(win&&!win.classList.contains("hidden"))?
       win.getBoundingClientRect():d.getBoundingClientRect();
@@ -7936,7 +7987,7 @@ function setMediaZoom4(on){
     mediaZoom4Orig={position:d.style.position,left:d.style.left,
       top:d.style.top,right:d.style.right,bottom:d.style.bottom,
       width:d.style.width,height:d.style.height,margin:d.style.margin};
-    var w=r.width*4,h=r.height*4;
+    var w=r.width*2,h=r.height*2;
     var left=r.left+r.width/2-w/2,top=r.top+r.height/2-h/2;
     left=Math.min(Math.max(Math.min(0,window.innerWidth-w),left),
       Math.max(0,window.innerWidth-w));
@@ -7965,7 +8016,7 @@ function setMediaZoom4(on){
 function toggleMediaZoom4(){setMediaZoom4(!mediaZoom4);}
 function syncLiveDockClass(){
   var inGame=isLiveInGame();
-  /* 세로로 돌리거나 게임·영상을 나가면 4배 확대를 풀어 원래
+  /* 세로로 돌리거나 게임·영상을 나가면 2배 확대를 풀어 원래
      크기와 자리로 되돌린다 */
   if(mediaZoom4&&(!inGame||!isLandscapeMode()||
      !$("settingsOverlay").classList.contains("hidden")||
@@ -12157,7 +12208,7 @@ $("ytSizeBtn").addEventListener("click",function(){
     syncLiveDockClass();
     return;
   }
-  /* 가로모드 인게임에서는 현재 크기의 4배로 키우고 옮길 수
+  /* 가로모드 인게임에서는 원래 크기의 2배로 키우고 옮길 수
      있게 하며, 다시 누르면 원래 크기와 자리로 돌아간다 */
   if(isLandscapeMode()&&isLiveInGame()&&
      $("settingsOverlay").classList.contains("hidden")){
@@ -12250,7 +12301,7 @@ $("liveReplayBtn").addEventListener("click",function(){
   loadLiveSource(liveSource,true);
 });
 $("liveSizeBtn").addEventListener("click",function(){
-  /* 가로모드 인게임에서는 현재 크기의 4배로 키우고 옮길 수
+  /* 가로모드 인게임에서는 원래 크기의 2배로 키우고 옮길 수
      있게 하며, 다시 누르면 원래 크기와 자리로 돌아간다 */
   if(isLandscapeMode()&&isLiveInGame()&&
      document.body.classList.contains("live-dock")&&
