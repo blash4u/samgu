@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1840">
+<meta name="samgu-version" content="20261218-1841">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -8371,6 +8371,8 @@ function isLiveInGame(){
    라이브·유튜브 화면은 이 상자 안에만 고정되므로, 화면이 좁아
    공간이 줄어도 위쪽 조작 버튼을 덮지 않는다 */
 function updateDockRect(){
+  /* 창모드인 것을 볼 때마다 최대화 감지를 다시 무장해 둔다 */
+  if(isWindowLandscape())wasWindowLandscape=true;
   var st=document.documentElement.style;
   /* 설정창이 열려 있으면 플레이어를 설정창 안 빈 자리 위에 얹는다 */
   var slot=$("ytPlayerSlot"),player=$("ytPlayerBox");
@@ -8459,6 +8461,26 @@ function isWindowLandscape(){
   return window.matchMedia("(orientation: landscape) and "+
     "(min-width: 761px) and (min-height: 461px) and "+
     "(max-height: 560px) and (pointer: coarse)").matches;
+}
+/* 큰 태블릿 창모드에서 전체 최대화(큰 화면)로 넘어가는 순간을
+   잡기 위한 이전 상태. 창모드에서 끌어 옮긴 자리·수동 크기·
+   확대(mediaZoom4)의 인라인 좌표가 최대화 뒤에도 남아 유튜브
+   창이 당구대 위에 엉뚱하게 떠 있지 않도록, 최대화할 때는
+   인라인 좌표를 지워 우측 하단 도크 자리로 되돌린다. 창모드
+   안에서의 이동과 큰 화면에서의 기존 배치는 건드리지 않는다 */
+var wasWindowLandscape=isWindowLandscape();
+function resetMediaDockOnMaximize(){
+  var nowWindow=isWindowLandscape();
+  var maximized=wasWindowLandscape&&!nowWindow&&isLiveInGame()&&
+    isLandscapeMode()&&window.innerHeight>560&&
+    !document.body.classList.contains("human-mode");
+  wasWindowLandscape=nowWindow;
+  if(!maximized)return;
+  if(mediaZoom4)setMediaZoom4(false);
+  var d=$("mediaDock");if(!d)return;
+  d.style.position="";d.style.left="";d.style.top="";
+  d.style.right="";d.style.bottom="";
+  d.style.width="";d.style.height="";d.style.margin="";
 }
 function hideMediaPopup(){
   mediaPopupWasPlaying=isBgmPlaying();
@@ -8656,6 +8678,9 @@ function ytManualResize(e){
   document.addEventListener("pointercancel",up);
 }
 function syncLiveDockClass(){
+  /* 창모드에서 전체 최대화한 순간이면 유튜브 창을 우측 하단
+     도크 자리로 되돌린 뒤 나머지를 동기화한다 */
+  resetMediaDockOnMaximize();
   var inGame=isLiveInGame();
   /* 세로로 돌리거나 게임·영상을 나가면 2배 확대를 풀어 원래
      크기와 자리로 되돌린다 */
@@ -11909,6 +11934,8 @@ function maybeAutoFullscreen(){
       syncHumanPortraitLock(
         document.body.classList.contains("human-mode"));
     }
+    /* 창모드에서 전체 최대화한 경우 유튜브 창을 우측 하단으로 */
+    resetMediaDockOnMaximize();
     syncFsBtns();fitCanvas();updateDockRect();
     setTimeout(function(){fitCanvas();updateDockRect();},80);
   });
@@ -11918,6 +11945,8 @@ function maybeAutoFullscreen(){
       syncHumanPortraitLock(
         document.body.classList.contains("human-mode"));
     }
+    /* 창모드에서 전체 최대화한 경우 유튜브 창을 우측 하단으로 */
+    resetMediaDockOnMaximize();
     syncFsBtns();fitCanvas();updateDockRect();
     setTimeout(function(){fitCanvas();updateDockRect();},80);
   });
