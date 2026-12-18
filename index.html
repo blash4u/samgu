@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1304">
+<meta name="samgu-version" content="20261218-1311">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -336,11 +336,17 @@ body.yt-popup .ytplayer .ytresize{display:block}
    버튼(이전 곡·재생/정지·다음 곡) 왼쪽에 붙는 바를 끌어서
    영상 위치를 앞뒤로 옮긴다. 오른쪽 끝은 제어 버튼 열과
    8px 간격을 두고, 제어 버튼 열의 오른쪽 끝은 위쪽 닫기
-   아이콘과 같은 4px 여백으로 열을 맞춘다 */
+   아이콘과 같은 4px 여백으로 열을 맞춘다. 평소에는 사라져
+   있다가 영상에 손가락·마우스를 올리면 나타나고(JS가
+   .seek-visible을 붙인다), 손을 떼면 잠시 뒤 다시 사라진다.
+   투명해진 자리도 그대로 눌리므로, 바 자리에 손가락을 대면
+   나타나는 동시에 바로 끌 수 있다 */
 .ytseekbar{display:none;position:absolute;z-index:2;left:8px;bottom:8px;
   right:114px;height:30px;border-radius:999px;overflow:hidden;
   border:1px solid rgba(232,200,126,.75);background:rgba(8,11,16,.82);
-  box-shadow:0 2px 10px rgba(0,0,0,.55);padding:0 12px;align-items:center}
+  box-shadow:0 2px 10px rgba(0,0,0,.55);padding:0 12px;align-items:center;
+  opacity:0;transition:opacity .25s ease}
+.ytseekbar.seek-visible{opacity:1}
 body.in-game.yt-dock:not(.yt-in-settings):not(.human-mode) .ytseekbar{
   display:flex}
 .ytseekbar input[type="range"]{flex:1;min-width:0;width:100%;height:30px;
@@ -8024,26 +8030,64 @@ $("mediaSearchInput").addEventListener("keydown",function(e){
 });
 /* 영상 제어바(제어 버튼 왼쪽): 바를 끌어서 놓으면 그 위치로
    영상을 앞뒤로 옮긴다. 끄는 동안에는 채워진 길이만 손끝을
-   따라가고, 놓는 순간 한 번만 이동 명령을 보낸다 */
+   따라가고, 놓는 순간 한 번만 이동 명령을 보낸다. 바는 평소
+   사라져 있다가 영상에 손가락·마우스를 올리면 나타나고,
+   손을 떼면 3초 뒤 다시 사라진다. 마우스가 영상 위에 있는
+   동안과 바를 끄는 동안에는 사라지지 않는다 */
 (function(){
-  var bar=$("ytSeekRange");if(!bar)return;
+  var bar=$("ytSeekRange"),seekBox=$("ytSeekBar"),playerBox=$("ytPlayerBox");
+  if(!bar||!seekBox||!playerBox)return;
+  var seekHideTimer=null,seekMouseOver=false;
+  function showSeekBar(){
+    seekBox.classList.add("seek-visible");
+    if(seekHideTimer){clearTimeout(seekHideTimer);seekHideTimer=null;}
+  }
+  function scheduleSeekHide(delay){
+    if(seekHideTimer)clearTimeout(seekHideTimer);
+    seekHideTimer=setTimeout(function(){
+      seekHideTimer=null;
+      if(ytSeekDragging||seekMouseOver)return;
+      seekBox.classList.remove("seek-visible");
+    },delay||3000);
+  }
+  playerBox.addEventListener("pointerenter",function(e){
+    if(e.pointerType==="mouse"){seekMouseOver=true;showSeekBar();}
+  });
+  playerBox.addEventListener("pointermove",function(e){
+    if(e.pointerType==="mouse")seekMouseOver=true;
+    showSeekBar();
+  });
+  playerBox.addEventListener("pointerdown",showSeekBar);
+  playerBox.addEventListener("pointerleave",function(e){
+    if(e.pointerType==="mouse"){seekMouseOver=false;scheduleSeekHide(600);}
+  });
+  window.addEventListener("pointerup",function(e){
+    if(e.pointerType!=="mouse")scheduleSeekHide();
+  });
+  window.addEventListener("pointercancel",function(e){
+    if(e.pointerType!=="mouse")scheduleSeekHide();
+  });
   function preview(){
     bar.style.setProperty("--seekpct",(bar.value/10)+"%");
   }
-  bar.addEventListener("pointerdown",function(){ytSeekDragging=true;});
+  bar.addEventListener("pointerdown",function(){
+    ytSeekDragging=true;showSeekBar();
+  });
   bar.addEventListener("input",function(){
-    ytSeekDragging=true;preview();
+    ytSeekDragging=true;showSeekBar();preview();
   });
   bar.addEventListener("change",function(){
     ytSeekDragging=false;
+    scheduleSeekHide();
     if(!(ytDuration>0)){syncYtSeekBar();return;}
     ytCurrentTime=ytDuration*(bar.value/1000);
     ytCommand("seekTo",[ytCurrentTime,true]);
     if(ytState===0)ytCommand("playVideo");
     preview();
   });
+  bar.addEventListener("focus",showSeekBar);
   bar.addEventListener("blur",function(){
-    ytSeekDragging=false;syncYtSeekBar();
+    ytSeekDragging=false;syncYtSeekBar();scheduleSeekHide(600);
   });
 })();
 
