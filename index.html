@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1841">
+<meta name="samgu-version" content="20261218-1848">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -3895,9 +3895,12 @@ body.yt-popup .ytplayer{cursor:move}
   body:not(.human-mode).in-game #game .shootbtn{
     flex:1 1 auto;width:auto;min-width:0;
     height:56px;min-height:56px;padding:6px 4px;font-size:19px}
+  /* 다시 버튼은 아이콘과 글자가 한 줄로 버튼 안에 들어가게
+     넓히고, 그만큼 치기 버튼이 조금 줄어든다 */
   body:not(.human-mode).in-game #game .retrybtn{
-    flex:none;width:56px;height:56px;min-height:56px;
-    aspect-ratio:auto;padding:6px 4px;font-size:14px;
+    flex:none;width:82px;height:56px;min-height:56px;
+    aspect-ratio:auto;padding:6px 8px;font-size:14px;gap:4px;
+    flex-direction:row;flex-wrap:nowrap;white-space:nowrap;
     justify-content:center}
   body:not(.human-mode).in-game #game .retrybtn.hidden{display:none}
   /* 그립·큐 속도는 치기 아래 종전 하단 칸 그대로 */
@@ -3934,7 +3937,9 @@ body.yt-popup .ytplayer{cursor:move}
      버튼은 숨기고 창 높이는 검색창 한 줄에 맞춘다. 검색을
      실행하면 결과 목록이 들어갈 만큼 창이 다시 커진다 */
   body.yt-search-only:not(.human-mode).in-game #game .mediadock{
-    height:auto;aspect-ratio:auto}
+    height:auto;aspect-ratio:auto;touch-action:none;cursor:move}
+  body.yt-search-only:not(.human-mode).in-game #game
+    .mediasearchresults{touch-action:pan-y;cursor:auto}
   body.yt-search-only:not(.human-mode).in-game
     #game .mediadock:has(.mediaempty.search-mode){
     height:min(76dvh,300px)}
@@ -8523,19 +8528,38 @@ function mediaPopupDrag(e){
   if(!$("settingsOverlay").classList.contains("hidden"))return;
   if(e.isPrimary===false)return;
   if(e.pointerType==="mouse"&&e.button!==0)return;
+  /* 유튜브를 닫은 뒤 남는 검색창만 있는 창은 입력칸·검색 버튼이
+     창 전체를 차지해 잡을 곳이 없다. 이 창만은 입력칸·버튼에서
+     눌러도 끌 수 있게 하되, 조금 움직인 뒤에야 끌기로 보고
+     그 전에는 입력·버튼 누르기가 종전대로 되게 한다 */
+  var searchOnlyDrag=windowDrag&&
+    document.body.classList.contains("yt-search-only");
   if(e.target.closest&&e.target.closest(
+    searchOnlyDrag?".mediasearchresults":
     "button,a,input,select,textarea,.mediasearchresults,.ytseekbar,.liveresize,.ytresize"))return;
   var d=$("mediaDock"),r=d.getBoundingClientRect();
   if(r.width<10||r.height<10)return;
-  e.preventDefault();
-  /* 창모드에서는 손가락·마우스가 창 밖으로 나가도 끌기가
-     끊기지 않게 포인터를 잡아 둔다 */
-  if(windowDrag&&e.currentTarget&&e.currentTarget.setPointerCapture){
-    try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
-  }
   var pid=e.pointerId,sx=e.clientX,sy=e.clientY,sl=r.left,st=r.top;
+  var dragStarted=!searchOnlyDrag;
+  if(dragStarted){
+    e.preventDefault();
+    /* 창모드에서는 손가락·마우스가 창 밖으로 나가도 끌기가
+       끊기지 않게 포인터를 잡아 둔다 */
+    if(windowDrag&&e.currentTarget&&e.currentTarget.setPointerCapture){
+      try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
+    }
+  }
   function move(ev){
     if(ev.pointerId!==pid)return;
+    if(!dragStarted){
+      if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<10)return;
+      dragStarted=true;
+      if(document.activeElement&&document.activeElement.blur)
+        document.activeElement.blur();
+      if(e.currentTarget&&e.currentTarget.setPointerCapture){
+        try{e.currentTarget.setPointerCapture(pid);}catch(err){}
+      }
+    }
     ev.preventDefault();
     /* 창 전체가 화면 안에 머무는 범위에서 어디로든 옮긴다.
        2배 확대 창은 화면보다 커도 크기 버튼이 보이는 범위까지 옮긴다 */
@@ -8554,6 +8578,17 @@ function mediaPopupDrag(e){
     document.removeEventListener("pointermove",move);
     document.removeEventListener("pointerup",up);
     document.removeEventListener("pointercancel",up);
+    /* 검색창을 끌어 옮긴 뒤 따라오는 클릭이 검색 버튼을
+       눌러 버리지 않게 한 번만 삼킨다 */
+    if(searchOnlyDrag&&dragStarted&&ev.type==="pointerup"){
+      var swallow=function(ce){
+        ce.preventDefault();ce.stopPropagation();
+        document.removeEventListener("click",swallow,true);
+      };
+      document.addEventListener("click",swallow,true);
+      setTimeout(function(){
+        document.removeEventListener("click",swallow,true);},350);
+    }
   }
   document.addEventListener("pointermove",move,{passive:false});
   document.addEventListener("pointerup",up);
@@ -11867,21 +11902,37 @@ function enterFullscreen(manual){
   var el=document.documentElement;
   var req=el.requestFullscreen||el.webkitRequestFullscreen;
   if(!req){if(manual)showFsHelp();return;}
+  function fsFailed(){syncFsBtns();if(manual)showFsHelp();}
   try{
     var p=req.call(el,{navigationUI:"hide"});
     if(p&&p.catch)p.catch(function(){
-      try{var q=req.call(el);if(q&&q.catch)q.catch(function(){if(manual)showFsHelp();});}
-      catch(e){if(manual)showFsHelp();}
+      try{var q=req.call(el);if(q&&q.catch)q.catch(fsFailed);}
+      catch(e){fsFailed();}
     });
   }catch(e){
-    try{req.call(el);}catch(e2){if(manual)showFsHelp();}
+    try{var r=req.call(el);if(r&&r.catch)r.catch(fsFailed);}
+    catch(e2){fsFailed();}
   }
 }
 function toggleFullscreen(){
   if(fsElement()){
     fsUserOff=true;
     var exit=document.exitFullscreen||document.webkitExitFullscreen;
-    if(exit)exit.call(document);
+    if(exit){
+      try{
+        var p=exit.call(document);
+        if(p&&p.catch)p.catch(function(){syncFsBtns();});
+      }catch(e){syncFsBtns();}
+    }else syncFsBtns();
+    return;
+  }
+  /* 큰 태블릿 창모드에서 창을 최대화·복원하면 전체화면이 아닌데도
+     버튼이 '전체화면 끄기' 상태로 고정돼 눌러도 다시 전체화면으로
+     들어가 버리는 경우가 있다. 실제 전체화면이 아니면 표시 상태만
+     실제대로 되돌리고, 다시 들어가지는 않는다 */
+  if(document.body.classList.contains("is-fullscreen")){
+    fsUserOff=true;
+    syncFsBtns();
     return;
   }
   fsUserOff=false;
@@ -11919,6 +11970,9 @@ function quitGame(){
 function maybeAutoFullscreen(){
   if(fsUserOff||fsElement()||!fsSupported())return;
   if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches)return;
+  /* 큰 태블릿 창모드로 열어 둔 화면은 START를 눌러도 전체화면으로
+     고정하지 않고 창모드 그대로 둔다. 전체화면은 버튼으로만 들어간다 */
+  if(typeof isWindowLandscape==="function"&&isWindowLandscape())return;
   enterFullscreen(false);
 }
 (function(){
@@ -11928,28 +11982,28 @@ function maybeAutoFullscreen(){
   });
   var quitBtn=$("quitBtn");
   if(quitBtn)quitBtn.addEventListener("click",quitGame);
-  document.addEventListener("fullscreenchange",function(){
-    if(typeof syncHumanPortraitLock==="function"){
-      humanPortraitLockOn=null;
-      syncHumanPortraitLock(
-        document.body.classList.contains("human-mode"));
-    }
-    /* 창모드에서 전체 최대화한 경우 유튜브 창을 우측 하단으로 */
-    resetMediaDockOnMaximize();
-    syncFsBtns();fitCanvas();updateDockRect();
-    setTimeout(function(){fitCanvas();updateDockRect();},80);
-  });
-  document.addEventListener("webkitfullscreenchange",function(){
-    if(typeof syncHumanPortraitLock==="function"){
-      humanPortraitLockOn=null;
-      syncHumanPortraitLock(
-        document.body.classList.contains("human-mode"));
-    }
-    /* 창모드에서 전체 최대화한 경우 유튜브 창을 우측 하단으로 */
-    resetMediaDockOnMaximize();
-    syncFsBtns();fitCanvas();updateDockRect();
-    setTimeout(function(){fitCanvas();updateDockRect();},80);
-  });
+  function onFullscreenChange(){
+    /* 버튼 상태부터 실제 전체화면 여부와 맞춘다. 뒤의 도크·배치
+       작업에서 문제가 생겨도 '전체화면 끄기' 상태로 고정되지 않는다 */
+    syncFsBtns();
+    try{
+      if(typeof syncHumanPortraitLock==="function"){
+        humanPortraitLockOn=null;
+        syncHumanPortraitLock(
+          document.body.classList.contains("human-mode"));
+      }
+      /* 창모드에서 전체 최대화한 경우 유튜브 창을 우측 하단으로 */
+      resetMediaDockOnMaximize();
+      fitCanvas();updateDockRect();
+      setTimeout(function(){fitCanvas();updateDockRect();},80);
+    }catch(e){syncFsBtns();}
+  }
+  document.addEventListener("fullscreenchange",onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange",onFullscreenChange);
+  /* 큰 태블릿에서 창 최대화·복원으로 전체화면 상태가 바뀌어도
+     fullscreenchange가 오지 않는 경우가 있어, 크기 변화 때도
+     버튼 상태를 실제와 다시 맞춘다 */
+  window.addEventListener("resize",syncFsBtns);
   syncFsBtns();
 })();
 /* BGM은 게임에 들어가거나 재생 버튼을 누르면 시작하고, 메뉴로 나와도
