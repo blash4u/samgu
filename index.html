@@ -675,12 +675,18 @@ canvas#table:active{cursor:grabbing}
 .banner .msg{background:rgba(11,15,20,.88);color:#fdf6e3;font-size:clamp(22px,4.5vw,38px);font-weight:900;
   padding:16px 34px;border-radius:16px;text-align:center;line-height:1.35;border:2px solid rgba(201,164,92,.55)}
 .banner .msg small{display:block;font-size:15px;font-weight:600;color:#e6dcc4}
-/* 굿샷 리플레이: 테이블 위쪽에 작은 알약으로만 띄우고 스킵 버튼을 함께 둔다 */
-.replaybar{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5;
-  display:flex;align-items:center;gap:10px;background:rgba(11,15,20,.9);color:#f0d48a;
-  border:1px solid rgba(201,164,92,.6);border-radius:999px;padding:6px 8px 6px 16px;
-  font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.replaybar.hidden{display:none}
+/* 굿샷 리플레이: 둘이 치기가 아닌 대결에서는 스킵 없이 작은
+   '리플레이' 글자만 테이블 좌측 상단, 쿠션과 최외곽선 사이
+   여백에 둔다(위치는 syncReplayRect가 캔버스에 맞춰 넣는다).
+   플레이 영역을 가리지 않는다 */
+.replaybar{position:absolute;left:var(--replay-x,8px);top:var(--replay-y,8px);
+  transform:translateY(-50%);z-index:5;
+  display:flex;align-items:center;gap:10px;background:none;color:#f0d48a;
+  border:0;border-radius:0;padding:0;pointer-events:none;
+  font-weight:900;font-size:var(--replay-fs,11px);line-height:1;
+  white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.replaybar.hidden,.replaybar.replay-off{display:none}
+.replaybar button{display:none}
 .replaybar button{border:1px solid #8a6d33;border-radius:999px;padding:7px 16px;
   font-weight:900;font-size:13.5px;color:#241a05;cursor:pointer;
   background:linear-gradient(180deg,#f0d48a,#c9a45c)}
@@ -2957,7 +2963,14 @@ body.human-mode.in-game #game .luckyaction.human-top-lucky.show{
 @media (prefers-reduced-motion:reduce){
   body.human-mode.in-game #game .luckyaction.human-top-lucky.show{
     transform:translate(-50%,50%) rotate(180deg)}}
-body.human-mode.in-game #game .replaybar{top:auto;bottom:6px}
+body.human-mode.in-game #game .replaybar{left:50%;top:auto;bottom:6px;
+  transform:translateX(-50%);background:rgba(11,15,20,.9);
+  border:1px solid rgba(201,164,92,.6);border-radius:999px;
+  padding:6px 8px 6px 16px;font-size:14px;pointer-events:auto;
+  text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+body.human-mode.in-game #game .replaybar button{display:block}
+body.human-mode.in-game #game .replaybar.no-skip{padding:6px 16px}
+body.human-mode.in-game #game .replaybar.no-skip button{display:none}
 body.human-mode.in-game #game .replaybar.human-top-replay{display:flex;
   top:6px;bottom:auto;transform:translateX(-50%) rotate(180deg)}
 body.human-mode.in-game #game .replaybar.hidden{display:none}
@@ -3859,6 +3872,7 @@ retryAria:{en:"Go back to the position you just shot and shoot again",zh:"回到
 retryStatus:{en:"Back to the position you just shot — tip starts at center",zh:"已回到刚才击球的球形 — 击球点从中心开始",ko:"방금 친 포지션으로 돌아왔습니다 — 당점은 중앙부터 다시 잡으세요"},
 retryNoShot:{en:"No shot yet, so the layout stays — tip reset to center",zh:"还没有击球，球形不变 — 击球点已回到中心",ko:"아직 친 샷이 없어 포지션은 그대로입니다 — 당점은 중앙으로 맞췄습니다"},
 replayLabel:{en:"Good-shot replay",zh:"好球回放",ko:"굿샷 리플레이"},
+replayShort:{en:"Replay",zh:"回放",ko:"리플레이"},
 replaySkip:{en:"Skip",zh:"跳过",ko:"스킵"},
 replayStatus:{en:"Good-shot replay — press Skip to move on right away",zh:"好球回放 — 按跳过可立即继续",ko:"굿샷 리플레이 — 스킵을 누르면 바로 넘어갑니다"},
 luckyAction:{en:"LUCKY!",zh:"幸运！",ko:"럭키!"},
@@ -5398,6 +5412,35 @@ function syncBannerRect(){
   b.style.top=canvas.offsetTop+"px";
   b.style.width=canvas.offsetWidth+"px";
   b.style.height=canvas.offsetHeight+"px";
+  syncReplayRect();
+}
+/* 작은 '리플레이' 글자 위치: 테이블 논리 좌표 (14,15), 즉 좌측
+   상단에서 쿠션(30부터)과 최외곽선(0) 사이 여백의 가운데에
+   맞춘다. 확대·이동 중이면 그 지점이 화면 어디에 오는지
+   변환해 따라가고, 화면 밖이면 숨겨 플레이 영역을 가리지
+   않는다. 둘이 치기에서는 양쪽 알약이 CSS로 자리 잡으므로
+   건드리지 않는다 */
+var lastReplayRectKey="";
+function syncReplayRect(){
+  var bar=$("replayBar");if(!bar||!canvas||!canvas.offsetWidth)return;
+  var human=document.body.classList.contains("human-mode");
+  var key=[canvas.offsetLeft,canvas.offsetTop,canvas.offsetWidth,
+    view.zoom,view.cx,view.cy,human].join("|");
+  if(key===lastReplayRectKey)return;
+  lastReplayRectKey=key;
+  if(human){bar.classList.remove("replay-off");return;}
+  var lx=CW/2+(14-view.cx)*view.zoom;
+  var ly=CH/2+(15-view.cy)*view.zoom;
+  var off=lx<0||ly<0||lx>CW||ly>CH;
+  bar.classList.toggle("replay-off",off);
+  if(off)return;
+  var scale=canvas.offsetWidth/CW;
+  bar.style.setProperty("--replay-x",
+    (canvas.offsetLeft+lx*scale).toFixed(1)+"px");
+  bar.style.setProperty("--replay-y",
+    (canvas.offsetTop+ly*scale).toFixed(1)+"px");
+  bar.style.setProperty("--replay-fs",
+    clamp(canvas.offsetWidth*0.016,9,12.5).toFixed(1)+"px");
 }
 /* PC·태블릿 가로: 공(당점) 칸은 그리드에서 남는 높이를 전부
    차지하므로(3행 1fr), 화면 크기가 바뀌어도 오른쪽 열 전체
@@ -8160,13 +8203,30 @@ function startGoodShotReplay(shot,token,proceed){
   var lastT=frames[frames.length-1].t;
   /* 너무 길면 압축해 최대 4.5초, 짧으면 살짝 느리게 보여 준다 */
   var dur=clamp(lastT*1.15,1200,4500);
+  var human=cfg.mode==="human";
   REPLAY={token:token,frames:frames,events:events,finalBalls:finalBalls,
     dur:dur,lastT:Math.max(lastT,1),proceed:proceed,done:false,
+    shooter:G.turn,human:human,
     waitUntil:performance.now()+900,playT0:0,evIdx:0,struck:false,pwr:shot.replayPwr||0.5};
   G.phase="replay";
+  /* 둘이 치기에서는 친 사람 쪽에는 스킵을 두지 않고 상대 쪽에만
+     둔다(아래=0번 팀, 위=1번 팀). 다른 대결에서는 스킵 없이
+     작은 '리플레이' 글자만 보인다 */
+  [[$("replayBar"),0],[humanTopReplay,1]].forEach(function(pair){
+    var bar=pair[0];if(!bar)return;
+    var canSkip=human&&G.turn!==pair[1];
+    bar.classList.toggle("no-skip",!canSkip);
+    var btn=bar.querySelector("button");
+    if(btn)btn.disabled=!canSkip;
+    var lab=bar.querySelector("span");
+    if(lab){lab.setAttribute("data-i18n",
+      human?"replayLabel":"replayShort");
+      lab.textContent=tr(human?"replayLabel":"replayShort");}
+  });
+  syncReplayRect();
   $("replayBar").classList.remove("hidden");
   if(humanTopReplay)humanTopReplay.classList.remove("hidden");
-  setStatus(tr("replayStatus"));
+  setStatus(tr(human?"replayStatus":"replayLabel"));
   updateUI();
   requestAnimationFrame(replayFrame);
 }
@@ -8185,6 +8245,7 @@ function finishGoodShotReplay(){
 function replayFrame(now){
   var r=REPLAY;if(!r||r.done)return;
   if(!G||G.token!==r.token){cancelGoodShotReplay();return;}
+  syncReplayRect();
   if(now<r.waitUntil){requestAnimationFrame(replayFrame);return;} // 득점 배너를 먼저 보여 준다
   if(!r.playT0){
     r.playT0=now;
@@ -8212,7 +8273,11 @@ function replayFrame(now){
   draw();
   requestAnimationFrame(replayFrame);
 }
-$("replaySkipBtn").addEventListener("click",function(){finishGoodShotReplay();});
+$("replaySkipBtn").addEventListener("click",function(){
+  /* 아래쪽은 0번 팀 자리: 둘이 치기에서 상대(1번 팀)가 쳤을
+     때만 스킵할 수 있다 */
+  if(!REPLAY||!REPLAY.human||REPLAY.shooter===0)return;
+  finishGoodShotReplay();});
 function endShot(){
   if(G.lag){endLagShot();return;}
   var shot=G.shot,team=G.teams[G.turn],other=G.teams[1-G.turn];
@@ -9831,6 +9896,9 @@ function syncHumanSpacer(){
       el.removeAttribute("id");});
     var skip=humanTopReplay.querySelector("button");
     if(skip)skip.addEventListener("click",function(){
+      /* 위쪽은 1번 팀 자리: 둘이 치기에서 상대(0번 팀)가
+         쳤을 때만 스킵할 수 있다 */
+      if(!REPLAY||!REPLAY.human||REPLAY.shooter===1)return;
       finishGoodShotReplay();});
     wrap.appendChild(humanTopReplay);
   }
