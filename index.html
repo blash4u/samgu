@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1152">
+<meta name="samgu-version" content="20261218-1158">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -981,9 +981,11 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
 /* 영상이 켜지면 빈 공간 안내를 숨긴다 */
 body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 /* 당구대 위 안내줄: 모바일에서는 상단 상태 문구가 버튼에 눌려 잘리므로
-   당구대 바로 위에서 내용 전부를 줄바꿈해 보여 준다 */
+   당구대 바로 위에서 내용 전부를 줄바꿈해 보여 준다. 큰 태블릿
+   세로도 8인치급 세로와 같은 안내줄 구성을 쓴다 */
 .tablenotice{display:none}
-@media (max-width:920px){
+@media (max-width:920px),
+  (orientation:portrait) and (min-width:921px) and (pointer:coarse){
   .tablenotice{display:block;flex:none;text-align:center;font-weight:800;
     font-size:13px;line-height:1.4;color:var(--ink);background:linear-gradient(180deg,#161e28,#10161f);
     border:1px solid var(--line);border-radius:10px;padding:6px 10px;
@@ -1120,7 +1122,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 
 /* 좁은 화면: 점수판은 한 줄 유지, 부가 정보부터 접는다 */
 @media (max-width:1150px){ #chipCond{display:none} }
-@media (max-width:920px){
+@media (max-width:920px),
+  (orientation:portrait) and (min-width:921px) and (pointer:coarse){
   .controls{gap:7px;padding:7px 8px}
   .controls .side{gap:6px}
   .controls .side-left{display:flex;flex-direction:column}
@@ -1423,7 +1426,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .menu .sub{font-size:13.5px;line-height:1.55}
   .hero-rule{margin:10px 0}
 }
-@media (max-width:920px){
+@media (max-width:920px),
+  (orientation:portrait) and (min-width:921px) and (pointer:coarse){
   .menu{grid-template-columns:1fr;grid-template-rows:minmax(200px,31dvh) 1fr;border-radius:18px}
   .menu-hero{padding:14px 16px}
   .menu-setup{border-left:none;border-top:1px solid var(--club-line);padding:14px 16px 16px}
@@ -1855,8 +1859,9 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
 /* 태블릿(터치) 가로에서는 마우스 휠·Q/E 키가 없으므로, PC에서
    숨긴 미세 조정 버튼을 오른쪽 열 빈 행(6행)에 다시 낸다.
    버튼이 늘어난 만큼 공·치기 높이를 줄이고 미디어 공간이 먼저
-   줄어들게 해, 당구대 하단과 버튼이 화면 밖으로 잘리지 않는다 */
-@media (orientation:landscape) and (min-width:921px) and (max-width:1366px) and (min-height:561px) and (pointer:coarse){
+   줄어들게 해, 당구대 하단과 버튼이 화면 밖으로 잘리지 않는다.
+   큰 태블릿 가로도 8인치급과 같은 구성이다 */
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (pointer:coarse){
   #game{row-gap:4px;min-height:0}
   #game .finectl{grid-column:2;grid-row:6;display:block;min-width:0;
     padding:7px 10px;background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
@@ -1999,7 +2004,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
    유튜브 창은 열 너비에 맞춘 16:9로 두고, 남는 높이는 종전처럼
    공 칸이 흡수한다. 아울러 치기 버튼은 테이블 좌측 하단으로,
    치는 방법 버튼은 우측 하단으로 서로 자리를 바꾼다 */
-@media (orientation:landscape) and (min-width:921px) and (max-width:1366px) and (min-height:561px) and (pointer:coarse){
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (pointer:coarse){
   body.yt-dock.yt-large #game{
     grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto}
   body.yt-dock.yt-large.online-game #game{
@@ -2066,7 +2071,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
    내용만큼만 차지하게 해, 줄어든 만큼 당구대를 키운다.
    너비는 치기·다시 줄과 맞춘다. 큐 속도가 빠진 오른쪽 열
    공간만큼 유튜브 창 높이를 키워 그 자리를 채운다 */
-@media (orientation:landscape) and (min-width:921px) and (max-width:1366px) and (min-height:561px) and (pointer:coarse){
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (pointer:coarse){
   #game .cuectl{grid-column:1;grid-row:8;justify-self:start;align-self:end;
     position:relative;z-index:3;min-width:0;
     width:min(340px,46%);height:auto;
@@ -2083,7 +2088,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
   body.yt-dock.yt-large:not(.live-dock) #game .mediadock{
     width:100%;height:calc(25dvh + 38px);aspect-ratio:auto;align-self:end}
 }
-@media (orientation:landscape) and (min-width:921px) and (max-width:1366px) and (min-height:561px) and (max-height:700px) and (pointer:coarse){
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:700px) and (pointer:coarse){
   #game .cuectl{width:min(300px,46%)}
 }
 /* 모바일 세로(폰)만: 치기·다시 버튼 높이를 왼쪽 두께 인포와 똑같이
@@ -3188,11 +3193,13 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body.human-mode.in-game #game .tablewrap{flex:1 1 auto;width:100%;
     min-height:0;aspect-ratio:auto;margin:0}
 }
-/* ===== 8인치급 태블릿 세로모드만(601~920px) =====
-   아이패드 미니(744)·갤럭시탭 8인치(800) 같은 폭이다. 폰 세로
-   (600px 이하)와 큰 태블릿 세로(921px 이상), 모든 가로 배치는
-   건드리지 않는다. 조작부 배치는 둘이 치기(위아래 대칭 패널)와
-   온라인을 포함해 모든 모드에 똑같이 적용한다.
+/* ===== 태블릿 세로모드(8인치급 601~920px + 큰 태블릿) =====
+   아이패드 미니(744)·갤럭시탭 8인치(800) 같은 폭에서 구성한
+   배치를 10·12인치 등 큰 태블릿 세로(921px 이상 터치)에도
+   똑같이 적용해 크기만 커지게 한다. 폰 세로(600px 이하)와
+   마우스 PC 세로, 모든 가로 배치는 건드리지 않는다. 조작부
+   배치는 둘이 치기(위아래 대칭 패널)와 온라인을 포함해 모든
+   모드에 똑같이 적용한다.
    인게임 조작부는 당점 공을 정중앙에 두고, 좌측에는 미세 조정
    버튼만 세로로 길게 늘려 두고 그 아래에 두께 인포를 둔다.
    우측에는 위에서부터 그립, 큐 속도, 치기·다시 순서로 쌓고,
@@ -3202,7 +3209,8 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
    공간을 전부 차지해 자동으로 리사이징된다(유튜브·라이브·빈
    화면·전체화면 모두 같다). 남는 높이를 간격으로 벌리던
    종전 세로 규칙은 이 폭에서만 미디어가 흡수한다 */
-@media (orientation:portrait) and (min-width:601px) and (max-width:920px){
+@media (orientation:portrait) and (min-width:601px) and (max-width:920px),
+  (orientation:portrait) and (min-width:921px) and (pointer:coarse){
   body:not(.human-mode).in-game{--shoot-h:clamp(58px,6.2dvh,70px)}
   body:not(.human-mode).in-game .wrap{padding-top:8px}
   body:not(.human-mode).in-game #game{gap:6px;justify-content:flex-start}
@@ -3346,10 +3354,11 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body:not(.human-mode).in-game.live-dock #liveWin .liveframe iframe{
     width:min(100cqw,177.778cqh);height:min(100cqh,56.25cqw)}
 }
-/* ===== 8인치급 태블릿 가로모드만(짧은 변 601~920px, 터치) =====
-   세로모드에서 601~920px 폭으로 잡은 같은 기기의 가로 방향이다.
-   폰 가로(높이 560px 이하)와 큰 태블릿·PC 가로(폭 1367px 이상,
-   마우스), 모든 세로 배치는 건드리지 않는다.
+/* ===== 태블릿 가로모드(짧은 변 601px 이상, 터치) =====
+   세로모드에서 601px 이상 폭으로 잡은 같은 기기의 가로 방향이다.
+   8인치급에서 구성한 배치를 10·12인치 등 큰 태블릿 가로에도
+   똑같이 적용해 크기만 커지게 한다. 폰 가로(높이 560px 이하)와
+   마우스 PC 가로, 모든 세로 배치는 건드리지 않는다.
    구조: 왼쪽은 상단 버튼 줄·인포·당구대, 당구대 아래 왼쪽에
    큐 속도(위)와 치기·다시(아래), 오른쪽 아래에 치는 방법이다.
    오른쪽 열은 점수판·당점 공(아래 두께 인포와 한 박스)·미세
@@ -3364,8 +3373,8 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
    기본값: 같은 공간에 나란히 있는 아이콘·버튼은 좌우 너비와
    높이가 동일하게 보이도록 맞춘다(상단 버튼, 미세 조정 좌·우,
    치기·다시) */
-@media (orientation:landscape) and (min-width:921px) and (max-width:1366px)
-  and (min-height:601px) and (max-height:920px) and (pointer:coarse){
+@media (orientation:landscape) and (min-width:921px)
+  and (min-height:601px) and (pointer:coarse){
   /* 둘이 치기용 위쪽 복제 제어판은 둘이 치기가 아닐 때 숨긴다.
      가로 격자의 display:contents 규칙이 숨김 규칙보다 강해
      복제본의 큐 속도·그립·치기가 원래 것과 겹쳐 나오던 것을
@@ -5916,7 +5925,7 @@ function placeCueCtl(){
   var shootRow=document.querySelector("#game .controls:not(.human-top) .shootrow");
   if(!cue||!sliders||!shootRow)return;
   var tabletLand=window.matchMedia(
-    "(orientation: landscape) and (min-width: 921px) and (max-width: 1366px) and (min-height: 561px) and (pointer: coarse)").matches&&
+    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px) and (pointer: coarse)").matches&&
     !document.body.classList.contains("human-mode");
   if(tabletLand){
     if(cue.parentNode!==shootRow.parentNode)
@@ -5940,7 +5949,7 @@ function fitCanvas(){
   /* 태블릿(터치) 가로에서는 치기 위에 올린 큐 속도와 치기·다시
      버튼의 실제 높이만큼 비워 당구대 하단이 가려지지 않게 한다 */
   var tabletLand=window.matchMedia(
-    "(orientation: landscape) and (min-width: 921px) and (max-width: 1366px) and (min-height: 561px) and (pointer: coarse)").matches;
+    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px) and (pointer: coarse)").matches;
   var shootRow=document.querySelector("#game .controls:not(.human-top) .shootrow");
   var cueCtl=document.querySelector("#game .controls:not(.human-top) .cuectl");
   var reserve=tabletLand&&shootRow&&shootRow.offsetHeight>0
@@ -6119,11 +6128,12 @@ function syncGuideBtn(){
   btn.textContent=!allowed?tr("guideNone"):(guideOn?tr("guideOn"):tr("guideOff"));
   btn.title=allowed?tr("guideTitleOn"):tr("guideTitleOff");
 }
-/* 모바일에서는 당구대 위 작은 글자 표시(고스트 볼·쿠션 지점·두께 라벨)가
-   보이지도 않고 시야만 가려서 없앤다. 컴퓨터·태블릿에서는 그대로 둔다.
+/* 폰과 태블릿 세로에서는 당구대 위 작은 글자 표시(고스트 볼·쿠션
+   지점·두께 라벨)가 보이지도 않고 시야만 가려서 없앤다. 큰 태블릿
+   세로도 8인치급 세로와 같게 하고, 가로·컴퓨터에서는 그대로 둔다.
    두께 수치는 미세 조정 아래 표시로 계속 볼 수 있다 */
 function hideTableLabels(){
-  return window.matchMedia("(max-width: 920px), (orientation: landscape) and (max-height: 560px)").matches;
+  return window.matchMedia("(max-width: 920px), (orientation: landscape) and (max-height: 560px), (orientation: portrait) and (min-width: 921px) and (pointer: coarse)").matches;
 }
 function syncCushionLabelBtn(){
   var btn=$("cushionLabelBtn");if(!btn)return;
