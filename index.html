@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1211">
+<meta name="samgu-version" content="20261218-1218">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -3546,13 +3546,13 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
     left:calc(var(--mbx) + var(--mbw) - 64px)}
 }
-/* 핸드폰 세로도 가로와 마찬가지로 상단 미디어 제어 버튼 세 개를
-   최상단에 두지 않고 유튜브·라이브 화면 안쪽 우측 하단에 둔다.
+/* 세로모드에서는 상단 미디어 제어 버튼 세 개를 최상단에 두지
+   않고 유튜브·라이브 화면 안쪽 우측 하단에 둔다(핸드폰·태블릿
+   세로 모두). 가로모드 버튼 세 개는 위 가로 규칙 그대로다.
    세로에서는 유튜브·라이브 창이 미디어 공간 안쪽 여백(8px)을
    두고 그 상자를 채우므로, 버튼도 미디어 공간(--dock*)
-   모서리를 기준으로 붙인다. 태블릿·PC 세로와 둘이 치기는
-   종전 상단 자리 그대로다 */
-@media (orientation:portrait) and (max-width:600px){
+   모서리를 기준으로 붙인다. 둘이 치기는 종전 상단 자리 그대로다 */
+@media (orientation:portrait){
   body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
   body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame,
   body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
@@ -3568,6 +3568,19 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     left:calc(var(--mbx) + var(--mbw) - 72px)}
   body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
     left:calc(var(--mbx) + var(--mbw) - 39px)}
+  /* 태블릿 세로는 버튼이 30px이라 간격에 맞춰 조금씩 벌린다 */
+  @media (min-width:601px){
+    body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+    body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame,
+    body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+      top:calc(var(--mby) + var(--mbh) - 42px)}
+    body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame{
+      left:calc(var(--mbx) + var(--mbw) - 114px)}
+    body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame{
+      left:calc(var(--mbx) + var(--mbw) - 78px)}
+    body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+      left:calc(var(--mbx) + var(--mbw) - 42px)}
+  }
   /* 설정 등 팝업이 열렸거나, 채팅이 미디어 공간을 덮었거나,
      검색 결과를 보는 동안에는 버튼이 그 위에 떠 있지 않게 숨긴다 */
   body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #prevTrackBtnGame,
