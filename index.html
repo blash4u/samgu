@@ -2975,16 +2975,22 @@ body.human-mode.in-game #game .replaybar.no-skip button{display:none}
 body.human-mode.in-game #game .replaybar.human-top-replay{display:flex;
   top:6px;bottom:auto;transform:translateX(-50%) rotate(180deg)}
 body.human-mode.in-game #game .replaybar.hidden{display:none}
-/* 둘이 치기 팝업 메시지(승리·목표 달성·나가기 확인·다시 치기 승인)도
+/* 둘이 치기 팝업 메시지(승리·목표 달성·다시 치기 승인)는
    중앙에 한 방향으로 띄우지 않는다: 원래 창은 화면 아래쪽 절반에,
    복제본은 위쪽 절반에 180도 뒤집어 각각 띄우고 양쪽 버튼이 모두
-   동작한다. 다른 모드에서는 복제본이 숨고 원래 창이 종전대로
-   화면 전체를 쓴다 */
+   동작한다. 나가기 확인은 아래쪽 구역에만 띄운다: 위쪽 반대
+   방향은 게스트 자리라 꼭 필요한 메시지만 뜨므로, 위쪽 복제본은
+   메시지 없이 투명하게 두어 확인 중 조작만 막는다. 다른 모드에서는
+   복제본이 숨고 원래 창이 종전대로 화면 전체를 쓴다 */
 .overlay.human-top-overlay{display:none}
 body.human-mode.in-game .overlay.human-split{top:50%}
 body.human-mode.in-game .overlay.human-top-overlay{display:flex;
   top:0;bottom:50%;transform:rotate(180deg)}
 body.human-mode.in-game .overlay.human-top-overlay.hidden{display:none}
+body.human-mode.in-game .overlay.human-top-overlay.human-top-quiet{
+  background:transparent}
+body.human-mode.in-game .overlay.human-top-overlay.human-top-quiet .sheet{
+  display:none}
 body.human-mode.in-game .overlay.human-split .sheet,
 body.human-mode.in-game .overlay.human-top-overlay .sheet{
   max-height:100%}
@@ -9917,11 +9923,14 @@ function syncHumanSpacer(){
     wrap.appendChild(humanTopReplay);
   }
 })();
-/* 둘이 치기 팝업 메시지 복제본: 승리·목표 달성·나가기 확인·다시
-   치기 승인 창은 원래 창(아래쪽 절반)과 뒤집힌 복제본(위쪽 절반)에
-   같은 내용을 각각 띄운다. 원래 창의 표시·숨김과 문구 변화를
-   지켜보다 복제본에 그대로 옮기고, 복제본 버튼은 원래 버튼을
-   눌러 같은 동작을 한다. 다른 모드에서는 복제본이 CSS로 숨는다 */
+/* 둘이 치기 팝업 메시지 복제본: 승리·목표 달성·다시 치기 승인
+   창은 원래 창(아래쪽 절반)과 뒤집힌 복제본(위쪽 절반)에 같은
+   내용을 각각 띄운다. 나가기 확인은 아래쪽 구역에만 띄우고,
+   위쪽 게스트 자리에는 꼭 필요한 메시지만 뜨도록 복제본을
+   투명하게 둔다(CSS가 창을 숨긴다). 원래 창의 표시·숨김과 문구
+   변화를 지켜보다 복제본에 그대로 옮기고, 복제본 버튼은 원래
+   버튼을 눌러 같은 동작을 한다. 다른 모드에서는 복제본이 CSS로
+   숨는다 */
 (function buildHumanTopOverlays(){
   ["confirmOverlay","winOverlay","goalOverlay","restartOverlay"]
   .forEach(function(id){
@@ -9929,6 +9938,7 @@ function syncHumanSpacer(){
     orig.classList.add("human-split");
     var clone=orig.cloneNode(true);
     clone.classList.add("human-top-overlay");
+    if(id==="confirmOverlay")clone.classList.add("human-top-quiet");
     clone.removeAttribute("id");
     clone.querySelectorAll("[id]").forEach(function(el){
       el.removeAttribute("id");});
