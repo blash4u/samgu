@@ -2919,10 +2919,11 @@ body.human-mode.in-game #game{display:flex !important;flex-direction:column}
 /* 인포 메시지(테이블 위 안내줄·점수판 상태줄)는 둘이 치기에서 없앤다 */
 body.human-mode.in-game #game .tablenotice,
 body.human-mode.in-game #game .statusbar{display:none !important}
-/* 둘이 치기 메시지: 당구대 중앙에 한 방향으로 띄우지 않고, 당구대와
-   위·아래 점수판 사이에 각각 띄운다. 위쪽은 마주 앉은 사람이 읽을
-   수 있게 180도 뒤집고, 아래쪽은 그대로 둔다. 절대 배치라 당구대·
-   점수판·제어판 위치는 종전 그대로다 */
+/* 둘이 치기 메시지: 당구대 중앙에 한 방향으로 띄우지 않고, 공격자
+   쪽 점수판과 당구대 사이에만 띄운다(아래=0번 팀, 위=1번 팀).
+   위쪽은 마주 앉은 사람이 읽을 수 있게 180도 뒤집고, 아래쪽은
+   그대로 둔다. 절대 배치라 당구대·점수판·제어판 위치는 종전
+   그대로다 */
 body.human-mode.in-game #game .tablecol{position:relative}
 body.human-mode.in-game #game #banner{display:none}
 .humanmsg{display:none}
@@ -2941,8 +2942,8 @@ body.human-mode.in-game #game .humanmsg .msg{
   word-break:keep-all;border:2px solid rgba(201,164,92,.55)}
 body.human-mode.in-game #game .humanmsg .msg small{display:block;
   font-size:11.5px;font-weight:600;line-height:1.3;color:#e6dcc4}
-/* 럭키·리플레이 안내도 같은 자리 규칙을 따른다: 원래 것은 아래
-   점수판 쪽, 복제본은 위 점수판 쪽에 뒤집어 둔다 */
+/* 럭키 안내는 공격자 쪽에만, 리플레이 안내는 양쪽에 둔다:
+   원래 것은 아래 점수판 쪽, 복제본은 위 점수판 쪽에 뒤집어 둔다 */
 .luckyaction.human-top-lucky,.replaybar.human-top-replay{display:none}
 body.human-mode.in-game #game .luckyaction{top:auto;bottom:66px;
   font-size:clamp(22px,6vw,34px)}
@@ -8013,8 +8014,10 @@ function decideLag(){
   else if(Math.abs(r0.gap-r1.gap)<3)winner=-1; // 약 0.9cm 이내면 동률
   else winner=r0.gap<r1.gap?0:1;
   if(winner<0){
+    /* 동률이면 다음 뱅킹샷을 칠 쪽이 공격자다 */
     showBanner(tr("lagTie"),
-      name0+" "+lagResultText(0)+" · "+name1+" "+lagResultText(1));
+      name0+" "+lagResultText(0)+" · "+name1+" "+lagResultText(1),
+      false,0,G.lag.order[0]);
     setTimeout(function(){
       if(!G||G.token!==token||!G.lag)return;
       G.lag.round++;G.lag.idx=0;G.lag.results={};
@@ -8024,8 +8027,10 @@ function decideLag(){
     return;
   }
   G.first=winner;
+  /* 선공(공격자)이 된 승자 쪽에만 띄운다 */
   showBanner(tr("lagWinner",{name:possessiveName(G.teams[winner].players[0])}),
-    tr("lagWinnerSub",{a:name0,ra:lagResultText(0),b:name1,rb:lagResultText(1)}));
+    tr("lagWinnerSub",{a:name0,ra:lagResultText(0),b:name1,rb:lagResultText(1)}),
+    false,0,winner);
   setStatus(tr("lagWinnerStatus",{name:possessiveName(G.teams[winner].players[0])}));
   setTimeout(function(){
     if(!G||G.token!==token)return;
@@ -8164,9 +8169,14 @@ var luckyTimer=null;
 var humanTopLucky=null;
 function showLuckyAction(){
   var el=$("luckyAction");if(!el)return;
-  /* 둘이 치기에서는 위쪽 복제본도 함께 터진다(위 점수판 쪽, 뒤집힘) */
-  var els=humanTopLucky?[el,humanTopLucky]:[el];
-  els.forEach(function(e){e.classList.remove("show");});
+  /* 둘이 치기에서는 공격자 쪽에서만 터진다(아래=0번 팀 원래 것,
+     위=1번 팀 복제본). 다른 모드는 종전대로다 */
+  var human=cfg.mode==="human",atk=G?G.turn:0;
+  var els=[];
+  if(!human||atk===0)els.push(el);
+  if(humanTopLucky&&(!human||atk===1))els.push(humanTopLucky);
+  [el,humanTopLucky].forEach(function(e){
+    if(e)e.classList.remove("show");});
   void el.offsetWidth; // 애니메이션을 처음부터 다시 튼다
   els.forEach(function(e){e.classList.add("show");});
   clearTimeout(luckyTimer);
@@ -8708,12 +8718,15 @@ function hideBanner(){
   document.querySelectorAll("#game .humanmsg").forEach(function(el){
     el.classList.remove("show");});
 }
-function showBanner(msg,sub,lucky,holdMs){
+function showBanner(msg,sub,lucky,holdMs,side){
   if(cfg.mode==="online"&&NET.role==="host"&&NET.connected&&
      typeof netSend==="function")netSend({t:"banner",msg:msg,sub:sub||"",lucky:!!lucky,holdMs:holdMs||0});
   /* 온라인 상대가 보낸 문구도 HTML로 해석하지 않고 글자로만 표시한다.
-     둘이 치기에서는 중앙 배너 대신 위·아래 점수판 쪽 메시지에
-     같은 문구를 각각 띄운다(CSS가 중앙 배너를 숨기고 위쪽을 뒤집는다) */
+     둘이 치기에서는 중앙 배너 대신 공격자 쪽 점수판 메시지에만
+     띄운다(아래=0번 팀, 위=1번 팀. CSS가 중앙 배너를 숨기고
+     위쪽을 뒤집는다). side를 주면 그쪽이 공격자다(뱅킹샷 승자 등) */
+  var human=cfg.mode==="human";
+  var atk=(side===0||side===1)?side:(G?G.turn:0);
   var boxes=[$("bannerMsg")];
   document.querySelectorAll("#game .humanmsg .msg").forEach(function(el){
     boxes.push(el);});
@@ -8723,7 +8736,8 @@ function showBanner(msg,sub,lucky,holdMs){
   });
   $("banner").classList.add("show");
   document.querySelectorAll("#game .humanmsg").forEach(function(el){
-    el.classList.add("show");});
+    var isTop=el.classList.contains("humanmsg-top");
+    el.classList.toggle("show",!human||(isTop?atk===1:atk===0));});
   clearTimeout(bannerTimer);
   bannerTimer=setTimeout(hideBanner,clamp(+holdMs||1400,1400,8000));
 }
