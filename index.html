@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1816">
+<meta name="samgu-version" content="20261218-1825">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -3824,6 +3824,84 @@ body.yt-popup .ytplayer{cursor:move}
 @media (orientation:landscape) and (min-height:561px) and (pointer:coarse){
   body.yt-popup:not(.yt-popup-large) .ytplayer{cursor:default}
 }
+/* 10.9인치 레노버 탭 창모드(작은 창)만: 창 높이가 560px 이하로
+   줄면 핸드폰 가로 배치(당점 공 옆에 미세·치기)가 걸려, 전체화면
+   가로의 우측 배열과 달라졌다. 창모드에서도 우측 열을 점수판 →
+   당점 공 → 인포(뱅킹샷 — 쿠션 가까이 등 두께 표시) → 미세 조정
+   버튼 → 치기 버튼 순서로 쌓고, 그 아래 그립·큐 속도는 종전
+   하단 자리 그대로 둔다. 당점 공 칸·인포·미세·치기는 점수판과
+   같은 열 너비를 다 쓰고, 공 지름은 뒤 적구가 좌우 끝까지
+   나와도 칸 밖(화면 밖)으로 나가지 않게 열 너비 기준으로
+   제한한다. 핸드폰 가로는 높이가 440px 이하라 min-height로
+   제외하고, 전체화면·큰 화면(높이 561px 이상)과 둘이 치기·
+   세로·PC 배치는 건드리지 않는다 */
+@media (orientation:landscape) and (min-width:761px)
+  and (min-height:461px) and (max-height:560px) and (pointer:coarse){
+  body:not(.human-mode).in-game #game:not(.hidden){
+    grid-template-columns:minmax(0,1fr) clamp(276px,32vw,316px);
+    grid-template-rows:auto auto minmax(92px,1fr) auto auto auto auto;
+    gap:4px 6px}
+  body:not(.human-mode).in-game #game .topbar{
+    grid-column:1/-1;grid-row:1}
+  body:not(.human-mode).in-game #game .tablecol{
+    grid-column:1;grid-row:2/-1}
+  /* 점수판은 그대로, 우측 열 맨 위 */
+  body:not(.human-mode).in-game #game .scoreboard{
+    grid-column:2;grid-row:2;width:100%;min-width:0}
+  /* 당점 공: 점수판 아래, 같은 너비. 남는 높이는 이 칸이
+     가져가고 공은 칸 가운데에 둔다 */
+  body:not(.human-mode).in-game #game .centerball{
+    grid-column:2;grid-row:3;width:100%;min-width:0;min-height:0;
+    height:auto;aspect-ratio:auto;align-self:stretch;
+    justify-content:center;padding:6px 10px;gap:2px;
+    --ball:clamp(76px,min(21dvh,11vw),104px)}
+  body:not(.human-mode).in-game #game .centerball .balltitle{
+    display:none}
+  body:not(.human-mode).in-game #game .ballstage{
+    width:100%;max-width:100%}
+  body:not(.human-mode).in-game #game .centerball .spinlabel{
+    max-width:100%}
+  /* 인포: 당점 공 아래, 같은 너비의 한 칸 */
+  body:not(.human-mode).in-game #game .thickread{
+    grid-column:2;grid-row:4;width:100%;min-width:0;
+    height:24px;min-height:24px;margin-top:0;align-self:stretch;
+    padding:2px 8px;font-size:12px;border-radius:16px;
+    background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
+    border:1px solid rgba(201,164,92,.45);color:var(--ink)}
+  /* 미세 조정 버튼: 인포 아래, 같은 너비 */
+  body:not(.human-mode).in-game #game .finectl{
+    grid-column:2;grid-row:5;width:100%;min-width:0;margin:0;
+    padding:6px 8px}
+  body:not(.human-mode).in-game #game .fineaim button{
+    height:40px;min-height:40px}
+  /* 치기·다시 버튼: 미세 조정 아래, 같은 너비로 한 줄 */
+  body:not(.human-mode).in-game #game .shootrow{
+    grid-column:2;grid-row:6;width:100%;min-width:0;min-height:0;
+    flex-direction:row;gap:6px;align-items:stretch}
+  body:not(.human-mode).in-game #game .shootbtn{
+    flex:1 1 auto;width:auto;min-width:0;
+    height:56px;min-height:56px;padding:6px 4px;font-size:19px}
+  body:not(.human-mode).in-game #game .retrybtn{
+    flex:none;width:56px;height:56px;min-height:56px;
+    aspect-ratio:auto;padding:6px 4px;font-size:14px;
+    justify-content:center}
+  body:not(.human-mode).in-game #game .retrybtn.hidden{display:none}
+  /* 그립·큐 속도는 치기 아래 종전 하단 칸 그대로 */
+  body:not(.human-mode).in-game #game .sliders{
+    grid-column:2;grid-row:7;width:100%;min-width:0;min-height:0;
+    margin:0;display:flex;flex-direction:column;
+    justify-content:center;gap:5px;padding:7px 10px}
+  body:not(.human-mode).in-game #game .sliders input[type=range],
+  body:not(.human-mode).in-game #game .sliders .cuegauge{
+    height:16px}
+  /* 창모드에서는 핸드폰 가로 팝업 닫기·이동 손잡이를 숨기고,
+     유튜브를 닫아도 빈 미디어 도크가 사라지지 않게 한다 */
+  body:not(.human-mode).in-game #game .mediapopupclose,
+  body:not(.human-mode).in-game #game .mediadock .popdrag{
+    display:none}
+  body.media-popup-hidden:not(.human-mode).in-game #game .mediadock{
+    display:block}
+}
 </style>
 </head>
 <body>
@@ -6206,8 +6284,9 @@ function fitBallBox(){
   box.style.setProperty("--ball",ball.toFixed(1)+"px");
   if(typeof updateDockRect==="function")updateDockRect();
 }
-/* 태블릿(터치) 가로에서는 큐 속도만 치기·다시 줄 바로 위로
-   옮기고, 다른 화면에서는 원래 자리(그립 아래)로 되돌린다 */
+/* 큐 속도는 그립 아래 원래 자리에 둔다. 태블릿 가로에서는
+   치기·다시 줄 바로 위(당구대 아래 왼쪽)로 옮기고, 그 밖의
+   화면에서는 그립·큐 속도 칸 안에 함께 들어간다 */
 function placeCueCtl(){
   var cue=document.querySelector("#game .controls:not(.human-top) .cuectl");
   var sliders=document.querySelector("#game .controls:not(.human-top) .sliders");
@@ -6236,8 +6315,8 @@ function fitCanvas(){
   var pcLand=window.matchMedia(
     "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches&&
     !document.body.classList.contains("human-mode");
-  /* 태블릿(터치) 가로에서는 치기 위에 올린 큐 속도와 치기·다시
-     버튼의 실제 높이만큼 비워 당구대 하단이 가려지지 않게 한다 */
+  /* 태블릿 가로는 치기 위에 올린 큐 속도와 치기·다시 버튼의
+     실제 높이만큼 비운다 */
   var tabletLand=window.matchMedia(
     "(orientation: landscape) and (min-width: 921px) and (min-height: 561px) and (pointer: coarse)").matches&&
     !document.body.classList.contains("human-mode");
@@ -8257,8 +8336,13 @@ function updateDockRect(){
    닫기 전에 재생 중이었으면 소리도 다시 이어진다.
    세로·태블릿·PC 도크는 이 상태와 상관없이 종전대로 보인다 */
 var mediaPopupHidden=false,mediaPopupWasPlaying=false;
+/* 핸드폰 가로는 높이가 440px 이하인 화면만이다. 태블릿 창모드처럼
+   높이가 461~560px인 작은 창은 핸드폰 가로 팝업으로 취급하지
+   않는다. 창모드에서 유튜브·라이브를 닫아도 미디어 도크(검색·
+   LIVE·유튜브 버튼)까지 함께 사라지지 않고 빈 도크가 남아
+   다시 열 수 있어야 하기 때문이다 */
 function isPhoneLandscape(){
-  return window.matchMedia("(orientation: landscape) and (max-height: 560px)").matches;
+  return window.matchMedia("(orientation: landscape) and (max-height: 460px)").matches;
 }
 function hideMediaPopup(){
   mediaPopupWasPlaying=isBgmPlaying();
@@ -8451,6 +8535,17 @@ function syncLiveDockClass(){
      (mediaPopupHidden&&isPhoneLandscape())))
     setMediaZoom4(false);
   var popupHidden=mediaPopupHidden&&inGame&&isPhoneLandscape();
+  /* 확대(2배) 상태와 핸드폰 가로 팝업이 아닐 때는 미디어 도크에
+     남은 인라인 위치·크기를 지워 도크가 제자리(우측 하단 등
+     CSS가 정한 칸)로 돌아오게 한다. 창모드에서 끌어 옮긴 자리나
+     확대를 풀 때 남은 좌표 때문에 전체화면에서 도크가 화면
+     밖으로 나가 사라져 보이는 것을 막는다 */
+  var dockEl=$("mediaDock");
+  if(dockEl&&!mediaZoom4&&!isPhoneLandscape()){
+    dockEl.style.position="";dockEl.style.left="";dockEl.style.top="";
+    dockEl.style.right="";dockEl.style.bottom="";
+    dockEl.style.width="";dockEl.style.height="";dockEl.style.margin="";
+  }
   document.body.classList.toggle("in-game",inGame);
   document.body.classList.toggle("media-popup-hidden",popupHidden);
   document.body.classList.toggle("live-dock",liveOpen&&inGame);
@@ -12844,6 +12939,7 @@ $("ytCloseBtn").addEventListener("click",function(){
   if(isPhoneLandscape()&&isLiveInGame()&&
      $("settingsOverlay").classList.contains("hidden"))
     mediaPopupHidden=true;
+  else mediaPopupHidden=false; /* 태블릿·창모드는 빈 도크를 남겨 다시 열 수 있게 한다 */
   clearYouTubeBgm(true);
 });
 $("ytInput").addEventListener("keydown",function(e){
