@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1204">
+<meta name="samgu-version" content="20261218-1211">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -3545,6 +3545,41 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     left:calc(var(--mbx) + var(--mbw) - 96px)}
   body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
     left:calc(var(--mbx) + var(--mbw) - 64px)}
+}
+/* 핸드폰 세로도 가로와 마찬가지로 상단 미디어 제어 버튼 세 개를
+   최상단에 두지 않고 유튜브·라이브 화면 안쪽 우측 하단에 둔다.
+   세로에서는 유튜브·라이브 창이 미디어 공간 안쪽 여백(8px)을
+   두고 그 상자를 채우므로, 버튼도 미디어 공간(--dock*)
+   모서리를 기준으로 붙인다. 태블릿·PC 세로와 둘이 치기는
+   종전 상단 자리 그대로다 */
+@media (orientation:portrait) and (max-width:600px){
+  body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+    --mbx:var(--dockx);--mby:var(--docky);
+    --mbw:var(--dockw);--mbh:var(--dockh);
+    position:fixed;z-index:60;
+    top:calc(var(--mby) + var(--mbh) - 39px);
+    background:rgba(8,11,16,.78);
+    box-shadow:0 2px 10px rgba(0,0,0,.55)}
+  body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame{
+    left:calc(var(--mbx) + var(--mbw) - 105px)}
+  body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame{
+    left:calc(var(--mbx) + var(--mbw) - 72px)}
+  body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+    left:calc(var(--mbx) + var(--mbw) - 39px)}
+  /* 설정 등 팝업이 열렸거나, 채팅이 미디어 공간을 덮었거나,
+     검색 결과를 보는 동안에는 버튼이 그 위에 떠 있지 않게 숨긴다 */
+  body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #prevTrackBtnGame,
+  body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #playPauseBtnGame,
+  body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #nextTrackBtnGame,
+  body.in-game.chat-swap-on:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game.chat-swap-on:not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game.chat-swap-on:not(.human-mode) #game .sb-actions #nextTrackBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #nextTrackBtnGame{
+    display:none}
 }
 </style>
 </head>
@@ -7406,6 +7441,12 @@ function makeYtFrame(src,title){
   /* src를 넣기 전에 정책부터 정해야 첫 요청부터 출처가 실린다 */
   frame.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
   frame.referrerPolicy="strict-origin-when-cross-origin";
+  /* 유튜브 자막은 기본으로 끈다. cc_load_policy=0만으로는
+     사용자의 유튜브 자막 설정이 켜져 있으면 자막이 다시 뜰 수
+     있어, 재생이 시작될 때 자막 모듈도 함께 내린다
+     (ytCaptionsOff·liveCaptionsOff) */
+  if(src.indexOf("cc_load_policy=")<0)
+    src+=(src.indexOf("?")<0?"?":"&")+"cc_load_policy=0";
   frame.src=src;
   if(title)frame.title=title;
   /* picture-in-picture를 허용하면 창을 벗어날 때 영상이 작은 창으로 떠
@@ -7418,6 +7459,18 @@ function ytCommand(func,args){
   var frame=$("ytFrame").querySelector("iframe");
   if(frame&&frame.contentWindow)
     frame.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:args||[]}),"https://www.youtube.com");
+}
+/* 자막 모듈을 내려 자막을 끈다. 모듈 이름이 플레이어 버전에
+   따라 captions·cc 두 가지라 둘 다 내린다. 영상이 바뀔 때마다
+   한 번씩만 보내면 되므로, 보낸 영상 아이디를 기억해 둔다 */
+var ytCaptionOffVideoId=null,liveCaptionOffVideoId=null;
+function ytCaptionsOff(){
+  ytCommand("unloadModule",["captions"]);
+  ytCommand("unloadModule",["cc"]);
+}
+function liveCaptionsOff(){
+  liveCommand("unloadModule",["captions"]);
+  liveCommand("unloadModule",["cc"]);
 }
 /* 우리가 멈춘 것(메뉴로 나가기·화면 벗어나기·라이브 열기)은 사용자가
    직접 멈춘 것으로 오인하지 않게 표시해 둔다. 이 표시가 없으면
@@ -7462,6 +7515,14 @@ window.addEventListener("message",function(e){
   }
   if(data.event!=="infoDelivery"||!data.info)return;
   if(typeof data.info.currentTime==="number")ytCurrentTime=data.info.currentTime;
+  /* 새 영상이 재생·버퍼링을 시작하면 자막을 기본으로 끈다.
+     재생목록에서 다음 곡으로 넘어가도 같은 창이라 여기서 다시 끈다 */
+  var ytVd=data.info.videoData||{};
+  if(ytVd.video_id&&ytVd.video_id!==ytCaptionOffVideoId&&
+     (data.info.playerState===1||data.info.playerState===3)){
+    ytCaptionOffVideoId=ytVd.video_id;
+    ytCaptionsOff();
+  }
   if(typeof data.info.playerState!=="number")return;
   var prev=ytState;ytState=data.info.playerState;
   syncYtEndShield();
@@ -7518,6 +7579,7 @@ function playMaandoo(idx){
 }
 function loadYouTubeBgm(id,loop){
   ytVideoId=id;ytState=-1;ytUserPaused=false;ytResumeTries=0;ytHasPlayed=false;ytCurrentTime=0;
+  ytCaptionOffVideoId=null;
   syncYtEndShield();
   stopBuiltInBgm(); // 내장 BGM은 멈추고 유튜브로 바꾼다
   setBgmOn(true);soundOn=true;bgmArmed=true;bgmUserPaused=false;
@@ -7536,6 +7598,7 @@ function loadYouTubeBgm(id,loop){
     if(frame.contentWindow)
       frame.contentWindow.postMessage(
         JSON.stringify({event:"listening",id:"ytBgm"}),"https://www.youtube.com");
+    ytCaptionsOff(); /* 자막은 기본으로 끈다 */
     /* autoplay 파라미터만으로 시작하지 않는 경우를 대비해, 적용 클릭의
        사용자 활성화가 남아 있는 동안 재생 명령도 함께 보낸다.
        그래도 막히면 첫 터치·클릭에서 startBgm이 다시 재생한다. */
@@ -8145,6 +8208,7 @@ function loadLiveSource(key,forceReplay){
   liveShowingReplay=!!forceReplay||(!isLive&&!!liveChecked[liveSource]);
   liveReplayManual=!!forceReplay;
   liveReplayRandomized=false;liveWinPlaying=false;
+  liveCaptionOffVideoId=null;
   syncLiveReplayBtn();syncBgmUI();
   var frame;
   /* 세로모드에서만 fs=0으로 유튜브 자체 화면최대화(전체화면)
@@ -8171,6 +8235,7 @@ function loadLiveSource(key,forceReplay){
     if(frame.contentWindow)
       frame.contentWindow.postMessage(
         JSON.stringify({event:"listening",id:"liveWin"}),"https://www.youtube.com");
+    liveCaptionsOff(); /* 자막은 기본으로 끈다 */
   });
   /* 우측 하단 다시보기 아이콘은 지우지 않고 영상만 갈아 끼운다 */
   var box=$("liveFrame"),old=box.querySelector("iframe");
@@ -8197,6 +8262,14 @@ function loadLiveSource(key,forceReplay){
 function onLiveWinMessage(data){
   if(!liveOpen||data.event!=="infoDelivery"||!data.info)return;
   if(typeof data.info.currentTime==="number")liveCurrentTime=data.info.currentTime;
+  /* 새 영상이 재생·버퍼링을 시작하면 자막을 기본으로 끈다.
+     다시보기 목록에서 다음 영상으로 넘어가도 여기서 다시 끈다 */
+  var liveVd=data.info.videoData||{};
+  if(liveVd.video_id&&liveVd.video_id!==liveCaptionOffVideoId&&
+     (data.info.playerState===1||data.info.playerState===3)){
+    liveCaptionOffVideoId=liveVd.video_id;
+    liveCaptionsOff();
+  }
   if(document.hidden||pageAudioHidden){ /* 벗어난 동안에는 다시 재생시키지 않고 멈춘다 */
     liveMutedForHidden=true;liveCommand("mute");liveCommand("pauseVideo");return;
   }
