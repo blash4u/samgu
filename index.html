@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1218">
+<meta name="samgu-version" content="20261218-1219">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -3517,8 +3517,10 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
     left:calc(var(--mbx) + var(--mbw) - 68px)}
   /* 설정·도움말 등 팝업이 열렸거나, 채팅이 미디어 공간을 덮었거나,
-     핸드폰 가로 팝업을 닫았거나, 검색 결과를 보는 동안에는 버튼이
-     그 위에 떠 있지 않게 숨긴다 */
+     핸드폰 가로 팝업을 닫았을 때는 버튼이 그 위에 떠 있지 않게
+     숨긴다. 유튜브 처음 검색창(영상 없음)에도 버튼 세 개를
+     노출하지 않고, 유튜브·라이브 영상이 뜰 때만 우측 하단에
+     붙어 나오게 한다 */
   body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #prevTrackBtnGame,
   body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #playPauseBtnGame,
   body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #nextTrackBtnGame,
@@ -3528,9 +3530,9 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body.in-game.media-popup-hidden:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
   body.in-game.media-popup-hidden:not(.human-mode) #game .sb-actions #playPauseBtnGame,
   body.in-game.media-popup-hidden:not(.human-mode) #game .sb-actions #nextTrackBtnGame,
-  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #prevTrackBtnGame,
-  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #playPauseBtnGame,
-  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #nextTrackBtnGame{
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode) #game .sb-actions #nextTrackBtnGame{
     display:none}
 }
 @media (orientation:landscape) and (max-height:560px){
@@ -3581,17 +3583,19 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
       left:calc(var(--mbx) + var(--mbw) - 42px)}
   }
-  /* 설정 등 팝업이 열렸거나, 채팅이 미디어 공간을 덮었거나,
-     검색 결과를 보는 동안에는 버튼이 그 위에 떠 있지 않게 숨긴다 */
+  /* 설정 등 팝업이 열렸거나, 채팅이 미디어 공간을 덮었을 때는
+     버튼이 그 위에 떠 있지 않게 숨긴다. 유튜브 처음
+     검색창(영상 없음)에도 버튼 세 개를 노출하지 않고,
+     유튜브·라이브 영상이 뜰 때만 우측 하단에 붙어 나오게 한다 */
   body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #prevTrackBtnGame,
   body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #playPauseBtnGame,
   body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #nextTrackBtnGame,
   body.in-game.chat-swap-on:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
   body.in-game.chat-swap-on:not(.human-mode) #game .sb-actions #playPauseBtnGame,
   body.in-game.chat-swap-on:not(.human-mode) #game .sb-actions #nextTrackBtnGame,
-  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #prevTrackBtnGame,
-  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #playPauseBtnGame,
-  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #nextTrackBtnGame{
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode) #game .sb-actions #nextTrackBtnGame{
     display:none}
 }
 </style>
