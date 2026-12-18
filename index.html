@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1244">
+<meta name="samgu-version" content="20261218-1304">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -376,7 +376,11 @@ body.in-game.chat-swap-on .ytseekbar{display:none !important}
   .ytseekbar{left:68px}
 }
 @media (orientation:portrait){
-  .ytseekbar{bottom:12px;right:105px;height:27px}
+  /* 제어 버튼은 미디어 공간(--dock*) 기준, 제어바는 그 안쪽
+     8px 여백을 둔 유튜브 창 기준이라, 아래 여백에서 8px을
+     빼야 버튼과 같은 열(같은 높이)에 선다. 오른쪽 끝도
+     버튼 열과 8px 간격으로 맞춘다 */
+  .ytseekbar{bottom:4px;right:97px;height:27px}
   .ytseekbar input[type="range"]{height:27px}
 }
 @media (orientation:portrait) and (min-width:601px){
@@ -3700,8 +3704,9 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     left:calc(var(--mbx) + var(--mbw) - 74px)}
   body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
     left:calc(var(--mbx) + var(--mbw) - 36px)}
-  .ytseekbar{right:120px;bottom:6px;height:32px}
-  .ytseekbar input[type="range"]{height:32px}
+  /* 제어 버튼(30px)과 같은 높이·같은 열로 맞춘다 */
+  .ytseekbar{right:120px;bottom:8px;height:30px}
+  .ytseekbar input[type="range"]{height:30px}
 }
 @media (orientation:portrait) and (min-width:601px) and (max-width:920px),
   (orientation:portrait) and (min-width:921px) and (pointer:coarse){
@@ -3711,8 +3716,12 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     left:calc(var(--mbx) + var(--mbw) - 74px)}
   body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
     left:calc(var(--mbx) + var(--mbw) - 36px)}
-  .ytseekbar{right:120px;bottom:10px;height:32px}
-  .ytseekbar input[type="range"]{height:32px}
+  /* 버튼은 미디어 공간 기준 아래 12px·높이 30px, 제어바는
+     안쪽 8px 여백을 둔 유튜브 창 기준이라 아래 4px·높이
+     30px로 두면 버튼과 같은 열에 선다. 오른쪽 끝도 버튼
+     열과 8px 간격으로 맞춘다 */
+  .ytseekbar{right:112px;bottom:4px;height:30px}
+  .ytseekbar input[type="range"]{height:30px}
 }
 /* 둘이 치기는 세로모드로 고정한다. 방향 잠금이 되는 기기에서는
    화면 자체가 세로로 잠기고(JS), 잠금이 안 되는 기기에서
@@ -13131,6 +13140,8 @@ function netMatchCloseAttempts(keep){
 function netDisconnect(){
   NET.intentional=true;
   NET.matchGen++; /* 진행 중이던 매칭 콜백을 모두 무효로 만든다 */
+  if(NET.hostConnTimer){clearTimeout(NET.hostConnTimer);
+    NET.hostConnTimer=null;}
   netMatchClearTimers();
   netMatchCloseAttempts(null);
   if(NET.joinTimer){clearTimeout(NET.joinTimer);NET.joinTimer=null;}
@@ -13146,6 +13157,20 @@ function netDisconnect(){
 }
 function netOppGone(messageKey){
   var inGame=!!G&&cfg.mode==="online"&&!$("game").classList.contains("hidden");
+  /* 아직 상대가 확정되지 않은 호스트(방·랜덤 대기 중)에게 들어온
+     연결이 열리기도 전에 끊긴 경우: 방·대기 슬롯을 버리지 않고
+     그 연결만 치워 다음 상대를 다시 받을 수 있게 한다 */
+  if(!inGame&&NET.role==="host"&&NET.peer&&!NET.opp){
+    if(NET.hostConnTimer){clearTimeout(NET.hostConnTimer);
+      NET.hostConnTimer=null;}
+    if(NET.conn){try{NET.conn.close();}catch(e){}}
+    NET.conn=null;NET.connected=false;NET.connecting=false;
+    if(NET.matchmaking){
+      NET.matchPhase="waiting";netSyncUI();
+      netMatchScheduleProbe(NET.matchGen,600);
+    }else netSyncUI();
+    return;
+  }
   if(!inGame&&(NET.randomMatch||NET.matchmaking)&&netMatchOppLeftLobby())return;
   NET.suppressLeave=true;
   if(inGame){
@@ -13198,7 +13223,27 @@ function netBindHostPeer(peer){
     netMatchCloseAttempts(null);
     if(NET.matchmaking)NET.randomMatch=true;
     netBindConn(conn);
+    netHostConnWatch(conn);
   });
+}
+/* 들어온 연결이 끝내 열리지 않거나(망 문제로 직접 연결 실패)
+   열려도 상대 hello가 오지 않으면 죽은 연결로 보고 버린다.
+   버리지 않으면 호스트가 그 연결을 붙잡은 채 다음 상대를
+   전부 full로 돌려보내 랜덤 매칭·방 입장이 영원히 안 잡힌다 */
+function netHostConnWatch(conn){
+  if(NET.hostConnTimer)clearTimeout(NET.hostConnTimer);
+  NET.hostConnTimer=setTimeout(function(){
+    NET.hostConnTimer=null;
+    if(NET.conn!==conn||NET.opp)return; /* 이미 상대 확정 */
+    try{conn.close();}catch(e){}
+    NET.conn=null;NET.connected=false;NET.connecting=false;
+    if(NET.matchmaking||NET.randomMatch){
+      NET.matchmaking=true;NET.randomMatch=false;
+      NET.matchPhase="waiting";
+      netSyncUI();
+      netMatchScheduleProbe(NET.matchGen,600);
+    }else netSyncUI(); /* 방은 그대로 두고 다시 입장 대기 */
+  },10000);
 }
 function netPeerError(err){
   var type=err&&err.type;
@@ -13214,8 +13259,25 @@ function netPeerError(err){
   netDisconnect();
   netSetStatus(tr(type==="peer-unavailable"?"onlineErrNotFound":"onlineErrGeneric"));
 }
+/* 서로 다른 네트워크(집 와이파이·휴대폰 데이터 등)에서도 직접
+   연결이 맺어지도록 STUN을 늘리고, 직접 연결이 막히는 망에서는
+   중계(TURN)를 거쳐서라도 붙게 한다. 기본값만으로는 중계가
+   닿지 않는 망에서 연결이 열리지 않아 매칭이 안 잡혔다 */
+var NET_ICE_SERVERS=[
+  {urls:["stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302",
+         "stun:stun.cloudflare.com:3478"]},
+  {urls:["turn:eu-0.turn.peerjs.com:3478",
+         "turn:us-0.turn.peerjs.com:3478"],
+   username:"peerjs",credential:"peerjsp"},
+  {urls:["turn:openrelay.metered.ca:80",
+         "turn:openrelay.metered.ca:443",
+         "turn:openrelay.metered.ca:443?transport=tcp"],
+   username:"openrelayproject",credential:"openrelayproject"}];
 function netNewPeer(id,errFn){
-  var peer=id?new Peer(id,{debug:0}):new Peer({debug:0});
+  var opts={debug:0,config:{iceServers:NET_ICE_SERVERS,
+    iceCandidatePoolSize:4}};
+  var peer=id?new Peer(id,opts):new Peer(opts);
   NET.peer=peer;
   peer.on("error",errFn||netPeerError);
   peer.on("disconnected",function(){
@@ -13242,7 +13304,11 @@ function netCreateRoom(retry){
     netBindHostPeer(peer);
   });
 }
-function netJoinRoom(){
+function netJoinRoom(){netJoinAttempt(0);}
+/* 방 입장: 느린 망에서는 직접 연결이 열리는 데 시간이 걸리므로
+   넉넉히 기다리고, 한 번 실패하면 새 연결로 한 번 더 시도한다.
+   방장 쪽은 죽은 연결을 치우고 기다리므로 재시도가 받아진다 */
+function netJoinAttempt(tries){
   if(NET.peer||NET.connecting)return;
   ensureAudio();
   var code=$("onlineCodeInput").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -13258,8 +13324,22 @@ function netJoinRoom(){
       var conn=peer.connect(NET_PREFIX+code,{reliable:true});
       netBindConn(conn);
       NET.joinTimer=setTimeout(function(){
-        if(!NET.connected){netDisconnect();netSetStatus(tr("onlineErrNotFound"));}
-      },12000);
+        if(NET.connected)return;
+        if(tries<1&&cfg.mode==="online"){
+          NET.intentional=true;
+          if(NET.conn){try{NET.conn.close();}catch(e){}}
+          if(NET.peer){try{NET.peer.destroy();}catch(e){}}
+          NET.peer=null;NET.conn=null;NET.role=null;NET.code=null;
+          NET.connected=false;NET.connecting=false;NET.myTeam=null;
+          NET.opp=null;
+          setTimeout(function(){
+            NET.intentional=false;
+            netJoinAttempt(tries+1);
+          },800);
+          return;
+        }
+        netDisconnect();netSetStatus(tr("onlineErrNotFound"));
+      },20000);
     });
   });
 }
@@ -13338,11 +13418,20 @@ function netMatchTrySlots(gen,peer,slots,onNone){
     });
   });
   /* 응답 없는 슬롯이 있어도 여기서 끊고 다음 단계로 간다.
-     늦게 나타난 상대는 대기 중 프로브로 다시 맞붙는다 */
+     늦게 나타난 상대는 대기 중 프로브로 다시 맞붙는다.
+     빈 슬롯은 중계 서버가 5초쯤에 알려 주므로, 그보다 길게
+     기다려 느린 망에서도 연결이 열릴 시간을 준다. 시간 안에
+     안 열린 시도는 닫아서 상대 호스트가 죽은 연결을 붙잡고
+     다음 사람을 돌려보내는 일이 없게 한다 */
   NET.matchTimer=setTimeout(function(){
     if(done||!netMatchAlive(gen))return;
-    done=true;onNone();
-  },5000);
+    done=true;
+    NET.matchConns.forEach(function(c){
+      if(c&&!c._matchResolved){c._matchResolved=true;
+        try{c.close();}catch(e){}}
+    });
+    onNone();
+  },9000);
 }
 function netMatchScan(gen){
   if(!netMatchAlive(gen))return;
@@ -13633,6 +13722,8 @@ function netOnData(data){
       tr("onlineDefaultName",{code:netUidSuffix(data.uid)});
     if(String(data.uid||"")===NET.account.uid)name=name+" 2"; /* 같은 기기 다른 탭 구분 */
     NET.opp={uid:String(data.uid||""),name:name};
+    if(NET.hostConnTimer){clearTimeout(NET.hostConnTimer);
+      NET.hostConnTimer=null;}
     rankUpsertOpp(NET.opp,data.rec);
     if(NET.matchmaking){ /* 랜덤 매칭 확정 */
       NET.matchmaking=false;NET.matchPhase=null;NET.matchNotice=null;
