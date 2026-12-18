@@ -332,13 +332,17 @@ body.yt-in-settings .ytplayer .ytsize{display:none}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #liveWin .livetitle i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b30;
   margin-right:7px;box-shadow:0 0 8px rgba(255,59,48,.9)}
+/* 다시보기 중에는 제목 점도 금색으로 바꿔 생중계와 구분한다 */
+#liveWin .livetitle.replay i{background:#c9a45c;box-shadow:none}
 #liveWin .livehead button{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;flex:none;
   border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#f2ead9;font-size:15px;line-height:1}
-#liveWin .livetabs{display:flex;gap:6px;padding:0 8px 8px;background:#141a21}
-#liveWin .livetabs button{flex:1;min-width:0;min-height:34px;padding:5px 4px;border-radius:9px;
-  border:1.5px solid rgba(255,255,255,.18);background:#1b232e;color:#f2ead9;font-weight:800;font-size:12.5px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#liveWin .livetabs button.on{border-color:#e8c87e;background:rgba(201,164,92,.25);color:#fff}
+/* 채널 아이콘 3개는 제목줄 안에 넣어 별도 줄을 없앤다. 그만큼
+   영상 위아래 공간이 늘어난다. 아이콘 높이는 닫기 버튼과 같다 */
+#liveWin .livetabs{display:flex;align-items:center;gap:5px;padding:0;background:transparent;flex:none}
+#liveWin .livehead .livetabs button[data-live]{width:auto;min-width:38px;height:30px;min-height:30px;
+  padding:0 7px;border-radius:8px;border:1.5px solid rgba(255,255,255,.18);background:#1b232e;
+  color:#f2ead9;font-weight:900;font-size:11px;letter-spacing:.04em;line-height:1;white-space:nowrap}
+#liveWin .livehead .livetabs button[data-live].on{border-color:#e8c87e;background:rgba(201,164,92,.25);color:#fff}
 #liveWin .liveframe{position:relative;aspect-ratio:16/9;background:#000}
 #liveWin .liveframe iframe{width:100%;height:100%;border:0;display:block}
 /* 다시보기 아이콘: 영상 우측 하단에 항상 떠 있다. 누르면 지난 라이브
@@ -1247,8 +1251,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   body.in-game .mediadock{flex:1 1 auto;max-height:none;min-height:96px}
   body.live-dock #liveWin .livehead{padding:3px 6px 3px 10px}
   body.live-dock #liveWin .livehead button{width:24px;height:24px;min-height:24px}
-  body.live-dock #liveWin .livetabs{padding:0 6px 5px}
-  body.live-dock #liveWin .livetabs button{min-height:26px}
+  /* 채널 아이콘은 제목줄 안이라 별도 줄 여백이 없고, 높이는 닫기 버튼과 같다 */
+  body.live-dock #liveWin .livetabs{padding:0;gap:5px}
+  body.live-dock #liveWin .livehead .livetabs button[data-live]{height:24px;min-height:24px;min-width:38px}
 }
 @media (orientation:landscape){
   body{--livedock:clamp(148px,23dvh,214px)}
@@ -2605,8 +2610,11 @@ body.in-game #game .sb-actions #nextTrackBtnGame svg{width:14px;height:14px}
   .ytplayer .ytlivebtn,.ytplayer .ytprev,
   .ytplayer .ytplay,.ytplayer .ytnext{display:none}
   body.yt-in-settings .ytplayer .ytsize{display:inline-flex}
-  #liveWin .livetabs,#liveWin .livereplaybtn,
+  #liveWin .livereplaybtn,
   #liveWin .livefoot{display:none}
+  /* 인게임 가로 도크는 종전대로 제목·채널 아이콘 없이 닫기·크기만 겹친다.
+     메인 팝업에서는 제목줄 안 채널 아이콘이 그대로 보인다 */
+  body.live-dock #liveWin .livetabs{display:none}
   body.live-dock #liveWin{display:block}
   body.live-dock #liveWin .liveframe{height:100%;aspect-ratio:auto}
   body.live-dock #liveWin .livehead{position:absolute;z-index:3;
@@ -3636,14 +3644,14 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
 <!-- ======= 프로 대회 생중계: 메인에서는 별도 창, 게임 중에는 하단 인게임 화면 ======= -->
 <div id="liveWin" class="hidden" role="dialog" aria-label="프로 대회 생중계" data-i18n-aria="liveAria">
   <div class="livehead" id="liveHead">
-    <span class="livetitle"><i aria-hidden="true"></i><span data-i18n="liveTitle">프로 대회 생중계</span></span>
+    <span class="livetitle" id="liveModeTitleWrap"><i aria-hidden="true"></i><span id="liveModeTitle">생중계</span></span>
+    <div class="livetabs" role="group" aria-label="생중계 채널">
+      <button type="button" data-live="pba" class="on" aria-pressed="true" aria-label="PBA TV" title="PBA TV">PBA</button>
+      <button type="button" data-live="billiardstv" aria-pressed="false" aria-label="BilliardsTV" title="BilliardsTV">BTV</button>
+      <button type="button" data-live="kozoom" aria-pressed="false" aria-label="Kozoom · UMB" title="Kozoom · UMB">UMB</button>
+    </div>
     <button id="liveSizeBtn" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize">⤢</button>
     <button id="liveCloseBtn" aria-label="생중계 창 닫기" title="닫기" data-i18n-aria="liveClose" data-i18n-title="close">✕</button>
-  </div>
-  <div class="livetabs" role="group" aria-label="생중계 채널">
-    <button data-live="pba" class="on">PBA TV</button>
-    <button data-live="billiardstv">BilliardsTV</button>
-    <button data-live="kozoom">Kozoom·UMB</button>
   </div>
   <div class="liveframe" id="liveFrame"><button type="button" class="livereplaybtn" id="liveReplayBtn" aria-pressed="false" aria-label="지난 라이브 다시보기 랜덤 재생" title="지난 라이브 다시보기 랜덤 재생" data-i18n-aria="liveReplayAria" data-i18n-title="liveReplayAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1.8L6.8 6 12 10.2V7a5.5 5.5 0 1 1-5.5 5.5H4.2A7.8 7.8 0 1 0 12 5z"/></svg><span data-i18n="liveReplay">다시보기</span></button></div>
   <div class="livefoot">
@@ -4361,7 +4369,7 @@ maandooOn:{en:"Latest hits On",zh:"最新流行音乐开",ko:"최신가요 켜�
 maandooOff:{en:"Latest hits Off",zh:"最新流行音乐关",ko:"최신가요 꺼짐"},
 maandooHint:{en:"Plays songs from the latest K-pop chart one after another, and keeps playing when you go back to the menu. Use the play/stop button between the previous and next track buttons to pause or resume. In game the video shows in the media space at the bottom. Only one of the built-in, YouTube, or latest-hits music plays at a time.",zh:"连续播放最新韩国流行音乐榜的歌曲，回到菜单也会继续播放。用上一首与下一首之间的播放/停止按钮暂停或继续。游戏中画面会显示在下方的媒体空间；内置、YouTube 与最新流行音乐不会重叠，只播放一种。",ko:"최신가요 차트의 곡을 이어서 재생하고, 메뉴로 나와도 계속 나옵니다. 이전 곡과 다음 곡 사이의 재생/정지 버튼으로 멈추거나 다시 재생하세요. 게임 중에는 화면이 아래쪽 미디어 공간에 나옵니다. 내장 BGM·유튜브와는 겹치지 않게 하나만 재생됩니다."},
 liveAria:{en:"Watch pro tournament live streams",zh:"观看职业比赛直播",ko:"프로 대회 생중계 보기"},
-liveTitle:{en:"Pro Tournament LIVE",zh:"职业比赛直播",ko:"프로 대회 생중계"},
+liveTitle:{en:"LIVE",zh:"直播",ko:"생중계"},
 liveHint:{en:"When nothing is live, past live replays play in random order. Tap the replay icon at the bottom right for another random replay.",zh:"没有直播时，会随机播放往期直播回放。点右下角回放图标可换一段随机回放。",ko:"생중계가 없으면 지난 라이브 다시보기가 랜덤으로 재생됩니다. 우측 하단 다시보기 아이콘을 누르면 다른 다시보기가 랜덤으로 나옵니다."},
 liveReplay:{en:"Replay",zh:"回放",ko:"다시보기"},
 liveReplayAria:{en:"Play a random past live replay",zh:"随机播放往期直播回放",ko:"지난 라이브 다시보기 랜덤 재생"},
@@ -7675,9 +7683,16 @@ function syncLiveBtns(){
   });
 }
 function syncLiveReplayBtn(){
-  var b=$("liveReplayBtn");if(!b)return;
-  b.classList.toggle("on",liveShowingReplay);
-  b.setAttribute("aria-pressed",liveShowingReplay?"true":"false");
+  var b=$("liveReplayBtn");
+  if(b){
+    b.classList.toggle("on",liveShowingReplay);
+    b.setAttribute("aria-pressed",liveShowingReplay?"true":"false");
+  }
+  /* 제목줄 왼쪽 표기는 지금 재생 상황에 맞춘다: 생중계면 생중계,
+     지난 라이브 다시보기를 재생 중이면 다시보기 */
+  var t=$("liveModeTitle"),w=$("liveModeTitleWrap");
+  if(t)t.textContent=tr(liveShowingReplay?"liveReplay":"liveTitle");
+  if(w)w.classList.toggle("replay",liveShowingReplay);
 }
 /* forceReplay: 우측 하단 다시보기 아이콘을 눌렀을 때만 true.
    그 외에는 확인된 생중계가 있으면 생중계를, 확인 결과 생중계가
@@ -7687,7 +7702,9 @@ function loadLiveSource(key,forceReplay){
   liveSource=LIVE_CHANNELS[key]?key:"pba";
   var ch=LIVE_CHANNELS[liveSource];
   document.querySelectorAll("#liveWin [data-live]").forEach(function(b){
-    b.classList.toggle("on",b.getAttribute("data-live")===liveSource);
+    var on=b.getAttribute("data-live")===liveSource;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
   });
   $("livePageLink").href=ch.page;
   var isLive=typeof liveFound!=="undefined"&&!!liveFound[liveSource];
@@ -11706,7 +11723,7 @@ function applyLanguage(lang){
     b.classList.toggle("on",on);
     b.setAttribute("aria-pressed",on?"true":"false");
   });
-  syncTargetField();syncStartBtn();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();updateLiveTicker();syncFsBtns();
+  syncTargetField();syncStartBtn();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();updateLiveTicker();syncFsBtns();syncLiveReplayBtn();
   syncLiveDockClass(); /* 팝업 닫기 버튼 설명도 언어·화면 방향에 맞춘다 */
   syncProfileUI(); // 내 수지·칭호·AI 해금 표시도 언어를 따라간다
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
