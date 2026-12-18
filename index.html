@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1835">
+<meta name="samgu-version" content="20261218-1840">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -3908,17 +3908,25 @@ body.yt-popup .ytplayer{cursor:move}
   body:not(.human-mode).in-game #game .sliders input[type=range],
   body:not(.human-mode).in-game #game .sliders .cuegauge{
     height:16px}
-  /* 창모드 유튜브·검색 창은 좌측 하단에 고정하지 않고 이동
-     손잡이(또는 창 전체)를 끌어 옮길 수 있게 한다(손잡이 모양은
-     핸드폰 가로 팝업 규칙 그대로). 팝업 닫기 버튼은 숨겨,
-     유튜브를 닫아도 빈 미디어 도크가 사라지지 않게 한다 */
+  /* 창모드 유튜브·검색 창은 좌측 하단에 고정하지 않고 창
+     전체를 잡고 화면 어디로든 끌어 옮길 수 있게 한다(JS
+     mediaPopupDrag). 좌측 이동 버튼(손잡이)은 두지 않는다.
+     팝업 닫기 버튼은 숨겨, 유튜브를 닫아도 빈 미디어 도크가
+     사라지지 않게 한다 */
   body:not(.human-mode).in-game #game .mediapopupclose{
     display:none}
-  /* 영상 재생 중에는 영상 창 위 손잡이만 보이고, 빈 도크
-     손잡이는 검색창 상태일 때만 보인다(라이브는 종전대로) */
-  body.yt-dock:not(.human-mode).in-game #game .mediadock .popdrag,
-  body.live-dock:not(.human-mode).in-game #game .mediadock .popdrag{
+  body:not(.human-mode).in-game #game .mediadock .popdrag,
+  body:not(.human-mode).in-game.yt-dock .ytplayer .popdrag{
     display:none}
+  /* 손잡이가 없으므로 빈 도크·검색창 내용도 왼쪽으로 비켜
+     두지 않고 창 너비를 그대로 쓴다 */
+  body:not(.human-mode).in-game #game .mediaempty{
+    padding-left:8px;padding-right:8px}
+  body:not(.human-mode).in-game #game .mediadock,
+  body:not(.human-mode).in-game.yt-dock .ytplayer{
+    cursor:move;touch-action:none}
+  body:not(.human-mode).in-game #game
+    .mediadock:has(.mediaempty.search-mode){touch-action:auto}
   body.media-popup-hidden:not(.human-mode).in-game #game .mediadock{
     display:block}
   /* 창모드에서 유튜브 닫기(✕)를 누르면, 유튜브가 있던 그 자리에
@@ -3931,12 +3939,73 @@ body.yt-popup .ytplayer{cursor:move}
     #game .mediadock:has(.mediaempty.search-mode){
     height:min(76dvh,300px)}
   body.yt-search-only:not(.human-mode).in-game #game .mediaempty{
-    padding:8px 8px 8px 38px}
+    padding:8px}
   body.yt-search-only:not(.human-mode).in-game #game .medialabel,
   body.yt-search-only:not(.human-mode).in-game #game .mediabtns{
     display:none}
   body.yt-search-only:not(.human-mode).in-game #game .mediasearch{
     width:100%}
+}
+/* 큰 태블릿(가로 폭 921px 이상·높이 561px 이상 터치)에서
+   둘이 치기 인게임은 화면 자체를 90도 돌려 세로모드로 낸다.
+   방향 잠금이 안 걸리는 기기에서도 가로 화면에 세로 열을
+   좁게 끼워 넣지 않고, 세로 비율(너비=화면 높이, 높이=화면
+   너비) 그대로 화면을 다 채운다. 아래쪽 선수는 왼쪽 끝에,
+   위쪽(뒤집힌) 선수는 오른쪽 끝에 앉아 마주 본다. 방향
+   잠금이 걸려 실제로 세로가 되면 이 규칙은 꺼지고 종전
+   세로모드 배치가 그대로 나온다. 다른 모드와 다른 기기·
+   방향 배치는 건드리지 않는다(JS 터치 좌표도 같은 조건으로
+   돌린 화면 기준에 맞춘다) */
+@media (orientation:landscape) and (min-width:921px)
+  and (min-height:561px) and (pointer:coarse){
+  body.human-mode.in-game .wrap{position:fixed;left:50%;top:50%;
+    width:100dvh;height:100dvw;max-width:none;margin:0;padding:8px;
+    transform:translate(-50%,-50%) rotate(90deg)}
+  /* 좁은 세로 열 고정을 풀어 돌린 화면 너비를 다 쓴다 */
+  body.human-mode.in-game #game{width:100%;margin:0}
+  /* 가로로 들고 있을 때 높이가 빠듯해 접어 둔 점수판·제어판
+     항목은, 돌린 화면에서는 세로 높이가 넉넉하므로 세로모드
+     그대로 다시 낸다 */
+  body.human-mode.in-game #game .teamcard .players,
+  body.human-mode.in-game #game .teamcard .stats{display:block}
+  body.human-mode.in-game #game .midinfo .mode{display:block}
+  body.human-mode.in-game #game .spinlabel{display:block}
+  body.human-mode.in-game #game .spinpresets{display:grid}
+  body.human-mode.in-game #game .controls .spinquickctl{
+    display:block;padding:0;background:none;border:none;
+    border-radius:0;box-shadow:none}
+  body.human-mode.in-game #game .controls .spinquickctl h3::after{
+    content:none}
+  body.human-mode.in-game #game .thickread{display:flex;
+    min-height:22px;padding:2px 8px;font-size:11.5px;
+    background:rgba(8,14,20,.78);
+    border:1px solid rgba(255,211,77,.55);border-radius:999px;
+    color:#ffe9a8;overflow:hidden}
+  body.human-mode.in-game #game .thickread::before{display:none}
+  body.human-mode.in-game #game .centerball{
+    --ball:clamp(56px,min(13dvw,15dvh),84px) !important}
+  body.human-mode.in-game #game .controls{padding:6px 10px;gap:8px}
+  body.human-mode.in-game #game .shootbtn{min-height:50px;
+    font-size:19px}
+  body.human-mode.in-game #game .fineaim button{min-height:36px}
+  body.human-mode.in-game #game .scoreboard{padding:5px 10px}
+  body.human-mode.in-game #game .teamcard .score{
+    font-size:clamp(28px,5dvw,40px)}
+  body.human-mode.in-game #game .midinfo .inning{
+    font-size:clamp(19px,3.6dvw,27px)}
+  body.human-mode.in-game #game .midinfo .target{font-size:14.5px}
+  /* 팝업도 게임 화면과 같은 방향으로 돌린다. 승리·목표 달성·
+     다시 치기 승인·나가기 확인은 아래쪽 절반(왼쪽 끝)과
+     위쪽 절반(오른쪽 끝, 뒤집힘)에 각각 그대로 뜬다 */
+  body.human-mode.in-game .overlay{inset:auto;left:50%;top:50%;
+    width:100dvh;height:100dvw;
+    transform:translate(-50%,-50%) rotate(90deg)}
+  body.human-mode.in-game .overlay .sheet{max-height:92dvw}
+  body.human-mode.in-game .overlay.human-split{left:25%;top:50%;
+    width:100dvh;height:50dvw}
+  body.human-mode.in-game .overlay.human-top-overlay{left:75%;
+    top:50%;bottom:auto;width:100dvh;height:50dvw;
+    transform:translate(-50%,-50%) rotate(270deg)}
 }
 </style>
 </head>
@@ -8420,8 +8489,11 @@ function showMediaPopup(){
    팝업 전체가 화면 안에 머물도록 가둔다 */
 function mediaPopupDrag(e){
   var zoomDrag=mediaZoom4&&isLandscapeMode()&&isLiveInGame();
-  /* 큰 태블릿 창모드에서도 좌측 하단에 고정된 유튜브·검색 창을
-     끌어 옮길 수 있게 한다(둘이 치기는 종전대로 제외) */
+  /* 큰 태블릿 창모드에서도 좌측 하단의 유튜브·검색 창을
+     이동 버튼 없이 창 전체를 잡고 화면 어디로든 끌어 옮길
+     수 있게 한다(둘이 치기는 종전대로 제외). 버튼·입력칸·
+     영상 제어바·크기 조절 모서리에서는 아래 제외 규칙대로
+     끌기가 시작되지 않는다 */
   var windowDrag=isWindowLandscape()&&isLiveInGame()&&!liveOpen&&
     !document.body.classList.contains("human-mode");
   if(!zoomDrag&&!windowDrag&&
@@ -8434,11 +8506,17 @@ function mediaPopupDrag(e){
   var d=$("mediaDock"),r=d.getBoundingClientRect();
   if(r.width<10||r.height<10)return;
   e.preventDefault();
+  /* 창모드에서는 손가락·마우스가 창 밖으로 나가도 끌기가
+     끊기지 않게 포인터를 잡아 둔다 */
+  if(windowDrag&&e.currentTarget&&e.currentTarget.setPointerCapture){
+    try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
+  }
   var pid=e.pointerId,sx=e.clientX,sy=e.clientY,sl=r.left,st=r.top;
   function move(ev){
     if(ev.pointerId!==pid)return;
     ev.preventDefault();
-    /* 2배 확대 창은 화면보다 커도 크기 버튼이 보이는 범위까지 옮긴다 */
+    /* 창 전체가 화면 안에 머무는 범위에서 어디로든 옮긴다.
+       2배 확대 창은 화면보다 커도 크기 버튼이 보이는 범위까지 옮긴다 */
     var loX=zoomDrag?Math.min(0,window.innerWidth-r.width):0;
     var hiX=Math.max(0,window.innerWidth-r.width);
     var loY=zoomDrag?Math.min(0,window.innerHeight-r.height):0;
@@ -10299,12 +10377,32 @@ function setSpin(sx,sy,team){
   });
   if(typeof syncHumanPanel==="function")syncHumanPanel();
 }
+/* 큰 태블릿 가로에서 둘이 치기 화면을 90도 돌려 세로로 낸
+   상태인지(CSS 회전 규칙과 같은 조건). 돌린 화면에서는
+   요소의 가로축이 화면 아래쪽을, 세로축이 화면 왼쪽을
+   향하므로, 터치 좌표를 요소 안쪽 비율로 바꿀 때 축을
+   맞바꿔야 조준·당점이 손가락 위치와 어긋나지 않는다 */
+function humanRotated(){
+  return document.body.classList.contains("human-mode")&&
+    document.body.classList.contains("in-game")&&
+    window.matchMedia("(orientation: landscape) and "+
+      "(min-width: 921px) and (min-height: 561px) and "+
+      "(pointer: coarse)").matches;
+}
+function localFraction(e,r){
+  if(humanRotated())
+    return {fx:(e.clientY-r.top)/r.height,
+            fy:(r.right-e.clientX)/r.width};
+  return {fx:(e.clientX-r.left)/r.width,
+          fy:(e.clientY-r.top)/r.height};
+}
 (function(){
   var pad=$("spinPad"),dragging=false;
   function fromEvent(e){
     var r=pad.getBoundingClientRect();
-    var x=((e.clientX-r.left)/r.width-0.5)*2;
-    var y=-((e.clientY-r.top)/r.height-0.5)*2;
+    var f=localFraction(e,r);
+    var x=(f.fx-0.5)*2;
+    var y=-(f.fy-0.5)*2;
     setSpin(x,y,0);
   }
   pad.addEventListener("pointerdown",function(e){
@@ -10574,7 +10672,8 @@ function isDoubleTableTap(p){
 }
 function screenLogical(e){
   var r=canvas.getBoundingClientRect();
-  return {lx:(e.clientX-r.left)/r.width*CW, ly:(e.clientY-r.top)/r.height*CH, rect:r};
+  var f=localFraction(e,r);
+  return {lx:f.fx*CW, ly:f.fy*CH, rect:r};
 }
 function canvasPoint(e){
   // 확대·이동된 뷰를 되돌려 테이블 좌표(플레이필드 기준)로 바꾼다.
@@ -10724,15 +10823,26 @@ canvas.addEventListener("pointermove",function(e){
        반대로 끌면 그대로 되돌아가고, 떼는 순간 그 배율로 고정된다. */
     var zdx=e.clientX-zoomDrag.px,zdy=e.clientY-zoomDrag.py;
     zoomDrag.px=e.clientX;zoomDrag.py=e.clientY;
-    var zamt=zdx-zdy;
+    /* 돌린 화면에서는 요소 기준 오른쪽·위쪽이 화면 아래쪽·
+       오른쪽이라, 확대 방향도 그 기준으로 맞바꾼다 */
+    var zamt=humanRotated()?zdx+zdy:zdx-zdy;
     if(zamt)zoomAt(zoomDrag.lx,zoomDrag.ly,
       view.zoom*Math.exp(zamt*RIGHT_ZOOM_GAIN));
     return;
   }
   if(panDrag&&panDrag.id===e.pointerId){
     var r=canvas.getBoundingClientRect();
-    view.cx=panDrag.cx-(e.clientX-panDrag.px)*(CW/r.width)/view.zoom;
-    view.cy=panDrag.cy-(e.clientY-panDrag.py)*(CH/r.height)/view.zoom;
+    var pdx=e.clientX-panDrag.px,pdy=e.clientY-panDrag.py;
+    if(humanRotated()){
+      /* 요소 가로 이동은 화면 세로 이동, 요소 세로 이동은
+         화면 가로 이동의 반대 방향이다. 캔버스 실제 너비·
+         높이도 돌린 상자에서는 서로 바뀌어 있다 */
+      view.cx=panDrag.cx-pdy*(CW/r.height)/view.zoom;
+      view.cy=panDrag.cy+pdx*(CH/r.width)/view.zoom;
+    }else{
+      view.cx=panDrag.cx-pdx*(CW/r.width)/view.zoom;
+      view.cy=panDrag.cy-pdy*(CH/r.height)/view.zoom;
+    }
     clampView();
     return;
   }
@@ -11084,8 +11194,9 @@ function syncHumanSpacer(){
   if(pad){
     function fromEvent(e){
       var r=pad.getBoundingClientRect();
-      var x=((e.clientX-r.left)/r.width-0.5)*2;
-      var y=-((e.clientY-r.top)/r.height-0.5)*2;
+      var f=localFraction(e,r);
+      var x=(f.fx-0.5)*2;
+      var y=-(f.fy-0.5)*2;
       setSpin(-x,-y,1);
     }
     pad.addEventListener("pointerdown",function(e){
