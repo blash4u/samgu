@@ -3125,10 +3125,13 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
 /* ===== 8인치급 태블릿 세로모드만(601~920px) =====
    아이패드 미니(744)·갤럭시탭 8인치(800) 같은 폭이다. 폰 세로
    (600px 이하)와 큰 태블릿 세로(921px 이상), 모든 가로 배치는
-   건드리지 않는다. 둘이 치기(위아래 대칭 패널)도 종전 그대로다.
-   인게임 조작부는 당점 공을 정중앙에 두고, 좌측에 미세 조정과
-   그립, 우측에 치기·다시와 큐 속도를 둔다. 두께 인포는 공
-   아래에 붙는다. 상단·점수판·당구대·조작부는 내용 높이만
+   건드리지 않는다. 조작부 배치는 둘이 치기(위아래 대칭 패널)와
+   온라인을 포함해 모든 모드에 똑같이 적용한다.
+   인게임 조작부는 당점 공을 정중앙에 두고, 좌측에는 미세 조정
+   버튼만 세로로 길게 늘려 두고 그 아래에 두께 인포를 둔다.
+   우측에는 위에서부터 그립, 큐 속도, 치기·다시 순서로 쌓고,
+   그립·큐 속도 바 길이는 아래 치기·다시 버튼 줄의 좌우 길이와
+   맞춘다. 상단·점수판·당구대·조작부는 내용 높이만
    차지하고, 미디어 공간이 디바이스에서 허락되는 남는 세로
    공간을 전부 차지해 자동으로 리사이징된다(유튜브·라이브·빈
    화면·전체화면 모두 같다). 남는 높이를 간격으로 벌리던
@@ -3171,48 +3174,75 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body:not(.human-mode).in-game #game .midinfo .target{font-size:13px}
   body:not(.human-mode).in-game #game .tablenotice{
     padding:6px 10px;font-size:13.5px}
-  /* 조작부 세 칸: 좌측 미세 조정·그립 / 중앙 당점 공 / 우측
-     치기·다시·큐 속도. 그립과 큐 속도는 원래 한 묶음(sliders)
-     안에 있어, 묶음을 풀어(display:contents) 각자 칸에 넣는다 */
-  body:not(.human-mode).in-game #game .controls{
+  /* 조작부 세 칸: 좌측은 미세 조정 버튼만 그립·큐 속도 두 줄
+     높이만큼 세로로 길게 늘리고 그 아래(치기 줄 높이)에 두께
+     인포를 둔다. 중앙은 당점 공, 우측은 위에서부터 그립·큐
+     속도·치기/다시 순서다. 그립과 큐 속도는 원래 한 묶음
+     (sliders) 안에 있어, 묶음을 풀어(display:contents) 각자
+     칸에 넣는다. 우측 세 줄이 같은 열 너비를 다 쓰므로 그립·
+     큐 속도 바 길이는 아래 치기·다시 버튼 줄과 똑같다 */
+  body.in-game #game .controls{
     --ball:clamp(100px,min(11.5dvh,15.5vw),120px);
     flex:none;width:100%;padding:10px 12px;
     grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
     grid-template-rows:auto auto auto;
-    grid-template-areas:"fine ball shoot" "grip ball cue" "thick thick thick";
-    column-gap:14px;row-gap:8px;align-items:center}
-  body:not(.human-mode).in-game #game .controls .sliders{display:contents}
-  body:not(.human-mode).in-game #game .finectl{grid-area:fine;min-width:0}
-  body:not(.human-mode).in-game #game .controls .sliders>div:first-child{
-    grid-area:grip;min-width:0}
-  body:not(.human-mode).in-game #game .centerball{grid-area:ball;
+    grid-template-areas:"fine ball grip" "fine ball cue" "thick ball shoot";
+    column-gap:14px;row-gap:7px;align-items:center}
+  body.in-game #game .controls .sliders{display:contents}
+  body.in-game #game .finectl{grid-area:fine;min-width:0;
+    display:flex;flex-direction:column;align-self:stretch}
+  body.in-game #game .controls .sliders>div:first-child{
+    grid-area:grip;min-width:0;width:100%}
+  body.in-game #game .centerball{grid-area:ball;
     --ball:clamp(100px,min(11.5dvh,15.5vw),120px);
     align-self:center;justify-self:center;gap:0}
-  body:not(.human-mode).in-game #game .ballstage{
+  body.in-game #game .ballstage{
     width:calc(var(--ball)*1.62)}
-  body:not(.human-mode).in-game #game .thickread{grid-area:thick;
-    justify-self:center;width:min(100%,calc(var(--ball)*1.62));
+  body.in-game #game .thickread{grid-area:thick;
+    justify-self:stretch;align-self:center;width:100%;
     height:30px;min-height:30px;padding:2px 8px;font-size:12px}
-  body:not(.human-mode).in-game #game .shootrow{grid-area:shoot;
-    min-width:0;align-self:center}
-  body:not(.human-mode).in-game #game .cuectl{grid-area:cue;min-width:0}
-  body:not(.human-mode).in-game #game .controls h3{
+  body.in-game #game .shootrow{grid-area:shoot;
+    min-width:0;width:100%;align-self:center}
+  body.in-game #game .cuectl{grid-area:cue;min-width:0;width:100%}
+  body.in-game #game .controls .powerrow{width:100%}
+  body.in-game #game .controls h3{
     font-size:12.5px;margin:0 0 4px}
-  body:not(.human-mode).in-game #game .fineaim{gap:6px}
-  body:not(.human-mode).in-game #game .fineaim button{
-    min-height:50px;padding:4px 2px}
-  body:not(.human-mode).in-game #game .fineaim button b{font-size:16px}
-  body:not(.human-mode).in-game #game .fineaim button .steplabel{
+  body.in-game #game .fineaim{flex:1 1 auto;min-height:0;gap:6px}
+  body.in-game #game .fineaim button{
+    min-height:50px;height:100%;padding:4px 2px}
+  body.in-game #game .fineaim button b{font-size:16px}
+  body.in-game #game .fineaim button .steplabel{
     font-size:10px}
-  body:not(.human-mode).in-game #game .ctlhead output{font-size:13px}
-  body:not(.human-mode).in-game #game input[type=range],
-  body:not(.human-mode).in-game #game .cuegauge{height:20px}
-  body:not(.human-mode).in-game #game .shootbtn{
+  body.in-game #game .ctlhead output{font-size:13px}
+  body.in-game #game input[type=range],
+  body.in-game #game .cuegauge{height:20px}
+  body.in-game #game .shootbtn{
     height:var(--shoot-h);min-height:var(--shoot-h);
     padding:6px 4px;font-size:20px}
-  body:not(.human-mode).in-game #game .retrybtn{
+  body.in-game #game .retrybtn{
     width:var(--shoot-h);height:var(--shoot-h);
     min-height:var(--shoot-h);padding:6px 4px;font-size:15px}
+  /* 둘이 치기 위·아래 패널도 같은 배치로: 종전 둘이 치기 규칙이
+     격자 영역을 지우고(!important) 좌우 묶음을 flex로 되돌리므로,
+     이 폭에서는 그 규칙만 다시 풀어 위 배치를 그대로 쓴다.
+     공 크기와 패널 여백·치기 버튼 높이는 둘이 치기 종전대로다 */
+  body.human-mode.in-game #game .controls{
+    grid-template-rows:auto auto auto;
+    grid-template-areas:"fine ball grip" "fine ball cue" "thick ball shoot" !important}
+  body.human-mode.in-game #game .controls .side-left,
+  body.human-mode.in-game #game .controls .side-right{
+    display:contents !important}
+  body.human-mode.in-game #game .controls .sliders{display:contents}
+  body.human-mode.in-game #game .controls .finectl{
+    grid-area:fine !important;display:flex;flex-direction:column;
+    align-self:stretch}
+  body.human-mode.in-game #game .controls .centerball{
+    grid-area:ball !important}
+  body.human-mode.in-game #game .controls .thickread{
+    grid-area:thick !important;height:30px;min-height:30px;
+    align-self:center}
+  body.human-mode.in-game #game .controls .shootrow{
+    grid-area:shoot !important}
   body:not(.human-mode).match-mode.in-game #game .shootbtn{
     height:var(--shoot-h);min-height:var(--shoot-h);font-size:22px}
   /* 미디어: 고정 높이를 버리고 남는 세로 공간을 전부 쓴다.
@@ -3221,6 +3251,14 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body:not(.human-mode).in-game #game .mediadock{
     flex:1 1 auto !important;height:auto !important;
     min-height:96px;max-height:none;aspect-ratio:auto;width:100%}
+  /* 인게임 라이브 영상은 도크를 꽉 채우며 위아래를 자르지 않는다:
+     좌우폭 안에 들어가면서 16:9 전체가 보이는 가장 큰 크기로
+     가운데 두고, 남는 자리(위아래 또는 좌우)는 검은 여백으로
+     둔다. 도크·제목줄·채널 탭 크기와 배치는 종전 그대로다 */
+  body:not(.human-mode).in-game.live-dock #liveWin .liveframe{
+    background:#000}
+  body:not(.human-mode).in-game.live-dock #liveWin .liveframe iframe{
+    width:min(100cqw,177.778cqh);height:min(100cqh,56.25cqw)}
 }
 </style>
 </head>
