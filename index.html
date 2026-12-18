@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261218-1147">
+<meta name="samgu-version" content="20261218-1152">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -3461,6 +3461,76 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
     background:#000}
   body:not(.human-mode).in-game.live-dock #liveWin .liveframe iframe{
     width:min(100cqw,177.778cqh);height:min(100cqh,56.25cqw)}
+}
+/* 가로모드: 상단 미디어 제어 버튼 세 개(이전 곡·재생/정지·다음 곡)를
+   유튜브·라이브 화면 안쪽 우측 하단으로 옮긴다. 유튜브가 나올 때는
+   실제 영상 창(--yt*) 모서리를, 라이브·빈 미디어 공간일 때는 미디어
+   공간(--dock*) 모서리를 기준으로 붙으므로 창을 옮기거나 크기를
+   바꿔도 버튼이 같은 자리에 따라간다. 오른쪽 아래 크기 조절 손잡이와
+   겹치지 않게 오른쪽으로 38px 비워 둔다. 세로모드·둘이 치기는 종전
+   상단 자리 그대로다 */
+/* 유튜브·라이브 영상 안의 재생·탐색·링크 등 내부 제어는 클릭이
+   닿지 않게 막고 화면만 보이게 한다. 미디어 버튼 세 개와
+   닫기·크기·크기 조절 손잡이는 영상 밖에 있어 그대로 눌린다 */
+.ytplayer iframe,
+#liveWin .liveframe iframe{pointer-events:none}
+@media (orientation:landscape){
+  body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+    --mbx:var(--dockx);--mby:var(--docky);
+    --mbw:var(--dockw);--mbh:var(--dockh);
+    position:fixed;z-index:60;
+    top:calc(var(--mby) + var(--mbh) - 38px);
+    background:rgba(8,11,16,.78);
+    box-shadow:0 2px 10px rgba(0,0,0,.55)}
+  body.in-game.yt-dock:not(.yt-in-settings):not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game.yt-dock:not(.yt-in-settings):not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game.yt-dock:not(.yt-in-settings):not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+    --mbx:var(--ytx);--mby:var(--yty);
+    --mbw:var(--ytw);--mbh:var(--yth)}
+  /* 라이브 창은 넓은 화면에서 미디어 공간 가운데 최대 920px로
+     들어가므로, 버튼도 그 창 모서리를 기준으로 붙인다 */
+  body.in-game.live-dock:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game.live-dock:not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game.live-dock:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+    --mbx:calc(var(--dockx) + (var(--dockw) - min(var(--dockw),920px))/2);
+    --mbw:min(var(--dockw),920px)}
+  body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame{
+    left:calc(var(--mbx) + var(--mbw) - 140px)}
+  body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame{
+    left:calc(var(--mbx) + var(--mbw) - 104px)}
+  body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+    left:calc(var(--mbx) + var(--mbw) - 68px)}
+  /* 설정·도움말 등 팝업이 열렸거나, 채팅이 미디어 공간을 덮었거나,
+     핸드폰 가로 팝업을 닫았거나, 검색 결과를 보는 동안에는 버튼이
+     그 위에 떠 있지 않게 숨긴다 */
+  body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #prevTrackBtnGame,
+  body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #playPauseBtnGame,
+  body.in-game:not(.human-mode):has(.overlay:not(.hidden)) #game .sb-actions #nextTrackBtnGame,
+  body.in-game.chat-swap-on:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game.chat-swap-on:not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game.chat-swap-on:not(.human-mode) #game .sb-actions #nextTrackBtnGame,
+  body.in-game.media-popup-hidden:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game.media-popup-hidden:not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game.media-popup-hidden:not(.human-mode) #game .sb-actions #nextTrackBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game:not(.yt-dock):not(.live-dock):not(.human-mode):has(.mediaempty.search-mode) #game .sb-actions #nextTrackBtnGame{
+    display:none}
+}
+@media (orientation:landscape) and (max-height:560px){
+  /* 핸드폰 가로는 버튼이 26px이라 간격에 맞춰 조금씩 당긴다 */
+  body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame,
+  body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame,
+  body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+    top:calc(var(--mby) + var(--mbh) - 34px)}
+  body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame{
+    left:calc(var(--mbx) + var(--mbw) - 128px)}
+  body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame{
+    left:calc(var(--mbx) + var(--mbw) - 96px)}
+  body.in-game:not(.human-mode) #game .sb-actions #nextTrackBtnGame{
+    left:calc(var(--mbx) + var(--mbw) - 64px)}
 }
 </style>
 </head>
@@ -13753,6 +13823,68 @@ acctInit();
     close.addEventListener("click",function(){ card.remove(); });
     document.body.appendChild(card);
   },1400);
+})();
+</script>
+<script>
+/* 자동 업데이트: 재접속할 때 서버의 최신본 버전(samgu-version)을
+   캐시 없이 확인해, 지금 화면보다 새 버전이면 "업데이트가 있습니다.
+   적용중입니다" 메시지를 띄우고 새 버전 주소로 새로고침한다.
+   이미 그 버전 주소로 들어왔는데도 화면 버전이 다르면(서버 캐시가
+   아직 옛 파일을 주는 경우) 무한 새로고침을 막기 위해 다시 하지 않는다 */
+(function(){
+  if(!/^https?:$/.test(location.protocol))return;
+  var meta=document.querySelector('meta[name="samgu-version"]');
+  var current=meta?meta.getAttribute("content"):"";
+  if(!current||!window.fetch)return;
+  var checking=false,applied=false;
+  function showApplying(){
+    if(document.getElementById("samguUpdateMsg"))return;
+    var box=document.createElement("div");
+    box.id="samguUpdateMsg";
+    box.setAttribute("role","status");
+    box.style.cssText="position:fixed;inset:0;z-index:10000;display:flex;"+
+      "align-items:center;justify-content:center;padding:20px;"+
+      "background:rgba(6,10,14,.72);color:#f2ead9;"+
+      "font-family:'Noto Sans KR',system-ui,sans-serif";
+    var card=document.createElement("div");
+    card.style.cssText="background:rgba(20,26,33,.97);"+
+      "border:1px solid rgba(201,164,92,.65);border-radius:16px;"+
+      "box-shadow:0 18px 50px rgba(0,0,0,.55);padding:20px 26px;"+
+      "font-size:16px;font-weight:800;text-align:center;line-height:1.5";
+    card.textContent="업데이트가 있습니다. 적용중입니다";
+    box.appendChild(card);
+    document.body.appendChild(box);
+  }
+  function check(){
+    if(checking||applied)return;
+    checking=true;
+    var url=location.pathname+"?samgu-check="+Date.now();
+    fetch(url,{cache:"no-store",headers:{"Range":"bytes=0-2047"}})
+      .then(function(res){return res.ok||res.status===206?res.text():"";})
+      .then(function(html){
+        checking=false;
+        if(!html)return;
+        var m=html.match(/name=["']samgu-version["']\s+content=["']([^"']+)["']/)||
+              html.match(/content=["']([^"']+)["']\s+name=["']samgu-version["']/);
+        if(!m||!m[1]||m[1]===current)return;
+        var next=m[1];
+        var params=new URLSearchParams(location.search);
+        if(params.get("v")===next)return; /* 이미 적용을 시도한 버전 */
+        applied=true;
+        showApplying();
+        setTimeout(function(){
+          location.replace(location.pathname+"?v="+
+            encodeURIComponent(next)+location.hash);
+        },900);
+      })
+      .catch(function(){checking=false;});
+  }
+  if(document.readyState==="complete")setTimeout(check,600);
+  else window.addEventListener("load",function(){setTimeout(check,600);});
+  /* 뒤로가기 캐시에서 화면이 되살아날 때도 다시 확인한다 */
+  window.addEventListener("pageshow",function(e){
+    if(e.persisted)setTimeout(check,300);
+  });
 })();
 </script>
 </body>
