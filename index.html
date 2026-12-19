@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2027">
+<meta name="samgu-version" content="20261219-2041">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5994,10 +5994,17 @@ function cushionReflect(b,side,spinX){
   // 무회전이면 입사각=반사각이 기준선이고, 회전·속도가 그 기준을 비튼다.
   var vn=(side==="l"||side==="r")?Math.abs(b.vx):Math.abs(b.vy);
   // 강타할수록 접선 성분이 더 깎여 반사각이 좁아진다(shortening)
-  var e=clamp((0.90-vn/9000)*TABLE_COND.cushion,0.70,0.93);
-  var kt=clamp(0.97-vn/4500,0.72,0.97);
+  /* 세팅 기준(실제 코스): 초구 배치에서 빨간 공 좌측 반두께,
+     우상단 1시 반 투팁, 중간 세기로 치면 수구가 왼쪽 장쿠션
+     75포인트 → 우측 단쿠션 5포인트 → 아래 장쿠션 우측에서
+     3번째 포인트(B5·50포인트)를 맞고 노란 공으로 간다.
+     아래 반발·접선 유지·회전 킥·회전 잔존값은 그 포인트와
+     포인트를 잇는 코스가 나오도록 맞춘 값이며, 가이드·AI·
+     모든 코스가 같은 값을 쓴다 */
+  var e=clamp((0.84-vn/9000)*TABLE_COND.cushion,0.70,0.93);
+  var kt=clamp(1.00-vn/4500,0.72,0.97);
   // 순회전은 반사각을 넓힌다. 회전을 준 만큼 쿠션에서 더 먹도록 킥을 키웠다
-  var kick=spinX*vn*e*1.05*(1+1.5*spinX*spinX); // 회전을 많이 줄수록 더 크게 먹는다
+  var kick=spinX*vn*e*1.65*(1+1.5*spinX*spinX); // 회전을 많이 줄수록 더 크게 먹는다
   if(side==="l"){b.vx=-b.vx*e;b.vy=b.vy*kt-kick;}
   else if(side==="r"){b.vx=-b.vx*e;b.vy=b.vy*kt+kick;}
   else if(side==="t"){b.vy=-b.vy*e;b.vx=b.vx*kt+kick;}
@@ -6013,7 +6020,7 @@ function cushionHit(b,shot,side,impact){
     var pv=(side==="t"||side==="b")?Math.round(b.x/PW*80/5)*5
       :Math.round(b.y/PH*40/5)*5;
     shot.cushionPoints.push({side:side,val:pv});}
-  shot.spinX*=0.66; // 쿠션을 맞아도 옆회전이 더 살아남는다
+  shot.spinX*=0.92; // 쿠션을 맞아도 옆회전이 대부분 살아남아 다음 쿠션까지 먹는다
 }
 function registerObjectHit(balls,shot,other,preCue,nx,ny){
   if(shot.hits[other.id])return; // only the first contact with each object ball matters
@@ -6512,79 +6519,79 @@ var PRACTICE={
      실제로도 득점되는 각도를 시뮬레이션으로 확인해 넣은
      값이다. 각도를 탐색으로 찾으면 득점 구간이 좁아 가이드가
      엉뚱한 곳을 찍었다 */
-  basicBreak:{aimDeg:-8.67,spinX:0.385,spinY:0.385,power:0.85,mustFirst:"red",directFirst:true,
+  basicBreak:{aimDeg:-8.66,spinX:0.385,spinY:0.385,power:0.65,mustFirst:"red",directFirst:true,
     balls:{white:[250,315],yellow:[250,250],red:[750,250]}},
-  basicFiveHalf:{aimDeg:-47.45,spinX:0.7,spinY:0.3,power:0.85,
+  basicFiveHalf:{aimDeg:-47.35,spinX:0.7,spinY:0.3,power:0.85,
     balls:{white:[180,380],yellow:[760,120],red:[820,300]}},
   /* 뒤돌리기: 제1적구 뒤 단쿠션부터 단-장-단 */
-  basicBackShort:{aimDeg:1.57,spinX:-0.35,spinY:-0.5,power:0.62,directFirst:true,
+  basicBackShort:{aimDeg:0.32,spinX:-0.35,spinY:-0.5,power:0.62,directFirst:true,
     balls:{white:[430,210],yellow:[610,195],red:[165,105]}},
-  basicBack:{aimDeg:-0.99,spinX:-0.3,spinY:-0.55,power:0.66,directFirst:true,
+  basicBack:{aimDeg:0.11,spinX:-0.3,spinY:-0.55,power:0.66,directFirst:true,
     balls:{white:[360,220],yellow:[540,200],red:[700,350]}},
-  basicBackLong:{aimDeg:-0.05,spinX:-0.4,spinY:-0.55,power:0.8,directFirst:true,
+  basicBackLong:{aimDeg:-0.83,spinX:-0.4,spinY:-0.55,power:0.8,directFirst:true,
     balls:{white:[240,160],yellow:[530,140],red:[130,235]}},
   /* 옆돌리기: 장쿠션 가까이 제1적구를 맞혀 장-단-장 */
-  basicSideShort:{aimDeg:-24.53,spinX:0.5,spinY:0.25,power:0.66,directFirst:true,
+  basicSideShort:{aimDeg:-24.88,spinX:0.5,spinY:0.25,power:0.66,directFirst:true,
     balls:{white:[280,210],yellow:[480,140],red:[830,460]}},
-  basicSideMid:{aimDeg:-18.4,spinX:0.55,spinY:0.28,power:0.7,directFirst:true,
+  basicSideMid:{aimDeg:-18.15,spinX:0.55,spinY:0.28,power:0.7,directFirst:true,
     balls:{white:[250,200],yellow:[480,145],red:[100,80]}},
-  basicSide:{aimDeg:44.83,spinX:0.65,spinY:0.25,power:0.72,directFirst:true,
+  basicSide:{aimDeg:43.5,spinX:0.65,spinY:0.25,power:0.72,directFirst:true,
     balls:{white:[300,190],yellow:[450,310],red:[660,320]}},
   /* 앞돌리기: 제1적구 앞을 지나 장-단-장, 밀어치기 */
-  basicFrontShort:{aimDeg:-33.23,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
+  basicFrontShort:{aimDeg:-33.18,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
     balls:{white:[330,370],yellow:[490,290],red:[890,450]}},
-  basicFront:{aimDeg:-31.13,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
+  basicFront:{aimDeg:-30.73,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
     balls:{white:[300,340],yellow:[470,260],red:[690,180]}},
-  basicFrontLong:{aimDeg:-29.75,spinX:0.3,spinY:0.6,power:0.8,directFirst:true,
+  basicFrontLong:{aimDeg:-29.85,spinX:0.3,spinY:0.6,power:0.8,directFirst:true,
     balls:{white:[240,400],yellow:[470,290],red:[915,425]}},
   /* 빗겨치기: 제1적구를 얇게 스쳐 방향을 거의 유지 */
-  basicThinShort:{aimDeg:-11.77,spinX:0.35,spinY:0.1,power:0.7,directFirst:true,
+  basicThinShort:{aimDeg:-8.77,spinX:0.35,spinY:0.1,power:0.7,directFirst:true,
     balls:{white:[380,350],yellow:[550,335],red:[265,430]}},
   basicThin:{aimDeg:-3.03,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
     balls:{white:[290,370],yellow:[450,340],red:[660,220]}},
-  basicThinLong:{aimDeg:-13.26,spinX:0.45,spinY:0.15,power:0.85,directFirst:true,
+  basicThinLong:{aimDeg:-13.11,spinX:0.45,spinY:0.15,power:0.85,directFirst:true,
     balls:{white:[200,390],yellow:[440,355],red:[45,405]}},
   /* 더블쿠션: 쿠션 가까이 붙은 제2적구로 쿠션 두 개를 거쳐 파고든다 */
-  basicDoubleShort:{aimDeg:0.58,spinX:-0.3,spinY:-0.4,power:0.64,directFirst:true,
+  basicDoubleShort:{aimDeg:-0.17,spinX:-0.3,spinY:-0.4,power:0.64,directFirst:true,
     balls:{white:[380,230],yellow:[550,215],red:[120,30]}},
-  basicDouble:{aimDeg:-16.2,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
+  basicDouble:{aimDeg:-16.35,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
     balls:{white:[260,150],yellow:[430,120],red:[820,400]}},
-  basicDoubleLong:{aimDeg:-0.11,spinX:-0.35,spinY:-0.45,power:0.8,directFirst:true,
+  basicDoubleLong:{aimDeg:-0.76,spinX:-0.35,spinY:-0.45,power:0.8,directFirst:true,
     balls:{white:[240,190],yellow:[510,170],red:[100,110]}},
   /* 횡단샷: 장쿠션을 가로질러 반대편 장쿠션으로 */
-  basicCrossShort:{aimDeg:45.98,spinX:0.25,spinY:0.2,power:0.64,directFirst:true,
+  basicCrossShort:{aimDeg:46.18,spinX:0.25,spinY:0.2,power:0.64,directFirst:true,
     balls:{white:[340,250],yellow:[500,390],red:[650,230]}},
-  basicCrossMid:{aimDeg:45,spinX:0.3,spinY:0.25,power:0.72,directFirst:true,
+  basicCrossMid:{aimDeg:45.45,spinX:0.3,spinY:0.25,power:0.72,directFirst:true,
     balls:{white:[270,230],yellow:[470,405],red:[635,200]}},
   basicCrossLong:{aimDeg:41.68,spinX:0.35,spinY:0.3,power:0.82,directFirst:true,
     balls:{white:[190,210],yellow:[450,415],red:[740,360]}},
   /* 세워치기: 장쿠션에 붙은 제1적구를 두껍게 맞혀 수구를 세운다 */
-  basicStandShort:{aimDeg:-52.51,spinX:0.35,spinY:0.5,power:0.66,directFirst:true,
+  basicStandShort:{aimDeg:-52.06,spinX:0.35,spinY:0.5,power:0.66,directFirst:true,
     balls:{white:[380,310],yellow:[550,65],red:[210,265]}},
-  basicStandMid:{aimDeg:-53.61,spinX:0.4,spinY:0.55,power:0.72,directFirst:true,
+  basicStandMid:{aimDeg:-53.41,spinX:0.4,spinY:0.55,power:0.72,directFirst:true,
     balls:{white:[350,350],yellow:[545,60],red:[240,260]}},
-  basicStandLong:{aimDeg:-50.24,spinX:0.45,spinY:0.6,power:0.8,directFirst:true,
+  basicStandLong:{aimDeg:-50.39,spinX:0.45,spinY:0.6,power:0.8,directFirst:true,
     balls:{white:[270,380],yellow:[530,55],red:[270,270]}},
   /* 걸어치기: 쿠션을 먼저 맞고 쿠션에 붙은 제1적구를 친다 */
-  basicWalkShort:{aimDeg:-52.83,spinX:0.45,spinY:0.2,power:0.64,bankFirst:true,
+  basicWalkShort:{aimDeg:-54.98,spinX:0.45,spinY:0.2,power:0.64,bankFirst:true,
     balls:{white:[440,320],yellow:[690,55],red:[380,455]}},
-  basicWalkMid:{aimDeg:-47.8,spinX:0.5,spinY:0.25,power:0.72,bankFirst:true,
+  basicWalkMid:{aimDeg:-47.45,spinX:0.5,spinY:0.25,power:0.72,bankFirst:true,
     balls:{white:[370,350],yellow:[750,52],red:[925,315]}},
-  basicWalkLong:{aimDeg:-39.06,spinX:0.55,spinY:0.3,power:0.8,bankFirst:true,
+  basicWalkLong:{aimDeg:-39.21,spinX:0.55,spinY:0.3,power:0.8,bankFirst:true,
     balls:{white:[300,360],yellow:[810,50],red:[875,380]}},
   /* 대회전: 쿠션 4~6개를 크게 돈다 */
-  basicGrandShort:{aimDeg:-29.92,spinX:0.5,spinY:0.55,power:0.78,directFirst:true,
+  basicGrandShort:{aimDeg:-30.02,spinX:0.5,spinY:0.55,power:0.78,directFirst:true,
     balls:{white:[320,370],yellow:[490,295],red:[570,85]}},
-  basicGrandMid:{aimDeg:-32.8,spinX:0.6,spinY:0.55,power:0.86,directFirst:true,
+  basicGrandMid:{aimDeg:-32.75,spinX:0.6,spinY:0.55,power:0.86,directFirst:true,
     balls:{white:[270,390],yellow:[470,285],red:[125,385]}},
-  basicGrandLong:{aimDeg:-31.96,spinX:0.65,spinY:0.6,power:0.9,directFirst:true,
+  basicGrandLong:{aimDeg:-32.11,spinX:0.65,spinY:0.6,power:0.9,directFirst:true,
     balls:{white:[210,410],yellow:[460,275],red:[100,430]}},
   /* 빈쿠션치기: 쿠션을 먼저 돌아 제1적구를 찾는다 (원·투·쓰리뱅크) */
-  basicBank:{aimDeg:-36.25,spinX:0.6,spinY:0.2,power:0.8,bankFirst:true,
+  basicBank:{aimDeg:-36.33,spinX:0.6,spinY:0.2,power:0.8,bankFirst:true,
     balls:{white:[200,400],yellow:[880,90],red:[905,150]}},
-  basicBankMid:{aimDeg:-36.53,spinX:0.6,spinY:0.25,power:0.78,bankFirst:true,
+  basicBankMid:{aimDeg:-36.63,spinX:0.6,spinY:0.25,power:0.78,bankFirst:true,
     balls:{white:[240,380],yellow:[885,225],red:[600,375]}},
-  basicBankLong:{aimDeg:-39.52,spinX:0.65,spinY:0.3,power:0.86,bankFirst:true,
+  basicBankLong:{aimDeg:-36.47,spinX:0.65,spinY:0.3,power:0.86,bankFirst:true,
     balls:{white:[200,400],yellow:[585,420],red:[425,430]}}
 };
 /* ================= 자유 연습 공 배치 =================
@@ -8223,11 +8230,11 @@ function drawGuide(cue){
     guideLabel(G.devTest?pointName+"·"+pointVal:String(pointVal),lx,ly);
     // 실제 물리와 같은 반사 보정(속도·회전)을 가이드에도 적용.
     // 속도와 회전은 쿠션까지 굴러가는 동안 줄어든 값이고, 물리에서는
-    // 쿠션에 닿는 순간 회전이 먼저 0.66배로 깎인 뒤 반사한다.
+    // 쿠션에 닿는 순간 회전이 먼저 0.92배로 깎인 뒤 반사한다.
     // 연습·초보·AI 차례는 길의 끝이 자연스럽게 정해지도록 속도 바닥을 두지 않는다
     var cushSpeed=fullRouteGuide?decayedSpeed(speed,tC)
       :Math.max(decayedSpeed(speed,tC),160);
-    spin*=Math.exp(-0.05*Math.max(0,decayTime(speed,cushSpeed)))*0.66;
+    spin*=Math.exp(-0.05*Math.max(0,decayTime(speed,cushSpeed)))*0.92;
     var incx=dirx,incy=diry;
     var gv={vx:incx*cushSpeed,vy:incy*cushSpeed};
     cushionReflect(gv,side,spin);
@@ -8301,9 +8308,9 @@ function firstContact(cue){
     var side=tx<ty?(dirx>0?"r":"l"):(diry>0?"b":"t");
     // 쿠션까지 굴러가는 동안 줄어든 속도·회전으로 반사해야
     // 쿠션 뒤에 표시되는 두께가 실제로 맞는 두께와 같다.
-    // 회전은 물리처럼 닿는 순간 먼저 0.66배로 깎인다
+    // 회전은 물리처럼 닿는 순간 먼저 0.92배로 깎인다
     var cushSpeed=Math.max(decayedSpeed(speed,tC),160);
-    spin*=Math.exp(-0.05*decayTime(speed,cushSpeed))*0.66;
+    spin*=Math.exp(-0.05*decayTime(speed,cushSpeed))*0.92;
     var gv={vx:dirx*cushSpeed,vy:diry*cushSpeed};
     cushionReflect(gv,side,spin);
     var ns=Math.hypot(gv.vx,gv.vy)||1;
