@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-1428">
+<meta name="samgu-version" content="20261219-1601">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -646,9 +646,9 @@ body.ticker-on .wrap{padding-top:50px}
 .startbtn:active{transform:translateY(1px)}
 
 /* ---------- 온라인 대결: 방 코드 + 기기별 익명 계정 ---------- */
-/* 온라인 대결은 별도 아이콘처럼 강조하지 않고, 겨루기 버튼들
-   아래에 다른 대전 방식과 같은 일반 버튼으로 둔다 */
-#modeSeg button.online-mode-btn{flex:1 1 100%}
+/* 온라인 대결은 별도 아이콘처럼 강조하지 않고, 둘이 치기와
+   같은 한 줄에 다른 대전 방식과 같은 일반 버튼으로 둔다 */
+#modeSeg button.online-mode-btn{flex:1 1 40%}
 .onlinebox{padding:11px 13px;border:1px solid var(--club-line);border-radius:14px;
   background:linear-gradient(180deg,rgba(201,164,92,.13),rgba(201,164,92,.04));
   display:flex;flex-direction:column;gap:9px}
@@ -1130,12 +1130,24 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .practiceinfo{flex:none;text-align:center;color:var(--muted);font-weight:700;
   font-size:clamp(10.5px,3vw,13px);line-height:1.35;padding:0 4px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 자유연습 공 배치·기본 연습 버튼은 당구대 아래쪽에 떠서,
-   기존 배치를 밀어내지 않는다 */
-.practiceactionbar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+/* 자유 연습 공 배치·기본 연습 버튼은 당구대를 가리지 않게
+   당구대 아래 우측에 흐름으로 둔다(테이블 위에 띄우지 않는다) */
+.practiceactionbar{flex:none;align-self:flex-end;position:relative;
   z-index:5;display:flex;gap:8px;align-items:center;padding:6px;
   border-radius:999px;background:rgba(10,15,22,.74);
   border:1px solid rgba(201,164,92,.45);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+/* 다음 세팅 드롭다운: 버튼을 누르면 쳐볼 수 있는 세팅 목록이
+   아래로 펼쳐진다(당구대를 가리지 않는다) */
+.basicsetupwrap{position:relative;display:inline-flex}
+.basicsetuplist{position:absolute;right:0;top:calc(100% + 8px);z-index:30;
+  display:flex;flex-direction:column;gap:4px;min-width:190px;
+  max-height:min(330px,48dvh);overflow-y:auto;padding:6px;
+  border-radius:14px;background:rgba(10,15,22,.96);
+  border:1px solid rgba(201,164,92,.55);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.basicsetuplist button{justify-content:flex-start;width:100%;
+  min-height:38px;padding:7px 12px;border-radius:10px;text-align:left}
+.basicsetuplist button.on{border-color:var(--brass);
+  background:linear-gradient(180deg,rgba(201,164,92,.38),rgba(201,164,92,.16));color:#ffe9a8}
 .practiceactionbar button{display:inline-flex;align-items:center;gap:7px;
   min-height:36px;padding:6px 14px;border-radius:999px;
   border:1.5px solid rgba(255,255,255,.18);background:var(--panel2);
@@ -4063,6 +4075,23 @@ body.yt-popup .ytplayer{cursor:move}
     font-size:clamp(17px,3.6dvh,22px)}
   body.human-mode.in-game #game .midinfo .target{font-size:13px}
 }
+/* PC·태블릿 가로: 자유 연습·기본 연습 버튼 바를 오른쪽 열
+   (미세 조정 아래, 그립·큐 속도 위)에 넣어 당구대를 가리지
+   않는다. 바가 보일 때만 행을 하나 열어 아래 칸들을 한 행씩
+   내린다. 유튜브·라이브 도크 행 규칙보다 뒤에서 이겨야 해서
+   스타일 맨 끝에 둔다 */
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px){
+  body.in-game #game:has(.practiceactionbar:not(.hidden)){
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto auto}
+  body.in-game #game:has(.practiceactionbar:not(.hidden)) .tablewrap{grid-row:3/span 7}
+  body.in-game #game .practiceactionbar{grid-column:2;grid-row:7;
+    justify-self:stretch;align-self:center;justify-content:center}
+  body.in-game #game:has(.practiceactionbar:not(.hidden)) .sliders{grid-row:8}
+  body.in-game #game:has(.practiceactionbar:not(.hidden)) .mediadock,
+  body.in-game #game:has(.practiceactionbar:not(.hidden)) .howtoshootbtn,
+  body.in-game #game:has(.practiceactionbar:not(.hidden)) .cuectl,
+  body.in-game #game:has(.practiceactionbar:not(.hidden)) .shootrow{grid-row:9}
+}
 </style>
 </head>
 <body>
@@ -4112,7 +4141,7 @@ body.yt-popup .ytplayer{cursor:move}
         <div class="hero-feats">
           <span data-i18n="feat1">AI 12단계 · 8~33+점</span>
           <span data-i18n="feat2">온라인 대결 · 둘이 치기</span>
-          <span data-i18n="feat3">자유연습 · 공 배치</span>
+          <span data-i18n="feat3">자유 연습 · 공 배치</span>
           <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
         </div>
         <div class="hero-subactions">
@@ -4135,8 +4164,8 @@ body.yt-popup .ytplayer{cursor:move}
       <div class="field">
         <span class="flabel"><span class="step">01</span><span data-i18n="modeLabel">대전 방식</span></span>
         <div class="seg" id="modeSeg">
-          <button data-mode="practice" class="on" data-i18n-html="modePractice">자유연습<small>공을 원하는 위치에 놓고 치기</small></button>
           <button data-mode="basic" data-i18n-html="modeBasic">기본 연습<small>자주 나오는 시스템·세팅 가이드</small></button>
+          <button data-mode="practice" class="on" data-i18n-html="modePractice">자유 연습<small>공을 원하는 위치에 놓고 치기</small></button>
           <button data-mode="four" data-i18n-html="modeFour">4구 연습<small>서로 다른 공 번갈아 · 빨간 공 2개</small></button>
           <button data-mode="ai" data-i18n-html="modeAiBtn">AI와 대전<small>혼자서 컴퓨터 상대</small></button>
           <button data-mode="human" data-i18n-html="modeHuman">둘이 치기<small>같은 기기에서 번갈아</small></button>
@@ -4271,18 +4300,22 @@ body.yt-popup .ytplayer{cursor:move}
         <div class="tablenotice" id="tableNotice" aria-live="polite"><b class="notice-mode" id="noticeMode"></b><span id="tableNoticeText"></span></div>
         <div class="tablewrap" id="tableWrap">
           <canvas id="table" width="1092" height="592" role="img" aria-label="당구대, 드래그해 조준하고 마우스 휠로 미세 조정하며 오른쪽 버튼을 누른 채 끌면 확대·축소됩니다" data-i18n-aria="tableAria"></canvas>
-          <!-- 자유연습 공 배치 버튼 / 기본 연습 직접 치기·다음 세팅 -->
-          <div class="practiceactionbar hidden" id="practiceActionBar">
-            <button type="button" class="hidden" data-place-ball="white"><span class="mball w" aria-hidden="true"></span><span data-i18n="ballShort_white">흰공</span></button>
-            <button type="button" class="hidden" data-place-ball="yellow"><span class="mball y" aria-hidden="true"></span><span data-i18n="ballShort_yellow">노란공</span></button>
-            <button type="button" class="hidden" data-place-ball="red"><span class="mball r" aria-hidden="true"></span><span data-i18n="ballShort_red">빨간공</span></button>
-            <button type="button" class="hidden" id="basicShootBtn" data-i18n="basicShootBtn">직접 쳐보기</button>
-            <button type="button" class="hidden" id="basicNextBtn" data-i18n="nextSetup">다음 세팅</button>
-          </div>
           <div class="aithink" id="aiThink">AI가 길을 읽는 중<span class="dots"></span></div>
           <div class="banner" id="banner"><div class="msg" id="bannerMsg"></div></div>
           <div class="replaybar hidden" id="replayBar"><span data-i18n="replayLabel">굿샷 리플레이</span><button id="replaySkipBtn" data-i18n="replaySkip">스킵</button></div>
           <div class="luckyaction" id="luckyAction" aria-hidden="true"><span class="firework fw1" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ffd166"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ff7a9e"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#7ee0c2"/><circle cx="72.0" cy="88.1" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ffd166"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ff7a9e"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#7ee0c2"/><circle cx="11.9" cy="72.0" r="3.2" fill="#7ee0c2"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ffd166"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ff7a9e"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#7ee0c2"/><circle cx="28.0" cy="11.9" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ffd166"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ff7a9e"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#7ee0c2"/><circle cx="88.1" cy="28.0" r="3.2" fill="#7ee0c2"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span data-i18n="luckyAction">럭키!</span><span class="firework fw2" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ff7a9e"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#8ecbff"/><circle cx="72.0" cy="88.1" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ff7a9e"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#8ecbff"/><circle cx="11.9" cy="72.0" r="3.2" fill="#8ecbff"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ff7a9e"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#8ecbff"/><circle cx="28.0" cy="11.9" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ff7a9e"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#8ecbff"/><circle cx="88.1" cy="28.0" r="3.2" fill="#8ecbff"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span class="firework fw3" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#7ee0c2"/><circle cx="94.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#ff9f6e"/><circle cx="72.0" cy="88.1" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#7ee0c2"/><circle cx="50.0" cy="94.0" r="3.2" fill="#7ee0c2"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#ff9f6e"/><circle cx="11.9" cy="72.0" r="3.2" fill="#ff9f6e"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#7ee0c2"/><circle cx="6.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#ff9f6e"/><circle cx="28.0" cy="11.9" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#7ee0c2"/><circle cx="50.0" cy="6.0" r="3.2" fill="#7ee0c2"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#ff9f6e"/><circle cx="88.1" cy="28.0" r="3.2" fill="#ff9f6e"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span></div>
+        </div>
+        <!-- 자유 연습 공 배치 버튼 / 기본 연습 직접 치기·다음 세팅:
+             당구대를 가리지 않게 당구대 아래 우측에 둔다 -->
+        <div class="practiceactionbar hidden" id="practiceActionBar">
+          <button type="button" class="hidden" data-place-ball="white"><span class="mball w" aria-hidden="true"></span><span data-i18n="ballShort_white">흰공</span></button>
+          <button type="button" class="hidden" data-place-ball="yellow"><span class="mball y" aria-hidden="true"></span><span data-i18n="ballShort_yellow">노란공</span></button>
+          <button type="button" class="hidden" data-place-ball="red"><span class="mball r" aria-hidden="true"></span><span data-i18n="ballShort_red">빨간공</span></button>
+          <button type="button" class="hidden" id="basicShootBtn" data-i18n="basicShootBtn">직접 쳐보기</button>
+          <span class="basicsetupwrap hidden" id="basicSetupWrap">
+            <button type="button" id="basicNextBtn" aria-haspopup="listbox" aria-expanded="false"><span data-i18n="nextSetup">다음 세팅</span><span aria-hidden="true">▾</span></button>
+            <span class="basicsetuplist hidden" id="basicSetupList" role="listbox" aria-label="세팅 목록"></span>
+          </span>
         </div>
         <!-- 둘이 치기 전용: 당구대와 아래 점수판 사이 메시지 -->
         <div class="humanmsg humanmsg-bottom" aria-hidden="true"><div class="msg"></div></div>
@@ -4547,12 +4580,12 @@ body.yt-popup .ytplayer{cursor:move}
         <li data-i18n-html="howto6"><b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. 연습에서만 쓸 수 있어요.</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
-        <li data-i18n-html="howto8"><b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
+        <li data-i18n-html="howto8"><b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
         <li data-i18n-html="howto9"><b>생초보(3 · 7점)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(12점)까지 빠르게 올라갑니다.</li>
         <li data-i18n-html="howto10"><b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 20점이 되면 고수 AI, 고수를 이기거나 25점이 되면 마스터 AI가 열립니다.</li>
         <li data-i18n-html="howto11"><b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 프로필에서 뱃지 보기를 누르면 뱃지 팝업이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다.</li>
         <li class="howhead" data-i18n="howHead3">대전 · 계정</li>
-        <li data-i18n-html="howto12"><b>대전 방식</b> : 자유연습 · 기본 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다.</li>
+        <li data-i18n-html="howto12"><b>대전 방식</b> : 자유 연습 · 기본 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다.</li>
         <li data-i18n-html="howto13"><b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요.</li>
         <li data-i18n-html="howto14"><b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 구글로 로그인한 뒤 설정이나 온라인 대결 칸에서 1번만 바꿀 수 있고, 이미 쓰는 아이디는 중복으로 막힙니다. 로그인하면 기기를 바꿔도 아이디 · 점 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다.</li>
         <li data-i18n-html="howto15"><b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요.</li>
@@ -4686,7 +4719,7 @@ docTitle:{en:"SAMGU: Carom Master",zh:"SAMGU: Carom Master",ko:"SAMGU: Carom Mas
 titleMain:{en:"SAMGU: Carom Master",zh:"SAMGU: Carom Master",ko:"SAMGU: Carom Master"},
 feat1:{en:"AI 12 levels · average 8–33+",zh:"AI 十二档 · 水平 8~33+",ko:"AI 12단계 · 8~33+점"},
 feat2:{en:"Online versus · Two Players",zh:"在线对战 · 双人对打",ko:"온라인 대결 · 둘이 치기"},
-feat3:{en:"Free practice · place the balls",zh:"自由练习 · 自由摆球",ko:"자유연습 · 공 배치"},
+feat3:{en:"Free practice · place the balls",zh:"自由练习 · 自由摆球",ko:"자유 연습 · 공 배치"},
 feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리얼 · 패턴 실습"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
 fullscreen:{en:"Fullscreen",zh:"全屏",ko:"전체화면"},
@@ -4697,7 +4730,7 @@ settings:{en:"Settings",zh:"设置",ko:"설정"},
 language:{en:"Language",zh:"语言",ko:"언어"},
 setupTitle:{en:"Match Setup",zh:"比赛设置",ko:"경기 설정"},
 modeLabel:{en:"Game Mode",zh:"对战方式",ko:"대전 방식"},
-modePractice:{en:"Free Practice<small>Place the balls anywhere and shoot</small>",zh:"自由练习<small>把球摆在任意位置击球</small>",ko:"자유연습<small>공을 원하는 위치에 놓고 치기</small>"},
+modePractice:{en:"Free Practice<small>Place the balls anywhere and shoot</small>",zh:"自由练习<small>把球摆在任意位置击球</small>",ko:"자유 연습<small>공을 원하는 위치에 놓고 치기</small>"},
 modeBasic:{en:"Basic Practice<small>Common systems &amp; setups with a guide</small>",zh:"基本练习<small>常见系统与摆球引导</small>",ko:"기본 연습<small>자주 나오는 시스템·세팅 가이드</small>"},
 modeFour:{en:"4-Ball Practice<small>Alternate cue balls · hit both reds</small>",zh:"四球练习<small>轮流击球 · 击中两个红球</small>",ko:"4구 연습<small>서로 다른 공 번갈아 · 빨간 공 2개</small>"},
 modeAiBtn:{en:"AI Match<small>Play against the computer</small>",zh:"AI 对战<small>与电脑对战</small>",ko:"AI와 대전<small>혼자서 컴퓨터 상대</small>"},
@@ -4932,12 +4965,12 @@ howto5:{en:"<b>Shoot · Cue speed</b> : hold the Shoot button (or Space) and the
 howto6:{en:"<b>Again</b> : go back to the position just before your last shot and shoot it again. Available in practice only.",zh:"<b>重来</b>：回到上一杆之前的位置重新击球。仅可在练习中使用。",ko:"<b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. 연습에서만 쓸 수 있어요."},
 howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
 howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 점 · 칭호"},
-howto8:{en:"<b>Guide</b> : in AI and online matches it follows your own level — Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). In Two Players it always goes to the 3rd cushion, whatever your level. Free practice and 4-ball always show the full path, as does the AI's turn. In practice you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI、在线对战中按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。双人对打中不论水平，始终显示到第三库。自由练习和四球始终显示完整路线，AI 回合也一样。练习时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
+howto8:{en:"<b>Guide</b> : in AI and online matches it follows your own level — Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). In Two Players it always goes to the 3rd cushion, whatever your level. Free practice and 4-ball always show the full path, as does the AI's turn. In practice you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI、在线对战中按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。双人对打中不论水平，始终显示到第三库。自由练习和四球始终显示完整路线，AI 回合也一样。练习时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI·온라인 대결에서는 내 점수 단계로 정해집니다. 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 언제나 길 끝까지 보이고, AI 차례에도 전체가 보입니다. 연습에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
 howto9:{en:"<b>Absolute beginner (level 3 · 7)</b> : you control direction and power yourself from the start. Each win promotes you one level right away, so you reach Beginner (12) quickly.",zh:"<b>纯新手（水平 3 · 7）</b>：从一开始就自己控制方向和力度。赢一场立即升一级，很快就能到初级（12）。",ko:"<b>생초보(3 · 7점)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(12점)까지 빠르게 올라갑니다."},
 howto10:{en:"<b>Level up</b> : wins earn RP; 100 RP promotes you. Stronger opponents and better averages pay more, and higher levels gain RP more slowly. A loss drops you one level. Beat Intermediate or reach level 20 to unlock Advanced AI; beat Advanced or reach level 25 for Master AI.",zh:"<b>水平晋升</b>：获胜获得 RP，积满 100 RP 晋升。对手越强、平均分越高 RP 越多，水平越高涨得越慢。输球降一级。战胜中级或水平 20 解锁高级 AI，战胜高级或水平 25 解锁大师 AI。",ko:"<b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 20점이 되면 고수 AI, 고수를 이기거나 25점이 되면 마스터 AI가 열립니다."},
 howto11:{en:"<b>Titles · Badges · Rankings</b> : earn badges for average, high run, bank shots, and lucky shots to gain titles; tap View badges in your profile to open the badge popup. The ranking table compares your ID, average, and high run with online opponents.",zh:"<b>称号 · 认证标记 · 排行榜</b>：获得平均分、最高连得、翻袋、幸运球认证标记即可得到称号；在个人资料中点“查看徽章”可打开徽章弹窗。排行榜将你的 ID、平均分和最高连得与在线对手比较。",ko:"<b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 프로필에서 뱃지 보기를 누르면 뱃지 팝업이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다."},
 howHead3:{en:"Matches · Account",zh:"对战 · 账号",ko:"대전 · 계정"},
-howto12:{en:"<b>Match types</b> : free practice · basic practice · 4-ball practice · AI match (Beginner to Master, 3 steps each) · two players on the same device · online match. You also pick the target score.",zh:"<b>对战方式</b>：自由练习 · 基本练习 · 四球练习 · AI 对战（初级到大师，每档 3 级）· 同一设备双人对打 · 在线对战。还可以选择目标分数。",ko:"<b>대전 방식</b> : 자유연습 · 기본 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다."},
+howto12:{en:"<b>Match types</b> : free practice · basic practice · 4-ball practice · AI match (Beginner to Master, 3 steps each) · two players on the same device · online match. You also pick the target score.",zh:"<b>对战方式</b>：自由练习 · 基本练习 · 四球练习 · AI 对战（初级到大师，每档 3 级）· 同一设备双人对打 · 在线对战。还可以选择目标分数。",ko:"<b>대전 방식</b> : 자유 연습 · 기본 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다."},
 howto13:{en:"<b>Online match</b> : play 1:1 with someone on another device via random match or a room code. You can chat during the match.",zh:"<b>在线对战</b>：通过随机匹配或房间代码与另一台设备的人 1:1 对战。比赛中可以聊天。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 경기 중 상대와 채팅할 수 있어요."},
 howto14:{en:"<b>ID · Google sign-in</b> : your ID looks like Nickname#XXXX. After signing in with Google you can change it only once (in Settings or the Online Match section), and IDs already in use are blocked as duplicates. Sign in and your ID, level, and records follow you to any device; without signing in, records stay on this device.",zh:"<b>ID · Google 登录</b>：你的 ID 形如昵称#XXXX。用 Google 登录后只能更改一次（在设置或在线对战栏），已被使用的 ID 会因重复被拒绝。登录后换设备也能继续使用 ID、水平和记录；不登录则只保存在这台设备上。",ko:"<b>아이디 · 구글 로그인</b> : 내 아이디는 닉네임#XXXX 형태입니다. 구글로 로그인한 뒤 설정이나 온라인 대결 칸에서 1번만 바꿀 수 있고, 이미 쓰는 아이디는 중복으로 막힙니다. 로그인하면 기기를 바꿔도 아이디 · 점 · 기록이 그대로 이어지고, 로그인하지 않으면 이 기기 기록으로만 동작합니다."},
 howto15:{en:"<b>Tutorial</b> : open it from Settings — key patterns come first, and tapping a pattern places the balls for an easy drill. Systems and terms are there too, and in practice mode you can open it right from Settings.",zh:"<b>教程</b>：在设置中打开 — 核心球路排在最前面，点击球路就会摆好球形轻松练习。里面也有系统计算法和术语，练习模式中可直接从设置打开。",ko:"<b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요."},
@@ -4948,10 +4981,10 @@ manual:{en:"How to Play",zh:"使用方法",ko:"사용법"},
 manualHead1:{en:"How to Start a Game",zh:"如何开始游戏",ko:"게임 시작 방법"},
 manualStart1:{en:"<b>Order</b> : in Match Setup pick 01 Match type → 02 Your cue ball (white or yellow) → the extra option for that mode (AI level or online connection) → target score (5 · 10 · 15 · 20), then press START (Start Match) at the bottom.",zh:"<b>顺序</b>：在比赛设置中依次选择 01 对战方式 → 02 你的母球（白球或黄球）→ 该模式的附加选项（AI 难度或在线连接）→ 目标分数（5 · 10 · 15 · 20），然后按下方 START（开始比赛）按钮。",ko:"<b>순서</b> : 경기 설정에서 01 대전 방식 → 02 내 수구(흰 공·노란 공) → 방식별 추가 설정(AI 난이도·온라인 연결) → 목표 점수(5·10·15·20) 순서로 고른 뒤, 아래 START(경기 시작하기) 버튼을 누릅니다."},
 manualStart2:{en:"<b>Cue ball · target</b> : the ball you pick is yours and your opponent uses the other color. In a match, reaching the target first does not end it at once — the other side gets an equalizing inning, and a tie goes to extra innings. In practice and 4-ball you are asked whether to keep going or stop.",zh:"<b>母球 · 目标分数</b>：你选的球是你的母球，对手用另一色。对战中先达到目标分数不会立刻结束，对方有一次追平局机会，平局则进入加局。练习和四球达到目标后会询问继续还是结束。",ko:"<b>수구 · 목표 점수</b> : 고른 공이 내 수구이고 상대는 다른 색 공을 씁니다. 대결에서 먼저 목표 점수에 닿아도 바로 끝나지 않고 상대에게 후구(동등 이닝) 기회가 주어지며, 동점이면 연장전으로 이어집니다. 연습·4구에서는 목표를 달성하면 계속할지 그만할지 묻습니다."},
-manualStart3:{en:"<b>Lag shot</b> : AI, human, and online matches start with a lag to decide who breaks. Hit the far short cushion and bring your ball back closest to the starting cushion to break first; touching a long cushion or the opponent's ball is a foul. Free practice and 4-ball start right from the layout, with no lag.",zh:"<b>争先球</b>：AI、真人、在线对战先用争先球决定先手。击中对面短库后让球回到离出发库最近的一方先手；碰到长库或对手的球是犯规。自由练习和四球没有争先球，直接从摆球开始。",ko:"<b>뱅킹샷</b> : AI·사람·온라인 대결은 뱅킹샷으로 선공을 정합니다. 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 더 가깝게 붙인 쪽이 선공이고, 장쿠션이나 상대 공을 맞히면 파울입니다. 자유연습과 4구는 뱅킹샷 없이 바로 배치에서 시작합니다."},
+manualStart3:{en:"<b>Lag shot</b> : AI, human, and online matches start with a lag to decide who breaks. Hit the far short cushion and bring your ball back closest to the starting cushion to break first; touching a long cushion or the opponent's ball is a foul. Free practice and 4-ball start right from the layout, with no lag.",zh:"<b>争先球</b>：AI、真人、在线对战先用争先球决定先手。击中对面短库后让球回到离出发库最近的一方先手；碰到长库或对手的球是犯规。自由练习和四球没有争先球，直接从摆球开始。",ko:"<b>뱅킹샷</b> : AI·사람·온라인 대결은 뱅킹샷으로 선공을 정합니다. 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 더 가깝게 붙인 쪽이 선공이고, 장쿠션이나 상대 공을 맞히면 파울입니다. 자유 연습과 4구는 뱅킹샷 없이 바로 배치에서 시작합니다."},
 manualStart4:{en:"<b>Scoring (three-cushion)</b> : your cue ball must hit both object balls, touching a cushion at least 3 times before it reaches the second object ball — order does not matter, and cushions first (a bank shot) count too. In a match a bank shot scores 2 points; in practice it scores 1. Score and you keep shooting; miss and the turn passes.",zh:"<b>得分（三星）</b>：母球要击中两个目标球，并且在碰到第二个目标球之前至少碰库 3 次——顺序不限，先碰库（翻袋）也可以。对战中翻袋得 2 分，练习中得 1 分。得分继续击球，未得分则换对方。",ko:"<b>득점(3쿠션)</b> : 수구가 적구 두 개를 모두 맞히되, 두 번째 적구에 닿기 전에 쿠션을 3번 이상 맞혀야 합니다. 적구 순서는 상관없고, 쿠션을 먼저 도는 빈 쿠션치기도 인정됩니다. 대결에서 빈 쿠션치기는 2점, 연습에서는 1점입니다. 득점하면 계속 치고, 실패하면 차례가 넘어갑니다."},
 manualHead2:{en:"Game Types",zh:"游戏种类",ko:"게임 종류"},
-manualMode1:{en:"<b>Free Practice</b> : no opponent — keep shooting from where the balls stop, scored or not. The scoreboard counts points, attempts, success rate, and high run. Use the Tutorial button on screen, or Settings for the opening layout and a random layout. Tap the White/Yellow/Red buttons to place a ball wherever you want. The guide always shows the full path and can be turned off in Settings.",zh:"<b>自由练习</b>：没有对手，无论得分与否都从球停下的位置继续击球。记分牌显示得分、尝试次数、成功率和最高连得。可用画面上的教程按钮，或在设置中恢复初始摆球、随机摆球。点白球/黄球/红球按钮，可把球摆在任意位置。引导始终显示完整路线，可在设置中关闭。",ko:"<b>자유연습</b> : 상대 없이, 득점하든 실패하든 공이 멈춘 자리에서 계속 칩니다. 점수판에 득점·시도·성공률·하이런이 나옵니다. 화면의 튜토리얼 버튼을 쓰거나, 설정에서 초기 배치·랜덤 배치로 바꿀 수 있습니다. 흰공·노란공·빨간공 버튼을 눌러 공을 원하는 위치에 놓고 칠 수도 있습니다. 가이드는 언제나 길 끝까지 보이고 설정에서 끌 수 있어요."},
+manualMode1:{en:"<b>Free Practice</b> : no opponent — keep shooting from where the balls stop, scored or not. The scoreboard counts points, attempts, success rate, and high run. Use the Tutorial button on screen, or Settings for the opening layout and a random layout. Tap the White/Yellow/Red buttons to place a ball wherever you want. The guide always shows the full path and can be turned off in Settings.",zh:"<b>自由练习</b>：没有对手，无论得分与否都从球停下的位置继续击球。记分牌显示得分、尝试次数、成功率和最高连得。可用画面上的教程按钮，或在设置中恢复初始摆球、随机摆球。点白球/黄球/红球按钮，可把球摆在任意位置。引导始终显示完整路线，可在设置中关闭。",ko:"<b>자유 연습</b> : 상대 없이, 득점하든 실패하든 공이 멈춘 자리에서 계속 칩니다. 점수판에 득점·시도·성공률·하이런이 나옵니다. 화면의 튜토리얼 버튼을 쓰거나, 설정에서 초기 배치·랜덤 배치로 바꿀 수 있습니다. 흰공·노란공·빨간공 버튼을 눌러 공을 원하는 위치에 놓고 칠 수도 있습니다. 가이드는 언제나 길 끝까지 보이고 설정에서 끌 수 있어요."},
 manualMode2:{en:"<b>4-Ball Practice</b> : white and yellow take turns as the cue ball, with two red balls. Hit both reds to score, whatever the cushions; hitting the other cue ball is a foul and costs 1 point (never below 0). Score and the same ball shoots again; miss or foul and the turn passes to the other ball.",zh:"<b>四球练习</b>：白球和黄球轮流做母球，另有两个红球。击中两个红球即得分，与碰库次数无关；击中对方母球是犯规，扣 1 分（不低于 0 分）。得分后同一球继续，未得分或犯规则换另一球。",ko:"<b>4구 연습</b> : 흰 공과 노란 공이 번갈아 수구를 맡고 빨간 공이 2개 있습니다. 쿠션 수와 상관없이 빨간 공 2개를 모두 맞히면 득점하고, 상대 공을 맞히면 파울로 1점이 깎입니다(0점 아래로는 안 내려갑니다). 득점하면 같은 공이 계속 치고, 실패·파울이면 상대 공으로 차례가 넘어갑니다."},
 manualMode3:{en:"<b>AI Match</b> : Beginner (level 8–12) · Intermediate (15–21) · Advanced (22–27) · Master (28–33+), each with 3 steps, 12 levels in all. It starts at Beginner step 1 and auto-sets to the AI level closest to your own level as you climb (you can also change it yourself). Beat Intermediate or reach level 20 to unlock Advanced; beat Advanced or reach level 25 for Master.",zh:"<b>AI 对战</b>：初级（水平 8~12）· 中级（15~21）· 高级（22~27）· 大师（28~33+），每档 3 级，共 12 档。初始为初级 1 档，随着你的水平上升，会自动设置为与你的水平最接近的 AI 档位（也可手动更改）。战胜中级或水平达到 20 解锁高级，战胜高级或水平 25 解锁大师。",ko:"<b>AI와 대전</b> : 초보(8~12점) · 중수(15~21점) · 고수(22~27점) · 마스터(28~33+점)에 단계마다 3단계씩, 모두 12단계입니다. 난이도는 처음에 초보 1단계로 세팅되고, 내 점수 단계가 오르면 내 점수와 가장 가까운 AI 단계로 자동 세팅됩니다(직접 바꿀 수도 있습니다). 중수를 이기거나 20점이 되면 고수가, 고수를 이기거나 25점이 되면 마스터가 열립니다."},
 manualMode4:{en:"<b>Two Players</b> : two people face each other across the table on the same device and take turns, each with their own scoreboard and controls above and below the table. The screen stays in portrait.",zh:"<b>双人对打</b>：两人在同一台设备上隔着球台面对面轮流击球，球台上下各有自己的记分牌和操作面板。画面固定为竖屏。",ko:"<b>둘이 치기</b> : 같은 기기에서 테이블을 사이에 두고 마주 앉은 두 사람이 번갈아 칩니다. 테이블 위아래에 각자 점수판과 제어판이 있고, 화면은 세로모드로 고정됩니다."},
@@ -5024,7 +5057,7 @@ patTip_basicThin:{en:"Graze the 1st object ball very thin so the cue ball keeps 
 practiceTitlePat:{en:"{name} Drill",zh:"{name}练习",ko:"{name} 실습"},
 practiceTipPat:{en:"{tip} (Suggested power {power}%, attempts {tries} · made {success})",zh:"{tip}（建议力度 {power}%，尝试 {tries} 次 · 成功 {success} 次）",ko:"{tip} (추천 세기 {power}%, 시도 {tries}회 · 성공 {success}회)"},
 practiceStatus:{en:"{name} drill — drag on the table to set the direction, release to lock it. Check the ghost ball.",zh:"{name}练习 — 在球台上拖动确定方向，松开锁定。注意虚拟球位置。",ko:"{name} 실습 — 테이블을 드래그해 방향을 정하고 놓으면 고정됩니다. 고스트 볼을 확인하세요"},
-soloTitle:{en:"Free Practice",zh:"自由练习",ko:"자유연습"},
+soloTitle:{en:"Free Practice",zh:"自由练习",ko:"자유 연습"},
 basicTitle:{en:"Basic Practice",zh:"基本练习",ko:"기본 연습"},
 basicMode:{en:"{name} · Basic",zh:"{name} · 基本练习",ko:"{name} · 기본 연습"},
 basicShootBtn:{en:"Try it myself",zh:"自己来打",ko:"직접 쳐보기"},
@@ -6159,25 +6192,28 @@ var PRACTICE={
     balls:{white:[216,119],yellow:[420,170],red:[651,296]}},
   grand:{spinX:0.75,spinY:0.45,power:0.92,
     balls:{white:[357,364],yellow:[500,320],red:[654,204]}},
-  /* 기본 연습 세팅 (흰 공이 수구) */
-  basicBreak:{spinX:0.65,spinY:0.2,power:0.72,mustFirst:"red",directFirst:true,
+  /* 기본 연습 세팅 (흰 공이 수구). aimDeg는 추천 당점·세기에서
+     가이드 선이 적구1·적구2를 모두 맞히고 실제로도 득점되는
+     각도를 시뮬레이션으로 확인해 넣은 값이다. 각도를 탐색으로
+     찾으면 득점 구간이 좁아 가이드가 엉뚱한 곳을 찍었다 */
+  basicBreak:{aimDeg:-9.38,spinX:0.65,spinY:0.2,power:0.72,mustFirst:"red",directFirst:true,
     balls:{white:[250,315],yellow:[250,250],red:[750,250]}},
-  basicFiveHalf:{spinX:0.7,spinY:0.3,power:0.85,
+  basicFiveHalf:{aimDeg:-48.42,spinX:0.7,spinY:0.3,power:0.85,
     balls:{white:[180,380],yellow:[760,120],red:[820,300]}},
-  basicFront:{spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
+  basicFront:{aimDeg:-31.44,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
     balls:{white:[300,340],yellow:[470,260],red:[690,180]}},
-  basicBack:{spinX:-0.3,spinY:-0.55,power:0.66,directFirst:true,
+  basicBack:{aimDeg:0.46,spinX:-0.3,spinY:-0.55,power:0.66,directFirst:true,
     balls:{white:[360,220],yellow:[540,200],red:[700,350]}},
-  basicSide:{spinX:0.65,spinY:0.25,power:0.72,directFirst:true,
+  basicSide:{aimDeg:44.17,spinX:0.65,spinY:0.25,power:0.72,directFirst:true,
     balls:{white:[300,190],yellow:[450,310],red:[660,320]}},
-  basicBank:{spinX:0.6,spinY:0.2,power:0.8,bankFirst:true,
+  basicBank:{aimDeg:-35.97,spinX:0.6,spinY:0.2,power:0.8,bankFirst:true,
     balls:{white:[200,400],yellow:[880,90],red:[905,150]}},
-  basicDouble:{spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
+  basicDouble:{aimDeg:-16.49,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
     balls:{white:[260,150],yellow:[430,120],red:[820,400]}},
-  basicThin:{spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
+  basicThin:{aimDeg:-2.97,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
     balls:{white:[290,370],yellow:[450,340],red:[660,220]}}
 };
-/* ================= 자유연습 공 배치 =================
+/* ================= 자유 연습 공 배치 =================
    흰공/노란공/빨간공 버튼을 누르면 그 공이 당구대 위에 떠 있고,
    당구대면에 반투명한 공이 선으로 연결돼 놓일 자리를 보여 준다.
    원하는 위치로 끌어서 놓으면 그 자리에 공이 놓인다 */
@@ -6193,7 +6229,35 @@ function syncPracticeActionBar(){
   });
   $("basicShootBtn").classList.toggle("hidden",!basic);
   $("basicShootBtn").disabled=!(basic&&G.guidePhase);
-  $("basicNextBtn").classList.toggle("hidden",!basic);
+  $("basicSetupWrap").classList.toggle("hidden",!basic);
+  if(!basic)closeBasicSetupList();
+  else syncBasicSetupList();
+}
+/* 다음 세팅 드롭다운 목록: 쳐볼 수 있는 세팅을 전부 보여 주고,
+   지금 세팅을 표시한다. 고르면 그 세팅으로 바로 간다 */
+var basicSetupListSig="";
+function syncBasicSetupList(){
+  var list=$("basicSetupList");if(!list||!G||!G.basic)return;
+  var sig=LANG+"|"+G.practice;
+  if(sig===basicSetupListSig)return;
+  basicSetupListSig=sig;
+  list.innerHTML="";
+  BASIC_ORDER.forEach(function(key,i){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("role","option");
+    b.setAttribute("aria-selected",key===G.practice?"true":"false");
+    if(key===G.practice)b.classList.add("on");
+    b.textContent=(i+1)+". "+patName(key);
+    b.addEventListener("click",function(){
+      closeBasicSetupList();ensureAudio();startPractice(key,true);
+    });
+    list.appendChild(b);
+  });
+}
+function closeBasicSetupList(){
+  var list=$("basicSetupList");if(!list)return;
+  list.classList.add("hidden");
+  $("basicNextBtn").setAttribute("aria-expanded","false");
 }
 function cancelPlacing(){
   placing=null;
@@ -6316,7 +6380,11 @@ function resetPractice(showGuide){
   });
   G.turn=0;G.phase="aim";G.shot=null;G.run=0;
   G.inning=G.practiceStats.tries+1;
-  var aim=findPracticeAim(pat);
+  /* 기본 연습은 세팅에 넣어 둔 검증된 각도를 쓴다(가이드가
+     적구1·적구2를 모두 맞힌다). 패턴 실습은 종전 탐색 그대로다 */
+  var aim=(G.basic&&pat.aimDeg!==undefined)
+    ?{angle:pat.aimDeg*Math.PI/180,power:pat.power,spinX:pat.spinX,spinY:pat.spinY}
+    :findPracticeAim(pat);
   var presetPower;
   if(aim){aimAngle=aim.angle;presetPower=aim.power;}
   else{
@@ -6328,6 +6396,7 @@ function resetPractice(showGuide){
      정답에 가까운 상태에서 출발해 조금씩 바꿔 보며 익힌다) */
   setSpin(aim?aim.spinX:pat.spinX,aim?aim.spinY:pat.spinY);
   resetCueSpeed(); // 게이지는 제일 좌측에서 시작해 추천 속도까지 오른쪽으로 차오른다
+  if(G.basic){power=presetPower;syncPowerUI();} // 처음 가이드가 추천 세기 그대로 그려지게 바로 맞춘다
   requestAnimationFrame(function(){
     if(G&&G.practice&&G.phase==="aim"&&!charging&&!gesture){
       power=presetPower;syncPowerUI();
@@ -7412,7 +7481,7 @@ function quatMul(a,b){
           a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],
           a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
 }
-/* 자유연습 배치 중: 공은 당구대 위에 떠 있고, 당구대면의
+/* 자유 연습 배치 중: 공은 당구대 위에 떠 있고, 당구대면의
    반투명한 공과 선으로 연결돼 놓일 자리를 보여 준다 */
 function drawPlacingBall(){
   var st=BALL_STYLE[placing.id],x=placing.x,y=placing.y;
@@ -11752,7 +11821,7 @@ $("practiceNext").addEventListener("click",function(){
   if(G&&G.solo){placeSoloBalls("random");return;}
   nextPracticeSetup();
 });
-/* 자유연습 공 배치 버튼과 기본 연습 버튼 */
+/* 자유 연습 공 배치 버튼과 기본 연습 버튼 */
 document.querySelectorAll("[data-place-ball]").forEach(function(b){
   b.addEventListener("click",function(){
     ensureAudio();startPlacing(b.getAttribute("data-place-ball"));
@@ -11765,8 +11834,21 @@ $("basicShootBtn").addEventListener("click",function(){
   syncPracticeActionBar();updateUI();
   setStatus(tr("basicShootStatus",{name:patName(G.practice)}));
 });
-$("basicNextBtn").addEventListener("click",function(){
-  ensureAudio();nextPracticeSetup();
+$("basicNextBtn").addEventListener("click",function(e){
+  ensureAudio();
+  var list=$("basicSetupList");
+  var open=list.classList.contains("hidden");
+  if(open)syncBasicSetupList();
+  list.classList.toggle("hidden",!open);
+  $("basicNextBtn").setAttribute("aria-expanded",open?"true":"false");
+  e.stopPropagation();
+});
+document.addEventListener("click",function(e){
+  var wrap=$("basicSetupWrap");
+  if(wrap&&!wrap.contains(e.target))closeBasicSetupList();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")closeBasicSetupList();
 });
 $("practiceTutorial").addEventListener("click",function(){
   closeSettings();openEdu(); /* 연습 중에도 튜토리얼을 불러온다 */
@@ -12425,7 +12507,7 @@ function loop(now){
     var moving=G.phase==="moving"||G.phase==="replay"||charging||aiAnim||gesture||placing||particles.length>0;
     var sig=moving?"":(aimAngle.toFixed(5)+"|"+power.toFixed(3)+"|"+spinX.toFixed(3)+"|"+
       spinY.toFixed(3)+"|"+view.zoom.toFixed(3)+"|"+view.cx.toFixed(1)+"|"+view.cy.toFixed(1)+"|"+
-      G.phase+"|"+G.turn+"|"+guideOn+"|"+cushionLabelOn+"|"+canvas.width+"|"+
+      G.phase+"|"+G.turn+"|"+guideOn+"|"+G.guidePhase+"|"+cushionLabelOn+"|"+canvas.width+"|"+
       G.balls.map(function(b){return b.x.toFixed(1)+","+b.y.toFixed(1);}).join(";"));
     if(moving||sig!==lastDrawSig){lastDrawSig=sig;draw();}
   }else{
