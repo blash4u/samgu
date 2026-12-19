@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-1655">
+<meta name="samgu-version" content="20261219-1756">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4233,7 +4233,7 @@ body.yt-popup .ytplayer{cursor:move}
           <button data-mode="ai" data-i18n-html="modeAiBtn">AI와 대전<small>혼자서 컴퓨터 상대</small></button>
           <button data-mode="human" data-i18n-html="modeHuman">둘이 치기<small>같은 기기에서 번갈아</small></button>
           <button data-mode="online" class="online-mode-btn" data-i18n-html="modeOnline">온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small></button>
-          <button data-mode="devtest" data-i18n-html="modeDevTest">개발자 테스트<small>레일 포인트 고유 번호 · 공 배치 후 AI가 쳐보기</small></button>
+          <button data-mode="devtest" data-i18n-html="modeDevTest">개발자 테스트<small>레일 포인트 고유 번호 · 공 배치 후 AI가 치기</small></button>
         </div>
       </div>
 
@@ -4377,7 +4377,8 @@ body.yt-popup .ytplayer{cursor:move}
           <button type="button" class="hidden" data-place-ball="red"><span class="mball r" aria-hidden="true"></span><span data-i18n="ballShort_red">빨간공</span></button>
           <button type="button" class="hidden" id="photoSetupBtn"><svg class="photoicon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span data-i18n="photoSetupBtn">사진 세팅</span></button>
           <input type="file" id="photoFileInput" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
-          <button type="button" class="hidden" id="devAiBtn" data-i18n="devAiBtn">AI가 쳐보기</button>
+          <button type="button" class="hidden" id="devAiBtn" data-i18n="devAiBtn">AI가 치기</button>
+          <button type="button" class="hidden" id="devAiAltBtn" data-i18n="devAiAltBtn">AI 다른 코스 계산하기</button>
           <button type="button" class="hidden" id="basicShootBtn" data-i18n="basicShootBtn">직접 쳐보기</button>
           <span class="basicsetupwrap hidden" id="basicSetupWrap">
             <button type="button" id="basicNextBtn" aria-haspopup="listbox" aria-expanded="false"><span data-i18n="nextSetup">다음 세팅</span><span aria-hidden="true">▾</span></button>
@@ -4477,6 +4478,7 @@ body.yt-popup .ytplayer{cursor:move}
           <div class="mediabtns">
             <button class="livebtn" id="mediaLiveBtn" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
             <button class="mediaytbtn" id="mediaYtBtn" data-i18n="ytLabel">유튜브</button>
+            <button type="button" class="mediaytbtn" id="mediaShotBtn" data-i18n="shotBtn">스샷</button>
           </div>
         </div>
         <!-- 핸드폰 가로 팝업 이동 손잡이: 끌면 팝업이 따라 움직인다 -->
@@ -4557,6 +4559,7 @@ body.yt-popup .ytplayer{cursor:move}
       <button type="button" data-live="billiardstv" aria-pressed="false" aria-label="BilliardsTV" title="BilliardsTV">BTV</button>
       <button type="button" data-live="kozoom" aria-pressed="false" aria-label="Kozoom · UMB" title="Kozoom · UMB">UMB</button>
     </div>
+    <button type="button" id="liveShotBtn" aria-label="미디어 화면 스샷" title="스샷" data-i18n-aria="shotAria" data-i18n-title="shotBtn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></button>
     <button id="liveSizeBtn" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button>
     <button id="liveCloseBtn" aria-label="생중계 창 닫기" title="닫기" data-i18n-aria="liveClose" data-i18n-title="close">✕</button>
   </div>
@@ -4650,7 +4653,7 @@ body.yt-popup .ytplayer{cursor:move}
   <div class="ytlinkshield ytlinkshield-title" aria-hidden="true"></div>
   <!-- 핸드폰 가로 팝업 이동 손잡이: 영상 위에서도 끌 수 있게 왼쪽 가운데에 둔다 -->
   <div class="popdrag" id="ytPopupDrag" aria-hidden="true" title="끌어서 이동" data-i18n-title="mediaPopupDrag"><svg viewBox="0 0 10 18" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.6"/><circle cx="7.5" cy="3" r="1.6"/><circle cx="2.5" cy="9" r="1.6"/><circle cx="7.5" cy="9" r="1.6"/><circle cx="2.5" cy="15" r="1.6"/><circle cx="7.5" cy="15" r="1.6"/></g></svg></div>
-  <span class="ytcontrols"><button class="livebtn ytlivebtn" id="ytLiveBtn" aria-pressed="false" aria-label="프로 대회 생중계 보기" title="프로 대회 생중계 보기" data-i18n-aria="liveAria" data-i18n-title="liveAria"><i aria-hidden="true"></i>LIVE</button><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytplay" id="ytPlayPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button><button class="nexttrackbtn ytsize" id="ytSizeBtn" aria-pressed="true" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button></span>
+  <span class="ytcontrols"><button class="livebtn ytlivebtn" id="ytLiveBtn" aria-pressed="false" aria-label="프로 대회 생중계 보기" title="프로 대회 생중계 보기" data-i18n-aria="liveAria" data-i18n-title="liveAria"><i aria-hidden="true"></i>LIVE</button><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytplay" id="ytPlayPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button><button type="button" class="nexttrackbtn ytshot" id="ytShotBtn" aria-label="미디어 화면 스샷" title="스샷" data-i18n-aria="shotAria" data-i18n-title="shotBtn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span data-i18n="shotBtn">스샷</span></button><button class="nexttrackbtn ytsize" id="ytSizeBtn" aria-pressed="true" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button></span>
   <button class="ytclose" id="ytCloseBtn" aria-label="유튜브 끄기" title="유튜브 끄기" data-i18n-aria="ytClose" data-i18n-title="ytClose">✕</button>
   <!-- 왼쪽 아래 모서리를 끌어서 유튜브 창 크기를 수동으로 조절한다 -->
   <div class="ytresize" id="ytResize" aria-hidden="true" title="끌어서 크기 조절" data-i18n-title="ytResize"></div>
@@ -4826,7 +4829,7 @@ modeFour:{en:"4-Ball Practice<small>Alternate cue balls · hit both reds</small>
 modeAiBtn:{en:"AI Match<small>Play against the computer</small>",zh:"AI 对战<small>与电脑对战</small>",ko:"AI와 대전<small>혼자서 컴퓨터 상대</small>"},
 modeHuman:{en:"Two Players<small>Take turns on one device</small>",zh:"双人对打<small>在同一设备轮流击球</small>",ko:"둘이 치기<small>같은 기기에서 번갈아</small>"},
 modeOnline:{en:"Online Versus<small>Random match or room code 1:1</small>",zh:"在线对战<small>随机匹配·房间代码 1:1</small>",ko:"온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small>"},
-modeDevTest:{en:"Dev Test<small>Unique rail-point labels · place balls, AI shoots</small>",zh:"开发者测试<small>每个库边点唯一编号 · 摆球后 AI 击球</small>",ko:"개발자 테스트<small>레일 포인트 고유 번호 · 공 배치 후 AI가 쳐보기</small>"},
+modeDevTest:{en:"Dev Test<small>Unique rail-point labels · place balls, AI shoots</small>",zh:"开发者测试<small>每个库边点唯一编号 · 摆球后 AI 击球</small>",ko:"개발자 테스트<small>레일 포인트 고유 번호 · 공 배치 후 AI가 치기</small>"},
 onlineLabel:{en:"Online Versus",zh:"在线对战",ko:"온라인 대결"},
 onlineNickLabel:{en:"Nickname",zh:"昵称",ko:"닉네임"},
 onlineMyId:{en:"My ID",zh:"我的 ID",ko:"내 아이디"},
@@ -5198,9 +5201,11 @@ practiceTipPat:{en:"{tip} (Suggested power {power}%, attempts {tries} · made {s
 practiceStatus:{en:"{name} drill — drag on the table to set the direction, release to lock it. Check the ghost ball.",zh:"{name}练习 — 在球台上拖动确定方向，松开锁定。注意虚拟球位置。",ko:"{name} 실습 — 테이블을 드래그해 방향을 정하고 놓으면 고정됩니다. 고스트 볼을 확인하세요"},
 soloTitle:{en:"Free Practice",zh:"自由练习",ko:"자유 연습"},
 devTestTitle:{en:"Dev Test",zh:"开发者测试",ko:"개발자 테스트"},
-devTestTip:{en:"Rail points: top T1–T7 · bottom B1–B7 · left L1–L3 · right R1–R3 — place the balls, then tap “AI Shoot” and the AI plays its calculated line",zh:"库边点：上 T1–T7 · 下 B1–B7 · 左 L1–L3 · 右 R1–R3 — 摆好球后点“AI 击球”，AI 按计算路线击球",ko:"레일 포인트: 위 T1~T7 · 아래 B1~B7 · 왼쪽 L1~L3 · 오른쪽 R1~R3 — 공을 놓고 「AI가 쳐보기」를 누르면 AI가 계산한 길로 칩니다"},
-devTestStatus:{en:"Dev test — place the balls where you want, then tap “AI Shoot”",zh:"开发者测试 — 把球摆到想要的位置后点“AI 击球”",ko:"개발자 테스트 — 공을 원하는 위치에 놓고 「AI가 쳐보기」를 누르세요"},
-devAiBtn:{en:"AI Shoot",zh:"AI 击球",ko:"AI가 쳐보기"},
+devTestTip:{en:"Rail points: top T1–T7 · bottom B1–B7 · left L1–L3 · right R1–R3 — place the balls, then tap “AI Shoot” and the AI plays its calculated line",zh:"库边点：上 T1–T7 · 下 B1–B7 · 左 L1–L3 · 右 R1–R3 — 摆好球后点“AI 击球”，AI 按计算路线击球",ko:"레일 포인트: 위 T1~T7 · 아래 B1~B7 · 왼쪽 L1~L3 · 오른쪽 R1~R3 — 공을 놓고 「AI가 치기」를 누르면 AI가 계산한 길로 칩니다"},
+devTestStatus:{en:"Dev test — place the balls where you want, then tap “AI Shoot”",zh:"开发者测试 — 把球摆到想要的位置后点“AI 击球”",ko:"개발자 테스트 — 공을 원하는 위치에 놓고 「AI가 치기」를 누르세요"},
+devAiBtn:{en:"AI Shoot",zh:"AI 击球",ko:"AI가 치기"},
+devAiAltBtn:{en:"AI: Another Course",zh:"AI 计算其他路线",ko:"AI 다른 코스 계산하기"},
+devAiNoAlt:{en:"No other course for this position (lucky/kiss lines excluded)",zh:"此局面没有其他路线（已排除幸运/吻球路线）",ko:"이 포지션에서는 다른 코스를 찾지 못했습니다 (럭키·키스 길 제외)"},
 devAiThink:{en:"AI is calculating",zh:"AI 计算中",ko:"AI가 계산 중"},
 devAiStatus:{en:"The AI plays its calculated line — the guide is the calculation, the balls show the actual path",zh:"AI 按计算路线击球 — 引导线是计算，球的走向是实际",ko:"AI가 계산한 길로 쳐봅니다 — 가이드 선이 계산, 공이 가는 길이 실제입니다"},
 devAiPlaceFirst:{en:"Finish placing the ball first",zh:"请先摆好球",ko:"공 배치를 먼저 마쳐 주세요"},
@@ -5208,7 +5213,7 @@ devAiScoreWord:{en:"score",zh:"得分",ko:"득점"},
 devAiMissWord:{en:"miss",zh:"未得分",ko:"실패"},
 devAiMatch:{en:"matches the calculation",zh:"与计算一致",ko:"계산과 일치"},
 devAiMismatch:{en:"differs from the calculation",zh:"与计算不同",ko:"계산과 다름"},
-devAiResult:{en:"AI calculation: {pred} → actual: {actual} · {verdict} (cushions {cushion} · balls hit {hits})",zh:"AI 计算：{pred} → 实际：{actual} · {verdict}（库边 {cushion} · 击中 {hits} 球）",ko:"AI 계산 {pred} → 실제 {actual} · {verdict} (쿠션 {cushion}·적구 {hits})"},
+devAiResult:{en:"Course {course} · AI calculation: {pred} → actual: {actual} · {verdict} (cushions {cushion} · balls hit {hits} · position {position})",zh:"路线 {course} · AI 计算：{pred} → 实际：{actual} · {verdict}（库边 {cushion} · 击中 {hits} 球 · 走位 {position}）",ko:"{course}번째 코스 · AI 계산 {pred} → 실제 {actual} · {verdict} (쿠션 {cushion}·적구 {hits}·포지션 {position})"},
 basicTitle:{en:"Basic Practice",zh:"基本练习",ko:"기본 연습"},
 basicMode:{en:"{name} · Basic",zh:"{name} · 基本练习",ko:"{name} · 기본 연습"},
 basicShootBtn:{en:"Try it myself",zh:"自己来打",ko:"직접 쳐보기"},
@@ -5376,6 +5381,12 @@ prevTrack:{en:"Previous track",zh:"上一首",ko:"이전 곡"},
 bgmPlay:{en:"Play",zh:"播放",ko:"재생"},
 bgmPause:{en:"Stop",zh:"停止",ko:"정지"},
 ytLabel:{en:"YouTube",zh:"YouTube",ko:"유튜브"},
+shotBtn:{en:"Screenshot",zh:"截图",ko:"스샷"},
+shotAria:{en:"Screenshot the media screen",zh:"截取媒体画面",ko:"미디어 화면 스샷"},
+shotPick:{en:"Choose this tab to screenshot the media screen",zh:"请选择当前标签页来截取媒体画面",ko:"미디어 화면 스샷을 위해 현재 탭을 선택하세요"},
+shotDone:{en:"Media screenshot saved",zh:"媒体截图已保存",ko:"미디어 화면 스샷을 저장했습니다"},
+shotFail:{en:"Screenshot cancelled or blocked — allow screen capture and choose this tab",zh:"截图已取消或被阻止 — 请允许屏幕捕获并选择当前标签页",ko:"스샷이 취소됐거나 막혔습니다 — 화면 캡처를 허용하고 현재 탭을 선택하세요"},
+shotUnsupported:{en:"This browser cannot capture the screen — use the device screenshot instead",zh:"此浏览器无法捕获屏幕 — 请使用设备截图",ko:"이 브라우저에서는 화면 캡처가 안 됩니다 — 기기 스샷을 사용하세요"},
 ytMenuLabel:{en:"Latest Hits",zh:"最新歌曲",ko:"최신가요"},
 ytApply:{en:"Apply",zh:"应用",ko:"적용"},
 ytHint:{en:"Applying a link plays it as BGM instead of the built-in music, and it keeps playing when you go back to the menu. Use the play/stop button between the previous and next track buttons to pause or resume. In game the YouTube video shows in the media space at the bottom. Clear the link and apply to return to the built-in BGM.",zh:"应用链接后将播放 YouTube 音乐代替内置音乐，回到菜单也会继续播放。用上一首与下一首之间的播放/停止按钮暂停或继续。游戏中 YouTube 画面会显示在下方的媒体空间。清空链接并应用即可恢复内置音乐。",ko:"링크를 적용하면 내장 BGM 대신 유튜브 음원이 재생되고, 메뉴로 나와도 계속 나옵니다. 이전 곡과 다음 곡 사이의 재생/정지 버튼으로 멈추거나 다시 재생하세요. 게임 중에는 유튜브 화면이 아래쪽 미디어 공간에 나옵니다. 링크를 지우고 적용하면 내장 BGM으로 돌아옵니다."},
@@ -6070,7 +6081,7 @@ function simulate(ballsIn,cueId,angle,pwr,sx,sy,full,dt,mustFirst){
   return {scored:shot.scored,hits:hits,cushion:shot.cushion,value:value,angle:angle,power:pwr,
     spinX:sx,spinY:sy,bank:(shot.cushionBeforeFirst||0)>0,position:pos,endBalls:full?balls:null,
     cushionBeforeFirst:shot.cushionBeforeFirst||0,firstThick:shot.firstThick,
-    firstHitId:shot.firstHitId||null,breakFoul:!!shot.breakFoul};
+    firstHitId:shot.firstHitId||null,breakFoul:!!shot.breakFoul,kiss:!!shot.kiss};
 }
 
 /* ================= AI ================= */
@@ -6097,7 +6108,20 @@ function aiRoutePenalty(r){
   }
   return p;
 }
-function aiRouteValue(r){return r.value-aiRoutePenalty(r);}
+/* 럭키샷(키스가 길을 연 득점)은 AI 계산에서 제외한다: 득점 후보로
+   세지 않고, 길 값에서도 크게 깎아 탐색이 그쪽으로 가지 않게 한다 */
+function aiScored(r){return !!(r&&r.scored&&!r.kiss);}
+function aiRouteValue(r){return r.value-aiRoutePenalty(r)-(r.kiss?15000:0);}
+/* 다른 코스 계산용: 각도·회전 방향·빈쿠션 여부·첫 적구가 같으면 같은 코스 */
+function aiSameCourse(r,a){
+  if(!r||!a)return false;
+  var da=Math.abs(r.angle-a.angle);da=Math.min(da,Math.PI*2-da);
+  var spinSame=(Math.abs(r.spinX||0)<0.15&&Math.abs(a.spinX||0)<0.15)||
+    Math.sign(r.spinX||0)===Math.sign(a.spinX||0);
+  return da<0.07&&spinSame&&!!r.bank===!!a.bank&&
+    (r.firstHitId||null)===(a.firstHitId||null)&&
+    (r.cushionBeforeFirst||0)===(a.cushionBeforeFirst||0);
+}
 /* 득점 길 비교용: 각도 여유에서 빈 쿠션·과한 쿠션/회전/힘만큼 깎는다 */
 function aiAdjWidth(r){
   var w=r.width||0,before=r.cushionBeforeFirst||0;
@@ -6135,9 +6159,9 @@ function* refineShotGen(start,budget){
 }
 function* scoredWidthGen(cand){
   // bisect the scoring window boundaries (degrees) and centre the line in it
-  if(!cand.scored)return {width:0,angle:cand.angle};
+  if(!aiScored(cand))return {width:0,angle:cand.angle};
   function ok(offDeg){
-    return aiEval(cand.angle+offDeg*Math.PI/180,cand.power,cand.spinX,cand.spinY).scored;
+    return aiScored(aiEval(cand.angle+offDeg*Math.PI/180,cand.power,cand.spinX,cand.spinY));
   }
   function* boundary(sign){
     if(ok(sign*0.6))return sign*0.6;
@@ -6165,20 +6189,23 @@ function* widenWindowGen(cand){
     var sm=Math.sqrt(sx*sx+sy*sy);if(sm>0.82){sx*=0.82/sm;sy*=0.82/sm;}
     var r=aiEval(cand.angle,pw,sx,sy);
     yield;
-    if(!r.scored)continue;
+    if(!aiScored(r))continue;
     var w=yield* scoredWidthGen(r);
     if(w.width>bestW){
       var centred=aiEval(w.angle,pw,sx,sy);
-      if(centred.scored){centred.width=w.width;best=centred;bestW=w.width;}
+      if(aiScored(centred)){centred.width=w.width;best=centred;bestW=w.width;}
     }
   }
   return best;
 }
-function* aiChooseShotGen(){
+function* aiChooseShotGen(avoidCourses){
   /* 개발자 테스트에서는 실제와 계산을 비교할 수 있게 고수급
      탐색으로 길을 찾고, 각도·힘 오차와 실수를 넣지 않는다 */
   var devExact=!!(G&&G.devTest);
-  var diff=devExact?{err:0,perr:0,blunder:0,defense:false,position:false}
+  var avoid=avoidCourses||[]; // 다른 코스 계산: 이미 친 코스는 빼고 찾는다
+  function avoided(r){return avoid.some(function(a){return aiSameCourse(r,a);});}
+  /* 개발자 테스트에서도 득점 후 포지션(다음 배치)까지 넣어 고른다 */
+  var diff=devExact?{err:0,perr:0,blunder:0,defense:false,position:true}
     :diffParams();
   var diffLevel=devExact?2:cfg.diff,subLevel=devExact?1:cfg.sub;
   // 1) coarse scan: every degree, four stroke families (follow / side spin both
@@ -6228,6 +6255,7 @@ function* aiChooseShotGen(){
       budget=[80,110,130,150][diffLevel]+(subLevel-1)*15;
   var picked=[];
   function tryPick(cand){
+    if(avoided(cand))return;
     for(var j=0;j<picked.length;j++){
       var da=Math.abs(cand.angle-picked[j].angle);
       /* 같은 각도라도 직접 길과 빈 쿠션치기, 회전 방향이 다르면 다른 길이다 */
@@ -6245,11 +6273,11 @@ function* aiChooseShotGen(){
   for(i=0;i<picked.length;i++){
     var r=yield* refineShotGen(picked[i],budget);
     refined.push(r);
-    if(r.scored){
+    if(aiScored(r)){
       var w=yield* scoredWidthGen(r);
       r.width=w.width;
       var centred=aiEval(w.angle,r.power,r.spinX,r.spinY);
-      if(centred.scored){centred.width=w.width;r=centred;refined[refined.length-1]=r;}
+      if(aiScored(centred)){centred.width=w.width;r=centred;refined[refined.length-1]=r;}
       if(r.width<0.2)r=yield* widenWindowGen(r); // 좁은 코스는 초보도 넓혀 본다
       scored.push(r);
       // 각도를 흔들어도 들어가는 넓은 코스를 우선하므로 후보를 몇 개 모아 비교한다
@@ -6259,6 +6287,9 @@ function* aiChooseShotGen(){
       if(diffLevel===2&&scored.length>=4)break;
     }
   }
+  scored=scored.filter(function(r){return !avoided(r);});
+  if(avoid.length&&!scored.length&&avoid.some(function(a){return a.scored;}))
+    return {noAltCourse:true}; // 득점 코스는 이미 친 것뿐이다
   var best=null;
   if(scored.length){
     if(diff.position&&scored.length>1){
@@ -6279,6 +6310,8 @@ function* aiChooseShotGen(){
     }
     best=scored[0];
   }else{
+    refined=refined.filter(function(r){return !avoided(r);});
+    if(avoid.length&&!refined.length)return {noAltCourse:true};
     refined.sort(function(a,b){return aiRouteValue(b)-aiRouteValue(a);});
     best=refined[0]||coarse[0];
     if(diff.defense){
@@ -6286,7 +6319,7 @@ function* aiChooseShotGen(){
          적구를 맞히는 올바른 길 후보 안에서, 다음 배치가 상대에게
          조금 더 어려운 쪽을 고른다 */
       var pool=refined.concat(picked).filter(function(r){
-        return r.hits>=1&&(r.cushionBeforeFirst||0)<=1;
+        return !avoided(r)&&r.hits>=1&&(r.cushionBeforeFirst||0)<=1;
       }).sort(function(a,b){return aiRouteValue(b)-aiRouteValue(a);}).slice(0,10);
       if(!pool.length)pool=refined.slice(0,10);
       var defBest=null;
@@ -6309,16 +6342,20 @@ function* aiChooseShotGen(){
   var errScale=blundered?2.2+Math.random():1;
   var err=(Math.random()+Math.random()-1)*diff.err*errScale*Math.PI/180;
   var pwrErr=(Math.random()*2-1)*diff.perr*errScale;
+  var courseSig={angle:best.angle,power:best.power,spinX:best.spinX||0,
+    spinY:best.spinY||0,bank:!!best.bank,firstHitId:best.firstHitId||null,
+    cushionBeforeFirst:best.cushionBeforeFirst||0,scored:aiScored(best)};
   var result={
     angle:best.angle+err,
     power:clamp(best.power*(1+pwrErr),0.12,1),
-    spinX:best.spinX||0, spinY:best.spinY||0
+    spinX:best.spinX||0, spinY:best.spinY||0, course:courseSig
   };
   /* 최종 검증: 오차를 더해도 계획한 길 그대로 가는지 확인한다.
      첫 적구와 쿠션을 먼저 도는 횟수가 계획과 달라지면 오차를 줄여
      다시 보고, 그래도 안 되면 계획한 길 그대로 친다.
      초구에서는 빨간 공을 먼저 맞히는지가 기준이다 */
   function routeOk(chk){
+    if(chk.kiss)return false; // 오차로 생긴 럭키 길도 계산에 넣지 않는다
     if(G.breakPending)return chk.firstHitId==="red";
     if(best.hits>=1)
       return chk.firstHitId===best.firstHitId&&
@@ -6459,6 +6496,19 @@ var PRACTICE={
    원하는 위치로 끌어서 놓으면 그 자리에 공이 놓인다 */
 var placing=null; // {id,x,y,pointerId}
 function isFreePractice(){return !!(G&&G.solo&&!G.four);}
+var devShootSwapped=false;
+function syncDevShootSwap(dev){
+  var shoot=$("shootBtn"),ai=$("devAiBtn");
+  if(!shoot||!ai||dev===devShootSwapped)return;
+  var marker=document.createComment("dev-shoot-swap");
+  ai.parentNode.insertBefore(marker,ai);
+  shoot.parentNode.insertBefore(ai,shoot);
+  marker.parentNode.insertBefore(shoot,marker);
+  marker.remove();
+  ai.classList.toggle("shootbtn",dev);
+  shoot.classList.toggle("shootbtn",!dev);
+  devShootSwapped=dev;
+}
 function syncPracticeActionBar(){
   var bar=$("practiceActionBar");if(!bar)return;
   var free=isFreePractice(),basic=!!(G&&G.basic);
@@ -6469,8 +6519,11 @@ function syncPracticeActionBar(){
   });
   $("photoSetupBtn").classList.toggle("hidden",!free);
   var dev=!!(G&&G.devTest);
+  syncDevShootSwap(dev); // 개발자 모드에서는 AI가 치기가 큰 치기 자리로 간다
   $("devAiBtn").classList.toggle("hidden",!dev);
   $("devAiBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
+  $("devAiAltBtn").classList.toggle("hidden",!dev);
+  $("devAiAltBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
   $("basicShootBtn").classList.toggle("hidden",!basic);
   $("basicShootBtn").disabled=!(basic&&G.guidePhase);
   $("basicSetupWrap").classList.toggle("hidden",!basic);
@@ -6552,6 +6605,7 @@ function finishPlacing(){
   var id=placing.id;
   placing=null;
   G.lastLayout=null; // 새로 놓은 배치에서는 다시가 옛 포지션으로 돌아가지 않는다
+  G.devAiPosition=null;G.devAiCourses=null;
   aimAtNearestObject();
   setAimLocked(true);
   syncPracticeActionBar();
@@ -7338,6 +7392,7 @@ function placeSoloBalls(kind){
   cancelPlacing();
   G.balls=kind==="random"?randomSoloBalls():(G.four?fourBalls():breakBallsFor(0));
   G.lastLayout=null; // 새로 깐 배치에서는 다시가 옛 포지션으로 돌아가지 않는다
+  G.devAiPosition=null;G.devAiCourses=null;
   G.turn=0;G.phase="aim";G.shot=null;G.run=0;G.breakPending=false;
   // 초기(초구) 배치는 북쪽 상대 공이 아니라 빨간 공을 겨냥한 채로 시작한다
   if(G.four)aimAtNearestRed();
@@ -10902,7 +10957,9 @@ function endShot(){
           pred:tr(pred&&pred.scored?"devAiScoreWord":"devAiMissWord"),
           actual:tr(scored?"devAiScoreWord":"devAiMissWord"),
           verdict:tr(pred&&!!pred.scored===!!scored?"devAiMatch":"devAiMismatch"),
-          cushion:shot.cushion,hits:Object.keys(shot.hits).length});
+          cushion:shot.cushion,hits:Object.keys(shot.hits).length,
+          course:pred&&pred.course?pred.course:1,
+          position:pred&&pred.position!==undefined?pred.position:0});
         G.devAiShot=false;G.devAiPrediction=null;
       }
       resetChips();updateUI();
@@ -11124,7 +11181,7 @@ function syncAiThinkText(){
   var dots=document.createElement("span");dots.className="dots";
   $("aiThink").appendChild(dots);
 }
-function scheduleAI(){
+function scheduleAI(avoidCourses){
   var token=G.token;
   /* 생각하는 연출은 세 단계다.
      think: 길을 고르는 동안. 아직 정한 길이 없으므로 조준을 흔들거나
@@ -11141,12 +11198,21 @@ function scheduleAI(){
   function bail(){aiAnim=null;$("aiThink").classList.remove("show");}
   function finishAIChoice(choice){
     if(!alive()){bail();return;}
+    if(choice&&choice.noAltCourse){
+      bail();setStatus(tr("devAiNoAlt"));syncPracticeActionBar();return;
+    }
     /* 개발자 테스트: 치기 전에 계산 예측(득점 여부)을 남겨 실제
        결과와 비교할 수 있게 한다 */
     if(G.devTest){
       try{
         var pred=aiEval(choice.angle,choice.power,choice.spinX,choice.spinY);
-        G.devAiPrediction={scored:!!pred.scored,hits:pred.hits,cushion:pred.cushion};
+        var predFull=aiEval(choice.angle,choice.power,choice.spinX,choice.spinY,DT,true);
+        if(!G.devAiCourses)G.devAiCourses=[];
+        G.devAiCourses.push(choice.course||{angle:choice.angle,power:choice.power,
+          spinX:choice.spinX,spinY:choice.spinY,bank:false,firstHitId:null,
+          cushionBeforeFirst:0,scored:false});
+        G.devAiPrediction={scored:aiScored(pred),hits:pred.hits,cushion:pred.cushion,
+          course:G.devAiCourses.length,position:Math.round(predFull.position)};
       }catch(e){G.devAiPrediction=null;}
     }
     power=choice.power;
@@ -11175,7 +11241,7 @@ function scheduleAI(){
      탐색은 바로 시작하고, 읽는 연출은 길이 정해진 뒤에 한다 */
   var devChunk=!!G.devTest;
   var gen;
-  try{gen=G.lag?aiLagChoiceGen():aiChooseShotGen();}
+  try{gen=G.lag?aiLagChoiceGen():aiChooseShotGen(avoidCourses);}
   catch(e){finishAIChoice(aiFallbackChoice());return;}
   (function stepChunk(){
     if(!alive()){bail();return;}
@@ -12703,12 +12769,43 @@ document.querySelectorAll("[data-place-ball]").forEach(function(b){
     ensureAudio();startPlacing(b.getAttribute("data-place-ball"));
   });
 });
+/* 개발자 테스트 포지션: AI가 치기 전 배치를 저장해 두고, 다른 코스
+   계산을 누르면 같은 포지션으로 되돌린 뒤 이미 친 코스를 빼고 찾는다 */
+function devSnapshotPosition(){
+  G.devAiPosition=G.balls.map(function(b){return{id:b.id,x:b.x,y:b.y};});
+  G.devAiCourses=[];
+}
+function devRestorePosition(){
+  if(!G.devAiPosition)return false;
+  G.devAiPosition.forEach(function(p){
+    var b=ballById(G.balls,p.id);
+    if(b){b.x=p.x;b.y=p.y;b.vx=0;b.vy=0;b._rx=b.x;b._ry=b.y;}
+  });
+  G.phase="aim";G.shot=null;
+  aimAtNearestObject();setAimLocked(true);
+  resetChips();updateUI();
+  return true;
+}
 $("devAiBtn").addEventListener("click",function(){
   if(!G||!G.devTest||aiAnim)return;
   ensureAudio();
   if(placing){setStatus(tr("devAiPlaceFirst"));return;}
   if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
+  devSnapshotPosition(); // 이 포지션 기준으로 코스를 쌓는다
   scheduleAI(); // 놓인 배치 그대로 AI가 계산한 길로 쳐본다
+  syncPracticeActionBar(); // AI가 치는 동안 버튼을 잠근다
+});
+$("devAiAltBtn").addEventListener("click",function(){
+  if(!G||!G.devTest||aiAnim)return;
+  ensureAudio();
+  if(placing){setStatus(tr("devAiPlaceFirst"));return;}
+  if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
+  if(!G.devAiPosition||!G.devAiCourses||!G.devAiCourses.length){
+    devSnapshotPosition();scheduleAI();
+  }else{
+    devRestorePosition(); // 같은 포지션에서 다른 코스를 계산한다
+    scheduleAI(G.devAiCourses.slice());
+  }
   syncPracticeActionBar(); // AI가 치는 동안 버튼을 잠근다
 });
 $("basicShootBtn").addEventListener("click",function(){
@@ -14282,6 +14379,57 @@ $("ytPrevBtn").addEventListener("click",prevBgmTrack);
 $("maandooPlayBtn").addEventListener("click",function(){
   if(maandooActive)clearYouTubeBgm(); /* 내장 BGM으로 복귀 */
   else{maandooErrors=0;mediaPopupHidden=false;playMaandoo(maandooIdx);}
+});
+/* 미디어 화면 스샷: 유튜브·라이브 영상은 다른 사이트 화면이라
+   직접 읽을 수 없어, 화면 캡처에서 현재 탭을 골라 미디어 영상
+   영역만 잘라 PNG로 저장한다 */
+var mediaShotBusy=false;
+function mediaShotTarget(){
+  var yt=$("ytPlayerBox"),live=$("liveWin");
+  if(yt&&!yt.classList.contains("hidden")&&$("ytFrame").querySelector("iframe"))
+    return $("ytFrame");
+  if(live&&!live.classList.contains("hidden")&&$("liveFrame").querySelector("iframe"))
+    return $("liveFrame");
+  return $("mediaDock");
+}
+async function captureMediaShot(){
+  if(mediaShotBusy)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
+    setStatus(tr("shotUnsupported"));return;
+  }
+  var rect=mediaShotTarget().getBoundingClientRect();
+  mediaShotBusy=true;
+  setStatus(tr("shotPick"));
+  var stream=null;
+  try{
+    stream=await navigator.mediaDevices.getDisplayMedia(
+      {video:true,audio:false,preferCurrentTab:true});
+    var video=document.createElement("video");
+    video.muted=true;video.playsInline=true;video.srcObject=stream;
+    await video.play();
+    await new Promise(function(r){setTimeout(r,400);});
+    var sx=video.videoWidth/window.innerWidth;
+    var sy=video.videoHeight/window.innerHeight;
+    var canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(rect.width*sx));
+    canvas.height=Math.max(1,Math.round(rect.height*sy));
+    canvas.getContext("2d").drawImage(video,
+      rect.left*sx,rect.top*sy,rect.width*sx,rect.height*sy,
+      0,0,canvas.width,canvas.height);
+    var a=document.createElement("a");
+    a.href=canvas.toDataURL("image/png");
+    a.download="samgu-media-screenshot.png";
+    document.body.appendChild(a);a.click();a.remove();
+    setStatus(tr("shotDone"));
+  }catch(e){
+    setStatus(tr("shotFail"));
+  }finally{
+    if(stream)stream.getTracks().forEach(function(t){t.stop();});
+    mediaShotBusy=false;
+  }
+}
+["mediaShotBtn","ytShotBtn","liveShotBtn"].forEach(function(id){
+  $(id).addEventListener("click",function(){ensureAudio();captureMediaShot();});
 });
 $("mediaLiveBtn").addEventListener("click",function(){openLive();});
 /* 미디어 공간의 유튜브 버튼은 설정창으로 보내지 않고 바로 영상을
