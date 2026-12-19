@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2117">
+<meta name="samgu-version" content="20261219-2138">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -370,6 +370,16 @@ body.yt-popup .ytplayer .ytresize{display:block}
 .ytseekbar.seek-visible{opacity:1}
 body.in-game.yt-dock:not(.yt-in-settings):not(.human-mode) .ytseekbar{
   display:flex}
+/* 라이브·다시보기 화면도 유튜브처럼 아래 제어바(재생 위치 바)를
+   둔다. 자리·크기·숨었다 나타나는 방식은 유튜브 제어바와 같고,
+   인게임에서는 우측 하단 미디어 버튼 왼쪽에, 메인 팝업에서는
+   영상 아래쪽에 붙는다. 스샷용 전체화면에서는 찍히지 않게 숨긴다 */
+body.in-game.live-dock:not(.human-mode) .liveseekbar{display:flex}
+body:not(.in-game) .liveseekbar{display:flex;left:8px;right:8px;
+  bottom:8px;height:30px}
+body:not(.in-game) .liveseekbar input[type="range"]{height:30px}
+#liveFrame:fullscreen .liveseekbar,
+#liveFrame.media-shot-full .liveseekbar{display:none !important}
 .ytseekbar input[type="range"]{flex:1;min-width:0;width:100%;height:30px;
   margin:0;padding:0;appearance:none;-webkit-appearance:none;
   background:transparent;cursor:pointer;touch-action:none}
@@ -392,7 +402,9 @@ body.in-game.yt-dock:not(.yt-in-settings):not(.human-mode) .ytseekbar{
 /* 설정 등 팝업이 열렸거나 채팅이 미디어 공간을 덮으면 제어
    버튼과 함께 제어바도 숨긴다 */
 body.in-game:has(.overlay:not(.hidden)) .ytseekbar,
-body.in-game.chat-swap-on .ytseekbar{display:none !important}
+body.in-game:has(.overlay:not(.hidden)) .liveseekbar,
+body.in-game.chat-swap-on .ytseekbar,
+body.in-game.chat-swap-on .liveseekbar{display:none !important}
 @media (orientation:landscape) and (max-height:560px){
   /* 핸드폰 가로: 제어 버튼이 26px이라 높이·간격에 맞춰 당긴다 */
   .ytseekbar{right:102px;height:26px}
@@ -1220,6 +1232,17 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .photolegend .lg-white{border-color:#fff;background:#f7f4ec}
 .photolegend .lg-yellow{border-color:#ffd23e;background:#f6c945}
 .photolegend .lg-red{border-color:#ff5252;background:#d92c2c}
+/* 칠 공 선택: 범례 줄에서 흰공·노란공을 눌러 고른다.
+   고른 공은 금색으로 켜지고 사진 위 표시에도 함께 나타난다 */
+.photolegend{align-items:center}
+.photolegend .photocuelabel{color:var(--ink);font-weight:900}
+.photolegend .photocuebtn{display:inline-flex;align-items:center;gap:6px;
+  min-height:36px;padding:6px 13px;border-radius:999px;cursor:pointer;
+  border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+  font:inherit;font-weight:900}
+.photolegend .photocuebtn.on{border-color:#e8c87e;color:#fff;
+  background:rgba(201,164,92,.28);
+  box-shadow:0 0 0 1px rgba(232,200,126,.55)}
 .photorow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
   margin-top:16px;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -4522,11 +4545,12 @@ body.yt-popup .ytplayer{cursor:move}
     <div class="body photobody">
       <p class="photohint" id="photoHint"></p>
       <div class="photocanvaswrap"><canvas id="photoCanvas" role="img" aria-label="불러온 당구대 사진. 모서리와 공 표시를 끌어 위치를 맞출 수 있습니다" data-i18n-aria="photoCanvasAria"></canvas></div>
-      <div class="photolegend" aria-hidden="true">
-        <span><i class="lg-corner"></i><span data-i18n="photoLegendCorner">모서리</span></span>
-        <span><i class="lg-white"></i><span data-i18n="ballShort_white">흰공</span></span>
-        <span><i class="lg-yellow"></i><span data-i18n="ballShort_yellow">노란공</span></span>
-        <span><i class="lg-red"></i><span data-i18n="ballShort_red">빨간공</span></span>
+      <div class="photolegend">
+        <span aria-hidden="true"><i class="lg-corner"></i><span data-i18n="photoLegendCorner">모서리</span></span>
+        <span class="photocuelabel" data-i18n="photoCueLabel">칠 공</span>
+        <button type="button" class="photocuebtn on" data-photo-cue="white" aria-pressed="true"><i class="lg-white" aria-hidden="true"></i><span data-i18n="ballShort_white">흰공</span></button>
+        <button type="button" class="photocuebtn" data-photo-cue="yellow" aria-pressed="false"><i class="lg-yellow" aria-hidden="true"></i><span data-i18n="ballShort_yellow">노란공</span></button>
+        <span aria-hidden="true"><i class="lg-red"></i><span data-i18n="ballShort_red">빨간공</span></span>
       </div>
       <div class="photorow">
         <button type="button" id="photoReselectBtn" data-i18n="photoReselect">사진 다시 선택</button>
@@ -4584,7 +4608,7 @@ body.yt-popup .ytplayer{cursor:move}
     <button id="liveSizeBtn" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button>
     <button id="liveCloseBtn" aria-label="생중계 창 닫기" title="닫기" data-i18n-aria="liveClose" data-i18n-title="close">✕</button>
   </div>
-  <div class="liveframe" id="liveFrame"><button type="button" class="livereplaybtn" id="liveReplayBtn" aria-pressed="false" aria-label="지난 라이브 다시보기 랜덤 재생" title="지난 라이브 다시보기 랜덤 재생" data-i18n-aria="liveReplayAria" data-i18n-title="liveReplayAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1.8L6.8 6 12 10.2V7a5.5 5.5 0 1 1-5.5 5.5H4.2A7.8 7.8 0 1 0 12 5z"/></svg><span data-i18n="liveReplay">다시보기</span></button><!-- 재생바·광고 카드까지 내부 링크·제어를 전부 막는 투명막 --><div class="seekshield seekshield-full" aria-hidden="true"></div></div>
+  <div class="liveframe" id="liveFrame"><button type="button" class="livereplaybtn" id="liveReplayBtn" aria-pressed="false" aria-label="지난 라이브 다시보기 랜덤 재생" title="지난 라이브 다시보기 랜덤 재생" data-i18n-aria="liveReplayAria" data-i18n-title="liveReplayAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5V1.8L6.8 6 12 10.2V7a5.5 5.5 0 1 1-5.5 5.5H4.2A7.8 7.8 0 1 0 12 5z"/></svg><span data-i18n="liveReplay">다시보기</span></button><!-- 라이브·다시보기 아래 제어바: 유튜브 제어바처럼 끌어서 영상 위치를 옮긴다 --><div class="ytseekbar liveseekbar" id="liveSeekBar"><input id="liveSeekRange" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="영상 위치 이동" data-i18n-aria="ytSeekAria"></div><!-- 재생바·광고 카드까지 내부 링크·제어를 전부 막는 투명막 --><div class="seekshield seekshield-full" aria-hidden="true"></div></div>
   <div class="livefoot">
     <p class="livehint" data-i18n="liveHint">생중계가 없으면 지난 라이브 다시보기가 랜덤으로 재생됩니다. 우측 하단 다시보기 아이콘을 누르면 다른 다시보기가 랜덤으로 나옵니다.</p>
     <a class="livepage" id="livePageLink" href="https://www.youtube.com/@pbatv/live" target="_blank" rel="noopener" data-i18n="livePage">라이브 페이지 ↗</a>
@@ -5258,6 +5282,7 @@ photoApplied:{en:"Photo setup applied — shoot from there",zh:"已应用照片�
 photoAnalyzing:{en:"Analyzing the photo…",zh:"正在分析照片…",ko:"사진을 분석하는 중이에요…"},
 photoLoadFail:{en:"Could not load that photo. Try another one.",zh:"没能打开这张照片，请换一张试试。",ko:"사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요"},
 photoLegendCorner:{en:"Corner",zh:"四角",ko:"모서리"},
+photoCueLabel:{en:"Cue ball",zh:"母球",ko:"칠 공"},
 photoCanvasAria:{en:"Loaded table photo. Drag the corner and ball markers to adjust their positions.",zh:"已打开的球台照片。可拖动四角和球的标记来调整位置。",ko:"불러온 당구대 사진. 모서리와 공 표시를 끌어 위치를 맞출 수 있습니다"},
 fourTitle:{en:"4-Ball Practice",zh:"四球练习",ko:"4구 연습"},
 fourTip:{en:"4-ball · Target {target} · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} to shoot · High run {high}",zh:"四球 · 目标 {target} 分 · {ballA} {scoreA} : {scoreB} {ballB} · 轮到{turnBall} · 最高连得 {high}",ko:"4구 · 목표 {target}점 · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} 차례 · 하이런 {high}"},
@@ -5950,10 +5975,10 @@ function stepPhysicsOnce(balls,shot,dt){
     /* 반사는 쿠션에 닿기 직전 회전으로 계산하고, 회전 소모는
        cushionHit이 그 뒤에 적용해 다음 쿠션부터 반영된다 */
     var sxB=isCue?shot.spinX:0,syB=isCue?shot.spinY:0;
-    if(b.x<BR){b.x=BR;if(b.vx<0){cushioned[b.id]=true;cushionHit(b,shot,"l",-b.vx);cushionReflect(b,"l",sxB,syB);}}
-    if(b.x>PW-BR){b.x=PW-BR;if(b.vx>0){cushioned[b.id]=true;cushionHit(b,shot,"r",b.vx);cushionReflect(b,"r",sxB,syB);}}
-    if(b.y<BR){b.y=BR;if(b.vy<0){cushioned[b.id]=true;cushionHit(b,shot,"t",-b.vy);cushionReflect(b,"t",sxB,syB);}}
-    if(b.y>PH-BR){b.y=PH-BR;if(b.vy>0){cushioned[b.id]=true;cushionHit(b,shot,"b",b.vy);cushionReflect(b,"b",sxB,syB);}}
+    if(b.x<BR){b.x=BR;if(b.vx<0){cushioned[b.id]=true;cushionHit(b,shot,"l",-b.vx);cushionReflect(b,"l",sxB,syB,!isCue);}}
+    if(b.x>PW-BR){b.x=PW-BR;if(b.vx>0){cushioned[b.id]=true;cushionHit(b,shot,"r",b.vx);cushionReflect(b,"r",sxB,syB,!isCue);}}
+    if(b.y<BR){b.y=BR;if(b.vy<0){cushioned[b.id]=true;cushionHit(b,shot,"t",-b.vy);cushionReflect(b,"t",sxB,syB,!isCue);}}
+    if(b.y>PH-BR){b.y=PH-BR;if(b.vy>0){cushioned[b.id]=true;cushionHit(b,shot,"b",b.vy);cushionReflect(b,"b",sxB,syB,!isCue);}}
     if(isCue){ // re-arm a cushion only after the ball leaves it (no double count while rolling along it)
       if(b.x>BR+4)shot.armed.l=true;
       if(b.x<PW-BR-4)shot.armed.r=true;
@@ -6045,7 +6070,7 @@ function throwVector(vx,vy,nx,ny,spinX,spinY,thick,sp){
     (1-Math.abs(spinY)*0.5);
   return {x:tx*amt,y:ty*amt};
 }
-function cushionReflect(b,side,spinX,spinY){
+function cushionReflect(b,side,spinX,spinY,isObject){
   // 법선 성분은 반발계수 e(쿠션 탄성 컨디션 반영), 접선 성분은 유지율 kt로 줄어든다.
   // 무회전이면 입사각=반사각이 기준선이고, 회전·속도가 그 기준을 비튼다.
   var horiz=(side==="l"||side==="r");
@@ -6066,6 +6091,13 @@ function cushionReflect(b,side,spinX,spinY){
   /* 상단 당점(밀어)은 쿠션에서 각이 짧아지고 하단 당점(끌어)은
      길어진다. 쿠션부터 맞는 샷에서도 그대로 적용된다 */
   kt=clamp(kt*(1-0.16*(spinY||0)*(0.45+0.55*sinInc)),0.62,1.04);
+  /* 적구는 옆회전 없이 자연 구름으로 쿠션에 들어가, 쿠션 마찰에
+     접선 속도가 수구보다 더 깎여 반사각이 좁아진다. 종전에는
+     적구도 수구와 같은 접선 유지율을 써서, 초구에서 빨간 공이
+     단쿠션·장쿠션을 돌아오는 길이 노란 공 자리를 정확히 지나가
+     각도가 맞아도 무조건 쫑(키스)이 났다. 수구 반사는 그대로라
+     75→5→50 코스는 바뀌지 않는다 */
+  if(isObject)kt*=0.75;
   /* 순회전은 반사각을 넓힌다. 입사각 45도를 기준으로 얕게
      들어갈수록 회전이 길어지게 먹고, 가파르게 들어가면
      짧아지게 먹는다. 킥은 전체 속도의 일정 비율을 넘지 않아
@@ -7115,7 +7147,7 @@ function photoDetect(img){
   return {corners:corners,balls:balls};
 }
 /* PHOTO-DETECT-END */
-var photoState=null; /* {src,w,h,corners,balls,ballR,drag} */
+var photoState=null; /* {src,w,h,corners,balls,ballR,cue,drag} */
 var photoObjectUrl=null;
 function photoBallR(corners){
   var scale=Math.sqrt(photoQuadArea(corners)/(PW*PH));
@@ -7125,6 +7157,16 @@ function closePhotoSetup(){
   $("photoOverlay").classList.add("hidden");
   if(photoState)photoState.drag=null;
   $("photoCanvas").classList.remove("dragging");
+}
+/* 칠 공 선택 버튼(흰공·노란공)을 지금 고른 공에 맞춘다.
+   기본값은 지금 치고 있는 공이라, 흰공으로 치던 중이면 흰공이다 */
+function syncPhotoCueBtns(){
+  var cue=(photoState&&photoState.cue==="yellow")?"yellow":"white";
+  document.querySelectorAll("[data-photo-cue]").forEach(function(b){
+    var on=b.getAttribute("data-photo-cue")===cue;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
 }
 function openPhotoSetup(){
   if(!isFreePractice())return;
@@ -7177,7 +7219,8 @@ function photoFinishShow(srcCanvas,w,h,img){
     }
   });
   photoState={src:srcCanvas,w:w,h:h,corners:corners,balls:balls,
-    ballR:photoBallR(corners),drag:null};
+    ballR:photoBallR(corners),cue:cueIdOf(G?G.turn:0),drag:null};
+  syncPhotoCueBtns();
   var cv=$("photoCanvas");
   cv.width=w;cv.height=h;
   $("photoHint").textContent=!det.corners?tr("photoHintNoTable")
@@ -7241,6 +7284,11 @@ function drawPhotoMarkers(){
     var on=photoState.drag&&photoState.drag.kind==="ball"&&
       photoState.drag.id===id;
     var r=Math.max(14,photoState.ballR*1.35)+(on?3:0);
+    /* 칠 공으로 고른 공은 금색 바깥 링으로 한 번 더 표시한다 */
+    if(photoState.cue===id){
+      c.beginPath();c.arc(p.x,p.y,r+6,0,Math.PI*2);
+      c.lineWidth=Math.max(3,w/300);c.strokeStyle="#e8c87e";c.stroke();
+    }
     c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);
     c.lineWidth=Math.max(4,w/220);c.strokeStyle="rgba(5,8,12,.85)";c.stroke();
     c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);
@@ -7253,7 +7301,8 @@ function drawPhotoMarkers(){
     c.lineWidth=Math.max(2,w/420);c.strokeStyle=colors[id];c.stroke();
     c.beginPath();c.arc(p.x,p.y,Math.max(2.5,w/320),0,Math.PI*2);
     c.fillStyle=colors[id];c.fill();
-    var label=tr("ballShort_"+id);
+    var label=tr("ballShort_"+id)+
+      (photoState.cue===id?" · "+tr("photoCueLabel"):"");
     var fs=Math.max(12,Math.min(19,w/52));
     c.font="800 "+fs+"px 'Noto Sans KR',sans-serif";
     var tw=c.measureText(label).width+16,th=fs+10;
@@ -7313,6 +7362,11 @@ function applyPhotoSetup(){
     b._rx=b.x;b._ry=b.y;
   });
   G.lastLayout=null;
+  /* 사진 세팅에서 고른 공을 칠 공으로 둔다. 자유 연습은 0번 팀
+     공으로 계속 치므로, 고른 공을 0번 팀 공으로 바꿔 두면
+     점수·당점 공 색까지 그 공 기준으로 이어진다 */
+  var cueBall=(photoState.cue==="yellow")?"yellow":"white";
+  G.teamBall=[cueBall,cueBall==="white"?"yellow":"white"];
   G.turn=0;G.phase="aim";G.shot=null;G.run=0;G.breakPending=false;
   aimAtNearestObject();
   setSpin(0,0);resetCueSpeed();
@@ -7335,6 +7389,14 @@ $("photoCancelBtn").addEventListener("click",closePhotoSetup);
 $("photoCloseBtn").addEventListener("click",closePhotoSetup);
 $("photoApplyBtn").addEventListener("click",function(){
   ensureAudio();applyPhotoSetup();
+});
+document.querySelectorAll("[data-photo-cue]").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(!photoState)return;
+    photoState.cue=b.getAttribute("data-photo-cue")==="yellow"
+      ?"yellow":"white";
+    syncPhotoCueBtns();drawPhotoMarkers();
+  });
 });
 $("photoOverlay").addEventListener("click",function(e){
   if(e.target===$("photoOverlay"))closePhotoSetup();
@@ -9155,6 +9217,7 @@ function bgmTick(){
 var liveOpen=false; /* 생중계 창이 열려 있는 동안 BGM은 쉬어 겹치지 않는다 */
 var liveUserPaused=false; /* 미디어 재생/정지 버튼으로 라이브를 직접 멈춘 상태 */
 var liveCurrentTime=0; /* 상단 이전/다음 버튼으로 라이브를 앞뒤로 옮길 때 쓴다 */
+var liveDuration=0,liveSeekDragging=false,livePlayerState=-1; /* 아래 제어바용 */
 function startBgm(){
   if(document.hidden||pageAudioHidden)return; /* 화면을 벗어난 상태에서는 어떤 경우에도 시작하지 않는다 */
   if(!bgmOn||!soundOn||liveOpen||bgmUserPaused)return;
@@ -9319,7 +9382,7 @@ function stepBgmTrack(dir){
      그대로 동작한다 */
   if(liveOpen){
     liveCurrentTime=Math.max(0,liveCurrentTime+dir*10);
-    liveCommand("seekTo",[liveCurrentTime,true]);
+    liveCommand("seekTo",[liveCurrentTime,true]);syncLiveSeekBar();
     syncBgmUI();return;
   }
   /* 곡을 바꾸는 동작은 재생 의사다. 메뉴에서도 바로 재생된다 */
@@ -9439,6 +9502,17 @@ function syncYtSeekBar(){
   if(!ready){bar.value=0;bar.style.setProperty("--seekpct","0%");return;}
   if(ytSeekDragging)return;
   var pct=Math.max(0,Math.min(1,ytCurrentTime/ytDuration));
+  bar.value=Math.round(pct*1000);
+  bar.style.setProperty("--seekpct",(pct*100)+"%");
+}
+/* 라이브·다시보기 아래 제어바도 유튜브 제어바와 같은 방식으로 맞춘다 */
+function syncLiveSeekBar(){
+  var bar=$("liveSeekRange");if(!bar)return;
+  var ready=liveDuration>0&&isFinite(liveDuration);
+  bar.disabled=!ready;
+  if(!ready){bar.value=0;bar.style.setProperty("--seekpct","0%");return;}
+  if(liveSeekDragging)return;
+  var pct=Math.max(0,Math.min(1,liveCurrentTime/liveDuration));
   bar.value=Math.round(pct*1000);
   bar.style.setProperty("--seekpct",(pct*100)+"%");
 }
@@ -9809,6 +9883,66 @@ $("mediaSearchInput").addEventListener("keydown",function(e){
   bar.addEventListener("focus",showSeekBar);
   bar.addEventListener("blur",function(){
     ytSeekDragging=false;syncYtSeekBar();scheduleSeekHide(600);
+  });
+})();
+/* 라이브·다시보기 아래 제어바: 유튜브 제어바와 같은 방식으로,
+   평소 사라져 있다가 라이브 화면에 손가락·마우스를 올리면
+   나타나고 손을 떼면 3초 뒤 다시 사라진다. 바를 끌어서 놓으면
+   그 위치로 영상을 옮긴다(생중계는 되돌아볼 수 있는 범위 안에서) */
+(function(){
+  var bar=$("liveSeekRange"),seekBox=$("liveSeekBar"),liveBox=$("liveWin");
+  if(!bar||!seekBox||!liveBox)return;
+  var seekHideTimer=null,seekMouseOver=false;
+  function showSeekBar(){
+    seekBox.classList.add("seek-visible");
+    if(seekHideTimer){clearTimeout(seekHideTimer);seekHideTimer=null;}
+  }
+  function scheduleSeekHide(delay){
+    if(seekHideTimer)clearTimeout(seekHideTimer);
+    seekHideTimer=setTimeout(function(){
+      seekHideTimer=null;
+      if(liveSeekDragging||seekMouseOver)return;
+      seekBox.classList.remove("seek-visible");
+    },delay||3000);
+  }
+  liveBox.addEventListener("pointerenter",function(e){
+    if(e.pointerType==="mouse"){seekMouseOver=true;showSeekBar();}
+  });
+  liveBox.addEventListener("pointermove",function(e){
+    if(e.pointerType==="mouse")seekMouseOver=true;
+    showSeekBar();
+  });
+  liveBox.addEventListener("pointerdown",showSeekBar);
+  liveBox.addEventListener("pointerleave",function(e){
+    if(e.pointerType==="mouse"){seekMouseOver=false;scheduleSeekHide(600);}
+  });
+  window.addEventListener("pointerup",function(e){
+    if(e.pointerType!=="mouse")scheduleSeekHide();
+  });
+  window.addEventListener("pointercancel",function(e){
+    if(e.pointerType!=="mouse")scheduleSeekHide();
+  });
+  function preview(){
+    bar.style.setProperty("--seekpct",(bar.value/10)+"%");
+  }
+  bar.addEventListener("pointerdown",function(){
+    liveSeekDragging=true;showSeekBar();
+  });
+  bar.addEventListener("input",function(){
+    liveSeekDragging=true;showSeekBar();preview();
+  });
+  bar.addEventListener("change",function(){
+    liveSeekDragging=false;
+    scheduleSeekHide();
+    if(!(liveDuration>0)){syncLiveSeekBar();return;}
+    liveCurrentTime=liveDuration*(bar.value/1000);
+    liveCommand("seekTo",[liveCurrentTime,true]);
+    if(livePlayerState===0){liveUserPaused=false;liveCommand("playVideo");}
+    preview();
+  });
+  bar.addEventListener("focus",showSeekBar);
+  bar.addEventListener("blur",function(){
+    liveSeekDragging=false;syncLiveSeekBar();scheduleSeekHide(600);
   });
 })();
 
@@ -10339,6 +10473,7 @@ function loadLiveSource(key,forceReplay){
   liveShowingReplay=!!forceReplay||(!isLive&&!!liveChecked[liveSource]);
   liveReplayManual=!!forceReplay;
   liveReplayRandomized=false;liveWinPlaying=false;
+  liveCurrentTime=0;liveDuration=0;livePlayerState=-1;syncLiveSeekBar();
   liveCaptionOffVideoId=null;
   syncLiveReplayBtn();syncBgmUI();
   var frame;
@@ -10397,6 +10532,11 @@ function onLiveWinMessage(data){
   }
   if(!liveOpen||data.event!=="infoDelivery"||!data.info)return;
   if(typeof data.info.currentTime==="number")liveCurrentTime=data.info.currentTime;
+  if(typeof data.info.duration==="number"&&data.info.duration>0)
+    liveDuration=data.info.duration;
+  if(typeof data.info.playerState==="number")
+    livePlayerState=data.info.playerState;
+  syncLiveSeekBar();
   /* 새 영상이 재생·버퍼링을 시작하면 자막을 기본으로 끈다.
      다시보기 목록에서 다음 영상으로 넘어가도 여기서 다시 끈다 */
   var liveVd=data.info.videoData||{};
@@ -10453,6 +10593,7 @@ function closeLive(keepDockChoice){
   if(liveFrameEl)liveFrameEl.remove(); /* 닫으면 영상도 완전히 멈춘다(다시보기 아이콘은 남긴다) */
   liveShowingReplay=false;liveReplayManual=false;liveWinPlaying=false;
   liveUserPaused=false;liveCurrentTime=0;
+  liveDuration=0;livePlayerState=-1;syncLiveSeekBar();
   syncLiveReplayBtn();
   syncLiveBtns();syncLiveDockClass();
   if(inGame){
