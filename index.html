@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2210">
+<meta name="samgu-version" content="20261219-2225">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -6188,30 +6188,37 @@ function cushionHit(b,shot,side,impact){
 function registerObjectHit(balls,shot,other,preCue,nx,ny){
   if(shot.hits[other.id])return; // only the first contact with each object ball matters
   var cue=ballById(balls,shot.cueId);
-  if(!shot.firstHit){
+  var wasFirst=!shot.firstHit;
+  var sp=Math.sqrt(preCue.vx*preCue.vx+preCue.vy*preCue.vy)||1;
+  var thick=Math.abs((preCue.vx*nx+preCue.vy*ny))/sp;
+  if(wasFirst){
     shot.firstHit=true;
     shot.firstHitId=other.id;
     shot.cushionBeforeFirst=shot.cushion;
     if(shot.mustFirst&&other.id!==shot.mustFirst){
       shot.breakFoul=true;shot.judged=true;shot.scored=false;
     }
-    // follow / draw: impulse along the original stroke direction, scaled by thickness
-    var sp=Math.sqrt(preCue.vx*preCue.vx+preCue.vy*preCue.vy)||1;
-    var thick=Math.abs((preCue.vx*nx+preCue.vy*ny))/sp;
     shot.firstThick=thick; // 기술 태그(얇은·정면 두께) 판정용
-    /* 밀어/끌어는 적구를 맞힌 뒤 천 마찰로 수구를 서서히 휘게 하는
-       힘이라, 그 총량을 즉시 충격량으로 환산해 더한다 */
-    var f=followImpulse(shot.spinY,thick,sp);
-    /* 밀어/끌어 충격량은 원래 조준 방향이 아니라 적구에 닿는 순간의
-       진행 방향으로 건다. 쿠션을 먼저 도는 길(파이브앤하프·빈쿠션·
-       걸어치기)에서는 조준 방향으로 걸면 가이드 길과 실제 공이
-       전혀 다르게 꺾인다(가이드는 진행 방향으로 계산한다) */
-    cue.vx+=preCue.vx/sp*f;cue.vy+=preCue.vy/sp*f;
-    // 공끼리 마찰(스로우): 접선 속도와 옆회전이 적구를 끌고 간다
-    var thr=throwVector(preCue.vx,preCue.vy,nx,ny,
-      shot.spinX,shot.spinY,thick,sp);
-    other.vx+=thr.x;other.vy+=thr.y;
-    cue.vx-=thr.x*0.45;cue.vy-=thr.y*0.45;
+  }
+  /* 밀어/끌어는 적구를 맞힌 뒤 천 마찰로 수구를 서서히 휘게 하는
+     힘이라, 그 총량을 즉시 충격량으로 환산해 더한다. 제1적구만이
+     아니라 제2적구를 맞힐 때도 마찬가지다: 쿠션을 돌아온 수구는
+     자연 구름(전진 회전)이 남아 있어, 두껍게 맞혀 속도를 적구에
+     넘겨도 그 자리에서 멈추지 않고 앞으로 밀려 나간다. 종전에는
+     이 충격량이 첫 적구에만 걸려, 제2적구를 맞히면 수구가 접촉
+     지점에 딱 멈췄다 */
+  var f=followImpulse(shot.spinY,thick,sp);
+  /* 밀어/끌어 충격량은 원래 조준 방향이 아니라 적구에 닿는 순간의
+     진행 방향으로 건다. 쿠션을 먼저 도는 길(파이브앤하프·빈쿠션·
+     걸어치기)에서는 조준 방향으로 걸면 가이드 길과 실제 공이
+     전혀 다르게 꺾인다(가이드는 진행 방향으로 계산한다) */
+  cue.vx+=preCue.vx/sp*f;cue.vy+=preCue.vy/sp*f;
+  // 공끼리 마찰(스로우): 접선 속도와 옆회전이 적구를 끌고 간다
+  var thr=throwVector(preCue.vx,preCue.vy,nx,ny,
+    shot.spinX,shot.spinY,thick,sp);
+  other.vx+=thr.x;other.vy+=thr.y;
+  cue.vx-=thr.x*0.45;cue.vy-=thr.y*0.45;
+  if(wasFirst){
     /* 적구를 맞히며 회전이 일부 소모된다. 남은 상하 회전은
        다음 쿠션에서 각을 짧게/길게 만드는 데까지 이어진다 */
     shot.spinX*=1-0.10*thick;
@@ -8455,12 +8462,13 @@ function drawGuide(cue){
         var vx=dirx*hs,vy=diry*hs;
         var vn=vx*nx+vy*ny,thick=Math.abs(vn)/(hs||1);
         var cvx=vx-0.97*vn*nx,cvy=vy-0.97*vn*ny;
-        if(firstHit){
-          var f=followImpulse(followAt,thick,hs); // 물리와 같은 밀어/끌어 충격량
-          cvx+=dirx*f;cvy+=diry*f;
-          var thr=throwVector(vx,vy,nx,ny,spin,followAt,thick,hs);
-          cvx-=thr.x*0.45;cvy-=thr.y*0.45;
-        }
+        /* 제2적구를 맞힐 때도 남은 전진 회전(밀어)이 걸리는 것은
+           물리와 같다. 첫 적구에만 걸면 두껍게 맞힌 제2적구 뒤
+           방향이 사라져 수구가 그 자리에서 멈추는 것처럼 보인다 */
+        var f=followImpulse(followAt,thick,hs); // 물리와 같은 밀어/끌어 충격량
+        cvx+=dirx*f;cvy+=diry*f;
+        var thr=throwVector(vx,vy,nx,ny,spin,followAt,thick,hs);
+        cvx-=thr.x*0.45;cvy-=thr.y*0.45;
         return {vx:cvx,vy:cvy};
       }
       var after=cueAfterHit(hitSpeed);
