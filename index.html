@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-1626">
+<meta name="samgu-version" content="20261219-1635">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1130,6 +1130,15 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .practiceinfo{flex:none;text-align:center;color:var(--muted);font-weight:700;
   font-size:clamp(10.5px,3vw,13px);line-height:1.35;padding:0 4px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 인포창 좌측 상단 고정 세팅 이름: 기본·패턴 연습에서 지금
+   연습하는 세팅 이름을 맨 앞에 고정하고, 팁 문구는 그 옆에서
+   줄거나 흘러간다 */
+.practicename{flex:none;color:var(--brass2);font-weight:900;white-space:nowrap}
+.practiceinfo:has(.practicename:not(.hidden)){display:flex;
+  align-items:center;gap:8px;text-align:left}
+.practiceinfo:has(.practicename:not(.hidden))>span{flex:1 1 auto;
+  min-width:0;overflow:hidden;text-overflow:ellipsis}
+.practiceinfo.marquee:has(.practicename:not(.hidden))>span{text-overflow:clip}
 /* 자유 연습 공 배치·기본 연습 버튼은 당구대를 가리지 않게
    당구대 아래 우측에 흐름으로 둔다(테이블 위에 띄우지 않는다) */
 .practiceactionbar{flex:none;align-self:flex-end;position:relative;
@@ -1138,13 +1147,19 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   border-radius:999px;background:rgba(10,15,22,.74);
   border:1px solid rgba(201,164,92,.45);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 /* 다음 세팅 드롭다운: 버튼을 누르면 쳐볼 수 있는 세팅 목록이
-   아래로 펼쳐진다(당구대를 가리지 않는다) */
+   펼쳐진다. 목록이 화면 밖으로 나가지 않게 열 때 위·아래
+   공간을 재서 방향과 최대 높이를 정하고(fitBasicSetupList),
+   넘치는 항목은 목록 안에서 스크롤해 본다 */
 .basicsetupwrap{position:relative;display:inline-flex}
 .basicsetuplist{position:absolute;right:0;top:calc(100% + 8px);z-index:30;
-  display:flex;flex-direction:column;gap:4px;min-width:190px;
-  max-height:min(330px,48dvh);overflow-y:auto;padding:6px;
+  display:flex;flex-direction:column;gap:4px;min-width:210px;
+  max-width:calc(100vw - 16px);
+  max-height:min(430px,62dvh);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.55) transparent;
+  padding:6px;
   border-radius:14px;background:rgba(10,15,22,.96);
   border:1px solid rgba(201,164,92,.55);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.basicsetuplist.up{top:auto;bottom:calc(100% + 8px)}
 .basicsetuplist button{justify-content:flex-start;width:100%;
   min-height:38px;padding:7px 12px;border-radius:10px;text-align:left}
 .basicsetuplist button.on{border-color:var(--brass);
@@ -1870,6 +1885,8 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
     display:flex;align-items:center;line-height:1.4;text-align:left;
     white-space:normal;overflow:visible;text-overflow:clip}
   #game .practiceinfo>span{transform:translateY(-15px);min-width:0}
+  #game .practicename{transform:translateY(-15px);color:#f0d48a}
+  #game .practiceinfo:has(.practicename:not(.hidden))>span{overflow:visible}
   #game .sb-main,#game .thickread{position:relative;z-index:2}
   /* 인포칸 박스(첫 줄)가 상태줄(두 번째 줄)을 덮지 않게 층을 나눈다 */
   #game .practiceinfo{position:relative;z-index:1}
@@ -1919,6 +1936,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   #game .spinpresets button{min-height:26px}
   #game .practiceinfo{padding:7px 12px;font-size:14px}
   #game .practiceinfo>span{transform:translateY(-13px)}
+  #game .practicename{transform:translateY(-13px)}
   #game .statusbar{margin:0 12px;padding:0;min-height:22px;
     transform:translateY(13px)}
   #game:has(.practiceinfo.hidden) .statusbar{margin:0;padding:7px 12px;
@@ -4366,7 +4384,7 @@ body.yt-popup .ytplayer{cursor:move}
         </div>
         <!-- 둘이 치기 전용: 당구대와 아래 점수판 사이 메시지 -->
         <div class="humanmsg humanmsg-bottom" aria-hidden="true"><div class="msg"></div></div>
-        <div class="practiceinfo hidden" id="practiceBar"><span id="practiceTip"></span></div>
+        <div class="practiceinfo hidden" id="practiceBar"><b class="practicename hidden" id="practiceName"></b><span id="practiceTip"></span></div>
         <!-- PC 가로 화면 전용: 테이블 좌측 아래에서 치는 방법(조작법 전체)을 연다 -->
         <button class="howtoshootbtn" id="howtoShootBtn" data-i18n="shootHowBtn">치는 방법</button>
         <!-- PC 온라인 대전 전용: 왼쪽 하단 검은 박스에서 상대와 채팅한다 -->
@@ -5104,12 +5122,36 @@ pat_cross:{en:"Cross Table",zh:"横台球",ko:"횡단샷"},
 pat_grand:{en:"Grand Tour",zh:"大回转",ko:"대회전"},
 pat_basicBreak:{en:"Break Shot",zh:"开球",ko:"초구(브레이크샷)"},
 pat_basicFiveHalf:{en:"Five-and-Half System",zh:"五半系统",ko:"파이브앤하프"},
-pat_basicFront:{en:"Natural Angle",zh:"顺向球",ko:"앞돌리기"},
-pat_basicBack:{en:"Reverse Angle",zh:"反向球",ko:"뒤돌리기"},
-pat_basicSide:{en:"Side Angle",zh:"侧向球",ko:"옆돌리기"},
-pat_basicBank:{en:"Bank Shot",zh:"先库球",ko:"빈쿠션치기"},
-pat_basicDouble:{en:"Double Cushion",zh:"双库球",ko:"더블쿠션"},
-pat_basicThin:{en:"Thin Cut",zh:"薄切球",ko:"빗겨치기"},
+pat_basicFront:{en:"Natural Angle · Medium",zh:"顺向球·中角",ko:"앞돌리기 중간각"},
+pat_basicBack:{en:"Reverse Angle · Medium",zh:"反向球·中角",ko:"뒤돌리기 중간각"},
+pat_basicSide:{en:"Side Angle · Long",zh:"侧向球·长角",ko:"옆돌리기 긴각"},
+pat_basicBank:{en:"Bank Shot · Short",zh:"先库球·短角",ko:"빈쿠션치기 짧은각"},
+pat_basicDouble:{en:"Double Cushion · Medium",zh:"双库球·中角",ko:"더블쿠션 중간각"},
+pat_basicThin:{en:"Thin Cut · Medium",zh:"薄切球·中角",ko:"빗겨치기 중간각"},
+pat_basicBackShort:{en:"Reverse Angle · Short",zh:"反向球·短角",ko:"뒤돌리기 짧은각"},
+pat_basicBackLong:{en:"Reverse Angle · Long",zh:"反向球·长角",ko:"뒤돌리기 긴각"},
+pat_basicSideShort:{en:"Side Angle · Short",zh:"侧向球·短角",ko:"옆돌리기 짧은각"},
+pat_basicSideMid:{en:"Side Angle · Medium",zh:"侧向球·中角",ko:"옆돌리기 중간각"},
+pat_basicFrontShort:{en:"Natural Angle · Short",zh:"顺向球·短角",ko:"앞돌리기 짧은각"},
+pat_basicFrontLong:{en:"Natural Angle · Long",zh:"顺向球·长角",ko:"앞돌리기 긴각"},
+pat_basicThinShort:{en:"Thin Cut · Short",zh:"薄切球·短角",ko:"빗겨치기 짧은각"},
+pat_basicThinLong:{en:"Thin Cut · Long",zh:"薄切球·长角",ko:"빗겨치기 긴각"},
+pat_basicDoubleShort:{en:"Double Cushion · Short",zh:"双库球·短角",ko:"더블쿠션 짧은각"},
+pat_basicDoubleLong:{en:"Double Cushion · Long",zh:"双库球·长角",ko:"더블쿠션 긴각"},
+pat_basicCrossShort:{en:"Cross Table · Short",zh:"横台球·短角",ko:"횡단샷 짧은각"},
+pat_basicCrossMid:{en:"Cross Table · Medium",zh:"横台球·中角",ko:"횡단샷 중간각"},
+pat_basicCrossLong:{en:"Cross Table · Long",zh:"横台球·长角",ko:"횡단샷 긴각"},
+pat_basicStandShort:{en:"Stand-Up Shot · Short",zh:"立杆球·短角",ko:"세워치기 짧은각"},
+pat_basicStandMid:{en:"Stand-Up Shot · Medium",zh:"立杆球·中角",ko:"세워치기 중간각"},
+pat_basicStandLong:{en:"Stand-Up Shot · Long",zh:"立杆球·长角",ko:"세워치기 긴각"},
+pat_basicWalkShort:{en:"Cushion-First Walk · Short",zh:"先库贴球·短角",ko:"걸어치기 짧은각"},
+pat_basicWalkMid:{en:"Cushion-First Walk · Medium",zh:"先库贴球·中角",ko:"걸어치기 중간각"},
+pat_basicWalkLong:{en:"Cushion-First Walk · Long",zh:"先库贴球·长角",ko:"걸어치기 긴각"},
+pat_basicGrandShort:{en:"Grand Tour · Short",zh:"大回转·短角",ko:"대회전 짧은각"},
+pat_basicGrandMid:{en:"Grand Tour · Medium",zh:"大回转·中角",ko:"대회전 중간각"},
+pat_basicGrandLong:{en:"Grand Tour · Long",zh:"大回转·长角",ko:"대회전 긴각"},
+pat_basicBankMid:{en:"Bank Shot · Medium",zh:"先库球·中角",ko:"빈쿠션치기 중간각"},
+pat_basicBankLong:{en:"Bank Shot · Long",zh:"先库球·长角",ko:"빈쿠션치기 긴각"},
 patTip_front:{en:"Hit the 1st object ball half-full and take the nearest cushion first. A high tip (follow) sending the cue ball forward is the key.",zh:"以中等厚度击中第一目标球，先走最近的库。高击球点（推杆）让母球向前是关键。",ko:"제1적구를 중간 두께로 맞히고 가까운 쿠션부터 돌리세요. 상단 당점(밀어치기)으로 수구가 앞으로 나가게 하는 것이 핵심입니다."},
 patTip_side:{en:"A long route around the side cushion. Load enough running english so the angle stays alive off the last cushion.",zh:"利用侧库大范围绕回的路线。给足顺塞，最后一个库的反弹角度才活。",ko:"옆 쿠션을 이용해 크게 돌아오는 길입니다. 진행 방향 회전을 충분히 실어야 마지막 쿠션에서 각이 살아납니다."},
 patTip_back:{en:"Hit the 1st object ball thin and send the cue ball to the cushion behind. A low tip (draw) pulls it back; too thick and the cue ball dies.",zh:"薄击第一目标球，把母球送向后方库。低击球点（拉杆）把母球拉回；打太厚母球就死了。",ko:"제1적구를 얇게 맞혀 수구를 뒤쪽 쿠션으로 보내세요. 하단 당점(끌어치기)이 수구를 뒤로 빼 줍니다. 두껍게 맞으면 수구가 죽습니다."},
@@ -5124,6 +5166,30 @@ patTip_basicSide:{en:"A long route around the side cushion. Load enough running 
 patTip_basicBank:{en:"Cushion first: aim at the cushion point, not the ball. With running english the cue ball comes off the cushion and finds both object balls.",zh:"先库：瞄准库边点，而不是球。带顺塞，母球离库后找到两颗目标球。",ko:"쿠션부터 맞히는 빈쿠션치기입니다. 공이 아니라 쿠션 지점을 겨냥하세요. 진행 회전을 실으면 수구가 쿠션을 나와 두 적구를 찾아갑니다."},
 patTip_basicDouble:{en:"Two cushions before the second ball: hit the 1st object ball thin, take the short cushion then the long cushion, and let the spin bring the cue ball in.",zh:"第二球前先走两库：薄击第一目标球，先短库再长库，靠旋转把母球带进来。",ko:"제2적구 전에 쿠션 두 개를 먼저 도는 더블쿠션입니다. 제1적구를 얇게 맞혀 단쿠션-장쿠션 순으로 돌리고, 회전으로 수구를 끌어오세요."},
 patTip_basicThin:{en:"Graze the 1st object ball very thin so the cue ball keeps almost the same direction. Aim where the ghost ball barely overlaps the edge.",zh:"极薄地擦过第一目标球，让母球方向几乎不变。瞄准虚拟球刚好擦到边缘的位置。",ko:"제1적구를 아주 얇게 스쳐 수구의 방향을 거의 그대로 유지하세요. 고스트 볼이 적구 가장자리에 살짝 겹치는 지점이 조준점입니다."},
+patTip_basicBackShort:{en:"A short reverse angle. Hit the 1st object ball thin and send the cue ball short–long–short, starting with the short cushion behind it. Draw pulls the cue ball back.",zh:"短距离反向球。薄击第一目标球，让母球先走后方短库，走短—长—短。低击球点把母球拉回。",ko:"가까운 뒤돌리기입니다. 제1적구를 얇게 맞혀 뒤 단쿠션부터 단-장-단으로 돌리세요. 끌어치기가 수구를 뒤로 빼 줍니다."},
+patTip_basicBackLong:{en:"A long reverse angle. Thin contact and draw send the cue ball on a big short–long–short route. The speed has to survive to the end.",zh:"长距离反向球。薄击加拉杆，让母球大范围走短—长—短。速度要保持到最后。",ko:"먼 뒤돌리기입니다. 얇은 두께와 끌어치기로 단-장-단을 크게 돌아 제2적구로 오세요. 힘이 끝까지 살아야 합니다."},
+patTip_basicSideShort:{en:"The 1st object ball is near the long cushion. Hit its side and run long–short–long, keeping the angle alive with running english.",zh:"第一目标球靠近长库。击其侧面走长—短—长，用顺塞保持角度。",ko:"제1적구가 장쿠션 가까이 있습니다. 옆면을 맞혀 장-단-장으로 돌리고 진행 회전으로 각을 살리세요."},
+patTip_basicSideMid:{en:"A medium side angle around long–short–long. Enough running english keeps the cue ball coming off the last cushion toward the 2nd ball.",zh:"中距离侧向球，走长—短—长。给足顺塞，母球离最后一个库后才能朝第二球来。",ko:"중간 거리 옆돌리기입니다. 장-단-장으로 돌리되 진행 회전을 충분히 실어야 마지막 쿠션에서 제2적구 쪽으로 각이 살아납니다."},
+patTip_basicFrontShort:{en:"A short natural angle. Pass in front of the 1st object ball with follow and run long–short–long.",zh:"短距离顺向球。带推杆从第一目标球前方通过，走长—短—长。",ko:"가까운 앞돌리기입니다. 밀어치기로 제1적구 앞을 지나 장-단-장으로 돌리세요."},
+patTip_basicFrontLong:{en:"A long natural angle. Follow sends the cue ball forward on a big long–short–long route; keep the stroke firm.",zh:"长距离顺向球。推杆让母球向前大范围走长—短—长，出杆要有力。",ko:"먼 앞돌리기입니다. 밀어치기로 수구를 앞으로 보내 장-단-단을 크게 돌리세요. 스트로크는 단단하게 가져가세요."},
+patTip_basicThinShort:{en:"A short thin cut. Graze the 1st object ball so the cue ball barely changes direction and runs long–short–long.",zh:"短距离薄切。轻擦第一目标球，让母球方向几乎不变，走长—短—长。",ko:"가까운 빗겨치기입니다. 제1적구를 얇게 스쳐 수구 방향을 거의 그대로 두고 장-단-장으로 돌리세요."},
+patTip_basicThinLong:{en:"A long thin cut. The thinner the graze, the more speed survives. Aim at the very edge of the 1st object ball.",zh:"长距离薄切。擦得越薄，速度保留越多。瞄准第一目标球的最边缘。",ko:"먼 빗겨치기입니다. 얇게 스칠수록 힘이 살아남습니다. 제1적구 가장자리를 겨냥하세요."},
+patTip_basicDoubleShort:{en:"The 2nd ball is frozen near a cushion. Hit thin and let the cue ball hug short–long–short into it along the cushions.",zh:"第二球贴近库边。薄击后让母球沿短—长—短贴着库边钻进去。",ko:"제2적구가 쿠션에 붙어 있습니다. 얇게 맞혀 단-장-단으로 쿠션을 타고 파고드세요."},
+patTip_basicDoubleLong:{en:"A long double cushion. The cue ball travels short–long–short and slips in along the cushion to the 2nd ball. Running english helps it hug the rail.",zh:"长距离双库球。母球走短—长—短，沿库边滑向第二球。顺塞有助于贴库。",ko:"먼 더블쿠션입니다. 단-장-단으로 돌아 쿠션을 타고 제2적구로 파고드세요. 진행 회전이 쿠션에 붙는 데 도움이 됩니다."},
+patTip_basicCrossShort:{en:"A short cross-table shot: long cushion to the opposite long cushion, then back across. Hit firmly so the speed survives the crossing.",zh:"短距离横台球：从长库横穿到对面长库再折回。要大力，让速度撑过横穿。",ko:"가까운 횡단샷입니다. 장쿠션을 가로질러 반대편 장쿠션으로 건너갔다 돌아옵니다. 힘이 건너는 동안 죽지 않게 세게 치세요."},
+patTip_basicCrossMid:{en:"A medium cross-table shot across both long cushions. Running english keeps the angle open after the second long cushion.",zh:"中距离横台球，横穿两条长库。顺塞让第二个长库后的角度保持打开。",ko:"중간 거리 횡단샷입니다. 양쪽 장쿠션을 가로지르며, 진행 회전이 두 번째 장쿠션 뒤 각을 열어 줍니다."},
+patTip_basicCrossLong:{en:"A long cross-table shot. It needs strong power and spin that lives through both crossings.",zh:"长距离横台球。需要强力和能撑过两次横穿的旋转。",ko:"먼 횡단샷입니다. 강한 힘과 두 번 건너는 동안 살아 있는 회전이 필요합니다."},
+patTip_basicStandShort:{en:"The 1st object ball is frozen to the long cushion. Hit it fairly full with follow so the cue ball stands up to the cushion behind it, then runs around.",zh:"第一目标球贴着长库。较厚地击中并带推杆，让母球立到它后方的库边，再绕回来。",ko:"장쿠션에 붙은 제1적구를 두껍게 맞혀 수구를 뒤 쿠션 쪽으로 세우세요. 밀어치기가 핵심입니다."},
+patTip_basicStandMid:{en:"A medium stand-up shot. Full contact plus follow stands the cue ball up to the long cushion; running english brings it around.",zh:"中距离立杆球。厚击加推杆让母球立向长库，顺塞带它绕回来。",ko:"중간 거리 세워치기입니다. 두꺼운 두께와 밀어치기로 수구를 장쿠션에 세우고, 진행 회전으로 돌려오세요."},
+patTip_basicStandLong:{en:"A long stand-up shot. Hit the frozen ball full and firm so the cue ball stands up and still has speed to come around.",zh:"长距离立杆球。厚而有力地击中贴库球，让母球立起来后仍有速度绕回。",ko:"먼 세워치기입니다. 붙은 공을 두껍고 단단하게 맞혀 수구를 세운 뒤에도 돌아올 힘이 남게 하세요."},
+patTip_basicWalkShort:{en:"Cushion first into the frozen ball: aim at the cushion point, not the ball. The cue ball walks off the cushion into the 1st object ball.",zh:"先库再打贴库球：瞄准库边点而不是球。母球离库后走进第一目标球。",ko:"쿠션을 먼저 맞고 붙은 제1적구를 치는 걸어치기입니다. 공이 아니라 쿠션 지점을 겨냥하세요."},
+patTip_basicWalkMid:{en:"A medium cushion-first walk. Read the cushion point with the mirror image of the frozen ball, then let running english carry the cue ball around.",zh:"中距离先库贴球。用贴库球的镜像读出库边点，再靠顺塞让母球绕行。",ko:"중간 거리 걸어치기입니다. 붙은 공의 거울상으로 쿠션 지점을 읽고, 진행 회전으로 수구를 돌리세요."},
+patTip_basicWalkLong:{en:"A long cushion-first walk. The cushion point matters more than power; keep the stroke smooth and the english running.",zh:"长距离先库贴球。库边点比力量更重要；动作要顺，顺塞要足。",ko:"먼 걸어치기입니다. 힘보다 쿠션 지점이 중요합니다. 부드럽게, 진행 회전은 충분히 실으세요."},
+patTip_basicGrandShort:{en:"A short grand tour around four cushions. Strong power and spin that lives to the end.",zh:"短距离大回转，绕四个库。需要强力和坚持到最后的旋转。",ko:"쿠션 네 개를 도는 대회전입니다. 강한 힘과 끝까지 사는 회전이 필요합니다."},
+patTip_basicGrandMid:{en:"A medium grand tour. Send the cue ball around four cushions and let the running english open the last angle.",zh:"中距离大回转。让母球绕四个库，靠顺塞打开最后一个角度。",ko:"중간 거리 대회전입니다. 쿠션 네 개를 크게 돌리고 진행 회전으로 마지막 각을 여세요."},
+patTip_basicGrandLong:{en:"A long grand tour around five or more cushions. Full power, full running english — and think about where the balls finish.",zh:"长距离大回转，绕五个以上的库。满力加满顺塞，也要想想最后的摆位。",ko:"쿠션 다섯 개 이상을 도는 긴 대회전입니다. 힘과 진행 회전을 가득 실고, 마지막 배치까지 생각하세요."},
+patTip_basicBankMid:{en:"A two-cushion bank first: long–short, then find the 1st object ball. Aim at the first cushion point and trust the running english.",zh:"先走两库：长—短，再找到第一目标球。瞄准第一个库边点，相信顺塞。",ko:"쿠션 두 개를 먼저 도는 투뱅크 빈쿠션치기입니다. 첫 쿠션 지점을 겨냥하고 진행 회전을 믿으세요."},
+patTip_basicBankLong:{en:"A three-cushion bank first, like the five-and-half route. Read the diamonds, load running english, and let the cue ball come around to both balls.",zh:"先走三库，类似五半路线。读菱形点，给足顺塞，让母球绕回来找到两颗球。",ko:"파이브앤하프 길처럼 쿠션 세 개를 먼저 도는 쓰리뱅크 빈쿠션치기입니다. 다이아몬드를 읽고 진행 회전을 실어 두 적구를 찾아오세요."},
 practiceTitlePat:{en:"{name} Drill",zh:"{name}练习",ko:"{name} 실습"},
 practiceTipPat:{en:"{tip} (Suggested power {power}%, attempts {tries} · made {success})",zh:"{tip}（建议力度 {power}%，尝试 {tries} 次 · 成功 {success} 次）",ko:"{tip} (추천 세기 {power}%, 시도 {tries}회 · 성공 {success}회)"},
 practiceStatus:{en:"{name} drill — drag on the table to set the direction, release to lock it. Check the ghost ball.",zh:"{name}练习 — 在球台上拖动确定方向，松开锁定。注意虚拟球位置。",ko:"{name} 실습 — 테이블을 드래그해 방향을 정하고 놓으면 고정됩니다. 고스트 볼을 확인하세요"},
@@ -6258,8 +6324,17 @@ function* aiChooseShotGen(){
 var PRACTICE_ORDER=["front","side","back","thin","cross","grand"];
 /* 기본 연습: 3구에서 자주 나오는 시스템·세팅 순서. 처음에는
    가이드를 그려 보여 주고, 「직접 쳐보기」를 누르면 직접 친다 */
-var BASIC_ORDER=["basicBreak","basicFiveHalf","basicFront","basicBack",
-  "basicSide","basicBank","basicDouble","basicThin"];
+var BASIC_ORDER=["basicBreak","basicFiveHalf",
+  "basicBackShort","basicBack","basicBackLong",
+  "basicSideShort","basicSideMid","basicSide",
+  "basicFrontShort","basicFront","basicFrontLong",
+  "basicThinShort","basicThin","basicThinLong",
+  "basicDoubleShort","basicDouble","basicDoubleLong",
+  "basicCrossShort","basicCrossMid","basicCrossLong",
+  "basicStandShort","basicStandMid","basicStandLong",
+  "basicWalkShort","basicWalkMid","basicWalkLong",
+  "basicGrandShort","basicGrandMid","basicGrandLong",
+  "basicBank","basicBankMid","basicBankLong"];
 /* 배치는 정답 배치에서 너무 멀지 않게 공끼리 가깝게 모아 쉽게
    성공할 수 있게 했다(추천 당점·세기로 득점 길이 열리는지 확인함) */
 var PRACTICE={
@@ -6275,26 +6350,88 @@ var PRACTICE={
     balls:{white:[216,119],yellow:[420,170],red:[651,296]}},
   grand:{spinX:0.75,spinY:0.45,power:0.92,
     balls:{white:[357,364],yellow:[500,320],red:[654,204]}},
-  /* 기본 연습 세팅 (흰 공이 수구). aimDeg는 추천 당점·세기에서
-     가이드 선이 적구1·적구2를 모두 맞히고 실제로도 득점되는
-     각도를 시뮬레이션으로 확인해 넣은 값이다. 각도를 탐색으로
-     찾으면 득점 구간이 좁아 가이드가 엉뚱한 곳을 찍었다 */
+  /* 기본 연습 세팅 (흰 공이 수구). 초구·파이브앤하프에 더해
+     교본의 기본 길 10종(뒤돌리기·옆돌리기·앞돌리기·빗겨치기·
+     더블쿠션·횡단샷·세워치기·걸어치기·대회전·빈쿠션치기)을
+     짧은각·중간각·긴각으로 나눠 모두 32개다. aimDeg는 추천
+     당점·세기에서 가이드 선이 적구1·적구2를 모두 맞히고
+     실제로도 득점되는 각도를 시뮬레이션으로 확인해 넣은
+     값이다. 각도를 탐색으로 찾으면 득점 구간이 좁아 가이드가
+     엉뚱한 곳을 찍었다 */
   basicBreak:{aimDeg:-9.38,spinX:0.65,spinY:0.2,power:0.72,mustFirst:"red",directFirst:true,
     balls:{white:[250,315],yellow:[250,250],red:[750,250]}},
   basicFiveHalf:{aimDeg:-48.42,spinX:0.7,spinY:0.3,power:0.85,
     balls:{white:[180,380],yellow:[760,120],red:[820,300]}},
-  basicFront:{aimDeg:-31.44,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
-    balls:{white:[300,340],yellow:[470,260],red:[690,180]}},
+  /* 뒤돌리기: 제1적구 뒤 단쿠션부터 단-장-단 */
+  basicBackShort:{aimDeg:1.65,spinX:-0.35,spinY:-0.5,power:0.62,directFirst:true,
+    balls:{white:[430,210],yellow:[610,195],red:[165,105]}},
   basicBack:{aimDeg:0.46,spinX:-0.3,spinY:-0.55,power:0.66,directFirst:true,
     balls:{white:[360,220],yellow:[540,200],red:[700,350]}},
+  basicBackLong:{aimDeg:0.05,spinX:-0.4,spinY:-0.55,power:0.8,directFirst:true,
+    balls:{white:[240,160],yellow:[530,140],red:[130,235]}},
+  /* 옆돌리기: 장쿠션 가까이 제1적구를 맞혀 장-단-장 */
+  basicSideShort:{aimDeg:-24.9,spinX:0.5,spinY:0.25,power:0.66,directFirst:true,
+    balls:{white:[280,210],yellow:[480,140],red:[830,460]}},
+  basicSideMid:{aimDeg:-18.49,spinX:0.55,spinY:0.28,power:0.7,directFirst:true,
+    balls:{white:[250,200],yellow:[480,145],red:[100,80]}},
   basicSide:{aimDeg:44.17,spinX:0.65,spinY:0.25,power:0.72,directFirst:true,
     balls:{white:[300,190],yellow:[450,310],red:[660,320]}},
-  basicBank:{aimDeg:-35.97,spinX:0.6,spinY:0.2,power:0.8,bankFirst:true,
-    balls:{white:[200,400],yellow:[880,90],red:[905,150]}},
+  /* 앞돌리기: 제1적구 앞을 지나 장-단-장, 밀어치기 */
+  basicFrontShort:{aimDeg:-33.16,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
+    balls:{white:[330,370],yellow:[490,290],red:[890,450]}},
+  basicFront:{aimDeg:-31.44,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
+    balls:{white:[300,340],yellow:[470,260],red:[690,180]}},
+  basicFrontLong:{aimDeg:-30.07,spinX:0.3,spinY:0.6,power:0.8,directFirst:true,
+    balls:{white:[240,400],yellow:[470,290],red:[915,425]}},
+  /* 빗겨치기: 제1적구를 얇게 스쳐 방향을 거의 유지 */
+  basicThinShort:{aimDeg:-11.75,spinX:0.35,spinY:0.1,power:0.7,directFirst:true,
+    balls:{white:[380,350],yellow:[550,335],red:[265,430]}},
+  basicThin:{aimDeg:-2.97,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
+    balls:{white:[290,370],yellow:[450,340],red:[660,220]}},
+  basicThinLong:{aimDeg:-13.24,spinX:0.45,spinY:0.15,power:0.85,directFirst:true,
+    balls:{white:[200,390],yellow:[440,355],red:[45,405]}},
+  /* 더블쿠션: 쿠션 가까이 붙은 제2적구로 쿠션 두 개를 거쳐 파고든다 */
+  basicDoubleShort:{aimDeg:1.65,spinX:-0.3,spinY:-0.4,power:0.64,directFirst:true,
+    balls:{white:[380,230],yellow:[550,215],red:[120,30]}},
   basicDouble:{aimDeg:-16.49,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
     balls:{white:[260,150],yellow:[430,120],red:[820,400]}},
-  basicThin:{aimDeg:-2.97,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
-    balls:{white:[290,370],yellow:[450,340],red:[660,220]}}
+  basicDoubleLong:{aimDeg:-0.04,spinX:-0.35,spinY:-0.45,power:0.8,directFirst:true,
+    balls:{white:[240,190],yellow:[510,170],red:[100,110]}},
+  /* 횡단샷: 장쿠션을 가로질러 반대편 장쿠션으로 */
+  basicCrossShort:{aimDeg:45.87,spinX:0.25,spinY:0.2,power:0.64,directFirst:true,
+    balls:{white:[340,250],yellow:[500,390],red:[650,230]}},
+  basicCrossMid:{aimDeg:44.92,spinX:0.3,spinY:0.25,power:0.72,directFirst:true,
+    balls:{white:[270,230],yellow:[470,405],red:[635,200]}},
+  basicCrossLong:{aimDeg:41.51,spinX:0.35,spinY:0.3,power:0.82,directFirst:true,
+    balls:{white:[190,210],yellow:[450,415],red:[740,360]}},
+  /* 세워치기: 장쿠션에 붙은 제1적구를 두껍게 맞혀 수구를 세운다 */
+  basicStandShort:{aimDeg:-52.49,spinX:0.35,spinY:0.5,power:0.66,directFirst:true,
+    balls:{white:[380,310],yellow:[550,65],red:[210,265]}},
+  basicStandMid:{aimDeg:-53.95,spinX:0.4,spinY:0.55,power:0.72,directFirst:true,
+    balls:{white:[350,350],yellow:[545,60],red:[240,260]}},
+  basicStandLong:{aimDeg:-49.22,spinX:0.45,spinY:0.6,power:0.8,directFirst:true,
+    balls:{white:[270,380],yellow:[530,55],red:[270,270]}},
+  /* 걸어치기: 쿠션을 먼저 맞고 쿠션에 붙은 제1적구를 친다 */
+  basicWalkShort:{aimDeg:-52.19,spinX:0.45,spinY:0.2,power:0.64,bankFirst:true,
+    balls:{white:[440,320],yellow:[690,55],red:[380,455]}},
+  basicWalkMid:{aimDeg:-47.5,spinX:0.5,spinY:0.25,power:0.72,bankFirst:true,
+    balls:{white:[370,350],yellow:[750,52],red:[925,315]}},
+  basicWalkLong:{aimDeg:-39.27,spinX:0.55,spinY:0.3,power:0.8,bankFirst:true,
+    balls:{white:[300,360],yellow:[810,50],red:[875,380]}},
+  /* 대회전: 쿠션 4~6개를 크게 돈다 */
+  basicGrandShort:{aimDeg:-29.78,spinX:0.5,spinY:0.55,power:0.78,directFirst:true,
+    balls:{white:[320,370],yellow:[490,295],red:[570,85]}},
+  basicGrandMid:{aimDeg:-33.03,spinX:0.6,spinY:0.55,power:0.86,directFirst:true,
+    balls:{white:[270,390],yellow:[470,285],red:[125,385]}},
+  basicGrandLong:{aimDeg:-32.62,spinX:0.65,spinY:0.6,power:0.9,directFirst:true,
+    balls:{white:[210,410],yellow:[460,275],red:[100,430]}},
+  /* 빈쿠션치기: 쿠션을 먼저 돌아 제1적구를 찾는다 (원·투·쓰리뱅크) */
+  basicBank:{aimDeg:-35.97,spinX:0.6,spinY:0.2,power:0.8,bankFirst:true,
+    balls:{white:[200,400],yellow:[880,90],red:[905,150]}},
+  basicBankMid:{aimDeg:-35.99,spinX:0.6,spinY:0.25,power:0.78,bankFirst:true,
+    balls:{white:[240,380],yellow:[885,225],red:[600,375]}},
+  basicBankLong:{aimDeg:-38,spinX:0.65,spinY:0.3,power:0.86,bankFirst:true,
+    balls:{white:[200,400],yellow:[585,420],red:[425,430]}}
 };
 /* ================= 자유 연습 공 배치 =================
    흰공/노란공/빨간공 버튼을 누르면 그 공이 당구대 위에 떠 있고,
@@ -6342,6 +6479,22 @@ function closeBasicSetupList(){
   var list=$("basicSetupList");if(!list)return;
   list.classList.add("hidden");
   $("basicNextBtn").setAttribute("aria-expanded","false");
+}
+/* 세팅 목록이 화면 밖으로 나가지 않게: 버튼 아래 공간이 좁으면
+   위로 펼치고, 최대 높이를 화면 안에 들어오는 만큼으로 줄여
+   넘치는 항목은 목록 안에서 스크롤해 본다 */
+function fitBasicSetupList(){
+  var list=$("basicSetupList"),btn=$("basicNextBtn");
+  if(!list||!btn||list.classList.contains("hidden"))return;
+  var rect=btn.getBoundingClientRect();
+  var vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
+  /* 하단 탭 바가 덮는 만큼은 쓸 수 없는 공간으로 뺀다 */
+  var bottomPad=parseFloat(getComputedStyle(document.documentElement)
+    .getPropertyValue("--bottom-padding"))||0;
+  var below=vh-rect.bottom-16-bottomPad,above=rect.top-16;
+  var up=below<230&&above>below;
+  list.classList.toggle("up",up);
+  list.style.maxHeight=Math.max(132,Math.min(430,up?above:below))+"px";
 }
 function cancelPlacing(){
   placing=null;
@@ -7041,6 +7194,9 @@ function resetPractice(showGuide){
   });
   setAimLocked(true);
   syncGuideBtn(); // 연습 가이드 켜고 끄기는 설정 선택을 그대로 유지한다
+  var nameEl=$("practiceName");
+  nameEl.textContent=patName(G.practice);
+  nameEl.classList.remove("hidden");
   flowText($("practiceBar"),tr("practiceTipPat",{tip:tr("patTip_"+G.practice),
     power:Math.round(presetPower*100),tries:G.practiceStats.tries,success:G.practiceStats.success}));
   resetChips();updateUI();
@@ -7082,6 +7238,7 @@ function startSolo(four){
 }
 function syncSoloBar(){
   if(!G||!G.solo)return;
+  $("practiceName").classList.add("hidden");
   var shots=G.solo.shots,score=G.teams[0].score,made=G.solo.made||0;
   if(G.four){
     flowText($("practiceBar"),tr("fourTip",
@@ -12478,8 +12635,15 @@ $("basicNextBtn").addEventListener("click",function(e){
   if(open)syncBasicSetupList();
   list.classList.toggle("hidden",!open);
   $("basicNextBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open){
+    fitBasicSetupList();
+    var cur=list.querySelector("button.on");
+    if(cur)list.scrollTop=Math.max(0,
+      cur.offsetTop-(list.clientHeight-cur.offsetHeight)/2);
+  }
   e.stopPropagation();
 });
+window.addEventListener("resize",fitBasicSetupList);
 document.addEventListener("click",function(e){
   var wrap=$("basicSetupWrap");
   if(wrap&&!wrap.contains(e.target))closeBasicSetupList();
@@ -13959,6 +14123,9 @@ function applyLanguage(lang){
       $("practiceNext").textContent=tr("randomLayout");
       syncSoloBar();
     }else if(G.practice){
+      var nameEl=$("practiceName");
+      nameEl.textContent=patName(G.practice);
+      nameEl.classList.remove("hidden");
       flowText($("practiceBar"),tr("practiceTipPat",{tip:tr("patTip_"+G.practice),
         power:Math.round(power*100),tries:G.practiceStats.tries,success:G.practiceStats.success}));
       $("practiceReset").textContent=tr("resetLayout");
