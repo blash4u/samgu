@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-1635">
+<meta name="samgu-version" content="20261219-1649">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5158,7 +5158,7 @@ patTip_back:{en:"Hit the 1st object ball thin and send the cue ball to the cushi
 patTip_thin:{en:"Graze the 1st object ball very thin so the cue ball keeps almost the same direction. Aim where the ghost ball barely overlaps the edge.",zh:"极薄地擦过第一目标球，让母球方向几乎不变。瞄准虚拟球刚好擦到边缘的位置。",ko:"제1적구를 아주 얇게 스쳐 수구의 방향을 거의 그대로 유지하세요. 고스트 볼이 적구 가장자리에 살짝 겹치는 지점이 조준점입니다."},
 patTip_cross:{en:"Long cushion – short cushion – long cushion across the table. Hit firmly with running english so the speed survives to the end.",zh:"长库—短库—长库横穿球台。要大力并带顺塞，让速度保持到最后。",ko:"긴 쿠션-짧은 쿠션-긴 쿠션으로 테이블을 가로지르는 길입니다. 힘이 끝까지 살아 있어야 하니 세게, 회전은 진행 방향으로 실으세요."},
 patTip_grand:{en:"A grand route around 4–5 cushions. It needs strong power and spin that lives to the end. If you make it, think about the next layout too.",zh:"绕 4~5 个库的大路线。需要强力和坚持到最后的旋转。成功后也想想下一杆的摆位。",ko:"쿠션 4~5개를 크게 도는 화려한 길입니다. 강한 힘과 끝까지 사는 회전이 필요해요. 성공하면 다음 배치까지 생각해 보세요."},
-patTip_basicBreak:{en:"The opening layout. Hit the red ball thin with running english so the cue ball travels long–short–long and comes back to the yellow ball. Keep the stroke smooth, not hard.",zh:"开局摆球。薄击红球并带顺塞，让母球走长库—短库—长库回到黄球。动作要顺，不要蛮力。",ko:"초구 배치입니다. 빨간 공을 얇게 맞히고 진행 회전을 실어, 수구가 장쿠션-단쿠션-장쿠션을 돌아 노란 공으로 오게 하세요. 세게보다 부드럽게 치는 게 중요합니다."},
+patTip_basicBreak:{en:"The opening layout. Hit half of the red ball (1st object ball) with upper-left english so the cue ball travels long–short–long and comes back to the yellow ball. Keep the stroke smooth, not hard.",zh:"开局摆球。以半颗红球（第一目标球）厚度击球并带左上塞，让母球走长库—短库—长库回到黄球。动作要顺，不要蛮力。",ko:"초구 배치입니다. 빨간 공(1적구)의 절반 두께를 맞히고 좌상단 당점으로 회전을 실어, 수구가 장쿠션-단쿠션-장쿠션을 돌아 노란 공으로 오게 하세요. 세게보다 부드럽게 치는 게 중요합니다."},
 patTip_basicFiveHalf:{en:"The five-and-half system: send the cue ball to the long cushion first and read the arrival from the diamond points. Running english keeps the angle alive around the table.",zh:"五半系统：先让母球打长库，用菱形点读出到达点。顺塞能让角度绕台保持。",ko:"파이브앤하프 시스템입니다. 수구를 장쿠션부터 보내고 다이아몬드 포인트로 도착 지점을 읽으세요. 진행 회전을 실어야 각이 테이블을 돌아 살아납니다."},
 patTip_basicFront:{en:"Hit the 1st object ball half-full and take the nearest cushion first. A high tip (follow) sending the cue ball forward is the key.",zh:"以中等厚度击中第一目标球，先走最近的库。高击球点（推杆）让母球向前是关键。",ko:"제1적구를 중간 두께로 맞히고 가까운 쿠션부터 돌리세요. 상단 당점(밀어치기)으로 수구가 앞으로 나가게 하는 것이 핵심입니다."},
 patTip_basicBack:{en:"Hit the 1st object ball thin and send the cue ball to the cushion behind. A low tip (draw) pulls it back; too thick and the cue ball dies.",zh:"薄击第一目标球，把母球送向后方库。低击球点（拉杆）把母球拉回；打太厚母球就死了。",ko:"제1적구를 얇게 맞혀 수구를 뒤쪽 쿠션으로 보내세요. 하단 당점(끌어치기)이 수구를 뒤로 빼 줍니다. 두껍게 맞으면 수구가 죽습니다."},
@@ -6358,7 +6358,7 @@ var PRACTICE={
      실제로도 득점되는 각도를 시뮬레이션으로 확인해 넣은
      값이다. 각도를 탐색으로 찾으면 득점 구간이 좁아 가이드가
      엉뚱한 곳을 찍었다 */
-  basicBreak:{aimDeg:-9.38,spinX:0.65,spinY:0.2,power:0.72,mustFirst:"red",directFirst:true,
+  basicBreak:{aimDeg:-6.157,spinX:-0.45,spinY:0.4,power:0.72,mustFirst:"red",directFirst:true,
     balls:{white:[250,315],yellow:[250,250],red:[750,250]}},
   basicFiveHalf:{aimDeg:-48.42,spinX:0.7,spinY:0.3,power:0.85,
     balls:{white:[180,380],yellow:[760,120],red:[820,300]}},
