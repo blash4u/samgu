@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2050">
+<meta name="samgu-version" content="20261219-2057">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -6007,11 +6007,18 @@ function cushionSpinKeep(vn,vt){
 }
 /* 밀어/끌어 충격량: 적구를 맞힌 뒤 천 마찰이 수구를 휘게 하는
    총량을 즉시 충격량으로 환산한다. 두꺼울수록 크고, 빠를수록
-   휘는 시간이 짧아 상대적으로 작아지며, 극단 당점은 더 민다 */
+   휘는 시간이 짧아 상대적으로 작아지며, 극단 당점은 더 민다.
+   당점 비율이 같아도 회전량은 큐 속도에 비례하므로, 기준 속도
+   (850)보다 느리게 맞으면 충격량도 그만큼 줄인다. 이걸 빼면
+   약하게 쳐도 충격량이 그대로라 수구 속도보다 몇 배 큰 힘이
+   걸려, 가이드로 본 길과 전혀 다른 방향으로 튀어 나간다.
+   기준 속도 이상에서는 종전 값 그대로라 초구 75→5→50 보정과
+   기본 연습 세팅은 바뀌지 않는다 */
 function followImpulse(spinY,thick,sp){
   return spinY*(980+320*thick)*Math.pow(thick,1.12)*
     clamp(1180/(sp+360),0.70,1.28)*
-    (1+5*Math.pow(Math.max(0,Math.abs(spinY)-0.5),2));
+    (1+5*Math.pow(Math.max(0,Math.abs(spinY)-0.5),2))*
+    clamp(sp/850,0,1);
 }
 /* 스로우: 공끼리 마찰이 적구를 접선 방향으로 끌고 간다.
    접선 속도 성분과 옆회전 표면 속도의 합이 방향과 크기를 정해,
@@ -8145,7 +8152,14 @@ function drawGuide(cue){
      길이를 정한다. baseStubLeft는 기본 쿠션을 튕긴 뒤 방향을
      보여 주는 구간으로, 처음 닿을 때 힘에 따라 길이를 정한다 */
   var actualSpeed=shotSpeedOf(power);
-  var speed=fullRouteGuide?Math.max(actualSpeed,GUIDE_FULL_SPEED)
+  /* 게이지를 올리는 동안(치기 버튼을 누르고 있는 동안)과 AI가
+     정한 힘으로 당기는 동안에는 방향도 실제 세기로 계산한다.
+     기준 속도로 받쳐 주면 약한 힘에서 놓아도 가이드 길은
+     그대로인 것처럼 보이지만, 실제로는 밀어/끌어와 쿠션
+     반사가 세기에 따라 달라져 공이 다른 방향으로 간다.
+     처음 조준할 때만 기준 속도로 길 전체를 먼저 보여 준다 */
+  var speed=fullRouteGuide?((charging||pullMode)?actualSpeed
+      :Math.max(actualSpeed,GUIDE_FULL_SPEED))
     :guideBaseSpeed(actualSpeed),spin=spinX,follow=spinY;
   /* 처음 조준할 때(게이지를 올리기 전)는 큐 속도가 제일 좌측
      기본값이어도 연습·초보는 길 전체를, AI 차례는 두 번째 공을 맞은 뒤
