@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2243">
+<meta name="samgu-version" content="20261219-2256">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1208,7 +1208,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .practiceactionbar{flex:none;align-self:flex-end;position:relative;
   z-index:5;display:flex;gap:8px;align-items:center;padding:6px;
   max-width:100%;flex-wrap:wrap;justify-content:flex-end;
-  border-radius:999px;background:rgba(10,15,22,.74);
+  border-radius:16px;background:rgba(10,15,22,.74);
   border:1px solid rgba(201,164,92,.45);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 /* 다음 세팅 드롭다운: 버튼을 누르면 쳐볼 수 있는 세팅 목록이
    펼쳐진다. 목록이 화면 밖으로 나가지 않게 열 때 위·아래
@@ -1242,6 +1242,13 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 /* 사진 세팅: 버튼은 공 배치 버튼 바 안에, 적용·취소는 사진
    아래에 둔다. 어떤 경우에도 당구대 위에 띄우지 않는다 */
 .practiceactionbar .photoicon{width:17px;height:17px;flex:none}
+/* 이미지 불러오기 버튼은 흰공·노란공·빨간공 세 버튼 아래 한 줄로
+   두고, 너비는 세 버튼과 그 사이 간격을 합친 너비와 똑같이 맞춘다 */
+.practiceactionbar:has(#photoSetupBtn:not(.hidden)){
+  display:grid;grid-template-columns:auto auto auto;
+  justify-content:center}
+.practiceactionbar #photoSetupBtn{grid-column:1/-1;
+  justify-content:center}
 /* 공 위치 인식 페이지는 잘리지 않게 화면 안에 전부 들어간다:
    사진이 남은 높이만큼만 차지하고 안내·범례·버튼은 항상 보인다 */
 #photoOverlay{padding:8px;
@@ -4272,6 +4279,16 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
   .cuepickbtn .cuepicklabel{display:none}
   .cuepickbtn .mball{width:18px;height:18px}
 }
+/* 전체화면이 아닐 때(연습): 우측 당점공 칸을 좌측 상단 인포창과
+   같은 행까지 올려 칸 상단이 인포창 우상단 높이에 맞게 하고,
+   늘어난 높이만큼 당점 공을 키운다(지름은 fitBallBox가 칸
+   높이에 맞춰 다시 잰다). 전체화면과 점수판이 있는 대결·둘이
+   치기 배치는 종전 그대로다 */
+@media (orientation:landscape) and (min-width:921px)
+  and (min-height:561px){
+  body:not(.is-fullscreen):not(.human-mode).no-scoreboard.in-game
+    #game .centerball{grid-row:2/span 2}
+}
 </style>
 </head>
 <body>
@@ -4492,7 +4509,7 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
           <button type="button" class="hidden" data-place-ball="white"><span class="mball w" aria-hidden="true"></span><span data-i18n="ballShort_white">흰공</span></button>
           <button type="button" class="hidden" data-place-ball="yellow"><span class="mball y" aria-hidden="true"></span><span data-i18n="ballShort_yellow">노란공</span></button>
           <button type="button" class="hidden" data-place-ball="red"><span class="mball r" aria-hidden="true"></span><span data-i18n="ballShort_red">빨간공</span></button>
-          <button type="button" class="hidden" id="photoSetupBtn"><svg class="photoicon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span data-i18n="photoSetupBtn">사진 세팅</span></button>
+          <button type="button" class="hidden" id="photoSetupBtn"><svg class="photoicon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span data-i18n="photoSetupBtn">이미지 불러오기</span></button>
           <input type="file" id="photoFileInput" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
           <button type="button" class="hidden" id="devAiBtn" data-i18n="devAiBtn">AI가 치기</button>
           <button type="button" class="hidden" id="devAiAltBtn" data-i18n="devAiAltBtn">AI 다른 코스 계산하기</button>
@@ -5347,7 +5364,7 @@ basicAiDemoDone:{en:"AI demo done — press Shoot to watch again, or “Try it m
 placeBallPrompt:{en:"{ball} — place it where you want",zh:"{ball} — 把它放到想要的位置",ko:"{ball} — 원하는 위치에 놓으세요"},
 placeBallOverlap:{en:"It overlaps another ball — move it a little",zh:"与另一颗球重叠了 — 稍微挪开一点",ko:"다른 공과 겹칩니다 — 조금 옮겨 놓으세요"},
 placedStatus:{en:"{ball} placed — keep shooting",zh:"{ball}已摆好 — 继续击球",ko:"{ball}을 놓았습니다 — 계속 치세요"},
-photoSetupBtn:{en:"Photo Setup",zh:"照片摆球",ko:"사진 세팅"},
+photoSetupBtn:{en:"Load Image",zh:"载入图片",ko:"이미지 불러오기"},
 photoSetupTitle:{en:"Photo Setup",zh:"照片摆球",ko:"사진 세팅"},
 photoHintFound:{en:"Table corners and balls detected. Drag any marker that looks off — corner markers should sit on the inner cushion corners. After applying, choose your cue ball beside the Again button.",zh:"已识别球台四角和三颗球。位置不对的标记可拖动调整，角标记应对准库边内侧四角。应用后在“重来”按钮旁边选择母球。",ko:"당구대 모서리와 공을 자동으로 잡았어요. 틀어진 표시는 끌어 맞추세요. 모서리 표시는 쿠션 안쪽 모서리에 두면 정확합니다. 칠 공은 적용한 뒤 다시 버튼 옆에서 고르세요."},
 photoHintMissing:{en:"Could not find {balls}. Drag the markers to the right spots — corner markers should sit on the inner cushion corners. After applying, choose your cue ball beside the Again button.",zh:"没找到{balls}。请把标记拖到正确位置，角标记应对准库边内侧四角。应用后在“重来”按钮旁边选择母球。",ko:"{balls}을(를) 자동으로 못 찾았어요. 표시를 끌어 맞는 자리에 놓으세요. 모서리 표시는 쿠션 안쪽 모서리에 두면 정확합니다. 칠 공은 적용한 뒤 다시 버튼 옆에서 고르세요."},
