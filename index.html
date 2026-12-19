@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2323">
+<meta name="samgu-version" content="20261219-2333">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1252,8 +1252,6 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   background:linear-gradient(180deg,rgba(201,164,92,.38),rgba(201,164,92,.16));color:#ffe9a8}
 .practiceactionbar button:disabled{opacity:.45;cursor:default}
 .practiceactionbar .mball{width:16px;height:16px;flex:none}
-#basicShootBtn:not(:disabled){background:linear-gradient(180deg,#e8c87e,#c9a45c);
-  color:#241a08;border-color:#8a6d33}
 /* 사진 세팅: 버튼은 공 배치 버튼 바 안에, 적용·취소는 사진
    아래에 둔다. 어떤 경우에도 당구대 위에 띄우지 않는다 */
 .practiceactionbar .photoicon{width:17px;height:17px;flex:none}
@@ -4366,6 +4364,62 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
   body:not(.is-fullscreen):not(.human-mode).no-scoreboard.in-game
     #game .centerball{grid-row:2/span 2}
 }
+/* 기본 연습만: AI모드·치기·다시 세 버튼을 나란히 두고, 칠 공
+   선택(흰공·노란공)은 다시 버튼 옆이 아니라 당구대 아래
+   중간에 나란히 둔다. 다른 모드 배치는 종전 그대로다 */
+.shootrow .basicaibtn{font-size:16px;padding:6px 2px;
+  background:linear-gradient(180deg,#263242,#141c26);
+  color:#f4d98f;border:1.5px solid rgba(232,200,126,.75);
+  box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+body.basic-mode .tablecol>.cuepick{flex-direction:row;width:auto;
+  align-self:center;gap:6px;position:relative;z-index:5}
+body.basic-mode .tablecol>.cuepick .cuepickbtn{flex:none;
+  min-width:86px;min-height:38px;padding:6px 14px;
+  font-size:13px;border-radius:999px}
+body.basic-mode .tablecol>.cuepick .cuepicklabel{display:inline}
+@media (orientation:landscape) and (max-height:560px){
+  .shootrow .basicaibtn{font-size:15px}
+  body.basic-mode .tablecol>.cuepick .cuepickbtn{
+    min-height:34px;padding:5px 12px}
+}
+/* 폰 세로 기본 연습도 AI모드·치기·다시 순서로 선다 */
+@media (orientation:portrait) and (max-width:600px){
+  body.basic-mode.in-game #game .shootrow #basicAiBtn{order:1}
+  body.basic-mode.in-game #game .shootrow #shootBtn{order:2}
+  body.basic-mode.in-game #game .shootrow #retryBtn{order:3}
+}
+/* PC·태블릿 가로 기본 연습: 당구대 아래 버튼 줄 가운데에
+   흰공·노란공을 나란히 둔다(치는 방법·AI모드/치기/다시와
+   같은 줄, 당구대 아래 중간) */
+@media (orientation:landscape) and (min-width:921px)
+  and (min-height:561px){
+  body.basic-mode.in-game #game .tablecol>.cuepick{
+    grid-column:1;grid-row:8;justify-self:center;align-self:end}
+  body.basic-mode.in-game #game:has(.practiceactionbar:not(.hidden))
+    .tablecol>.cuepick{grid-row:9}
+}
+/* 기본 연습 창모드(큰 태블릿 가로 작은 창)만: 따로 떠 있는
+   유튜브·검색 창에 닫기(✕)를 두고, 닫으면 창이 사라진다.
+   상단 LIVE 버튼을 누르면 다시 나온다. 영상이 나올 때는
+   유튜브 창의 ✕, 라이브일 때는 라이브 창의 ✕가 종전대로다 */
+@media (orientation:landscape) and (min-width:761px)
+  and (min-height:461px) and (max-height:560px)
+  and (pointer:coarse){
+  body.basic-mode:not(.human-mode).in-game:not(.yt-dock):not(.live-dock)
+    #game .mediadock .mediapopupclose{
+    position:absolute;z-index:3;top:4px;right:4px;
+    width:26px;height:26px;min-height:26px;padding:0;
+    border-radius:50%;border:1px solid rgba(255,255,255,.5);
+    background:rgba(0,0,0,.65);color:#fff;font-size:14px;
+    line-height:1;display:flex;align-items:center;
+    justify-content:center}
+  body.basic-mode:not(.human-mode).in-game #game .mediaempty{
+    padding-right:40px}
+  body.basic-mode.yt-search-only:not(.human-mode).in-game
+    #game .mediaempty{padding-right:40px}
+  body.basic-mode.media-popup-hidden:not(.human-mode).in-game
+    #game .mediadock{display:none}
+}
 </style>
 </head>
 <body>
@@ -4582,7 +4636,7 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
           <div class="replaybar hidden" id="replayBar"><span data-i18n="replayLabel">굿샷 리플레이</span><button id="replaySkipBtn" data-i18n="replaySkip">스킵</button></div>
           <div class="luckyaction" id="luckyAction" aria-hidden="true"><span class="firework fw1" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ffd166"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ff7a9e"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#7ee0c2"/><circle cx="72.0" cy="88.1" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ffd166"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ff7a9e"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#7ee0c2"/><circle cx="11.9" cy="72.0" r="3.2" fill="#7ee0c2"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ffd166"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ff7a9e"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#7ee0c2"/><circle cx="28.0" cy="11.9" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ffd166"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ff7a9e"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#7ee0c2"/><circle cx="88.1" cy="28.0" r="3.2" fill="#7ee0c2"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span data-i18n="luckyAction">럭키!</span><span class="firework fw2" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ff7a9e"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#8ecbff"/><circle cx="72.0" cy="88.1" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ff7a9e"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#8ecbff"/><circle cx="11.9" cy="72.0" r="3.2" fill="#8ecbff"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ff7a9e"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#8ecbff"/><circle cx="28.0" cy="11.9" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ff7a9e"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#8ecbff"/><circle cx="88.1" cy="28.0" r="3.2" fill="#8ecbff"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span class="firework fw3" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#7ee0c2"/><circle cx="94.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#ff9f6e"/><circle cx="72.0" cy="88.1" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#7ee0c2"/><circle cx="50.0" cy="94.0" r="3.2" fill="#7ee0c2"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#ff9f6e"/><circle cx="11.9" cy="72.0" r="3.2" fill="#ff9f6e"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#7ee0c2"/><circle cx="6.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#ff9f6e"/><circle cx="28.0" cy="11.9" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#7ee0c2"/><circle cx="50.0" cy="6.0" r="3.2" fill="#7ee0c2"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#ff9f6e"/><circle cx="88.1" cy="28.0" r="3.2" fill="#ff9f6e"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span></div>
         </div>
-        <!-- 자유 연습 공 배치 버튼 / 기본 연습 직접 치기·다음 세팅:
+        <!-- 자유 연습 공 배치 버튼 / 기본 연습 다음 세팅:
              당구대를 가리지 않게 당구대 아래 우측에 둔다 -->
         <div class="practiceactionbar hidden" id="practiceActionBar">
           <button type="button" class="hidden" data-place-ball="white"><span class="mball w" aria-hidden="true"></span><span data-i18n="ballShort_white">흰공</span></button>
@@ -4592,7 +4646,6 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
           <input type="file" id="photoFileInput" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
           <button type="button" class="hidden" id="devAiBtn" data-i18n="devAiBtn">AI가 치기</button>
           <button type="button" class="hidden" id="devAiAltBtn" data-i18n="devAiAltBtn">AI 다른 코스 계산하기</button>
-          <button type="button" class="hidden" id="basicShootBtn" data-i18n="basicShootBtn">직접 쳐보기</button>
           <span class="basicsetupwrap hidden" id="basicSetupWrap">
             <button type="button" id="basicNextBtn" aria-haspopup="listbox" aria-expanded="false"><span data-i18n="nextSetup">다음 세팅</span><span aria-hidden="true">▾</span></button>
             <span class="basicsetuplist hidden" id="basicSetupList" role="listbox" aria-label="세팅 목록"></span>
@@ -4670,9 +4723,11 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
             </div>
           </div>
           <div class="shootrow">
+            <!-- 기본 연습만: AI모드·치기·다시 세 버튼 -->
+            <button type="button" class="shootbtn basicaibtn hidden" id="basicAiBtn" data-i18n="basicAiBtn">AI모드</button>
             <button class="shootbtn" id="shootBtn" data-i18n="shootBtn">치기</button>
             <button class="retrybtn hidden" id="retryBtn" aria-label="방금 친 포지션으로 돌아가 다시 치기" title="방금 친 포지션으로 돌아가 다시 치기" data-i18n-aria="retryAria" data-i18n-title="retryAria"><span class="retryicon" aria-hidden="true">↺</span><span class="retrylabel" data-i18n="retryBtn">다시</span></button>
-            <!-- 칠 공 선택: 다시 버튼 우측. 기본 연습·자유 연습에서만 보인다 -->
+            <!-- 칠 공 선택: 기본 연습은 당구대 아래 중간, 자유 연습은 다시 버튼 우측 -->
             <div class="cuepick hidden" id="cuePick" role="group" aria-label="칠 공 선택" data-i18n-aria="photoCuePick">
               <button type="button" class="cuepickbtn on" data-cue-pick="white" aria-pressed="true" aria-label="흰공으로 치기" title="흰공으로 치기" data-i18n-aria="cuePickWhiteAria" data-i18n-title="cuePickWhiteAria"><span class="mball w" aria-hidden="true"></span><span class="cuepicklabel" data-i18n="ballShort_white">흰공</span></button>
               <button type="button" class="cuepickbtn" data-cue-pick="yellow" aria-pressed="false" aria-label="노란공으로 치기" title="노란공으로 치기" data-i18n-aria="cuePickYellowAria" data-i18n-title="cuePickYellowAria"><span class="mball y" aria-hidden="true"></span><span class="cuepicklabel" data-i18n="ballShort_yellow">노란공</span></button>
@@ -5439,12 +5494,12 @@ devAiMismatch:{en:"differs from the calculation",zh:"与计算不同",ko:"계산
 devAiResult:{en:"Course {course} · AI calculation: {pred} → actual: {actual} · {verdict} (cushions {cushion} · balls hit {hits} · position {position})",zh:"路线 {course} · AI 计算：{pred} → 实际：{actual} · {verdict}（库边 {cushion} · 击中 {hits} 球 · 走位 {position}）",ko:"{course}번째 코스 · AI 계산 {pred} → 실제 {actual} · {verdict} (쿠션 {cushion}·적구 {hits}·포지션 {position})"},
 basicTitle:{en:"Basic Practice",zh:"基本练习",ko:"기본 연습"},
 basicMode:{en:"{name} · Basic",zh:"{name} · 基本练习",ko:"{name} · 기본 연습"},
-basicShootBtn:{en:"Try it myself",zh:"自己来打",ko:"직접 쳐보기"},
+basicAiBtn:{en:"AI Mode",zh:"AI 模式",ko:"AI모드"},
 nextSetup:{en:"Next Setup",zh:"下一个摆球",ko:"다음 세팅"},
-basicGuideStatus:{en:"{name} — press Shoot and the AI will play the guide line for you, or tap “Try it myself” to shoot it yourself with the guide line showing",zh:"{name} — 点“击球”AI 会按引导线打给你看，点“自己来打”则看着引导线自己打",ko:"{name} — 「치기」를 누르면 AI가 가이드 길로 쳐서 보여 줍니다. 「직접 쳐보기」를 누르면 가이드 길을 보며 직접 칩니다"},
+basicGuideStatus:{en:"{name} — press AI Mode and the AI will play the guide line for you, or hold Shoot to shoot it yourself with the guide line showing",zh:"{name} — 点“AI 模式”AI 会按引导线打给你看，按住“击球”则看着引导线自己打",ko:"{name} — 「AI모드」를 누르면 AI가 가이드 길로 쳐서 보여 줍니다. 「치기」를 누르고 있으면 가이드 길을 보며 직접 칩니다"},
 basicShootStatus:{en:"{name} — now shoot it yourself with the guide line showing. Adjust the aim, tip and power as you like",zh:"{name} — 现在看着引导线自己击球，可调整方向、击球点和力度",ko:"{name} — 이제 가이드 길을 보며 직접 치세요. 방향·당점·세기를 바꿔 봐도 됩니다"},
 basicAiDemoStatus:{en:"{name} — the AI is playing this line; watch how the ball follows the guide",zh:"{name} — AI 正在打这条路线，看球如何沿引导线走",ko:"{name} — AI가 이 길을 쳐서 보여 줍니다. 공이 가이드 길을 따라가는지 보세요"},
-basicAiDemoDone:{en:"AI demo done — press Shoot to watch again, or “Try it myself” to shoot with the guide line showing",zh:"AI 示范结束 — 点“击球”再看一次，或点“自己来打”看着引导线自己打",ko:"AI 시범이 끝났어요 — 「치기」로 다시 보거나, 「직접 쳐보기」로 가이드 길을 보며 직접 치세요"},
+basicAiDemoDone:{en:"AI demo done — press AI Mode to watch again, or Shoot to shoot with the guide line showing",zh:"AI 示范结束 — 点“AI 模式”再看一次，或点“击球”看着引导线自己打",ko:"AI 시범이 끝났어요 — 「AI모드」로 다시 보거나, 「치기」로 가이드 길을 보며 직접 치세요"},
 placeBallPrompt:{en:"{ball} — place it where you want",zh:"{ball} — 把它放到想要的位置",ko:"{ball} — 원하는 위치에 놓으세요"},
 placeBallOverlap:{en:"It overlaps another ball — move it a little",zh:"与另一颗球重叠了 — 稍微挪开一点",ko:"다른 공과 겹칩니다 — 조금 옮겨 놓으세요"},
 placedStatus:{en:"{ball} placed — keep shooting",zh:"{ball}已摆好 — 继续击球",ko:"{ball}을 놓았습니다 — 계속 치세요"},
@@ -6832,7 +6887,7 @@ function* aiChooseShotGen(avoidCourses){
 /* ================= pattern practice (블래쉬 협업 배치) ================= */
 var PRACTICE_ORDER=["front","side","back","thin","cross","grand"];
 /* 기본 연습: 3구에서 자주 나오는 시스템·세팅 순서. 처음에는
-   가이드를 그려 보여 주고, 「직접 쳐보기」를 누르면 직접 친다 */
+   가이드를 그려 보여 주고, 「치기」를 누르면 직접 친다 */
 var BASIC_ORDER=["basicBreak","basicFiveHalf",
   "basicBackShort","basicBack","basicBackLong",
   "basicSideShort","basicSideMid","basicSide",
@@ -6978,6 +7033,22 @@ function syncCuePick(){
     });
   });
 }
+/* 기본 연습에서는 칠 공 선택을 당구대 아래 중간으로 옮기고,
+   다른 모드에서는 다시 버튼 우측 제자리로 되돌린다 */
+function syncCuePickPlacement(){
+  var box=$("cuePick");if(!box)return;
+  var basic=!!(G&&G.basic);
+  document.body.classList.toggle("basic-mode",basic);
+  if(basic){
+    var wrap=$("tableWrap");
+    if(wrap&&box.previousElementSibling!==wrap)wrap.after(box);
+  }else{
+    var row=document.querySelector(
+      "#game .controls:not(.human-top) .shootrow");
+    if(row&&box.parentNode!==row)
+      row.insertBefore(box,$("devSetupSelect"));
+  }
+}
 /* 자유 연습 초구 조준: 당점은 중앙에 두고, 가이드 길대로 치면
    빨간 공이 상대 공과 쫑나지 않고 득점되는 각도·세기로 맞춘다.
    종전 우상단 당점 길은 빨간 공이 상대 공 바로 옆을 지나가
@@ -7070,8 +7141,9 @@ function syncPracticeActionBar(){
   $("devAiBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
   $("devAiAltBtn").classList.toggle("hidden",!dev);
   $("devAiAltBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
-  $("basicShootBtn").classList.toggle("hidden",!basic);
-  $("basicShootBtn").disabled=!(basic&&G.guidePhase&&G.phase==="aim"&&!aiAnim);
+  $("basicAiBtn").classList.toggle("hidden",!basic);
+  $("basicAiBtn").disabled=!(basic&&G.phase==="aim"&&!placing&&!aiAnim&&!charging);
+  syncCuePickPlacement();
   $("basicSetupWrap").classList.toggle("hidden",!basic);
   if(!basic)closeBasicSetupList();
   else syncBasicSetupList();
@@ -7799,7 +7871,7 @@ function startPractice(key,basic){
 function resetPractice(showGuide){
   if(!G||!G.practice)return;
   G.guidePhase=!!(G.basic&&showGuide);
-  /* 가이드를 다시 보여 주는 배치에서는 「직접 쳐보기」로 없앤 길도
+  /* 가이드를 다시 보여 주는 배치에서는 「치기」로 없앤 길도
      되돌리고, 진행 중이던 AI 시범은 취소한다 */
   if(showGuide)G.basicGuideHidden=false;
   if(G.basic&&G.basicAiDemo){
@@ -8280,7 +8352,7 @@ function draw(){
   ctx.save();ctx.translate(RAIL,RAIL);
   drawParticles();
   var cue=ballById(G.balls,cueIdOf(G.turn));
-  /* 「직접 쳐보기」로 길을 없앤 기본 연습에서는 가이드 선을 그리지
+  /* 「치기」로 길을 없앤 기본 연습에서는 가이드 선을 그리지
      않는다(다음 세팅·다시 배치로 가이드 단계에 돌아오면 다시 보인다) */
   var guideHidden=!!(G.basic&&G.basicGuideHidden&&!G.guidePhase&&!G.basicGuideKeep);
   if(G.phase==="aim"&&!placing&&!guideHidden&&(guideOn||isAITurn()||G.guidePhase||(G.basic&&G.basicGuideKeep)||(G.devTest&&aiAnim)||(G.basic&&aiAnim)))drawGuide(cue);else guidePoints=[];
@@ -10706,7 +10778,8 @@ function syncLiveDockClass(){
      (!liveOpen&&!ytVideoId)||
      (mediaPopupHidden&&isPhoneLandscape())))
     setMediaZoom4(false);
-  var popupHidden=mediaPopupHidden&&inGame&&isPhoneLandscape();
+  var popupHidden=mediaPopupHidden&&inGame&&
+    (isPhoneLandscape()||(isWindowLandscape()&&G&&G.basic));
   /* 유튜브·라이브 영상이 다시 나오거나 게임을 나가면, 창모드
      닫기 후의 검색창만 있는 상태는 끝난다 */
   if(!inGame||ytVideoId||liveOpen)
@@ -11234,10 +11307,21 @@ function canAim(){return G&&G.phase==="aim"&&!isAITurn()&&
   !(G.devTest&&aiAnim)&&
   !placing&&!G.guidePhase&&
   !(cfg.mode==="online"&&NET.myTeam!==null&&G.turn!==NET.myTeam);}
-/* 기본 연습 가이드 단계: 조준은 잠그되 치기 버튼은 켜 둔다.
-   치기를 누르면 AI가 표시된 길을 쳐서 보여 준다 */
+/* 기본 연습 가이드 단계: 조준은 잠그되 AI모드·치기 버튼은
+   켜 둔다. AI모드는 표시된 길을 AI가 쳐서 보여 준다 */
 function basicDemoReady(){
   return !!(G&&G.basic&&G.guidePhase&&G.phase==="aim"&&!placing&&!aiAnim);
+}
+/* 기본 연습 가이드 단계에서 「치기」를 누르면 가이드 길을
+   보며 직접 치는 단계로 넘어간다(AI 시범은 「AI모드」) */
+function enterBasicManual(){
+  if(!basicDemoReady())return false;
+  G.guidePhase=false;
+  G.basicGuideHidden=false;
+  G.basicGuideKeep=true; // 직접 칠 때도 가이드 길을 보며 친다
+  syncPracticeActionBar();updateUI();
+  setStatus(tr("basicShootStatus",{name:patName(G.practice)}));
+  return true;
 }
 function currentPlayerName(){
   var team=G.teams[G.turn];return playerLabel(team.players[team.playerIdx]);
@@ -12042,7 +12126,7 @@ function scheduleAI(avoidCourses){
   if(G.devTest){setStatus(tr("devAiStatus"));syncPracticeActionBar();}
   if(G.basic&&G.basicAiDemo){
     setStatus(tr("basicAiDemoStatus",{name:patName(G.practice)}));
-    syncPracticeActionBar();updateUI(); // 시범 중에는 치기·직접 쳐보기를 잠근다
+    syncPracticeActionBar();updateUI(); // 시범 중에는 AI모드·치기를 잠근다
   }
   function alive(){return G&&G.token===token&&G.phase==="aim"&&(isAITurn()||G.devTest||(G.basic&&G.basicAiDemo));}
   function bail(){aiAnim=null;$("aiThink").classList.remove("show");}
@@ -12119,7 +12203,7 @@ function scheduleAI(avoidCourses){
     finishAIChoice(choice||aiFallbackChoice());
   })();
 }
-/* 기본 연습 가이드 단계에서 치기를 누르면 AI가 알아서 길을 골라
+/* 기본 연습에서 AI모드를 누르면 AI가 가이드 길을 골라
    치고, 공이 가이드 길을 따라가는 모습을 보여 준다. 시범 샷은
    시도 횟수에 세지 않고, 끝나면 가이드 단계로 돌아온다 */
 function startBasicAiDemo(){
@@ -13161,9 +13245,9 @@ function startCharge(team){
 }
 shootBtn.addEventListener("pointerdown",function(e){
   ensureAudio();
-  /* 기본 연습 가이드 단계: 치기를 누르면 게이지를 채우는 대신
-     AI가 표시된 길을 쳐서 보여 준다 */
-  if(basicDemoReady()){startBasicAiDemo();e.preventDefault();return;}
+  /* 기본 연습 가이드 단계: 치기를 누르면 직접 치는 단계로
+     넘어가 게이지를 채운다(AI 시범은 AI모드 버튼) */
+  if(basicDemoReady())enterBasicManual();
   if(!canAim())return;
   startCharge(0);
   shootBtn.setPointerCapture(e.pointerId);
@@ -13265,7 +13349,7 @@ function syncHumanPanel(){
     if(top)top.classList.remove("ball-yellow","ball-white");
     bottom.querySelectorAll(".fineaim button").forEach(function(b){
       b.disabled=false;});
-    var bs=bottom.querySelector(".shootbtn");
+    var bs=bottom.querySelector(".shootbtn:not(.basicaibtn)");
     if(bs)bs.disabled=!canAim()&&!basicDemoReady();
     return;
   }
@@ -13325,7 +13409,7 @@ function syncHumanPanel(){
     var thick=q(".thickread");
     if(thick)thick.textContent=st.thick||tr("thickDefault");
     var mineTurn=panel.team===G.turn;
-    var shoot=q(".shootbtn");
+    var shoot=q(".shootbtn:not(.basicaibtn)");
     if(shoot)shoot.disabled=!canAim()||!mineTurn;
     el.querySelectorAll(".fineaim button").forEach(function(b){
       b.disabled=!canAim()||!mineTurn;});
@@ -13404,7 +13488,7 @@ function syncHumanSpacer(){
   if(gripIn)gripIn.addEventListener("input",function(){
     applyGrip(1,1.5-parseFloat(this.value)); /* 뒤집힌 슬라이더 보정 */
   });
-  var shoot=clone.querySelector(".shootbtn");
+  var shoot=clone.querySelector(".shootbtn:not(.basicaibtn)");
   if(shoot){
     shoot.addEventListener("pointerdown",function(e){
       ensureAudio();
@@ -13500,7 +13584,7 @@ document.addEventListener("keydown",function(e){
   var tag=e.target&&e.target.tagName;
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   if(kbKeyDown(e))return; // WASD 당점 · Q/E 미세 조정 · 방향키 큐 방향
-  if(e.code==="Space"&&basicDemoReady()){ensureAudio();startBasicAiDemo();e.preventDefault();}
+  if(e.code==="Space"&&basicDemoReady()){ensureAudio();enterBasicManual();startCharge();e.preventDefault();}
   else if(e.code==="Space"&&canAim()&&!charging){startCharge();e.preventDefault();}
   if(e.key==="+"||e.key==="=")zoomStep(1.4);
   if(e.key==="-"||e.key==="_")zoomStep(1/1.4);
@@ -13766,14 +13850,13 @@ $("devSetupSelect").addEventListener("change",function(){
   if(this.value)loadDevSetup(this.value);
   this.value="";
 });
-$("basicShootBtn").addEventListener("click",function(){
-  if(!G||!G.basic||!G.guidePhase||aiAnim)return;
+/* 기본 연습 AI모드: 세팅 가이드 길로 AI가 쳐서 보여 준다.
+   직접 치는 단계에서 눌러도 세팅을 되돌려 시범을 보여 준다 */
+$("basicAiBtn").addEventListener("click",function(){
+  if(!G||!G.basic||G.phase!=="aim"||aiAnim||placing||charging)return;
   ensureAudio();
-  G.guidePhase=false; // 가이드를 봤으니 이제 직접 친다
-  G.basicGuideHidden=false;
-  G.basicGuideKeep=true; // 직접 쳐보기에서도 가이드 길을 보며 친다
-  syncPracticeActionBar();updateUI();
-  setStatus(tr("basicShootStatus",{name:patName(G.practice)}));
+  if(!G.guidePhase)resetPractice(true);
+  startBasicAiDemo();
 });
 $("basicNextBtn").addEventListener("click",function(e){
   ensureAudio();
@@ -14097,7 +14180,7 @@ function backToMenu(intentional){
 $("guideBtn").addEventListener("click",function(){
   if(!guideAllowed())return;
   guideOn=!guideOn;
-  /* 설정에서 가이드를 다시 켜면 「직접 쳐보기」로 없앤 길도 돌아온다 */
+  /* 설정에서 가이드를 다시 켜면 「치기」로 없앤 길도 돌아온다 */
   if(guideOn&&G)G.basicGuideHidden=false;
   syncGuideBtn();
 });
@@ -15684,7 +15767,9 @@ $("ytBtnMenu").addEventListener("click",toggleYtPopup);
    다시 띄우고(닫기 전에 재생 중이었으면 소리도 다시 이어진다),
    팝업이 떠 있을 때는 종전처럼 라이브를 켜고 끈다 */
 $("liveBtnGame").addEventListener("click",function(){
-  if(mediaPopupHidden&&isPhoneLandscape()&&isLiveInGame())showMediaPopup();
+  if(mediaPopupHidden&&isLiveInGame()&&
+     (isPhoneLandscape()||(isWindowLandscape()&&G&&G.basic)))
+    showMediaPopup();
   else toggleLive();
 });
 $("ytLiveBtn").addEventListener("click",toggleLive);
@@ -15695,7 +15780,15 @@ $("liveCloseBtn").addEventListener("click",function(){
      $("settingsOverlay").classList.contains("hidden"))hideMediaPopup();
   else closeLive();
 });
-$("mediaPopupCloseBtn").addEventListener("click",hideMediaPopup);
+$("mediaPopupCloseBtn").addEventListener("click",function(){
+  /* 기본 연습 창모드의 빈 유튜브·검색 창 닫기는 창만 접고
+     듣던 음악은 그대로 둔다(상단 LIVE로 다시 연다) */
+  if(isWindowLandscape()&&G&&G.basic&&!ytVideoId&&!liveOpen){
+    mediaPopupHidden=true;mediaPopupWasPlaying=false;
+    syncLiveDockClass();syncBgmUI();return;
+  }
+  hideMediaPopup();
+});
 /* 핸드폰 가로 팝업 끌기: 빈 팝업·유튜브 창·라이브 창 전체에서
    시작한다(손잡이와 라이브 제목줄도 이 안에 들어간다) */
 $("mediaDock").addEventListener("pointerdown",mediaPopupDrag);
