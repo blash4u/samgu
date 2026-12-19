@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-0019">
+<meta name="samgu-version" content="20261220-0025">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4594,30 +4594,55 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
     position:absolute;left:14px;bottom:14px;z-index:3;
     font-size:34px;line-height:1.1;letter-spacing:-.01em}
 }
-/* 기본 연습 최대화(전체화면 아님)만: 상단 인포바 높이를 키워
-   두 줄 설명과 상태줄 글자가 외곽선 밖으로 나가지 않게 하고,
-   좌측 하단 큐 속도는 우측 그립 아래(같은 칸 안)로 옮기며,
-   당점 공 외곽선은 인포바 행까지 올리지 않고 인포 아래부터
-   시작해 높이를 줄인다. 전체화면·창모드·다른 모드는 그대로다 */
+/* 기본 연습 전체화면·창모드 최대화(큰 태블릿 가로)는 같은
+   구성으로 둔다: 상단 인포창 높이를 키워 두 줄 설명과 상태줄
+   글자가 외곽선 안에 다 들어가게 하고, 우측 당점공창 상단은
+   인포창 상단과 같은 높이에 맞추며, 큐 속도는 전체화면처럼
+   우측 열 버튼 바로 위에 둔다(JS placeCueCtl). 당구대는 좌우
+   여백 없이 키우고, 하단 「치는 방법」 버튼은 우측 상단으로
+   옮겨 당구대 아래 예약 공간을 없앤다. 창모드(작은 창)·다른
+   모드는 그대로다 */
 @media (orientation:landscape) and (min-width:921px)
   and (min-height:561px) and (pointer:coarse){
-  body.basic-mode:not(.is-fullscreen).in-game #game .practiceinfo{
-    min-height:88px}
-  body.basic-mode:not(.is-fullscreen).in-game #game
-    .practiceinfo>span,
-  body.basic-mode:not(.is-fullscreen).in-game #game .practicename{
-    transform:translateY(-16px)}
-  body.basic-mode:not(.is-fullscreen).in-game #game .statusbar{
-    transform:translateY(24px)}
-  body.basic-mode:not(.is-fullscreen):not(.human-mode).no-scoreboard.in-game
-    #game .centerball{grid-row:3}
-  /* 그립 아래로 들어간 큐 속도: 칸 안에서는 따로 상자를 두지
-     않고 한 줄(큐 속도·바·초속)로 그립 바와 같은 너비를 쓴다 */
-  body.basic-mode:not(.is-fullscreen).in-game #game
-    .sliders .cuectl{
-    grid-column:auto;grid-row:auto;justify-self:auto;align-self:auto;
-    position:static;width:100%;height:auto;margin:0;padding:0;
-    background:none;border:none;border-radius:0;box-shadow:none}
+  body.basic-mode.in-game .wrap{padding-left:0;padding-right:0}
+  body:not(.ticker-on).basic-mode.in-game .wrap{
+    padding-top:18px;
+    padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}
+  body.basic-mode.in-game #game .practiceinfo{min-height:92px}
+  body.basic-mode.in-game #game .practiceinfo>span,
+  body.basic-mode.in-game #game .practicename{
+    transform:translateY(-17px)}
+  body.basic-mode.in-game #game .statusbar{
+    transform:translateY(25px)}
+  body.basic-mode:not(.human-mode).no-scoreboard.in-game
+    #game .centerball{grid-row:2/span 2}
+  /* 당구대는 인포창 바로 아래에 붙이고 아래 예약 공간 없이
+     좌우 너비를 다 쓴다(JS fitCanvas도 예약 없이 잰다) */
+  body.basic-mode.in-game #game .tablewrap{
+    align-items:flex-start;padding-bottom:0}
+  /* 하단 「치는 방법」 버튼은 우측 상단(당점공창 위 빈 행)으로 */
+  body.basic-mode.in-game #game .howtoshootbtn,
+  body.basic-mode.in-game #game:has(.practiceactionbar:not(.hidden))
+    .howtoshootbtn{
+    grid-column:2;grid-row:1;justify-self:end;align-self:center;
+    height:32px;min-height:32px;padding:5px 14px;font-size:13.5px}
+  /* AI모드·치기·다시 세 버튼도 전체화면처럼 같은 너비로 */
+  body.basic-mode.in-game #game .mediadock .shootrow{
+    flex-direction:row;align-items:stretch}
+  body.basic-mode.in-game #game .mediadock .shootrow #basicAiBtn{
+    order:1}
+  body.basic-mode.in-game #game .mediadock .shootrow #shootBtn{
+    order:2}
+  body.basic-mode.in-game #game .mediadock .shootrow #retryBtn{
+    order:3}
+  body.basic-mode.in-game #game .mediadock .shootrow #basicAiBtn,
+  body.basic-mode.in-game #game .mediadock .shootrow #shootBtn,
+  body.basic-mode.in-game #game .mediadock .shootrow #retryBtn{
+    flex:1 1 0;width:auto;min-width:0;aspect-ratio:auto}
+  /* 좌측 하단 제목이 커진 당구대 모서리를 가려도 조준 끌기는
+     막지 않는다 */
+  body.basic-mode.in-game #game .modetitle{pointer-events:none}
 }
 /* 기본 연습 창모드(작은 창)도 전체화면과 같은 구성으로 둔다:
    우측 열을 당점 공·두께·미세 조정·그립·큐 속도·AI모드/치기/
@@ -4669,22 +4694,6 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
   body.basic-mode.in-game #game .practiceinfo>span{
     display:inline;max-width:100%;transform:none;animation:none}
-}
-/* 기본 연습 전체화면(큰 태블릿 가로)만: 화면 위·아래에 여백을
-   주고, 당구대는 위 인포창 바로 아래에 붙여 가깝게 둔다.
-   우측 당점공창은 인포 아래 행에서 시작하지 않고 상단을 좌측
-   인포바 상단과 같은 높이에 맞춘다(점수판이 없는 기본 연습이라
-   그 행 우측은 비어 있다). 창모드·최대화·다른 모드는 그대로다 */
-@media (orientation:landscape) and (min-width:921px)
-  and (min-height:561px) and (pointer:coarse){
-  body:not(.ticker-on).basic-mode.is-fullscreen.in-game .wrap{
-    padding-top:18px;
-    padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),
-      var(--bottom-padding,0px)))}
-  body.basic-mode.is-fullscreen.in-game #game .tablewrap{
-    align-items:flex-start}
-  body.basic-mode.is-fullscreen:not(.human-mode).no-scoreboard.in-game
-    #game .centerball{grid-row:2/span 2}
 }
 </style>
 </head>
@@ -8494,10 +8503,11 @@ function fitBallBox(){
        삐져나오는 무대 너비(공 지름의 1.62배)가 칸을 넘지 않게 한다 */
     ball=Math.min((boxR.width-20)/1.66,boxR.height-labelH-24)*0.98;
     ball=clamp(ball,32,232);
-    /* 기본 연습 전체화면은 우측 열에 큐 속도·버튼·세팅이 쌓여
-       당점 공 높이를 조금 줄인다 */
+    /* 기본 연습 전체화면·창모드 최대화는 우측 열에 큐 속도·
+       버튼·세팅이 쌓여 당점 공 높이를 조금 줄인다 */
     if(document.body.classList.contains("basic-mode")&&
-        document.body.classList.contains("is-fullscreen"))
+        (document.body.classList.contains("is-fullscreen")||
+         window.matchMedia("(pointer: coarse)").matches))
       ball*=0.88;
   }else{
     ball=Math.min((boxR.width-20)/2,boxR.height-labelH-31)*0.9; /* 가운데 볼 지름을 조금 줄인다 */
@@ -8511,9 +8521,9 @@ function fitBallBox(){
 /* 큐 속도는 그립 아래 원래 자리에 둔다. 태블릿 가로에서는
    치기·다시 줄 바로 위(당구대 아래 왼쪽)로 옮기고, 그 밖의
    화면에서는 그립·큐 속도 칸 안에 함께 들어간다.
-   기본 연습은 전체화면에서 우측 열 버튼 줄 바로 위, 최대화
-   (전체화면 아님)에서는 그립 아래 같은 칸 안, 창모드에서는
-   전체화면과 같은 순서로 그립과 버튼 줄 사이 우측 열에 둔다 */
+   기본 연습은 전체화면·창모드 최대화 모두 우측 열 버튼 줄
+   바로 위, 창모드(작은 창)에서는 전체화면과 같은 순서로
+   그립과 버튼 줄 사이 우측 열에 둔다 */
 function placeCueCtl(){
   var cue=document.querySelector("#game .controls:not(.human-top) .cuectl")||
     document.querySelector("#game .mediadock .cuectl");
@@ -8525,7 +8535,8 @@ function placeCueCtl(){
     "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches&&
     !document.body.classList.contains("human-mode");
   if(largeLand&&document.body.classList.contains("basic-mode")&&
-      document.body.classList.contains("is-fullscreen")){
+      (document.body.classList.contains("is-fullscreen")||
+       window.matchMedia("(pointer: coarse)").matches)){
     var dock=$("mediaDock");
     if(dock&&shootRow.parentNode===dock&&
         cue.nextElementSibling!==shootRow)
@@ -8538,11 +8549,7 @@ function placeCueCtl(){
   var smallWindow=window.matchMedia(
     "(orientation: landscape) and (min-width: 761px) and (min-height: 461px) and (max-height: 560px) and (pointer: coarse)").matches&&
     !document.body.classList.contains("human-mode");
-  if(document.body.classList.contains("basic-mode")&&tabletLand){
-    /* 최대화 기본 연습: 좌측 하단이 아니라 그립 아래에 둔다 */
-    if(cue.parentNode!==sliders)
-      sliders.insertBefore(cue,sliders.querySelector(".relation"));
-  }else if(document.body.classList.contains("basic-mode")&&smallWindow){
+  if(document.body.classList.contains("basic-mode")&&smallWindow){
     /* 창모드 기본 연습: 전체화면과 같은 순서로 우측 열에 둔다 */
     var sideW=document.querySelector(
       "#game .controls:not(.human-top) .side-right");
@@ -8581,7 +8588,7 @@ function fitCanvas(){
   var shootRow=aiBtn?aiBtn.parentNode:null;
   var cueCtl=document.querySelector("#game .controls:not(.human-top) .cuectl");
   var reserve=tabletLand&&document.body.classList.contains("basic-mode")
-    ?50 /* 기본 연습은 큐 속도·치기가 우측 열에 있어 치는 방법 버튼 자리만 비운다 */
+    ?0 /* 기본 연습은 큐 속도·치기가 우측 열에, 치는 방법 버튼이 우측 상단에 있어 아래를 비우지 않는다 */
     :tabletLand&&shootRow&&shootRow.offsetHeight>0
     ?shootRow.offsetHeight+(cueCtl&&cueCtl.offsetHeight>0?cueCtl.offsetHeight+7:0)+8:64;
   var availH=pcLand?Math.max(120,ah-reserve):ah;
