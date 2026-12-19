@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2340">
+<meta name="samgu-version" content="20261219-2344">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -6965,7 +6965,11 @@ var BASIC_ORDER=["basicBreak","basicFiveHalf",
   "basicStandShort","basicStandMid","basicStandLong",
   "basicWalkShort","basicWalkMid","basicWalkLong",
   "basicGrandShort","basicGrandMid","basicGrandLong",
-  "basicBank","basicBankMid","basicBankLong"];
+  "basicBank","basicBankMid","basicBankLong",
+  /* 튜토리얼 핵심 패턴 6선 실습 중 기존 세팅과 배치가 겹치지
+     않는 것만 뒤에 더한다. 앞돌리기·뒤돌리기 실습은 중간각
+     세팅(basicFront·basicBack)과 배치가 거의 같아 뺐다 */
+  "side","thin","cross","grand"];
 /* 배치는 정답 배치에서 너무 멀지 않게 공끼리 가깝게 모아 쉽게
    성공할 수 있게 했다(추천 당점·세기로 득점 길이 열리는지 확인함) */
 var PRACTICE={
@@ -6984,7 +6988,9 @@ var PRACTICE={
   /* 기본 연습 세팅 (흰 공이 수구). 초구·파이브앤하프에 더해
      교본의 기본 길 10종(뒤돌리기·옆돌리기·앞돌리기·빗겨치기·
      더블쿠션·횡단샷·세워치기·걸어치기·대회전·빈쿠션치기)을
-     짧은각·중간각·긴각으로 나눠 모두 32개다. aimDeg는 추천
+     짧은각·중간각·긴각으로 나눈 32개에, 튜토리얼 핵심 패턴
+     실습 중 중복 없는 4개를 더해 세팅 목록은 모두 36개다.
+     aimDeg는 추천
      당점·세기에서 가이드 선이 적구1·적구2를 모두 맞히고
      실제로도 득점되는 각도를 시뮬레이션으로 확인해 넣은
      값이다. 각도를 탐색으로 찾으면 득점 구간이 좁아 가이드가
