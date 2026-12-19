@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2225">
+<meta name="samgu-version" content="20261219-2240">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1242,18 +1242,27 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 /* 사진 세팅: 버튼은 공 배치 버튼 바 안에, 적용·취소는 사진
    아래에 둔다. 어떤 경우에도 당구대 위에 띄우지 않는다 */
 .practiceactionbar .photoicon{width:17px;height:17px;flex:none}
-.photosheet{max-width:920px}
-.photobody{padding-top:2px}
-.photohint{margin:2px 0 12px;color:var(--muted);font-weight:700;
+/* 공 위치 인식 페이지는 잘리지 않게 화면 안에 전부 들어간다:
+   사진이 남은 높이만큼만 차지하고 안내·범례·버튼은 항상 보인다 */
+#photoOverlay{padding:8px;
+  padding-bottom:max(8px,env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px))}
+.photosheet{max-width:920px;max-height:100%}
+.photosheet header{padding:12px 16px 6px}
+.photosheet .photobody{padding-top:2px;padding-bottom:14px;display:flex;
+  flex-direction:column;min-height:0;overflow:hidden}
+.photohint{flex:none;margin:2px 0 8px;color:var(--muted);font-weight:700;
   font-size:14.5px;line-height:1.55;word-break:keep-all}
-.photocanvaswrap{background:#05080c;border:1px solid rgba(201,164,92,.4);
+.photocanvaswrap{flex:1 1 auto;min-height:0;display:flex;
+  align-items:center;justify-content:center;
+  background:#05080c;border:1px solid rgba(201,164,92,.4);
   border-radius:14px;padding:8px}
 #photoCanvas{display:block;margin:0 auto;max-width:100%;
-  max-height:54dvh;width:auto;height:auto;touch-action:none;
-  cursor:grab;border-radius:8px}
+  max-height:min(100%,calc(100dvh - 238px));width:auto;height:auto;
+  touch-action:none;cursor:grab;border-radius:8px}
 #photoCanvas.dragging{cursor:grabbing}
-.photolegend{display:flex;gap:8px 16px;flex-wrap:wrap;
-  margin-top:12px;color:var(--muted);font-weight:700;font-size:13px}
+.photolegend{flex:none;display:flex;gap:8px 16px;flex-wrap:wrap;
+  margin-top:8px;color:var(--muted);font-weight:700;font-size:13px}
 .photolegend span{display:inline-flex;align-items:center;gap:6px}
 .photolegend i{width:12px;height:12px;flex:none;display:inline-block}
 .photolegend .lg-corner{background:rgba(10,15,22,.9);
@@ -1263,28 +1272,25 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .photolegend .lg-white{border-color:#fff;background:#f7f4ec}
 .photolegend .lg-yellow{border-color:#ffd23e;background:#f6c945}
 .photolegend .lg-red{border-color:#ff5252;background:#d92c2c}
-/* 칠 공 선택: 범례 줄에서 흰공·노란공을 눌러 고른다.
-   고른 공은 금색으로 켜지고 사진 위 표시에도 함께 나타난다 */
-.photolegend{align-items:center}
-/* 칠 공 선택은 사진 위에 크게 둔다: 흰공·노란공 중 큐로 칠 공을
-   여기서 고르고, 고른 공은 금색으로 켜지며 사진 위 표시에도 나타난다 */
-.photocuerow{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-.photocuerow .photocuelabel{flex:none;color:var(--ink);font-weight:900;
-  font-size:16px}
-.photocuebtn{flex:1 1 0;display:inline-flex;align-items:center;
-  justify-content:center;gap:8px;
-  min-height:52px;padding:10px 20px;border-radius:14px;cursor:pointer;
-  border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
-  font:inherit;font-size:16.5px;font-weight:900}
-.photocuebtn i{width:18px;height:18px;flex:none;display:inline-block;
-  border-radius:50%;border:2px solid}
-.photocuebtn .lg-white{border-color:#fff;background:#f7f4ec}
-.photocuebtn .lg-yellow{border-color:#ffd23e;background:#f6c945}
-.photocuebtn.on{border-color:#e8c87e;color:#fff;
+/* 칠 공 선택: 사진 인식 페이지가 아니라 다시 버튼 우측에 둔다.
+   기본 연습·자유 연습에서만 보이고, 고른 공은 금색으로 켜진다.
+   흰공·노란공을 위아래로 쌓아 다시 버튼 높이 안에 들어간다 */
+.cuepick{display:flex;flex-direction:column;gap:5px;flex:none;
+  width:54px;align-self:stretch}
+.cuepick.hidden{display:none}
+body.human-mode .cuepick{display:none !important}
+.cuepickbtn{flex:1 1 0;min-height:0;display:inline-flex;
+  align-items:center;justify-content:center;gap:4px;padding:4px 2px;
+  border-radius:11px;border:1.5px solid var(--line);
+  background:var(--panel2);color:var(--muted);font:inherit;
+  font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.cuepickbtn .mball{width:16px;height:16px;flex:none}
+.cuepickbtn.on{border-color:#e8c87e;color:#fff;
   background:rgba(201,164,92,.32);
   box-shadow:0 0 0 1px rgba(232,200,126,.55)}
-.photorow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
-  margin-top:16px;
+.cuepickbtn:disabled{opacity:.45;cursor:default}
+.photorow{flex:none;display:flex;gap:10px;justify-content:flex-end;
+  flex-wrap:wrap;margin-top:10px;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 .photorow button{min-height:46px;padding:11px 20px;border-radius:12px;
   font-weight:900;font-size:15px;border:1.5px solid var(--line);
@@ -1294,7 +1300,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   color:#241a05;border-color:#8a6d33}
 @media (max-width:600px){
   .photorow button{flex:1 1 30%;padding:11px 8px}
-  #photoCanvas{max-height:50dvh}
+  .photosheet .photobody{padding-left:14px;padding-right:14px}
   /* 좁은 화면에서는 공 배치·사진 세팅 버튼이 한 줄로 들어가게
      조금 줄인다(당구대를 가리지 않고 아래에 한 줄로 둔다) */
   .practiceactionbar{gap:5px;padding:5px}
@@ -4239,6 +4245,29 @@ body.yt-popup .ytplayer{cursor:move}
   body.in-game #game:has(.practiceactionbar:not(.hidden)) .cuectl,
   body.in-game #game:has(.practiceactionbar:not(.hidden)) .shootrow{grid-row:9}
 }
+/* 둘이 치기용 복제 제어판은 둘이 치기가 아닐 때 완전히 숨긴다.
+   PC 가로 격자의 display:contents 규칙이 숨김보다 강해 복제본이
+   원래 제어판과 겹쳐 나오던 것을 바로잡는다(칠 공 선택 버튼이
+   생기면서 치기 버튼이 두 겹으로 보였다) */
+body:not(.human-mode) #game .controls.human-top{display:none !important}
+/* 칠 공 선택(다시 버튼 우측): 폰 세로에서는 다시가 왼쪽에 서므로
+   선택 버튼을 다시와 치기 사이에 두고 공 그림만 남긴다.
+   폰 가로에서는 치기·다시가 위아래로 쌓이므로 다시 아래에
+   흰공·노란공을 나란히 둔다(레노버 탭 창모드 가로의 한 줄
+   배치는 종전처럼 위아래 쌓기를 유지한다) */
+@media (orientation:portrait) and (max-width:600px){
+  body.in-game #game .shootrow .cuepick{order:2;width:38px}
+  body.in-game #game .shootrow .shootbtn{order:3}
+  .cuepickbtn .cuepicklabel{display:none}
+  .cuepickbtn .mball{width:18px;height:18px}
+}
+@media (orientation:landscape) and (max-height:460px),
+  (orientation:landscape) and (max-height:560px) and (max-width:760px){
+  body.in-game #game .shootrow .cuepick{flex-direction:row;
+    width:100%;height:42px;flex:none;align-self:stretch}
+  .cuepickbtn .cuepicklabel{display:none}
+  .cuepickbtn .mball{width:18px;height:18px}
+}
 </style>
 </head>
 <body>
@@ -4543,6 +4572,11 @@ body.yt-popup .ytplayer{cursor:move}
           <div class="shootrow">
             <button class="shootbtn" id="shootBtn" data-i18n="shootBtn">치기</button>
             <button class="retrybtn hidden" id="retryBtn" aria-label="방금 친 포지션으로 돌아가 다시 치기" title="방금 친 포지션으로 돌아가 다시 치기" data-i18n-aria="retryAria" data-i18n-title="retryAria"><span class="retryicon" aria-hidden="true">↺</span><span class="retrylabel" data-i18n="retryBtn">다시</span></button>
+            <!-- 칠 공 선택: 다시 버튼 우측. 기본 연습·자유 연습에서만 보인다 -->
+            <div class="cuepick hidden" id="cuePick" role="group" aria-label="칠 공 선택" data-i18n-aria="photoCuePick">
+              <button type="button" class="cuepickbtn on" data-cue-pick="white" aria-pressed="true" aria-label="흰공으로 치기" title="흰공으로 치기" data-i18n-aria="cuePickWhiteAria" data-i18n-title="cuePickWhiteAria"><span class="mball w" aria-hidden="true"></span><span class="cuepicklabel" data-i18n="ballShort_white">흰공</span></button>
+              <button type="button" class="cuepickbtn" data-cue-pick="yellow" aria-pressed="false" aria-label="노란공으로 치기" title="노란공으로 치기" data-i18n-aria="cuePickYellowAria" data-i18n-title="cuePickYellowAria"><span class="mball y" aria-hidden="true"></span><span class="cuepicklabel" data-i18n="ballShort_yellow">노란공</span></button>
+            </div>
           </div>
         </div>
       </aside>
@@ -4584,11 +4618,6 @@ body.yt-popup .ytplayer{cursor:move}
     <header><h2 data-i18n="photoSetupTitle">사진 세팅</h2><button class="close" id="photoCloseBtn" data-i18n="close">닫기</button></header>
     <div class="body photobody">
       <p class="photohint" id="photoHint"></p>
-      <div class="photocuerow">
-        <span class="photocuelabel" data-i18n="photoCuePick">칠 공 선택</span>
-        <button type="button" class="photocuebtn on" data-photo-cue="white" aria-pressed="true"><i class="lg-white" aria-hidden="true"></i><span data-i18n="ballShort_white">흰공</span></button>
-        <button type="button" class="photocuebtn" data-photo-cue="yellow" aria-pressed="false"><i class="lg-yellow" aria-hidden="true"></i><span data-i18n="ballShort_yellow">노란공</span></button>
-      </div>
       <div class="photocanvaswrap"><canvas id="photoCanvas" role="img" aria-label="불러온 당구대 사진. 모서리와 공 표시를 끌어 위치를 맞출 수 있습니다" data-i18n-aria="photoCanvasAria"></canvas></div>
       <div class="photolegend">
         <span aria-hidden="true"><i class="lg-corner"></i><span data-i18n="photoLegendCorner">모서리</span></span>
@@ -5316,9 +5345,9 @@ placeBallOverlap:{en:"It overlaps another ball — move it a little",zh:"与另�
 placedStatus:{en:"{ball} placed — keep shooting",zh:"{ball}已摆好 — 继续击球",ko:"{ball}을 놓았습니다 — 계속 치세요"},
 photoSetupBtn:{en:"Photo Setup",zh:"照片摆球",ko:"사진 세팅"},
 photoSetupTitle:{en:"Photo Setup",zh:"照片摆球",ko:"사진 세팅"},
-photoHintFound:{en:"Table corners and balls detected. Drag any marker that looks off — corner markers should sit on the inner cushion corners. Choose your cue ball (white or yellow) with the big buttons above the photo, or tap its marker on the photo.",zh:"已识别球台四角和三颗球。位置不对的标记可拖动调整，角标记应对准库边内侧四角。用照片上方的大按钮选择母球（白球或黄球），或点照片上的球标记。",ko:"당구대 모서리와 공을 자동으로 잡았어요. 틀어진 표시는 끌어 맞추세요. 모서리 표시는 쿠션 안쪽 모서리에 두면 정확합니다. 칠 공(흰공·노란공)은 사진 위 큰 버튼에서 고르거나 사진 위 공 표시를 눌러 바꾸세요."},
-photoHintMissing:{en:"Could not find {balls}. Drag the markers to the right spots — corner markers should sit on the inner cushion corners. Choose your cue ball (white or yellow) with the big buttons above the photo, or tap its marker on the photo.",zh:"没找到{balls}。请把标记拖到正确位置，角标记应对准库边内侧四角。用照片上方的大按钮选择母球（白球或黄球），或点照片上的球标记。",ko:"{balls}을(를) 자동으로 못 찾았어요. 표시를 끌어 맞는 자리에 놓으세요. 모서리 표시는 쿠션 안쪽 모서리에 두면 정확합니다. 칠 공(흰공·노란공)은 사진 위 큰 버튼에서 고르거나 사진 위 공 표시를 눌러 바꾸세요."},
-photoHintNoTable:{en:"Could not find the table in this photo. Drag the corner markers to the inner cushion corners and the ball markers onto the balls. Choose your cue ball (white or yellow) with the big buttons above the photo, or tap its marker on the photo.",zh:"没能在这张照片里找到球台。请把角标记拖到库边内侧四角，把球标记拖到各颗球上。用照片上方的大按钮选择母球（白球或黄球），或点照片上的球标记。",ko:"사진에서 당구대를 자동으로 못 찾았어요. 모서리 표시를 쿠션 안쪽 모서리에, 공 표시를 각 공 위에 끌어 놓으세요. 칠 공(흰공·노란공)은 사진 위 큰 버튼에서 고르거나 사진 위 공 표시를 눌러 바꾸세요."},
+photoHintFound:{en:"Table corners and balls detected. Drag any marker that looks off — corner markers should sit on the inner cushion corners. After applying, choose your cue ball beside the Again button.",zh:"已识别球台四角和三颗球。位置不对的标记可拖动调整，角标记应对准库边内侧四角。应用后在“重来”按钮旁边选择母球。",ko:"당구대 모서리와 공을 자동으로 잡았어요. 틀어진 표시는 끌어 맞추세요. 모서리 표시는 쿠션 안쪽 모서리에 두면 정확합니다. 칠 공은 적용한 뒤 다시 버튼 옆에서 고르세요."},
+photoHintMissing:{en:"Could not find {balls}. Drag the markers to the right spots — corner markers should sit on the inner cushion corners. After applying, choose your cue ball beside the Again button.",zh:"没找到{balls}。请把标记拖到正确位置，角标记应对准库边内侧四角。应用后在“重来”按钮旁边选择母球。",ko:"{balls}을(를) 자동으로 못 찾았어요. 표시를 끌어 맞는 자리에 놓으세요. 모서리 표시는 쿠션 안쪽 모서리에 두면 정확합니다. 칠 공은 적용한 뒤 다시 버튼 옆에서 고르세요."},
+photoHintNoTable:{en:"Could not find the table in this photo. Drag the corner markers to the inner cushion corners and the ball markers onto the balls. After applying, choose your cue ball beside the Again button.",zh:"没能在这张照片里找到球台。请把角标记拖到库边内侧四角，把球标记拖到各颗球上。应用后在“重来”按钮旁边选择母球。",ko:"사진에서 당구대를 자동으로 못 찾았어요. 모서리 표시를 쿠션 안쪽 모서리에, 공 표시를 각 공 위에 끌어 놓으세요. 칠 공은 적용한 뒤 다시 버튼 옆에서 고르세요."},
 photoReselect:{en:"Choose Another Photo",zh:"重新选择照片",ko:"사진 다시 선택"},
 photoCancel:{en:"Cancel",zh:"取消",ko:"취소"},
 photoApply:{en:"Apply Setup",zh:"应用摆球",ko:"세팅 적용"},
@@ -5326,8 +5355,10 @@ photoApplied:{en:"Photo setup applied — you shoot the {ball}",zh:"已应用照
 photoAnalyzing:{en:"Analyzing the photo…",zh:"正在分析照片…",ko:"사진을 분석하는 중이에요…"},
 photoLoadFail:{en:"Could not load that photo. Try another one.",zh:"没能打开这张照片，请换一张试试。",ko:"사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요"},
 photoLegendCorner:{en:"Corner",zh:"四角",ko:"모서리"},
-photoCueLabel:{en:"Cue ball",zh:"母球",ko:"칠 공"},
 photoCuePick:{en:"Choose cue ball",zh:"选择母球",ko:"칠 공 선택"},
+cuePickWhiteAria:{en:"Shoot the white ball",zh:"打白球",ko:"흰공으로 치기"},
+cuePickYellowAria:{en:"Shoot the yellow ball",zh:"打黄球",ko:"노란공으로 치기"},
+cuePickStatus:{en:"You shoot the {ball}",zh:"你打{ball}",ko:"{ball}으로 치세요"},
 photoCanvasAria:{en:"Loaded table photo. Drag the corner and ball markers to adjust their positions.",zh:"已打开的球台照片。可拖动四角和球的标记来调整位置。",ko:"불러온 당구대 사진. 모서리와 공 표시를 끌어 위치를 맞출 수 있습니다"},
 fourTitle:{en:"4-Ball Practice",zh:"四球练习",ko:"4구 연습"},
 fourTip:{en:"4-ball · Target {target} · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} to shoot · High run {high}",zh:"四球 · 目标 {target} 分 · {ballA} {scoreA} : {scoreB} {ballB} · 轮到{turnBall} · 最高连得 {high}",ko:"4구 · 목표 {target}점 · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} 차례 · 하이런 {high}"},
@@ -6812,6 +6843,60 @@ var PRACTICE={
    원하는 위치로 끌어서 놓으면 그 자리에 공이 놓인다 */
 var placing=null; // {id,x,y,pointerId}
 function isFreePractice(){return !!(G&&G.solo&&!G.four);}
+/* 칠 공 선택(다시 버튼 우측): 기본 연습·패턴 실습과 자유 연습에서만
+   흰공·노란공 중 칠 공을 고른다. 사진 세팅을 적용한 뒤에도 여기서
+   바꾸면 그 공으로 친다(4구·개발자 테스트·대결에서는 숨긴다) */
+function cuePickVisible(){
+  return !!(G&&(G.practice||(isFreePractice()&&!G.devTest)));
+}
+function syncCuePick(){
+  var box=$("cuePick");if(!box)return;
+  var show=cuePickVisible();
+  var cue=show?cueIdOf(0):"white";
+  var lock=!(show&&G.phase==="aim"&&!aiAnim&&!placing&&!charging);
+  /* 둘이 치기용 복제 제어판도 같은 상태로 맞춘다. 복제본은 다른
+     모드에서 원래 제어판과 정확히 겹쳐 있어, 선택 버튼 표시가
+     어긋나면 치기·다시 버튼이 두 겹으로 보인다 */
+  [box].concat(Array.prototype.slice.call(
+    document.querySelectorAll(".controls.human-top .cuepick")))
+  .forEach(function(el){
+    el.classList.toggle("hidden",!show);
+    el.querySelectorAll("[data-cue-pick]").forEach(function(b){
+      var on=b.getAttribute("data-cue-pick")===cue;
+      b.classList.toggle("on",on);
+      b.setAttribute("aria-pressed",on?"true":"false");
+      b.disabled=lock;
+    });
+  });
+}
+function setCuePick(ball){
+  if(!cuePickVisible())return;
+  if(ball!=="white"&&ball!=="yellow")return;
+  if(G.phase!=="aim"||aiAnim||placing||charging)return;
+  if(cueIdOf(0)===ball&&G.turn===0){syncCuePick();return;}
+  G.teamBall=[ball,ball==="white"?"yellow":"white"];
+  G.turn=0;
+  if(G.practice&&ball==="white"){
+    /* 기본 연습에서 흰공으로 돌아오면 공 자리는 그대로 두고
+       교본 세팅의 각도·당점·세기만 되돌린다 */
+    var pat=PRACTICE[G.practice];
+    var aim=(G.basic&&pat.aimDeg!==undefined)
+      ?{angle:pat.aimDeg*Math.PI/180,power:pat.power,
+        spinX:pat.spinX,spinY:pat.spinY}
+      :findPracticeAim(pat);
+    if(aim){
+      aimAngle=aim.angle;power=aim.power;
+      setSpin(aim.spinX,aim.spinY);syncPowerUI();
+    }else aimAtNearestObject();
+    setAimLocked(true);
+    resetChips();updateUI();
+  }else{
+    if(G.breakPending)aimAtRedBall();else aimAtNearestObject();
+    setAimLocked(true);
+    resetChips();updateUI();
+  }
+  setStatus(tr("cuePickStatus",{ball:tr("ballShort_"+ball)}));
+}
 var devShootSwapped=false;
 function syncDevShootSwap(dev){
   var shoot=$("shootBtn"),ai=$("devAiBtn");
@@ -7203,7 +7288,7 @@ function photoDetect(img){
   return {corners:corners,balls:balls};
 }
 /* PHOTO-DETECT-END */
-var photoState=null; /* {src,w,h,corners,balls,ballR,cue,drag} */
+var photoState=null; /* {src,w,h,corners,balls,ballR,drag} */
 var photoObjectUrl=null;
 function photoBallR(corners){
   var scale=Math.sqrt(photoQuadArea(corners)/(PW*PH));
@@ -7213,16 +7298,6 @@ function closePhotoSetup(){
   $("photoOverlay").classList.add("hidden");
   if(photoState)photoState.drag=null;
   $("photoCanvas").classList.remove("dragging");
-}
-/* 칠 공 선택 버튼(흰공·노란공)을 지금 고른 공에 맞춘다.
-   기본값은 지금 치고 있는 공이라, 흰공으로 치던 중이면 흰공이다 */
-function syncPhotoCueBtns(){
-  var cue=(photoState&&photoState.cue==="yellow")?"yellow":"white";
-  document.querySelectorAll("[data-photo-cue]").forEach(function(b){
-    var on=b.getAttribute("data-photo-cue")===cue;
-    b.classList.toggle("on",on);
-    b.setAttribute("aria-pressed",on?"true":"false");
-  });
 }
 function openPhotoSetup(){
   if(!isFreePractice())return;
@@ -7274,14 +7349,10 @@ function photoFinishShow(srcCanvas,w,h,img){
         :{x:w/2,y:h/2};
     }
   });
-  /* 칠 공은 앞서 고른 공이 있으면 그대로 두고, 처음이면 지금
-     치고 있는 공에서 시작한다(사진을 다시 골라도 선택이 풀리지 않게) */
+  /* 칠 공은 이 페이지에서 정하지 않는다. 적용한 뒤 다시 버튼
+     우측 선택 버튼에서 고른다 */
   photoState={src:srcCanvas,w:w,h:h,corners:corners,balls:balls,
-    ballR:photoBallR(corners),
-    cue:(photoState&&photoState.cue==="yellow")?"yellow"
-      :(photoState&&photoState.cue==="white")?"white"
-      :cueIdOf(G?G.turn:0),drag:null};
-  syncPhotoCueBtns();
+    ballR:photoBallR(corners),drag:null};
   var cv=$("photoCanvas");
   cv.width=w;cv.height=h;
   $("photoHint").textContent=!det.corners?tr("photoHintNoTable")
@@ -7345,11 +7416,6 @@ function drawPhotoMarkers(){
     var on=photoState.drag&&photoState.drag.kind==="ball"&&
       photoState.drag.id===id;
     var r=Math.max(14,photoState.ballR*1.35)+(on?3:0);
-    /* 칠 공으로 고른 공은 금색 바깥 링으로 한 번 더 표시한다 */
-    if(photoState.cue===id){
-      c.beginPath();c.arc(p.x,p.y,r+6,0,Math.PI*2);
-      c.lineWidth=Math.max(3,w/300);c.strokeStyle="#e8c87e";c.stroke();
-    }
     c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);
     c.lineWidth=Math.max(4,w/220);c.strokeStyle="rgba(5,8,12,.85)";c.stroke();
     c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);
@@ -7362,8 +7428,7 @@ function drawPhotoMarkers(){
     c.lineWidth=Math.max(2,w/420);c.strokeStyle=colors[id];c.stroke();
     c.beginPath();c.arc(p.x,p.y,Math.max(2.5,w/320),0,Math.PI*2);
     c.fillStyle=colors[id];c.fill();
-    var label=tr("ballShort_"+id)+
-      (photoState.cue===id?" · "+tr("photoCueLabel"):"");
+    var label=tr("ballShort_"+id);
     var fs=Math.max(12,Math.min(19,w/52));
     c.font="800 "+fs+"px 'Noto Sans KR',sans-serif";
     var tw=c.measureText(label).width+16,th=fs+10;
@@ -7423,11 +7488,9 @@ function applyPhotoSetup(){
     b._rx=b.x;b._ry=b.y;
   });
   G.lastLayout=null;
-  /* 사진 세팅에서 고른 공을 칠 공으로 둔다. 자유 연습은 0번 팀
-     공으로 계속 치므로, 고른 공을 0번 팀 공으로 바꿔 두면
-     점수·당점 공 색까지 그 공 기준으로 이어진다 */
-  var cueBall=(photoState.cue==="yellow")?"yellow":"white";
-  G.teamBall=[cueBall,cueBall==="white"?"yellow":"white"];
+  /* 칠 공은 바꾸지 않는다. 적용한 뒤 다시 버튼 우측에서
+     흰공·노란공 중 칠 공을 고르면 그 공으로 친다 */
+  var cueBall=cueIdOf(0);
   G.turn=0;G.phase="aim";G.shot=null;G.run=0;G.breakPending=false;
   aimAtNearestObject();
   setSpin(0,0);resetCueSpeed();
@@ -7450,14 +7513,6 @@ $("photoCancelBtn").addEventListener("click",closePhotoSetup);
 $("photoCloseBtn").addEventListener("click",closePhotoSetup);
 $("photoApplyBtn").addEventListener("click",function(){
   ensureAudio();applyPhotoSetup();
-});
-document.querySelectorAll("[data-photo-cue]").forEach(function(b){
-  b.addEventListener("click",function(){
-    if(!photoState)return;
-    photoState.cue=b.getAttribute("data-photo-cue")==="yellow"
-      ?"yellow":"white";
-    syncPhotoCueBtns();drawPhotoMarkers();
-  });
 });
 $("photoOverlay").addEventListener("click",function(e){
   if(e.target===$("photoOverlay"))closePhotoSetup();
@@ -7510,14 +7565,6 @@ document.addEventListener("keydown",function(e){
   function endDrag(e){
     if(!photoState||!photoState.drag||
        photoState.drag.pointerId!==e.pointerId)return;
-    /* 흰공·노란공 표시를 제자리에서 눌렀다 떼면 그 공이 칠 공이
-       된다. 끌어 옮긴 경우에는 위치 조정만 하고 선택은 그대로 둔다 */
-    var drag=photoState.drag,p=photoCanvasPos(e);
-    if(e.type==="pointerup"&&drag.kind==="ball"&&
-       (drag.id==="white"||drag.id==="yellow")&&
-       Math.hypot(p.x-drag.x0,p.y-drag.y0)<=drag.tap){
-      photoState.cue=drag.id;syncPhotoCueBtns();
-    }
     photoState.drag=null;
     cv.classList.remove("dragging");
     drawPhotoMarkers();
@@ -7578,11 +7625,15 @@ function startPractice(key,basic){
   var pat=PRACTICE[key];if(!pat)return;
   rollCondition(true);
   cancelPlacing();
+  /* 연습 안에서 다음 세팅으로 넘어가도 다시 버튼 옆에서 고른
+     칠 공은 그대로 이어진다(처음 들어올 때는 흰공) */
+  var prevCue=(G&&G.practice)?cueIdOf(0):"white";
   // 패턴 실습에서는 G.practice가 AI 차례를 막으므로 cfg.mode는 메뉴 선택 그대로 둔다
   G={balls:[],teams:[
       {players:["@trainee"],score:0,innings:0,visits:1,playerIdx:0,high:0},
       {players:["@pat:"+key],score:0,innings:0,visits:0,playerIdx:0,high:0}],
     turn:0,run:0,inning:1,equalizing:false,phase:"aim",shot:null,breakPending:false,
+    teamBall:[prevCue,prevCue==="white"?"yellow":"white"],
     target:999,token:Math.random(),practice:key,basic:!!basic,
     practiceStats:{tries:0,success:0}};
   $("menu").classList.add("hidden");
@@ -7630,6 +7681,12 @@ function resetPractice(showGuide){
     var cue=ballById(G.balls,"white"),yel=ballById(G.balls,"yellow");
     aimAngle=Math.atan2(yel.y-cue.y,yel.x-cue.x);
     presetPower=pat.power;
+  }
+  if(cueIdOf(0)!=="white"){
+    /* 노란공을 칠 공으로 골랐으면 흰공 기준 교본 각도·당점 대신
+       가까운 적구를 겨냥한 중심 당점에서 시작한다 */
+    aimAtNearestObject();
+    aim={spinX:0,spinY:0};presetPower=pat.power;
   }
   /* 쉽게 시작하도록 당점도 추천값으로 맞춘다(방향·세기와 함께
      정답에 가까운 상태에서 출발해 조금씩 바꿔 보며 익힌다) */
@@ -11174,7 +11231,8 @@ function shoot(angle,pwr,sx,sy){
   /* 다시 버튼용: 치기 직전 포지션(공 자리와 조준 방향·당점)을 기억해 둔다.
      다시를 누르면 처음 배치가 아니라 방금 쳤던 이 포지션으로 돌아간다 */
   if(G.solo||G.practice){
-    G.lastLayout={turn:G.turn,aimAngle:angle,spinX:sx,spinY:sy,
+    G.lastLayout={turn:G.turn,cue:cueIdOf(G.turn),aimAngle:angle,
+      spinX:sx,spinY:sy,
       balls:G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y};})};
   }
   /* 개발자 모드에서 직접 친 경우도 방금 친 세팅과 코스를 기억해
@@ -12098,6 +12156,7 @@ function updateUI(){
   var isMatch=!isPractice&&(isAiMatch||isHumanMatch||cfg.mode==="online");
   $("retryBtn").classList.toggle("hidden",!isPractice);
   $("retryBtn").disabled=!canAim();
+  syncCuePick();
   document.body.classList.toggle("practice-mode",isPractice);
   /* 자유 연습·기본 연습은 점수판을 없애고 그 높이만큼 당점 공과
      당구대를 키운다(4구·개발자 테스트·대결은 종전대로) */
@@ -13305,6 +13364,10 @@ function retryLastLayout(){
     if(last){
       G.balls=last.balls.map(function(b){return {id:b.id,x:b.x,y:b.y,vx:0,vy:0};});
       G.turn=last.turn;aimAngle=last.aimAngle;
+      /* 칠 공도 방금 쳤던 공으로 되돌린다(선택을 바꾼 뒤 다시를
+         눌러도 그 샷 그대로 다시 친다) */
+      if(last.cue==="white"||last.cue==="yellow")
+        G.teamBall=[last.cue,last.cue==="white"?"yellow":"white"];
     }
     G.phase="aim";G.shot=null;
     /* 당점은 칠 때 맞춰 놓은 자리로, 큐 속도만 제일 좌측 기본값으로 */
@@ -13350,6 +13413,12 @@ function practiceResetLayout(){
 $("retryBtn").addEventListener("click",function(){
   ensureAudio();
   retryLastLayout();
+});
+document.querySelectorAll("#cuePick [data-cue-pick]").forEach(function(b){
+  b.addEventListener("click",function(){
+    ensureAudio();
+    setCuePick(b.getAttribute("data-cue-pick"));
+  });
 });
 $("practiceReset").addEventListener("click",function(){
   closeSettings();
