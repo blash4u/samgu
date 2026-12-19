@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2240">
+<meta name="samgu-version" content="20261219-2241">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1966,7 +1966,11 @@ body.human-mode .cuepick{display:none !important}
      똑같이 맞춘다. 첫 줄 글자는 박스 가운데를 기준으로 위로
      비켜 서서 두 번째 줄과 한 묶음으로 읽히고, 폰트는 두 번째
      줄보다 조금 크게 둔다 */
+  /* 연습 모드에서는 우측 점수판이 빠져 이 행이 한 줄 높이로
+     접히므로, 두 줄(±15px)이 박스 안에 다 들어갈 최소 높이를
+     보장한다. 안 그러면 첫 줄이 위로, 상태줄이 아래로 잘린다 */
   #game .practiceinfo{grid-column:1;grid-row:2;align-self:stretch;
+    min-height:62px;
     margin:0;padding:8px 14px;font-size:15px;font-weight:800;
     letter-spacing:-.01em;color:#e8c87e;
     background:linear-gradient(180deg,#1b232e 0%,#141a21 55%,#0b0f14 100%);
@@ -2024,7 +2028,7 @@ body.human-mode .cuepick{display:none !important}
   #game .sliders{padding:6px 10px;gap:3px}
   #game .spinquickctl{padding:6px 10px}
   #game .spinpresets button{min-height:26px}
-  #game .practiceinfo{padding:7px 12px;font-size:14px}
+  #game .practiceinfo{min-height:56px;padding:7px 12px;font-size:14px}
   #game .practiceinfo>span{transform:translateY(-13px)}
   #game .practicename{transform:translateY(-13px)}
   #game .statusbar{margin:0 12px;padding:0;min-height:22px;
