@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-1900">
+<meta name="samgu-version" content="20261219-2010">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -284,11 +284,12 @@ button{min-height:40px;cursor:pointer}
   width:100%;height:100%}
 #ytFrame.media-shot-full,#liveFrame.media-shot-full{
   position:fixed;inset:0;z-index:9998}
-.mediashotclose{position:absolute;z-index:5;top:10px;right:10px;
-  width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;
-  border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.65);
-  color:#fff;font-size:17px;line-height:1;transition:opacity .4s ease}
-.mediashotclose.dim{opacity:0;pointer-events:none}
+.mediashotback{position:absolute;z-index:6;top:10px;left:10px;
+  min-height:42px;padding:9px 16px;border-radius:999px;
+  border:1px solid rgba(232,200,126,.85);background:rgba(8,11,16,.82);
+  color:#ffe9a8;font-size:14.5px;font-weight:900;line-height:1;
+  box-shadow:0 4px 16px rgba(0,0,0,.55);transition:opacity .4s ease}
+.mediashotback.dim{opacity:.35}
 /* 재생이 끝나면 유튜브가 다른 곡 링크 소개를 띄우는데, 누르면
    게임 창을 벗어나 유튜브로 가 버린다. 끝난 상태에서는 영상
    위에 투명막을 덮어 그 링크들을 클릭할 수 없게 한다.
@@ -5184,7 +5185,7 @@ patTip_back:{en:"Hit the 1st object ball thin and send the cue ball to the cushi
 patTip_thin:{en:"Graze the 1st object ball very thin so the cue ball keeps almost the same direction. Aim where the ghost ball barely overlaps the edge.",zh:"极薄地擦过第一目标球，让母球方向几乎不变。瞄准虚拟球刚好擦到边缘的位置。",ko:"제1적구를 아주 얇게 스쳐 수구의 방향을 거의 그대로 유지하세요. 고스트 볼이 적구 가장자리에 살짝 겹치는 지점이 조준점입니다."},
 patTip_cross:{en:"Long cushion – short cushion – long cushion across the table. Hit firmly with running english so the speed survives to the end.",zh:"长库—短库—长库横穿球台。要大力并带顺塞，让速度保持到最后。",ko:"긴 쿠션-짧은 쿠션-긴 쿠션으로 테이블을 가로지르는 길입니다. 힘이 끝까지 살아 있어야 하니 세게, 회전은 진행 방향으로 실으세요."},
 patTip_grand:{en:"A grand route around 4–5 cushions. It needs strong power and spin that lives to the end. If you make it, think about the next layout too.",zh:"绕 4~5 个库的大路线。需要强力和坚持到最后的旋转。成功后也想想下一杆的摆位。",ko:"쿠션 4~5개를 크게 도는 화려한 길입니다. 강한 힘과 끝까지 사는 회전이 필요해요. 성공하면 다음 배치까지 생각해 보세요."},
-patTip_basicBreak:{en:"The opening layout. Hit half of the red ball (1st object ball) with upper-left english so the cue ball travels long–short–long and comes back to the yellow ball. Keep the stroke smooth, not hard.",zh:"开局摆球。以半颗红球（第一目标球）厚度击球并带左上塞，让母球走长库—短库—长库回到黄球。动作要顺，不要蛮力。",ko:"초구 배치입니다. 빨간 공(1적구)의 절반 두께를 맞히고 좌상단 당점으로 회전을 실어, 수구가 장쿠션-단쿠션-장쿠션을 돌아 노란 공으로 오게 하세요. 세게보다 부드럽게 치는 게 중요합니다."},
+patTip_basicBreak:{en:"The opening layout. Hit half of the red ball (1st object ball) with a 1:30 two-tip upper-right tip so the cue ball travels long–short–long, hitting the third cushion at B5, and comes back to the yellow ball.",zh:"开局摆球。以半颗红球（第一目标球）厚度击球，带1点半方向两塞右上塞，让母球走长库—短库—长库，第三库落在B5，再回到黄球。",ko:"초구 배치입니다. 빨간 공(1적구)의 절반 두께를 맞히고 우상단 1시 반 투팁 당점으로 쳐서, 수구가 장쿠션-단쿠션-장쿠션을 돌며 3번째 쿠션 B5를 맞고 노란 공으로 오게 하세요."},
 patTip_basicFiveHalf:{en:"The five-and-half system: send the cue ball to the long cushion first and read the arrival from the diamond points. Running english keeps the angle alive around the table.",zh:"五半系统：先让母球打长库，用菱形点读出到达点。顺塞能让角度绕台保持。",ko:"파이브앤하프 시스템입니다. 수구를 장쿠션부터 보내고 다이아몬드 포인트로 도착 지점을 읽으세요. 진행 회전을 실어야 각이 테이블을 돌아 살아납니다."},
 patTip_basicFront:{en:"Hit the 1st object ball half-full and take the nearest cushion first. A high tip (follow) sending the cue ball forward is the key.",zh:"以中等厚度击中第一目标球，先走最近的库。高击球点（推杆）让母球向前是关键。",ko:"제1적구를 중간 두께로 맞히고 가까운 쿠션부터 돌리세요. 상단 당점(밀어치기)으로 수구가 앞으로 나가게 하는 것이 핵심입니다."},
 patTip_basicBack:{en:"Hit the 1st object ball thin and send the cue ball to the cushion behind. A low tip (draw) pulls it back; too thick and the cue ball dies.",zh:"薄击第一目标球，把母球送向后方库。低击球点（拉杆）把母球拉回；打太厚母球就死了。",ko:"제1적구를 얇게 맞혀 수구를 뒤쪽 쿠션으로 보내세요. 하단 당점(끌어치기)이 수구를 뒤로 빼 줍니다. 두껍게 맞으면 수구가 죽습니다."},
@@ -5404,11 +5405,12 @@ bgmPlay:{en:"Play",zh:"播放",ko:"재생"},
 bgmPause:{en:"Stop",zh:"停止",ko:"정지"},
 ytLabel:{en:"YouTube",zh:"YouTube",ko:"유튜브"},
 shotBtn:{en:"Screenshot",zh:"截图",ko:"스샷"},
+backToGame:{en:"← Back to game",zh:"← 返回游戏",ko:"← 게임으로 돌아가기"},
 shotAria:{en:"Screenshot the media screen",zh:"截取媒体画面",ko:"미디어 화면 스샷"},
 shotPick:{en:"Choose this tab to screenshot the media screen",zh:"请选择当前标签页来截取媒体画面",ko:"미디어 화면 스샷을 위해 현재 탭을 선택하세요"},
 shotDone:{en:"Media screenshot saved",zh:"媒体截图已保存",ko:"미디어 화면 스샷을 저장했습니다"},
 shotFail:{en:"Screenshot cancelled or blocked — allow screen capture and choose this tab",zh:"截图已取消或被阻止 — 请允许屏幕捕获并选择当前标签页",ko:"스샷이 취소됐거나 막혔습니다 — 화면 캡처를 허용하고 현재 탭을 선택하세요"},
-shotUnsupported:{en:"This browser cannot capture the screen, so the video is fullscreen — take a device screenshot now (swipe or Back to exit)",zh:"此浏览器无法捕获屏幕，已把视频全屏 — 请用设备截图（滑动或返回退出）",ko:"이 브라우저에서는 화면 캡처가 안 돼 영상을 전체화면으로 띄웠어요 — 지금 기기 스샷으로 찍으세요 (나가려면 스와이프·뒤로가기)"},
+shotUnsupported:{en:"This browser cannot capture the screen, so the video is fullscreen — take a device screenshot now, then tap the Back to game button at the top left",zh:"此浏览器无法捕获屏幕，已把视频全屏 — 请用设备截图，然后点左上角的返回游戏按钮",ko:"이 브라우저에서는 화면 캡처가 안 돼 영상을 전체화면으로 띄웠어요 — 지금 기기 스샷으로 찍고, 왼쪽 위 게임으로 돌아가기 버튼을 누르세요"},
 shotNeedVideo:{en:"Turn the video on first, then take a screenshot",zh:"请先打开视频再截图",ko:"영상을 먼저 켠 뒤 스샷을 찍으세요"},
 ytMenuLabel:{en:"Latest Hits",zh:"最新歌曲",ko:"최신가요"},
 ytApply:{en:"Apply",zh:"应用",ko:"적용"},
@@ -5916,12 +5918,11 @@ function stepPhysicsOnce(balls,shot,dt){
       b.x+=b.vx*dt;b.y+=b.vy*dt;
     }
   }
-  /* 옆회전은 천 위에서 오래 남고, 밀어/끌어(상하 회전)는 굴러가는
-     동안 천 마찰로 빨리 닳아 자연 회전에 가까워진다. 종전 값은
-     옆회전이 너무 빨리 죽고 밀어치기가 멀리서도 그대로 살아 있어,
-     우상단 당점 옆돌리기의 3쿠션이 실제보다 한 포인트 길게(B4)
-     갔다. 현실에 맞춰 옆회전 감쇠는 낮추고 상하 회전 감쇠는 올린다 */
-  if(shot){shot.spinX*=Math.exp(-0.14*dt);shot.spinY*=Math.exp(-0.55*dt);}
+  /* 옆회전은 천 위에서 오래 남고, 밀어/끌어(상하 회전)도 적구까지
+     가는 동안에는 상당량 살아 있다. 초구 배치에서 빨간 공 반 두께를
+     우상단 1시 반 투팁으로 쳤을 때 3번째 쿠션이 B5에 맞도록
+     감쇠값을 현실 기준으로 보정했다 */
+  if(shot){shot.spinX*=Math.exp(-0.08*dt);shot.spinY*=Math.exp(-0.3*dt);}
   // cushions: 입사각=반사각을 기본으로, 속도와 회전에 따라 보정한다
   for(i=0;i<balls.length;i++){b=balls[i];
     var isCue=shot&&b.id===shot.cueId;
@@ -5997,7 +5998,7 @@ function cushionReflect(b,side,spinX){
   var e=clamp((0.90-vn/9000)*TABLE_COND.cushion,0.70,0.93);
   var kt=clamp(0.97-vn/4500,0.72,0.97);
   // 순회전은 반사각을 넓힌다 (2팁 기준 약 12~16도 확장)
-  var kick=spinX*vn*e*0.34;
+  var kick=spinX*vn*e*0.8;
   if(side==="l"){b.vx=-b.vx*e;b.vy=b.vy*kt-kick;}
   else if(side==="r"){b.vx=-b.vx*e;b.vy=b.vy*kt+kick;}
   else if(side==="t"){b.vy=-b.vy*e;b.vx=b.vx*kt+kick;}
@@ -6024,11 +6025,11 @@ function registerObjectHit(balls,shot,other,preCue,nx,ny){
     var sp=Math.sqrt(preCue.vx*preCue.vx+preCue.vy*preCue.vy)||1;
     var thick=Math.abs((preCue.vx*nx+preCue.vy*ny))/sp;
     shot.firstThick=thick; // 기술 태그(얇은·정면 두께) 판정용
-    /* 밀어/끌어는 적구를 맞힌 순간 속도를 한 번에 더하는 게 아니라
-       천 마찰로 서서히 휘어 가는 힘이라, 즉시 충격량은 종전(330)보다
-       훨씬 작게 잡는다. 이 값을 크게 두면 우상단 당점 옆돌리기에서
-       수구가 실제보다 앞으로 밀려 3쿠션이 B5가 아닌 B4까지 길어진다 */
-    var f=shot.spinY*65*thick;
+    /* 밀어/끌어는 적구를 맞힌 뒤 천 마찰로 수구를 서서히 휘게 하는
+       힘이라, 그 총량을 즉시 충격량으로 환산해 더한다. 초구 반 두께
+       우상단 1시 반 투팁에서 수구가 장-단-장쿠션을 돌아 3번째
+       쿠션 B5에 맞도록 이 값을 보정했다 */
+    var f=shot.spinY*950*thick;
     cue.vx+=shot.dirx*f;cue.vy+=shot.diry*f;
     // 두꺼운 무회전(스턴) 충돌은 공끼리 마찰로 옆으로 퍼진다 (스로우)
     var throwAmt=0.07*thick*thick*(1-Math.abs(shot.spinY)*0.75)*sp;
@@ -6493,79 +6494,79 @@ var PRACTICE={
      실제로도 득점되는 각도를 시뮬레이션으로 확인해 넣은
      값이다. 각도를 탐색으로 찾으면 득점 구간이 좁아 가이드가
      엉뚱한 곳을 찍었다 */
-  basicBreak:{aimDeg:-5.90,spinX:-0.45,spinY:0.4,power:0.72,mustFirst:"red",directFirst:true,
+  basicBreak:{aimDeg:-8.65,spinX:0.385,spinY:0.385,power:0.85,mustFirst:"red",directFirst:true,
     balls:{white:[250,315],yellow:[250,250],red:[750,250]}},
-  basicFiveHalf:{aimDeg:-48.42,spinX:0.7,spinY:0.3,power:0.85,
+  basicFiveHalf:{aimDeg:-49.00,spinX:0.7,spinY:0.3,power:0.85,
     balls:{white:[180,380],yellow:[760,120],red:[820,300]}},
   /* 뒤돌리기: 제1적구 뒤 단쿠션부터 단-장-단 */
-  basicBackShort:{aimDeg:1.58,spinX:-0.35,spinY:-0.5,power:0.62,directFirst:true,
+  basicBackShort:{aimDeg:1.68,spinX:-0.35,spinY:-0.5,power:0.62,directFirst:true,
     balls:{white:[430,210],yellow:[610,195],red:[165,105]}},
-  basicBack:{aimDeg:-2.81,spinX:-0.3,spinY:-0.55,power:0.66,directFirst:true,
+  basicBack:{aimDeg:-1.33,spinX:-0.3,spinY:-0.55,power:0.66,directFirst:true,
     balls:{white:[360,220],yellow:[540,200],red:[700,350]}},
   basicBackLong:{aimDeg:0.05,spinX:-0.4,spinY:-0.55,power:0.8,directFirst:true,
     balls:{white:[240,160],yellow:[530,140],red:[130,235]}},
   /* 옆돌리기: 장쿠션 가까이 제1적구를 맞혀 장-단-장 */
-  basicSideShort:{aimDeg:-24.9,spinX:0.5,spinY:0.25,power:0.66,directFirst:true,
+  basicSideShort:{aimDeg:-24.63,spinX:0.5,spinY:0.25,power:0.66,directFirst:true,
     balls:{white:[280,210],yellow:[480,140],red:[830,460]}},
-  basicSideMid:{aimDeg:-18.49,spinX:0.55,spinY:0.28,power:0.7,directFirst:true,
+  basicSideMid:{aimDeg:-18.44,spinX:0.55,spinY:0.28,power:0.7,directFirst:true,
     balls:{white:[250,200],yellow:[480,145],red:[100,80]}},
-  basicSide:{aimDeg:43.97,spinX:0.65,spinY:0.25,power:0.72,directFirst:true,
+  basicSide:{aimDeg:44.20,spinX:0.65,spinY:0.25,power:0.72,directFirst:true,
     balls:{white:[300,190],yellow:[450,310],red:[660,320]}},
   /* 앞돌리기: 제1적구 앞을 지나 장-단-장, 밀어치기 */
-  basicFrontShort:{aimDeg:-33.16,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
+  basicFrontShort:{aimDeg:-32.98,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
     balls:{white:[330,370],yellow:[490,290],red:[890,450]}},
-  basicFront:{aimDeg:-31.44,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
+  basicFront:{aimDeg:-31.13,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
     balls:{white:[300,340],yellow:[470,260],red:[690,180]}},
-  basicFrontLong:{aimDeg:-30.07,spinX:0.3,spinY:0.6,power:0.8,directFirst:true,
+  basicFrontLong:{aimDeg:-29.75,spinX:0.3,spinY:0.6,power:0.8,directFirst:true,
     balls:{white:[240,400],yellow:[470,290],red:[915,425]}},
   /* 빗겨치기: 제1적구를 얇게 스쳐 방향을 거의 유지 */
   basicThinShort:{aimDeg:-11.75,spinX:0.35,spinY:0.1,power:0.7,directFirst:true,
     balls:{white:[380,350],yellow:[550,335],red:[265,430]}},
-  basicThin:{aimDeg:-2.97,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
+  basicThin:{aimDeg:-3.17,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
     balls:{white:[290,370],yellow:[450,340],red:[660,220]}},
   basicThinLong:{aimDeg:-13.24,spinX:0.45,spinY:0.15,power:0.85,directFirst:true,
     balls:{white:[200,390],yellow:[440,355],red:[45,405]}},
   /* 더블쿠션: 쿠션 가까이 붙은 제2적구로 쿠션 두 개를 거쳐 파고든다 */
-  basicDoubleShort:{aimDeg:1.57,spinX:-0.3,spinY:-0.4,power:0.64,directFirst:true,
+  basicDoubleShort:{aimDeg:1.71,spinX:-0.3,spinY:-0.4,power:0.64,directFirst:true,
     balls:{white:[380,230],yellow:[550,215],red:[120,30]}},
-  basicDouble:{aimDeg:-16.49,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
+  basicDouble:{aimDeg:-16.14,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
     balls:{white:[260,150],yellow:[430,120],red:[820,400]}},
-  basicDoubleLong:{aimDeg:-0.36,spinX:-0.35,spinY:-0.45,power:0.8,directFirst:true,
+  basicDoubleLong:{aimDeg:-0.13,spinX:-0.35,spinY:-0.45,power:0.8,directFirst:true,
     balls:{white:[240,190],yellow:[510,170],red:[100,110]}},
   /* 횡단샷: 장쿠션을 가로질러 반대편 장쿠션으로 */
   basicCrossShort:{aimDeg:45.87,spinX:0.25,spinY:0.2,power:0.64,directFirst:true,
     balls:{white:[340,250],yellow:[500,390],red:[650,230]}},
-  basicCrossMid:{aimDeg:44.92,spinX:0.3,spinY:0.25,power:0.72,directFirst:true,
+  basicCrossMid:{aimDeg:44.87,spinX:0.3,spinY:0.25,power:0.72,directFirst:true,
     balls:{white:[270,230],yellow:[470,405],red:[635,200]}},
   basicCrossLong:{aimDeg:41.51,spinX:0.35,spinY:0.3,power:0.82,directFirst:true,
     balls:{white:[190,210],yellow:[450,415],red:[740,360]}},
   /* 세워치기: 장쿠션에 붙은 제1적구를 두껍게 맞혀 수구를 세운다 */
-  basicStandShort:{aimDeg:-52.16,spinX:0.35,spinY:0.5,power:0.66,directFirst:true,
+  basicStandShort:{aimDeg:-52.18,spinX:0.35,spinY:0.5,power:0.66,directFirst:true,
     balls:{white:[380,310],yellow:[550,65],red:[210,265]}},
-  basicStandMid:{aimDeg:-53.58,spinX:0.4,spinY:0.55,power:0.72,directFirst:true,
+  basicStandMid:{aimDeg:-53.24,spinX:0.4,spinY:0.55,power:0.72,directFirst:true,
     balls:{white:[350,350],yellow:[545,60],red:[240,260]}},
-  basicStandLong:{aimDeg:-49.04,spinX:0.45,spinY:0.6,power:0.8,directFirst:true,
+  basicStandLong:{aimDeg:-48.94,spinX:0.45,spinY:0.6,power:0.8,directFirst:true,
     balls:{white:[270,380],yellow:[530,55],red:[270,270]}},
   /* 걸어치기: 쿠션을 먼저 맞고 쿠션에 붙은 제1적구를 친다 */
-  basicWalkShort:{aimDeg:-52.61,spinX:0.45,spinY:0.2,power:0.64,bankFirst:true,
+  basicWalkShort:{aimDeg:-52.51,spinX:0.45,spinY:0.2,power:0.64,bankFirst:true,
     balls:{white:[440,320],yellow:[690,55],red:[380,455]}},
-  basicWalkMid:{aimDeg:-47.5,spinX:0.5,spinY:0.25,power:0.72,bankFirst:true,
+  basicWalkMid:{aimDeg:-47.50,spinX:0.5,spinY:0.25,power:0.72,bankFirst:true,
     balls:{white:[370,350],yellow:[750,52],red:[925,315]}},
-  basicWalkLong:{aimDeg:-38.74,spinX:0.55,spinY:0.3,power:0.8,bankFirst:true,
+  basicWalkLong:{aimDeg:-39.00,spinX:0.55,spinY:0.3,power:0.8,bankFirst:true,
     balls:{white:[300,360],yellow:[810,50],red:[875,380]}},
   /* 대회전: 쿠션 4~6개를 크게 돈다 */
   basicGrandShort:{aimDeg:-29.86,spinX:0.5,spinY:0.55,power:0.78,directFirst:true,
     balls:{white:[320,370],yellow:[490,295],red:[570,85]}},
-  basicGrandMid:{aimDeg:-33.03,spinX:0.6,spinY:0.55,power:0.86,directFirst:true,
+  basicGrandMid:{aimDeg:-33.06,spinX:0.6,spinY:0.55,power:0.86,directFirst:true,
     balls:{white:[270,390],yellow:[470,285],red:[125,385]}},
-  basicGrandLong:{aimDeg:-32.62,spinX:0.65,spinY:0.6,power:0.9,directFirst:true,
+  basicGrandLong:{aimDeg:-32.34,spinX:0.65,spinY:0.6,power:0.9,directFirst:true,
     balls:{white:[210,410],yellow:[460,275],red:[100,430]}},
   /* 빈쿠션치기: 쿠션을 먼저 돌아 제1적구를 찾는다 (원·투·쓰리뱅크) */
-  basicBank:{aimDeg:-35.97,spinX:0.6,spinY:0.2,power:0.8,bankFirst:true,
+  basicBank:{aimDeg:-36.35,spinX:0.6,spinY:0.2,power:0.8,bankFirst:true,
     balls:{white:[200,400],yellow:[880,90],red:[905,150]}},
-  basicBankMid:{aimDeg:-35.99,spinX:0.6,spinY:0.25,power:0.78,bankFirst:true,
+  basicBankMid:{aimDeg:-36.77,spinX:0.6,spinY:0.25,power:0.78,bankFirst:true,
     balls:{white:[240,380],yellow:[885,225],red:[600,375]}},
-  basicBankLong:{aimDeg:-38,spinX:0.65,spinY:0.3,power:0.86,bankFirst:true,
+  basicBankLong:{aimDeg:-38.98,spinX:0.65,spinY:0.3,power:0.86,bankFirst:true,
     balls:{white:[200,400],yellow:[585,420],red:[425,430]}}
 };
 /* ================= 자유 연습 공 배치 =================
@@ -8136,8 +8137,8 @@ function drawGuide(cue){
       var hitSpeed=fullRouteGuide?decayedSpeed(speed,tB)
         :Math.max(decayedSpeed(speed,tB),160);
       var hitTime=decayTime(speed,hitSpeed);
-      var followAt=follow*Math.exp(-0.55*hitTime); // 물리처럼 닿을 때까지 줄어든 밀어/끌어
-      spin*=Math.exp(-0.14*hitTime);
+      var followAt=follow*Math.exp(-0.3*hitTime); // 물리처럼 닿을 때까지 줄어든 밀어/끌어
+      spin*=Math.exp(-0.08*hitTime);
       ctx.strokeStyle="rgba(255,214,90,.95)";ctx.lineWidth=2.4/view.zoom;ctx.lineCap="round";
       var objLen=ballHits===0?74:52;
       ctx.beginPath();ctx.moveTo(hitBall.x,hitBall.y);
@@ -8150,7 +8151,7 @@ function drawGuide(cue){
         var vn=vx*nx+vy*ny,thick=Math.abs(vn)/(hs||1);
         var cvx=vx-0.98*vn*nx,cvy=vy-0.98*vn*ny;
         if(firstHit){
-          var f=followAt*65*thick; // 물리와 같은 밀어/끌어 즉시 충격량
+          var f=followAt*950*thick; // 물리와 같은 밀어/끌어 즉시 충격량
           cvx+=dirx*f;cvy+=diry*f;
           var throwAmt=0.07*thick*thick*(1-Math.abs(followAt)*0.75)*hs;
           var txv=-ny,tyv=nx;
@@ -8205,7 +8206,7 @@ function drawGuide(cue){
     // 연습·초보·AI 차례는 길의 끝이 자연스럽게 정해지도록 속도 바닥을 두지 않는다
     var cushSpeed=fullRouteGuide?decayedSpeed(speed,tC)
       :Math.max(decayedSpeed(speed,tC),160);
-    spin*=Math.exp(-0.14*Math.max(0,decayTime(speed,cushSpeed)))*0.55;
+    spin*=Math.exp(-0.08*Math.max(0,decayTime(speed,cushSpeed)))*0.55;
     var incx=dirx,incy=diry;
     var gv={vx:incx*cushSpeed,vy:incy*cushSpeed};
     cushionReflect(gv,side,spin);
@@ -8281,7 +8282,7 @@ function firstContact(cue){
     // 쿠션 뒤에 표시되는 두께가 실제로 맞는 두께와 같다.
     // 회전은 물리처럼 닿는 순간 먼저 0.55배로 깎인다
     var cushSpeed=Math.max(decayedSpeed(speed,tC),160);
-    spin*=Math.exp(-0.14*decayTime(speed,cushSpeed))*0.55;
+    spin*=Math.exp(-0.08*decayTime(speed,cushSpeed))*0.55;
     var gv={vx:dirx*cushSpeed,vy:diry*cushSpeed};
     cushionReflect(gv,side,spin);
     var ns=Math.hypot(gv.vx,gv.vy)||1;
@@ -14663,15 +14664,56 @@ function waitVideoFrame(video){
    돌아오고, 캡처가 안 되는 기기에서는 전체화면 그대로 두고 기기
    스샷으로 크게 찍을 수 있게 한다(작게 찍히면 사진 세팅이
    당구대를 인식하지 못한다) */
-var mediaShotFsEl=null,mediaShotCloseBtn=null,mediaShotCloseTimer=null;
+var mediaShotFsEl=null,mediaShotBackBtn=null,mediaShotBackTimer=null;
 function mediaShotContainer(target){
   return target&&target.parentElement?target.parentElement:null;
+}
+/* 전체화면 영상 왼쪽 위에 게임으로 돌아가는 버튼을 둔다. 잠시 뒤
+   흐려져 기기 스샷을 가리지 않지만, 흐려진 상태에서도 눌러서
+   바로 게임으로 돌아올 수 있고 화면을 누르면 다시 또렷해진다 */
+function showMediaShotBack(box){
+  if(!mediaShotBackBtn){
+    mediaShotBackBtn=document.createElement("button");
+    mediaShotBackBtn.type="button";
+    mediaShotBackBtn.className="mediashotback";
+    mediaShotBackBtn.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();
+      exitMediaShotFullscreen();hideMediaShotToast();
+    });
+    mediaShotBackBtn.addEventListener("pointerdown",function(e){
+      e.stopPropagation();
+    });
+  }
+  mediaShotBackBtn.textContent=tr("backToGame");
+  mediaShotBackBtn.setAttribute("aria-label",tr("backToGame"));
+  box.appendChild(mediaShotBackBtn);
+  mediaShotBackBtn.classList.remove("dim");
+  clearTimeout(mediaShotBackTimer);
+  mediaShotBackTimer=setTimeout(function(){
+    if(mediaShotBackBtn)mediaShotBackBtn.classList.add("dim");
+  },3500);
+  box.addEventListener("pointerdown",mediaShotShowBack);
+}
+function mediaShotShowBack(){
+  if(!mediaShotBackBtn||!mediaShotFsEl)return;
+  mediaShotBackBtn.classList.remove("dim");
+  clearTimeout(mediaShotBackTimer);
+  mediaShotBackTimer=setTimeout(function(){
+    if(mediaShotBackBtn)mediaShotBackBtn.classList.add("dim");
+  },3500);
+}
+function hideMediaShotBack(){
+  clearTimeout(mediaShotBackTimer);
+  if(mediaShotBackBtn&&mediaShotBackBtn.parentNode)
+    mediaShotBackBtn.remove();
 }
 async function enterMediaShotFullscreen(target){
   var box=mediaShotContainer(target);
   if(!box)return false;
   mediaShotFsEl=box;
-  if(typeof fsElement==="function"&&fsElement()===box)return true;
+  if(typeof fsElement==="function"&&fsElement()===box){
+    showMediaShotBack(box);return true;
+  }
   var req=box.requestFullscreen||box.webkitRequestFullscreen;
   if(req){
     try{
@@ -14680,60 +14722,32 @@ async function enterMediaShotFullscreen(target){
         new Promise(function(r){setTimeout(r,700);})]);
       else await new Promise(function(r){setTimeout(r,350);});
     }catch(e){}
-    if(typeof fsElement==="function"&&fsElement()===box)return true;
+    if(typeof fsElement==="function"&&fsElement()===box){
+      showMediaShotBack(box);return true;
+    }
   }
-  /* 전체화면 API가 없거나 막히면 창 전체를 덮어 크게 보여 준다.
-     닫기 버튼은 잠시 뒤 사라져 스샷에 찍히지 않고, 화면을
-     누르면 다시 나타난다 */
+  /* 전체화면 API가 없거나 막히면 창 전체를 덮어 크게 보여 준다 */
   box.classList.add("media-shot-full");
-  if(!mediaShotCloseBtn){
-    mediaShotCloseBtn=document.createElement("button");
-    mediaShotCloseBtn.type="button";
-    mediaShotCloseBtn.className="mediashotclose";
-    mediaShotCloseBtn.textContent="✕";
-    mediaShotCloseBtn.setAttribute("aria-label",tr("close"));
-    mediaShotCloseBtn.addEventListener("click",function(e){
-      e.preventDefault();e.stopPropagation();
-      exitMediaShotFullscreen();hideMediaShotToast();
-    });
-  }
-  box.appendChild(mediaShotCloseBtn);
-  mediaShotCloseBtn.classList.remove("dim");
-  clearTimeout(mediaShotCloseTimer);
-  mediaShotCloseTimer=setTimeout(function(){
-    if(mediaShotCloseBtn)mediaShotCloseBtn.classList.add("dim");
-  },3000);
-  box.addEventListener("pointerdown",mediaShotShowClose);
+  showMediaShotBack(box);
   return true;
-}
-function mediaShotShowClose(){
-  if(!mediaShotCloseBtn||!mediaShotFsEl||
-     !mediaShotFsEl.classList.contains("media-shot-full"))return;
-  mediaShotCloseBtn.classList.remove("dim");
-  clearTimeout(mediaShotCloseTimer);
-  mediaShotCloseTimer=setTimeout(function(){
-    if(mediaShotCloseBtn)mediaShotCloseBtn.classList.add("dim");
-  },3000);
 }
 function exitMediaShotFullscreen(){
   var box=mediaShotFsEl;
   mediaShotFsEl=null;
-  clearTimeout(mediaShotCloseTimer);
-  if(mediaShotCloseBtn&&mediaShotCloseBtn.parentNode)
-    mediaShotCloseBtn.remove();
+  hideMediaShotBack();
   if(!box)return;
   box.classList.remove("media-shot-full");
-  box.removeEventListener("pointerdown",mediaShotShowClose);
+  box.removeEventListener("pointerdown",mediaShotShowBack);
   if(typeof fsElement==="function"&&fsElement()===box){
     var exit=document.exitFullscreen||document.webkitExitFullscreen;
     if(exit){try{var p=exit.call(document);
       if(p&&p.catch)p.catch(function(){});}catch(e){}}
   }
 }
-/* 사용자가 스와이프·뒤로가기로 전체화면을 나가면 안내도 함께 숨긴다 */
+/* 사용자가 스와이프·뒤로가기로 전체화면을 나가면 버튼·안내도 함께 숨긴다 */
 document.addEventListener("fullscreenchange",function(){
   if(mediaShotFsEl&&typeof fsElement==="function"&&!fsElement()){
-    mediaShotFsEl=null;hideMediaShotToast();
+    mediaShotFsEl=null;hideMediaShotBack();hideMediaShotToast();
   }
 });
 async function captureMediaShot(btn){
