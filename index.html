@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2347">
+<meta name="samgu-version" content="20261219-2351">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4490,6 +4490,27 @@ body.basic-mode .tablecol>.cuepick .basicsetuplist button{
 /* 기본 연습에서는 흰공·노란공 선택을 빼고 세팅 이름 버튼만
    같은 자리에 남긴다. 다른 모드의 칠 공 선택은 종전 그대로다 */
 body.basic-mode .tablecol>.cuepick .cuepickbtn{display:none}
+/* 기본 연습에서는 유튜브 부분을 뺀다. 창모드에서는 미디어 공간까지
+   지우고 버튼은 제자리에 두며, 전체화면에서는 그 자리에 테이블
+   하단의 AI모드·치기·다시 버튼 줄을 옮겨 둔다(JS가 버튼 줄을
+   미디어 공간 안으로 옮긴다). 미디어 공간의 검색·LIVE·유튜브
+   내용과 유튜브·라이브 창은 숨기고, 상자는 버튼 높이만큼만
+   차지한다. 다른 모드와 설정창 안 유튜브는 종전 그대로다 */
+body.basic-mode.in-game:not(.is-fullscreen) .mediadock{
+  display:none !important}
+body.basic-mode.is-fullscreen.in-game .mediadock{display:flex !important;
+  flex:0 0 auto;height:auto !important;min-height:0;
+  aspect-ratio:auto !important;padding:0;background:none;
+  border:none;box-shadow:none;overflow:visible;cursor:default;
+  touch-action:auto}
+body.basic-mode.in-game .mediadock .mediaempty,
+body.basic-mode.in-game .mediadock .popdrag,
+body.basic-mode.in-game .mediadock .mediapopupclose{
+  display:none !important}
+body.basic-mode.in-game:not(.yt-in-settings) .ytplayer,
+body.basic-mode.in-game #liveWin{display:none !important}
+body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
+  min-width:0}
 </style>
 </head>
 <body>
@@ -7118,13 +7139,29 @@ function syncCuePickPlacement(){
   var basic=!!(G&&G.basic);
   document.body.classList.toggle("basic-mode",basic);
   var setup=$("basicSetupWrap");
+  /* AI모드·치기·다시 버튼 줄: 기본 연습 전체화면에서만 유튜브를
+     뺀 미디어 공간 자리로 옮기고, 창모드와 다른 모드에서는
+     조작부 제자리에 둔다 */
+  var aiBtn=$("basicAiBtn");
+  var row=aiBtn?aiBtn.parentNode:null;
+  var moveRow=basic&&
+    document.body.classList.contains("is-fullscreen");
   if(basic){
     var wrap=$("tableWrap");
     if(wrap&&box.previousElementSibling!==wrap)wrap.after(box);
     if(setup&&setup.parentNode!==box)box.appendChild(setup);
+    var dock=$("mediaDock");
+    if(moveRow&&row&&dock&&row.parentNode!==dock)
+      dock.appendChild(row);
+    if(!moveRow&&row){
+      var sideB=document.querySelector(
+        "#game .controls:not(.human-top) .side-right");
+      if(sideB&&row.parentNode!==sideB)sideB.appendChild(row);
+    }
   }else{
-    var row=document.querySelector(
-      "#game .controls:not(.human-top) .shootrow");
+    var side=document.querySelector(
+      "#game .controls:not(.human-top) .side-right");
+    if(row&&side&&row.parentNode!==side)side.appendChild(row);
     if(row&&box.parentNode!==row)
       row.insertBefore(box,$("devSetupSelect"));
     var bar=$("practiceActionBar");
@@ -8280,14 +8317,18 @@ function fitBallBox(){
 function placeCueCtl(){
   var cue=document.querySelector("#game .controls:not(.human-top) .cuectl");
   var sliders=document.querySelector("#game .controls:not(.human-top) .sliders");
-  var shootRow=document.querySelector("#game .controls:not(.human-top) .shootrow");
+  /* 기본 연습 전체화면에서는 버튼 줄이 미디어 공간으로 옮겨져
+     있어도 큐 속도는 조작부 쪽 제자리를 유지한다 */
+  var aiBtn=$("basicAiBtn");
+  var shootRow=aiBtn?aiBtn.parentNode:null;
   if(!cue||!sliders||!shootRow)return;
   var tabletLand=window.matchMedia(
     "(orientation: landscape) and (min-width: 921px) and (min-height: 561px) and (pointer: coarse)").matches&&
     !document.body.classList.contains("human-mode");
   if(tabletLand){
-    if(cue.parentNode!==shootRow.parentNode)
-      shootRow.parentNode.insertBefore(cue,shootRow);
+    var side=document.querySelector(
+      "#game .controls:not(.human-top) .side-right");
+    if(cue.parentNode!==side&&side)side.appendChild(cue);
   }else if(cue.parentNode!==sliders){
     sliders.insertBefore(cue,sliders.querySelector(".relation"));
   }
@@ -8310,7 +8351,8 @@ function fitCanvas(){
   var tabletLand=window.matchMedia(
     "(orientation: landscape) and (min-width: 921px) and (min-height: 561px) and (pointer: coarse)").matches&&
     !document.body.classList.contains("human-mode");
-  var shootRow=document.querySelector("#game .controls:not(.human-top) .shootrow");
+  var aiBtn=$("basicAiBtn");
+  var shootRow=aiBtn?aiBtn.parentNode:null;
   var cueCtl=document.querySelector("#game .controls:not(.human-top) .cuectl");
   var reserve=tabletLand&&shootRow&&shootRow.offsetHeight>0
     ?shootRow.offsetHeight+(cueCtl&&cueCtl.offsetHeight>0?cueCtl.offsetHeight+7:0)+8:64;
@@ -14316,6 +14358,9 @@ function fsSupported(){
 function syncFsBtns(){
   var on=!!fsElement();
   document.body.classList.toggle("is-fullscreen",on);
+  /* 기본 연습 버튼 줄은 전체화면에서만 유튜브 자리로 옮긴다 */
+  if(typeof syncCuePickPlacement==="function")
+    syncCuePickPlacement();
   /* 전체화면을 나가도 재 둔 미디어 높이는 버리지 않는다.
      줄인 화면의 라이브 높이까지 초기 전체화면 높이와 같게
      유지하기 위해서다. 다음 최대화 때 라이브가 닫혀 있으면
