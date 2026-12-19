@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-1601">
+<meta name="samgu-version" content="20261219-1626">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1134,6 +1134,7 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
    당구대 아래 우측에 흐름으로 둔다(테이블 위에 띄우지 않는다) */
 .practiceactionbar{flex:none;align-self:flex-end;position:relative;
   z-index:5;display:flex;gap:8px;align-items:center;padding:6px;
+  max-width:100%;flex-wrap:wrap;justify-content:flex-end;
   border-radius:999px;background:rgba(10,15,22,.74);
   border:1px solid rgba(201,164,92,.45);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 /* 다음 세팅 드롭다운: 버튼을 누르면 쳐볼 수 있는 세팅 목록이
@@ -1159,6 +1160,50 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 .practiceactionbar .mball{width:16px;height:16px;flex:none}
 #basicShootBtn:not(:disabled){background:linear-gradient(180deg,#e8c87e,#c9a45c);
   color:#241a08;border-color:#8a6d33}
+/* 사진 세팅: 버튼은 공 배치 버튼 바 안에, 적용·취소는 사진
+   아래에 둔다. 어떤 경우에도 당구대 위에 띄우지 않는다 */
+.practiceactionbar .photoicon{width:17px;height:17px;flex:none}
+.photosheet{max-width:920px}
+.photobody{padding-top:2px}
+.photohint{margin:2px 0 12px;color:var(--muted);font-weight:700;
+  font-size:14.5px;line-height:1.55;word-break:keep-all}
+.photocanvaswrap{background:#05080c;border:1px solid rgba(201,164,92,.4);
+  border-radius:14px;padding:8px}
+#photoCanvas{display:block;margin:0 auto;max-width:100%;
+  max-height:54dvh;width:auto;height:auto;touch-action:none;
+  cursor:grab;border-radius:8px}
+#photoCanvas.dragging{cursor:grabbing}
+.photolegend{display:flex;gap:8px 16px;flex-wrap:wrap;
+  margin-top:12px;color:var(--muted);font-weight:700;font-size:13px}
+.photolegend span{display:inline-flex;align-items:center;gap:6px}
+.photolegend i{width:12px;height:12px;flex:none;display:inline-block}
+.photolegend .lg-corner{background:rgba(10,15,22,.9);
+  border:2px solid #e8c87e;transform:rotate(45deg);border-radius:2px}
+.photolegend .lg-white,.photolegend .lg-yellow,.photolegend .lg-red{
+  border-radius:50%;border:2px solid}
+.photolegend .lg-white{border-color:#fff;background:#f7f4ec}
+.photolegend .lg-yellow{border-color:#ffd23e;background:#f6c945}
+.photolegend .lg-red{border-color:#ff5252;background:#d92c2c}
+.photorow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
+  margin-top:16px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.photorow button{min-height:46px;padding:11px 20px;border-radius:12px;
+  font-weight:900;font-size:15px;border:1.5px solid var(--line);
+  background:var(--panel2);color:var(--ink);cursor:pointer}
+.photorow button:hover{border-color:var(--brass2)}
+.photorow button.primary{background:linear-gradient(180deg,#f0d48a,#c9a45c 55%,#a98343);
+  color:#241a05;border-color:#8a6d33}
+@media (max-width:600px){
+  .photorow button{flex:1 1 30%;padding:11px 8px}
+  #photoCanvas{max-height:50dvh}
+  /* 좁은 화면에서는 공 배치·사진 세팅 버튼이 한 줄로 들어가게
+     조금 줄인다(당구대를 가리지 않고 아래에 한 줄로 둔다) */
+  .practiceactionbar{gap:5px;padding:5px}
+  .practiceactionbar button{min-height:34px;padding:6px 9px;
+    font-size:12.5px;gap:5px}
+  .practiceactionbar .mball{width:14px;height:14px}
+  .practiceactionbar .photoicon{width:15px;height:15px}
+}
 /* 치는 방법 버튼은 PC 가로 화면에서만 테이블 좌측 아래에 나온다 */
 .howtoshootbtn{display:none}
 /* 온라인 채팅: PC에서는 왼쪽 하단 검은 박스, 모바일에서는
@@ -4311,6 +4356,8 @@ body.yt-popup .ytplayer{cursor:move}
           <button type="button" class="hidden" data-place-ball="white"><span class="mball w" aria-hidden="true"></span><span data-i18n="ballShort_white">흰공</span></button>
           <button type="button" class="hidden" data-place-ball="yellow"><span class="mball y" aria-hidden="true"></span><span data-i18n="ballShort_yellow">노란공</span></button>
           <button type="button" class="hidden" data-place-ball="red"><span class="mball r" aria-hidden="true"></span><span data-i18n="ballShort_red">빨간공</span></button>
+          <button type="button" class="hidden" id="photoSetupBtn"><svg class="photoicon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span data-i18n="photoSetupBtn">사진 세팅</span></button>
+          <input type="file" id="photoFileInput" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
           <button type="button" class="hidden" id="basicShootBtn" data-i18n="basicShootBtn">직접 쳐보기</button>
           <span class="basicsetupwrap hidden" id="basicSetupWrap">
             <button type="button" id="basicNextBtn" aria-haspopup="listbox" aria-expanded="false"><span data-i18n="nextSetup">다음 세팅</span><span aria-hidden="true">▾</span></button>
@@ -4422,6 +4469,29 @@ body.yt-popup .ytplayer{cursor:move}
         aria-label="하단 창을 채팅과 유튜브로 바꾸기" data-i18n-aria="chatSwapAria"><span id="chatSwapLabel" data-i18n="chatSwapToChat">채팅</span><span class="chatbadge" id="chatBadge"></span></button>
     </div>
   </section>
+</div>
+
+<!-- ======= 사진 세팅: 스샷을 불러와 모서리·공을 자동으로 잡고,
+     끌어 맞춘 뒤 적용한다. 버튼은 사진 아래에만 둔다 ======= -->
+<div class="overlay hidden" id="photoOverlay">
+  <div class="sheet photosheet" role="dialog" aria-modal="true" aria-label="사진 세팅" data-i18n-aria="photoSetupTitle">
+    <header><h2 data-i18n="photoSetupTitle">사진 세팅</h2><button class="close" id="photoCloseBtn" data-i18n="close">닫기</button></header>
+    <div class="body photobody">
+      <p class="photohint" id="photoHint"></p>
+      <div class="photocanvaswrap"><canvas id="photoCanvas" role="img" aria-label="불러온 당구대 사진. 모서리와 공 표시를 끌어 위치를 맞출 수 있습니다" data-i18n-aria="photoCanvasAria"></canvas></div>
+      <div class="photolegend" aria-hidden="true">
+        <span><i class="lg-corner"></i><span data-i18n="photoLegendCorner">모서리</span></span>
+        <span><i class="lg-white"></i><span data-i18n="ballShort_white">흰공</span></span>
+        <span><i class="lg-yellow"></i><span data-i18n="ballShort_yellow">노란공</span></span>
+        <span><i class="lg-red"></i><span data-i18n="ballShort_red">빨간공</span></span>
+      </div>
+      <div class="photorow">
+        <button type="button" id="photoReselectBtn" data-i18n="photoReselect">사진 다시 선택</button>
+        <button type="button" id="photoCancelBtn" data-i18n="photoCancel">취소</button>
+        <button type="button" class="primary" id="photoApplyBtn" data-i18n="photoApply">세팅 적용</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ======= TUTORIAL (핵심 패턴이 제일 앞) ======= -->
@@ -5067,6 +5137,19 @@ basicShootStatus:{en:"{name} — now shoot it yourself. Adjust the aim, tip and 
 placeBallPrompt:{en:"{ball} — place it where you want",zh:"{ball} — 把它放到想要的位置",ko:"{ball} — 원하는 위치에 놓으세요"},
 placeBallOverlap:{en:"It overlaps another ball — move it a little",zh:"与另一颗球重叠了 — 稍微挪开一点",ko:"다른 공과 겹칩니다 — 조금 옮겨 놓으세요"},
 placedStatus:{en:"{ball} placed — keep shooting",zh:"{ball}已摆好 — 继续击球",ko:"{ball}을 놓았습니다 — 계속 치세요"},
+photoSetupBtn:{en:"Photo Setup",zh:"照片摆球",ko:"사진 세팅"},
+photoSetupTitle:{en:"Photo Setup",zh:"照片摆球",ko:"사진 세팅"},
+photoHintFound:{en:"Table corners and balls detected. Drag any marker that looks off — corner markers should sit on the inner cushion corners.",zh:"已识别球台四角和三颗球。位置不对的标记可拖动调整，角标记应对准库边内侧四角。",ko:"당구대 모서리와 공을 자동으로 잡았어요. 틀어진 표시는 끌어 맞추세요. 모서리 표시는 쿠션 안쪽 모서리에 두면 정확합니다."},
+photoHintMissing:{en:"Could not find {balls}. Drag the markers to the right spots — corner markers should sit on the inner cushion corners.",zh:"没找到{balls}。请把标记拖到正确位置，角标记应对准库边内侧四角。",ko:"{balls}을(를) 자동으로 못 찾았어요. 표시를 끌어 맞는 자리에 놓으세요. 모서리 표시는 쿠션 안쪽 모서리에 두면 정확합니다."},
+photoHintNoTable:{en:"Could not find the table in this photo. Drag the corner markers to the inner cushion corners and the ball markers onto the balls.",zh:"没能在这张照片里找到球台。请把角标记拖到库边内侧四角，把球标记拖到各颗球上。",ko:"사진에서 당구대를 자동으로 못 찾았어요. 모서리 표시를 쿠션 안쪽 모서리에, 공 표시를 각 공 위에 끌어 놓으세요."},
+photoReselect:{en:"Choose Another Photo",zh:"重新选择照片",ko:"사진 다시 선택"},
+photoCancel:{en:"Cancel",zh:"取消",ko:"취소"},
+photoApply:{en:"Apply Setup",zh:"应用摆球",ko:"세팅 적용"},
+photoApplied:{en:"Photo setup applied — shoot from there",zh:"已应用照片摆球 — 就从这个位置击球",ko:"사진 세팅을 적용했어요 — 그 위치에서 바로 치세요"},
+photoAnalyzing:{en:"Analyzing the photo…",zh:"正在分析照片…",ko:"사진을 분석하는 중이에요…"},
+photoLoadFail:{en:"Could not load that photo. Try another one.",zh:"没能打开这张照片，请换一张试试。",ko:"사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요"},
+photoLegendCorner:{en:"Corner",zh:"四角",ko:"모서리"},
+photoCanvasAria:{en:"Loaded table photo. Drag the corner and ball markers to adjust their positions.",zh:"已打开的球台照片。可拖动四角和球的标记来调整位置。",ko:"불러온 당구대 사진. 모서리와 공 표시를 끌어 위치를 맞출 수 있습니다"},
 fourTitle:{en:"4-Ball Practice",zh:"四球练习",ko:"4구 연습"},
 fourTip:{en:"4-ball · Target {target} · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} to shoot · High run {high}",zh:"四球 · 目标 {target} 分 · {ballA} {scoreA} : {scoreB} {ballB} · 轮到{turnBall} · 最高连得 {high}",ko:"4구 · 목표 {target}점 · {ballA} {scoreA} : {scoreB} {ballB} · {turnBall} 차례 · 하이런 {high}"},
 fourShotStatus:{en:"{ball} shooting — hit both red balls (opponent ball is a foul)",zh:"{ball}击球 — 击中两个红球（击中对方球犯规）",ko:"{ball} 샷 — 빨간 공 2개를 모두 맞히세요 (상대 공은 파울)"},
@@ -6227,6 +6310,7 @@ function syncPracticeActionBar(){
     b.classList.toggle("hidden",!free);
     b.classList.toggle("on",!!(placing&&placing.id===b.getAttribute("data-place-ball")));
   });
+  $("photoSetupBtn").classList.toggle("hidden",!free);
   $("basicShootBtn").classList.toggle("hidden",!basic);
   $("basicShootBtn").disabled=!(basic&&G.guidePhase);
   $("basicSetupWrap").classList.toggle("hidden",!basic);
@@ -6297,6 +6381,559 @@ function finishPlacing(){
   resetChips();updateUI();
   setStatus(tr("placedStatus",{ball:tr("ball_"+id)}));
 }
+/* ================= 사진 세팅 (자유 연습) =================
+   유튜브 스샷 같은 위에서 본 당구대 사진을 불러오면 당구대
+   모서리와 흰공·노란공·빨간공 위치를 자동으로 잡는다. 틀어진
+   표시는 손가락으로 끌어 맞추고, 세팅 적용을 누르면 그 위치에서
+   바로 연습한다. 버튼·창은 당구대 위에 띄우지 않는다: 버튼은
+   기존 공 배치 버튼 바 안에, 적용·취소 버튼은 사진 아래에 둔다 */
+/* PHOTO-DETECT-START */
+function photoIsCloth(r,g,b){
+  if(b>r+16&&b>=g-12&&b>55)return true;  /* 파란 천 */
+  if(g>r+16&&g>=b-28&&g>48)return true;  /* 초록·청록 천 */
+  return false;
+}
+function photoBallClass(r,g,b){
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+  if(r>80&&r>g+80&&r>b+65)return "red";
+  if(r>145&&g>105&&g>b+52&&r>b+78&&r>=g-25)return "yellow";
+  if(mn>145&&mx-mn<46)return "white";
+  return null;
+}
+/* 마스크의 연결 덩어리들을 찾는다(면적·무게중심·둘러싼 상자) */
+function photoComponents(mask,w,h){
+  var label=new Int32Array(w*h),comps=[];
+  var stack=new Int32Array(w*h);
+  label.fill(-1);
+  for(var i=0;i<w*h;i++){
+    if(!mask[i]||label[i]>=0)continue;
+    var id=comps.length,area=0,sx=0,sy=0,sp=0;
+    var minx=w,maxx=0,miny=h,maxy=0;
+    stack[sp++]=i;label[i]=id;
+    while(sp>0){
+      var p=stack[--sp],x=p%w,y=(p/w)|0;
+      area++;sx+=x;sy+=y;
+      if(x<minx)minx=x;if(x>maxx)maxx=x;
+      if(y<miny)miny=y;if(y>maxy)maxy=y;
+      if(x>0&&mask[p-1]&&label[p-1]<0){label[p-1]=id;stack[sp++]=p-1;}
+      if(x<w-1&&mask[p+1]&&label[p+1]<0){label[p+1]=id;stack[sp++]=p+1;}
+      if(y>0&&mask[p-w]&&label[p-w]<0){label[p-w]=id;stack[sp++]=p-w;}
+      if(y<h-1&&mask[p+w]&&label[p+w]<0){label[p+w]=id;stack[sp++]=p+w;}
+    }
+    comps.push({id:id,area:area,cx:sx/area,cy:sy/area,
+      minx:minx,maxx:maxx,miny:miny,maxy:maxy});
+  }
+  return {comps:comps,label:label};
+}
+function photoQuadArea(q){
+  var a=0,i;
+  for(i=0;i<4;i++){
+    var p=q[i],n=q[(i+1)%4];
+    a+=p.x*n.y-n.x*p.y;
+  }
+  return Math.abs(a)/2;
+}
+function photoPointInQuad(x,y,q){
+  var sign=0,i;
+  for(i=0;i<4;i++){
+    var a=q[i],b=q[(i+1)%4];
+    var cross=(b.x-a.x)*(y-a.y)-(b.y-a.y)*(x-a.x);
+    if(Math.abs(cross)<1e-9)continue;
+    var s=cross>0?1:-1;
+    if(sign===0)sign=s;
+    else if(s!==sign)return false;
+  }
+  return true;
+}
+/* 사진 속 네 모서리(좌상·우상·우하·좌하)가 당구대 좌표의
+   어느 모서리에 대응하는지: 긴 쪽이 가로가 되게 돌린다 */
+function photoTableCorners(corners){
+  var top=Math.hypot(corners[1].x-corners[0].x,corners[1].y-corners[0].y);
+  var side=Math.hypot(corners[3].x-corners[0].x,corners[3].y-corners[0].y);
+  if(side>top)
+    return [{x:PW,y:0},{x:PW,y:PH},{x:0,y:PH},{x:0,y:0}];
+  return [{x:0,y:0},{x:PW,y:0},{x:PW,y:PH},{x:0,y:PH}];
+}
+/* 네 점 대응으로 원근 변환(호모그래피)을 풀어 변환 함수를 준다 */
+function photoHomography(src,dst){
+  var A=[],i;
+  for(i=0;i<4;i++){
+    var x=src[i].x,y=src[i].y,u=dst[i].x,v=dst[i].y;
+    A.push([x,y,1,0,0,0,-u*x,-u*y,u]);
+    A.push([0,0,0,x,y,1,-v*x,-v*y,v]);
+  }
+  for(i=0;i<8;i++){
+    var piv=i,r;
+    for(r=i+1;r<8;r++)
+      if(Math.abs(A[r][i])>Math.abs(A[piv][i]))piv=r;
+    if(Math.abs(A[piv][i])<1e-12)return null;
+    var tmp=A[i];A[i]=A[piv];A[piv]=tmp;
+    var d=A[i][i],c;
+    for(c=i;c<9;c++)A[i][c]/=d;
+    for(r=0;r<8;r++){
+      if(r===i)continue;
+      var f=A[r][i];
+      if(f)for(c=i;c<9;c++)A[r][c]-=f*A[i][c];
+    }
+  }
+  var m=[A[0][8],A[1][8],A[2][8],A[3][8],A[4][8],A[5][8],A[6][8],A[7][8]];
+  return function(px,py){
+    var den=m[6]*px+m[7]*py+1;
+    return {x:(m[0]*px+m[1]*py+m[2])/den,
+            y:(m[3]*px+m[4]*py+m[5])/den};
+  };
+}
+/* 마스크를 r픽셀만큼 부풀린다. 헤드스트링 선·큐·공 때문에
+   천이 두 덩어리로 갈라져도 한 덩어리로 이어지게 한다 */
+function photoDilate(mask,w,h,r){
+  var tmp=new Uint8Array(w*h),out=new Uint8Array(w*h),x,y;
+  for(y=0;y<h;y++){
+    var row=y*w,sum=0;
+    for(x=0;x<w;x++){
+      if(x+r<w)sum+=mask[row+x+r];
+      if(x-r-1>=0)sum-=mask[row+x-r-1];
+      if(x===0){sum=0;for(var k=0;k<=r&&k<w;k++)sum+=mask[row+k];}
+      tmp[row+x]=sum>0?1:0;
+    }
+  }
+  for(x=0;x<w;x++){
+    var colSum=0;
+    for(y=0;y<h;y++){
+      if(y+r<h)colSum+=tmp[(y+r)*w+x];
+      if(y-r-1>=0)colSum-=tmp[(y-r-1)*w+x];
+      if(y===0){colSum=0;for(var k2=0;k2<=r&&k2<h;k2++)colSum+=tmp[k2*w+x];}
+      out[y*w+x]=colSum>0?1:0;
+    }
+  }
+  return out;
+}
+/* 마스크를 r픽셀만큼 깎는다. 공에 붙은 얇은 선(헤드스트링·
+   큐)을 끊어 공 덩어리만 남길 때 쓴다 */
+function photoErode(mask,w,h,r){
+  var inv=new Uint8Array(w*h),i;
+  for(i=0;i<w*h;i++)inv[i]=mask[i]?0:1;
+  var dil=photoDilate(inv,w,h,r),out=new Uint8Array(w*h);
+  for(i=0;i<w*h;i++)out[i]=dil[i]?0:1;
+  return out;
+}
+/* 마스크 안쪽의 작은 구멍(흰공·노란공의 빨간 점)을 메운다 */
+function photoFillHoles(mask,w,h,maxHole){
+  var inv=new Uint8Array(w*h),i;
+  for(i=0;i<w*h;i++)inv[i]=mask[i]?0:1;
+  var found=photoComponents(inv,w,h),out=new Uint8Array(mask);
+  var fill={};
+  found.comps.forEach(function(c){
+    if(c.area<=maxHole&&c.minx>0&&c.miny>0&&c.maxx<w-1&&c.maxy<h-1)
+      fill[c.id]=1;
+  });
+  for(i=0;i<w*h;i++)if(fill[found.label[i]])out[i]=1;
+  return out;
+}
+/* 공 색 덩어리 중 공 크기·모양에 맞는 후보를 점수순으로 준다 */
+function photoBallCandidates(mask,w,h,expArea,expD){
+  var list=[];
+  photoComponents(mask,w,h).comps.forEach(function(c){
+    var bw=c.maxx-c.minx+1,bh=c.maxy-c.miny+1;
+    var fill=c.area/(bw*bh);
+    if(c.area<expArea*0.15||c.area>expArea*2.6)return;
+    if(bw<expD*0.35||bw>expD*2.4||bh<expD*0.35||bh>expD*2.4)return;
+    if(bw/bh<0.4||bw/bh>2.5||fill<0.32)return;
+    list.push({
+      x:c.cx*0.62+(c.minx+c.maxx)/2*0.38,
+      y:c.cy*0.62+(c.miny+c.maxy)/2*0.38,
+      score:-Math.abs(Math.log(c.area/expArea))*1.2+fill*0.8-
+        Math.abs(Math.log(bw/bh))*0.5
+    });
+  });
+  list.sort(function(a,b){return b.score-a.score;});
+  return list.slice(0,5);
+}
+/* 사진 픽셀에서 당구대 모서리와 공 세 개를 자동으로 잡는다.
+   못 찾은 공은 null로 두고, 화면에서 끌어 맞추게 한다 */
+function photoDetect(img){
+  var w=img.width,h=img.height,data=img.data,i;
+  var cloth=new Uint8Array(w*h);
+  for(i=0;i<w*h;i++){
+    var o=i*4;
+    if(photoIsCloth(data[o],data[o+1],data[o+2]))cloth[i]=1;
+  }
+  var found=photoComponents(photoDilate(cloth,w,h,4),w,h),best=null;
+  found.comps.forEach(function(c){
+    if(!best||c.area>best.area)best=c;
+  });
+  var none={corners:null,balls:{white:null,yellow:null,red:null}};
+  if(!best||best.area<w*h*0.12)return none;
+  /* 가장 큰 천 덩어리의 행·열 끝점들에서 네 모서리를 고른다 */
+  var rowMin=new Int32Array(h),rowMax=new Int32Array(h);
+  var colMin=new Int32Array(w),colMax=new Int32Array(w);
+  for(i=0;i<h;i++){rowMin[i]=w;rowMax[i]=-1;}
+  for(i=0;i<w;i++){colMin[i]=h;colMax[i]=-1;}
+  for(i=0;i<w*h;i++){
+    if(found.label[i]!==best.id)continue;
+    var x=i%w,y=(i/w)|0;
+    if(x<rowMin[y])rowMin[y]=x;
+    if(x>rowMax[y])rowMax[y]=x;
+    if(y<colMin[x])colMin[x]=y;
+    if(y>colMax[x])colMax[x]=y;
+  }
+  var pts=[];
+  for(i=0;i<h;i++)if(rowMax[i]>=0){
+    pts.push({x:rowMin[i],y:i});pts.push({x:rowMax[i],y:i});
+  }
+  for(i=0;i<w;i++)if(colMax[i]>=0){
+    pts.push({x:i,y:colMin[i]});pts.push({x:i,y:colMax[i]});
+  }
+  var tl=null,trc=null,br=null,bl=null;
+  pts.forEach(function(p){
+    if(!tl||p.x+p.y<tl.x+tl.y)tl=p;
+    if(!br||p.x+p.y>br.x+br.y)br=p;
+    if(!trc||p.x-p.y>trc.x-trc.y)trc=p;
+    if(!bl||p.x-p.y<bl.x-bl.y)bl=p;
+  });
+  var corners=[tl,trc,br,bl];
+  if(photoQuadArea(corners)<w*h*0.10)return none;
+  /* 천 바깥 끝은 쿠션 위쪽이라, 안쪽 모서리 쪽으로 조금 당긴다 */
+  var cx=(tl.x+trc.x+br.x+bl.x)/4,cy=(tl.y+trc.y+br.y+bl.y)/4;
+  corners=corners.map(function(p){
+    return {x:p.x+(cx-p.x)*0.02,y:p.y+(cy-p.y)*0.02};
+  });
+  /* 모서리 안쪽에서 공 색 덩어리를 찾는다 */
+  var scale=Math.sqrt(photoQuadArea(corners)/(PW*PH));
+  var expArea=Math.PI*Math.pow(BR*scale,2),expD=2*BR*scale;
+  var masks={white:new Uint8Array(w*h),yellow:new Uint8Array(w*h),
+    red:new Uint8Array(w*h)};
+  var bx0=w,bx1=0,by0=h,by1=0;
+  corners.forEach(function(p){
+    bx0=Math.min(bx0,Math.floor(p.x));bx1=Math.max(bx1,Math.ceil(p.x));
+    by0=Math.min(by0,Math.floor(p.y));by1=Math.max(by1,Math.ceil(p.y));
+  });
+  bx0=Math.max(0,bx0);by0=Math.max(0,by0);
+  bx1=Math.min(w-1,bx1);by1=Math.min(h-1,by1);
+  for(var py=by0;py<=by1;py++)for(var px=bx0;px<=bx1;px++){
+    if(!photoPointInQuad(px,py,corners))continue;
+    i=py*w+px;
+    var oo=i*4,cls=photoBallClass(data[oo],data[oo+1],data[oo+2]);
+    if(cls)masks[cls][i]=1;
+  }
+  var cand={};
+  ["white","yellow","red"].forEach(function(id){
+    cand[id]=photoBallCandidates(masks[id],w,h,expArea,expD);
+    if(!cand[id].length){
+      /* 선이나 큐가 공에 붙어 한 덩어리가 됐으면 깎아서 다시 본다 */
+      var e=Math.max(2,Math.round(expD*0.22));
+      var coreD=Math.max(4,expD-2*e);
+      var filled=photoFillHoles(masks[id],w,h,expArea*0.6);
+      cand[id]=photoBallCandidates(photoErode(filled,w,h,e),w,h,
+        Math.PI*Math.pow(coreD/2,2),coreD);
+    }
+  });
+  /* 세 공 조합 중 점수가 가장 높고 서로 겹치지 않는 조합을 고른다 */
+  var balls={white:null,yellow:null,red:null},bestScore=-Infinity;
+  var opts={};
+  ["white","yellow","red"].forEach(function(id){
+    opts[id]=cand[id].concat([null]);
+  });
+  opts.white.forEach(function(a){
+    opts.yellow.forEach(function(b){
+      opts.red.forEach(function(c){
+        var sel=[a,b,c],score=0,ok=true,j,k;
+        for(j=0;j<3;j++)score+=sel[j]?sel[j].score:-2.2;
+        for(j=0;j<3&&ok;j++)for(k=j+1;k<3;k++){
+          if(sel[j]&&sel[k]&&
+             Math.hypot(sel[j].x-sel[k].x,sel[j].y-sel[k].y)<expD*0.75)
+            ok=false;
+        }
+        if(ok&&score>bestScore){
+          bestScore=score;
+          balls={white:a?{x:a.x,y:a.y}:null,
+                 yellow:b?{x:b.x,y:b.y}:null,
+                 red:c?{x:c.x,y:c.y}:null};
+        }
+      });
+    });
+  });
+  return {corners:corners,balls:balls};
+}
+/* PHOTO-DETECT-END */
+var photoState=null; /* {src,w,h,corners,balls,ballR,drag} */
+var photoObjectUrl=null;
+function photoBallR(corners){
+  var scale=Math.sqrt(photoQuadArea(corners)/(PW*PH));
+  return Math.max(9,BR*scale);
+}
+function closePhotoSetup(){
+  $("photoOverlay").classList.add("hidden");
+  if(photoState)photoState.drag=null;
+  $("photoCanvas").classList.remove("dragging");
+}
+function openPhotoSetup(){
+  if(!isFreePractice())return;
+  if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
+  ensureAudio();
+  $("photoFileInput").click();
+}
+function photoLoadFail(){
+  if(photoState&&!$("photoOverlay").classList.contains("hidden"))
+    $("photoHint").textContent=tr("photoLoadFail");
+  else setStatus(tr("photoLoadFail"));
+}
+function photoShowImage(src,sw,sh){
+  var scale=Math.min(1,1024/sw,1024/sh);
+  var w=Math.max(2,Math.round(sw*scale)),h=Math.max(2,Math.round(sh*scale));
+  var srcCanvas=document.createElement("canvas");
+  srcCanvas.width=w;srcCanvas.height=h;
+  var sctx=srcCanvas.getContext("2d");
+  sctx.drawImage(src,0,0,w,h);
+  var img;
+  try{img=sctx.getImageData(0,0,w,h);}
+  catch(e){photoLoadFail();return;}
+  var cv0=$("photoCanvas");
+  cv0.width=w;cv0.height=h;
+  cv0.getContext("2d").drawImage(srcCanvas,0,0);
+  $("photoHint").textContent=tr("photoAnalyzing");
+  $("photoOverlay").classList.remove("hidden");
+  var token=(photoShowImage.token=(photoShowImage.token||0)+1);
+  setTimeout(function(){
+    if(token!==photoShowImage.token)return;
+    photoFinishShow(srcCanvas,w,h,img);
+  },30);
+}
+function photoFinishShow(srcCanvas,w,h,img){
+  var det=photoDetect(img);
+  var corners=det.corners||[
+    {x:w*0.07,y:h*0.07},{x:w*0.93,y:h*0.07},
+    {x:w*0.93,y:h*0.93},{x:w*0.07,y:h*0.93}];
+  /* 못 찾은 공은 지금 배치와 같은 비율 자리에 표시를 두고
+     끌어 맞추게 한다 */
+  var toImage=photoHomography(photoTableCorners(corners),corners);
+  var balls={},missing=[];
+  ["white","yellow","red"].forEach(function(id){
+    if(det.balls[id])balls[id]=det.balls[id];
+    else{
+      missing.push(tr("ballShort_"+id));
+      var cur=G?ballById(G.balls,id):null;
+      balls[id]=(cur&&toImage)?toImage(cur.x,cur.y)
+        :{x:w/2,y:h/2};
+    }
+  });
+  photoState={src:srcCanvas,w:w,h:h,corners:corners,balls:balls,
+    ballR:photoBallR(corners),drag:null};
+  var cv=$("photoCanvas");
+  cv.width=w;cv.height=h;
+  $("photoHint").textContent=!det.corners?tr("photoHintNoTable")
+    :missing.length?tr("photoHintMissing",{balls:missing.join("·")})
+    :tr("photoHintFound");
+  $("photoOverlay").classList.remove("hidden");
+  drawPhotoMarkers();
+}
+function photoHandleFile(file){
+  if(!file)return;
+  function useImage(img,sw,sh){
+    photoShowImage(img,sw,sh);
+    if(photoObjectUrl){
+      URL.revokeObjectURL(photoObjectUrl);photoObjectUrl=null;
+    }
+  }
+  function fallback(){
+    if(photoObjectUrl)URL.revokeObjectURL(photoObjectUrl);
+    photoObjectUrl=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){useImage(img,img.naturalWidth,img.naturalHeight);};
+    img.onerror=photoLoadFail;
+    img.src=photoObjectUrl;
+  }
+  if(window.createImageBitmap){
+    createImageBitmap(file,{imageOrientation:"from-image"})
+      .then(function(bmp){useImage(bmp,bmp.width,bmp.height);})
+      .catch(fallback);
+  }else fallback();
+}
+function drawPhotoMarkers(){
+  if(!photoState)return;
+  var cv=$("photoCanvas"),c=cv.getContext("2d");
+  var w=photoState.w,h=photoState.h;
+  c.clearRect(0,0,w,h);
+  c.drawImage(photoState.src,0,0);
+  var q=photoState.corners,i;
+  c.beginPath();
+  q.forEach(function(p,j){if(j===0)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y);});
+  c.closePath();
+  c.fillStyle="rgba(201,164,92,.08)";c.fill();
+  c.lineWidth=Math.max(2,w/340);
+  c.strokeStyle="#e8c87e";c.stroke();
+  var hr=Math.max(11,w/64);
+  q.forEach(function(p,j){
+    var on=photoState.drag&&photoState.drag.kind==="corner"&&
+      photoState.drag.index===j;
+    c.beginPath();
+    c.moveTo(p.x,p.y-hr);c.lineTo(p.x+hr,p.y);
+    c.lineTo(p.x,p.y+hr);c.lineTo(p.x-hr,p.y);
+    c.closePath();
+    c.fillStyle=on?"#e8c87e":"rgba(10,15,22,.88)";c.fill();
+    c.lineWidth=Math.max(2,w/380);
+    c.strokeStyle="#e8c87e";c.stroke();
+    c.beginPath();c.arc(p.x,p.y,Math.max(2.5,hr*0.22),0,Math.PI*2);
+    c.fillStyle=on?"#241a08":"#ffe9a8";c.fill();
+  });
+  var colors={white:"#ffffff",yellow:"#ffd23e",red:"#ff5252"};
+  ["white","yellow","red"].forEach(function(id){
+    var p=photoState.balls[id];
+    var on=photoState.drag&&photoState.drag.kind==="ball"&&
+      photoState.drag.id===id;
+    var r=Math.max(14,photoState.ballR*1.35)+(on?3:0);
+    c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);
+    c.lineWidth=Math.max(4,w/220);c.strokeStyle="rgba(5,8,12,.85)";c.stroke();
+    c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);
+    c.lineWidth=Math.max(2.5,w/340);c.strokeStyle=colors[id];c.stroke();
+    c.beginPath();
+    c.moveTo(p.x-r-5,p.y);c.lineTo(p.x-r*0.45,p.y);
+    c.moveTo(p.x+r*0.45,p.y);c.lineTo(p.x+r+5,p.y);
+    c.moveTo(p.x,p.y-r-5);c.lineTo(p.x,p.y-r*0.45);
+    c.moveTo(p.x,p.y+r*0.45);c.lineTo(p.x,p.y+r+5);
+    c.lineWidth=Math.max(2,w/420);c.strokeStyle=colors[id];c.stroke();
+    c.beginPath();c.arc(p.x,p.y,Math.max(2.5,w/320),0,Math.PI*2);
+    c.fillStyle=colors[id];c.fill();
+    var label=tr("ballShort_"+id);
+    var fs=Math.max(12,Math.min(19,w/52));
+    c.font="800 "+fs+"px 'Noto Sans KR',sans-serif";
+    var tw=c.measureText(label).width+16,th=fs+10;
+    var lx=clamp(p.x-tw/2,2,Math.max(2,w-tw-2));
+    var ly=p.y-r-th-8;
+    if(ly<2)ly=p.y+r+8;
+    c.beginPath();
+    if(c.roundRect)c.roundRect(lx,ly,tw,th,7);
+    else c.rect(lx,ly,tw,th);
+    c.fillStyle="rgba(10,15,22,.9)";c.fill();
+    c.lineWidth=1.5;c.strokeStyle=colors[id];c.stroke();
+    c.fillStyle="#fdf6e3";c.textAlign="center";c.textBaseline="middle";
+    c.fillText(label,lx+tw/2,ly+th/2+1);
+  });
+}
+function photoCanvasPos(e){
+  var cv=$("photoCanvas"),rect=cv.getBoundingClientRect();
+  return {x:(e.clientX-rect.left)*cv.width/Math.max(1,rect.width),
+          y:(e.clientY-rect.top)*cv.height/Math.max(1,rect.height),
+          cssScale:cv.width/Math.max(1,rect.width)};
+}
+function applyPhotoSetup(){
+  if(!photoState||!isFreePractice())return;
+  if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
+  var toTable=photoHomography(photoState.corners,
+    photoTableCorners(photoState.corners));
+  if(!toTable){$("photoHint").textContent=tr("photoHintNoTable");return;}
+  var pos={};
+  ["white","yellow","red"].forEach(function(id){
+    var p=toTable(photoState.balls[id].x,photoState.balls[id].y);
+    pos[id]={x:clamp(p.x,BR,PW-BR),y:clamp(p.y,BR,PH-BR)};
+  });
+  /* 표시가 겹쳐 있으면 공 지름만큼만 살짝 벌려 놓는다 */
+  var ids=["white","yellow","red"],i,j,k;
+  for(k=0;k<24;k++){
+    var moved=false;
+    for(i=0;i<3;i++)for(j=i+1;j<3;j++){
+      var a=pos[ids[i]],b=pos[ids[j]];
+      var dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+      if(d<BR*2+1){
+        if(d<0.001){dx=1;dy=0;d=1;}
+        var push=(BR*2+1-d)/2;
+        a.x-=dx/d*push;a.y-=dy/d*push;
+        b.x+=dx/d*push;b.y+=dy/d*push;
+        a.x=clamp(a.x,BR,PW-BR);a.y=clamp(a.y,BR,PH-BR);
+        b.x=clamp(b.x,BR,PW-BR);b.y=clamp(b.y,BR,PH-BR);
+        moved=true;
+      }
+    }
+    if(!moved)break;
+  }
+  cancelPlacing();
+  ids.forEach(function(id){
+    var b=ballById(G.balls,id);
+    if(!b)return;
+    b.x=pos[id].x;b.y=pos[id].y;b.vx=0;b.vy=0;
+    b._rx=b.x;b._ry=b.y;
+  });
+  G.lastLayout=null;
+  G.turn=0;G.phase="aim";G.shot=null;G.run=0;G.breakPending=false;
+  aimAtNearestObject();
+  setSpin(0,0);resetCueSpeed();
+  setAimLocked(true);
+  closePhotoSetup();
+  syncPracticeActionBar();
+  resetChips();updateUI();
+  setStatus(tr("photoApplied"));
+}
+$("photoSetupBtn").addEventListener("click",openPhotoSetup);
+$("photoFileInput").addEventListener("change",function(e){
+  var file=e.target.files&&e.target.files[0];
+  e.target.value="";
+  photoHandleFile(file);
+});
+$("photoReselectBtn").addEventListener("click",function(){
+  ensureAudio();$("photoFileInput").click();
+});
+$("photoCancelBtn").addEventListener("click",closePhotoSetup);
+$("photoCloseBtn").addEventListener("click",closePhotoSetup);
+$("photoApplyBtn").addEventListener("click",function(){
+  ensureAudio();applyPhotoSetup();
+});
+$("photoOverlay").addEventListener("click",function(e){
+  if(e.target===$("photoOverlay"))closePhotoSetup();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&
+     !$("photoOverlay").classList.contains("hidden"))
+    closePhotoSetup();
+});
+(function(){
+  var cv=$("photoCanvas");
+  cv.addEventListener("pointerdown",function(e){
+    if(!photoState)return;
+    var p=photoCanvasPos(e);
+    var thresh=Math.max(30*p.cssScale,photoState.ballR*1.6);
+    var best=null,bestD=Infinity;
+    ["white","yellow","red"].forEach(function(id){
+      var m=photoState.balls[id];
+      var d=Math.hypot(m.x-p.x,m.y-p.y);
+      if(d<bestD){bestD=d;best={kind:"ball",id:id};}
+    });
+    photoState.corners.forEach(function(m,idx){
+      var d=Math.hypot(m.x-p.x,m.y-p.y);
+      if(d<bestD){bestD=d;best={kind:"corner",index:idx};}
+    });
+    if(!best||bestD>thresh)return;
+    var marker=best.kind==="ball"?photoState.balls[best.id]
+      :photoState.corners[best.index];
+    photoState.drag={kind:best.kind,id:best.id,index:best.index,
+      pointerId:e.pointerId,dx:marker.x-p.x,dy:marker.y-p.y};
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+    cv.classList.add("dragging");
+    e.preventDefault();
+    drawPhotoMarkers();
+  });
+  cv.addEventListener("pointermove",function(e){
+    if(!photoState||!photoState.drag||
+       photoState.drag.pointerId!==e.pointerId)return;
+    var p=photoCanvasPos(e),drag=photoState.drag;
+    var marker=drag.kind==="ball"?photoState.balls[drag.id]
+      :photoState.corners[drag.index];
+    marker.x=clamp(p.x+drag.dx,0,photoState.w);
+    marker.y=clamp(p.y+drag.dy,0,photoState.h);
+    if(drag.kind==="corner")
+      photoState.ballR=photoBallR(photoState.corners);
+    e.preventDefault();
+    drawPhotoMarkers();
+  });
+  function endDrag(e){
+    if(!photoState||!photoState.drag||
+       photoState.drag.pointerId!==e.pointerId)return;
+    photoState.drag=null;
+    cv.classList.remove("dragging");
+    drawPhotoMarkers();
+  }
+  cv.addEventListener("pointerup",endDrag);
+  cv.addEventListener("pointercancel",endDrag);
+})();
+
 function findPracticeAim(pat){
   if(pat._aim!==undefined)return pat._aim;
   var balls=Object.keys(pat.balls).map(function(id){
