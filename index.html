@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-1838">
+<meta name="samgu-version" content="20261219-1900">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -273,6 +273,22 @@ button{min-height:40px;cursor:pointer}
   opacity:.01;pointer-events:none}
 .ytplayer .ytframe{position:absolute;left:0;right:0;top:50%;aspect-ratio:16/9;transform:translateY(-50%)}
 .ytplayer iframe{width:100%;height:100%;border:0;display:block}
+/* 스샷 버튼: 영상을 전체화면으로 띄워 기기 스샷으로도 크게 찍히게
+   한다(화면 캡처가 안 되는 기기에서 사진 세팅 인식이 되도록).
+   전체화면 API가 없으면 창 전체를 덮는 고정 배치로 대신한다 */
+#ytFrame:fullscreen,#liveFrame:fullscreen,
+#ytFrame.media-shot-full,#liveFrame.media-shot-full{
+  width:100%;height:100%;background:#000;transform:none;left:0;top:0}
+#ytFrame:fullscreen iframe,#liveFrame:fullscreen iframe,
+#ytFrame.media-shot-full iframe,#liveFrame.media-shot-full iframe{
+  width:100%;height:100%}
+#ytFrame.media-shot-full,#liveFrame.media-shot-full{
+  position:fixed;inset:0;z-index:9998}
+.mediashotclose{position:absolute;z-index:5;top:10px;right:10px;
+  width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;
+  border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.65);
+  color:#fff;font-size:17px;line-height:1;transition:opacity .4s ease}
+.mediashotclose.dim{opacity:0;pointer-events:none}
 /* 재생이 끝나면 유튜브가 다른 곡 링크 소개를 띄우는데, 누르면
    게임 창을 벗어나 유튜브로 가 버린다. 끝난 상태에서는 영상
    위에 투명막을 덮어 그 링크들을 클릭할 수 없게 한다.
@@ -316,7 +332,11 @@ body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytlinkshield{display:block}
    종전 그대로다. 라이브 크기 버튼도 같은 아이콘을 쓴다 */
 .ytplayer .ytcontrols .ytsize{width:30px;height:26px;min-height:26px;
   padding:0;display:inline-flex;align-items:center;justify-content:center}
-.ytplayer .ytcontrols .ytsize svg,#liveWin #liveSizeBtn svg{
+/* 유튜브 스샷도 라이브 스샷처럼 글자 없이 카메라 아이콘만 둔다 */
+.ytplayer .ytcontrols .ytshot{width:30px;height:26px;min-height:26px;
+  padding:0;display:inline-flex;align-items:center;justify-content:center}
+.ytplayer .ytcontrols .ytsize svg,.ytplayer .ytcontrols .ytshot svg,
+#liveWin #liveSizeBtn svg{
   width:19px;height:19px;display:block;flex:none}
 #liveWin #liveSizeBtn{display:inline-flex;align-items:center;
   justify-content:center;padding:0}
@@ -4653,7 +4673,7 @@ body.yt-popup .ytplayer{cursor:move}
   <div class="ytlinkshield ytlinkshield-title" aria-hidden="true"></div>
   <!-- 핸드폰 가로 팝업 이동 손잡이: 영상 위에서도 끌 수 있게 왼쪽 가운데에 둔다 -->
   <div class="popdrag" id="ytPopupDrag" aria-hidden="true" title="끌어서 이동" data-i18n-title="mediaPopupDrag"><svg viewBox="0 0 10 18" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.6"/><circle cx="7.5" cy="3" r="1.6"/><circle cx="2.5" cy="9" r="1.6"/><circle cx="7.5" cy="9" r="1.6"/><circle cx="2.5" cy="15" r="1.6"/><circle cx="7.5" cy="15" r="1.6"/></g></svg></div>
-  <span class="ytcontrols"><button class="livebtn ytlivebtn" id="ytLiveBtn" aria-pressed="false" aria-label="프로 대회 생중계 보기" title="프로 대회 생중계 보기" data-i18n-aria="liveAria" data-i18n-title="liveAria"><i aria-hidden="true"></i>LIVE</button><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytplay" id="ytPlayPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button><button type="button" class="nexttrackbtn ytshot" id="ytShotBtn" aria-label="미디어 화면 스샷" title="스샷" data-i18n-aria="shotAria" data-i18n-title="shotBtn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span data-i18n="shotBtn">스샷</span></button><button class="nexttrackbtn ytsize" id="ytSizeBtn" aria-pressed="true" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button></span>
+  <span class="ytcontrols"><button class="livebtn ytlivebtn" id="ytLiveBtn" aria-pressed="false" aria-label="프로 대회 생중계 보기" title="프로 대회 생중계 보기" data-i18n-aria="liveAria" data-i18n-title="liveAria"><i aria-hidden="true"></i>LIVE</button><button class="nexttrackbtn ytprev" id="ytPrevBtn" aria-label="이전 곡" title="이전 곡" data-i18n-aria="prevTrack" data-i18n-title="prevTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 5.5v13L9.5 12zM5.3 5.5h2.2v13H5.3z"/></svg><span data-i18n="prevTrack">이전 곡</span></button><button class="nexttrackbtn ytplay" id="ytPlayPauseBtn" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn ytnext" id="ytNextBtn" aria-label="다음 곡" title="다음 곡" data-i18n-aria="nextTrack" data-i18n-title="nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5.5v13l8.5-6.5zM16.5 5.5h2.2v13h-2.2z"/></svg><span data-i18n="nextTrack">다음 곡</span></button><button type="button" class="nexttrackbtn ytshot" id="ytShotBtn" aria-label="미디어 화면 스샷" title="스샷" data-i18n-aria="shotAria" data-i18n-title="shotBtn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></button><button class="nexttrackbtn ytsize" id="ytSizeBtn" aria-pressed="true" aria-label="영상 창 크기 바꾸기" title="크기" data-i18n-aria="liveSize" data-i18n-title="liveSize"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button></span>
   <button class="ytclose" id="ytCloseBtn" aria-label="유튜브 끄기" title="유튜브 끄기" data-i18n-aria="ytClose" data-i18n-title="ytClose">✕</button>
   <!-- 왼쪽 아래 모서리를 끌어서 유튜브 창 크기를 수동으로 조절한다 -->
   <div class="ytresize" id="ytResize" aria-hidden="true" title="끌어서 크기 조절" data-i18n-title="ytResize"></div>
@@ -5218,8 +5238,10 @@ basicTitle:{en:"Basic Practice",zh:"基本练习",ko:"기본 연습"},
 basicMode:{en:"{name} · Basic",zh:"{name} · 基本练习",ko:"{name} · 기본 연습"},
 basicShootBtn:{en:"Try it myself",zh:"自己来打",ko:"직접 쳐보기"},
 nextSetup:{en:"Next Setup",zh:"下一个摆球",ko:"다음 세팅"},
-basicGuideStatus:{en:"{name} — follow the guide line first, then tap “Try it myself” to shoot",zh:"{name} — 先看引导线，再点“自己来打”击球",ko:"{name} — 가이드 선을 먼저 보고, 「직접 쳐보기」를 눌러 직접 치세요"},
-basicShootStatus:{en:"{name} — now shoot it yourself. Adjust the aim, tip and power as you like",zh:"{name} — 现在自己击球，可调整方向、击球点和力度",ko:"{name} — 이제 직접 치세요. 방향·당점·세기를 바꿔 봐도 됩니다"},
+basicGuideStatus:{en:"{name} — press Shoot and the AI will play the guide line for you, or tap “Try it myself” to shoot without the guide",zh:"{name} — 点“击球”AI 会按引导线打给你看，点“自己来打”则去掉引导线自己打",ko:"{name} — 「치기」를 누르면 AI가 가이드 길로 쳐서 보여 줍니다. 「직접 쳐보기」를 누르면 길 없이 직접 칩니다"},
+basicShootStatus:{en:"{name} — now shoot it yourself without the guide line. Adjust the aim, tip and power as you like",zh:"{name} — 现在去掉引导线自己击球，可调整方向、击球点和力度",ko:"{name} — 이제 가이드 길 없이 직접 치세요. 방향·당점·세기를 바꿔 봐도 됩니다"},
+basicAiDemoStatus:{en:"{name} — the AI is playing this line; watch how the ball follows the guide",zh:"{name} — AI 正在打这条路线，看球如何沿引导线走",ko:"{name} — AI가 이 길을 쳐서 보여 줍니다. 공이 가이드 길을 따라가는지 보세요"},
+basicAiDemoDone:{en:"AI demo done — press Shoot to watch again, or “Try it myself” to shoot without the guide",zh:"AI 示范结束 — 点“击球”再看一次，或点“自己来打”去掉引导线自己打",ko:"AI 시범이 끝났어요 — 「치기」로 다시 보거나, 「직접 쳐보기」로 길 없이 직접 치세요"},
 placeBallPrompt:{en:"{ball} — place it where you want",zh:"{ball} — 把它放到想要的位置",ko:"{ball} — 원하는 위치에 놓으세요"},
 placeBallOverlap:{en:"It overlaps another ball — move it a little",zh:"与另一颗球重叠了 — 稍微挪开一点",ko:"다른 공과 겹칩니다 — 조금 옮겨 놓으세요"},
 placedStatus:{en:"{ball} placed — keep shooting",zh:"{ball}已摆好 — 继续击球",ko:"{ball}을 놓았습니다 — 계속 치세요"},
@@ -5386,7 +5408,7 @@ shotAria:{en:"Screenshot the media screen",zh:"截取媒体画面",ko:"미디어
 shotPick:{en:"Choose this tab to screenshot the media screen",zh:"请选择当前标签页来截取媒体画面",ko:"미디어 화면 스샷을 위해 현재 탭을 선택하세요"},
 shotDone:{en:"Media screenshot saved",zh:"媒体截图已保存",ko:"미디어 화면 스샷을 저장했습니다"},
 shotFail:{en:"Screenshot cancelled or blocked — allow screen capture and choose this tab",zh:"截图已取消或被阻止 — 请允许屏幕捕获并选择当前标签页",ko:"스샷이 취소됐거나 막혔습니다 — 화면 캡처를 허용하고 현재 탭을 선택하세요"},
-shotUnsupported:{en:"This browser cannot capture the screen — use the device screenshot instead",zh:"此浏览器无法捕获屏幕 — 请使用设备截图",ko:"이 브라우저에서는 화면 캡처가 안 됩니다 — 기기 스샷을 사용하세요"},
+shotUnsupported:{en:"This browser cannot capture the screen, so the video is fullscreen — take a device screenshot now (swipe or Back to exit)",zh:"此浏览器无法捕获屏幕，已把视频全屏 — 请用设备截图（滑动或返回退出）",ko:"이 브라우저에서는 화면 캡처가 안 돼 영상을 전체화면으로 띄웠어요 — 지금 기기 스샷으로 찍으세요 (나가려면 스와이프·뒤로가기)"},
 shotNeedVideo:{en:"Turn the video on first, then take a screenshot",zh:"请先打开视频再截图",ko:"영상을 먼저 켠 뒤 스샷을 찍으세요"},
 ytMenuLabel:{en:"Latest Hits",zh:"最新歌曲",ko:"최신가요"},
 ytApply:{en:"Apply",zh:"应用",ko:"적용"},
@@ -5894,7 +5916,12 @@ function stepPhysicsOnce(balls,shot,dt){
       b.x+=b.vx*dt;b.y+=b.vy*dt;
     }
   }
-  if(shot){shot.spinX*=Math.exp(-0.22*dt);shot.spinY*=Math.exp(-0.10*dt);}
+  /* 옆회전은 천 위에서 오래 남고, 밀어/끌어(상하 회전)는 굴러가는
+     동안 천 마찰로 빨리 닳아 자연 회전에 가까워진다. 종전 값은
+     옆회전이 너무 빨리 죽고 밀어치기가 멀리서도 그대로 살아 있어,
+     우상단 당점 옆돌리기의 3쿠션이 실제보다 한 포인트 길게(B4)
+     갔다. 현실에 맞춰 옆회전 감쇠는 낮추고 상하 회전 감쇠는 올린다 */
+  if(shot){shot.spinX*=Math.exp(-0.14*dt);shot.spinY*=Math.exp(-0.55*dt);}
   // cushions: 입사각=반사각을 기본으로, 속도와 회전에 따라 보정한다
   for(i=0;i<balls.length;i++){b=balls[i];
     var isCue=shot&&b.id===shot.cueId;
@@ -5997,7 +6024,11 @@ function registerObjectHit(balls,shot,other,preCue,nx,ny){
     var sp=Math.sqrt(preCue.vx*preCue.vx+preCue.vy*preCue.vy)||1;
     var thick=Math.abs((preCue.vx*nx+preCue.vy*ny))/sp;
     shot.firstThick=thick; // 기술 태그(얇은·정면 두께) 판정용
-    var f=shot.spinY*330*thick;
+    /* 밀어/끌어는 적구를 맞힌 순간 속도를 한 번에 더하는 게 아니라
+       천 마찰로 서서히 휘어 가는 힘이라, 즉시 충격량은 종전(330)보다
+       훨씬 작게 잡는다. 이 값을 크게 두면 우상단 당점 옆돌리기에서
+       수구가 실제보다 앞으로 밀려 3쿠션이 B5가 아닌 B4까지 길어진다 */
+    var f=shot.spinY*65*thick;
     cue.vx+=shot.dirx*f;cue.vy+=shot.diry*f;
     // 두꺼운 무회전(스턴) 충돌은 공끼리 마찰로 옆으로 퍼진다 (스로우)
     var throwAmt=0.07*thick*thick*(1-Math.abs(shot.spinY)*0.75)*sp;
@@ -6462,14 +6493,14 @@ var PRACTICE={
      실제로도 득점되는 각도를 시뮬레이션으로 확인해 넣은
      값이다. 각도를 탐색으로 찾으면 득점 구간이 좁아 가이드가
      엉뚱한 곳을 찍었다 */
-  basicBreak:{aimDeg:-6.157,spinX:-0.45,spinY:0.4,power:0.72,mustFirst:"red",directFirst:true,
+  basicBreak:{aimDeg:-5.90,spinX:-0.45,spinY:0.4,power:0.72,mustFirst:"red",directFirst:true,
     balls:{white:[250,315],yellow:[250,250],red:[750,250]}},
   basicFiveHalf:{aimDeg:-48.42,spinX:0.7,spinY:0.3,power:0.85,
     balls:{white:[180,380],yellow:[760,120],red:[820,300]}},
   /* 뒤돌리기: 제1적구 뒤 단쿠션부터 단-장-단 */
-  basicBackShort:{aimDeg:1.65,spinX:-0.35,spinY:-0.5,power:0.62,directFirst:true,
+  basicBackShort:{aimDeg:1.58,spinX:-0.35,spinY:-0.5,power:0.62,directFirst:true,
     balls:{white:[430,210],yellow:[610,195],red:[165,105]}},
-  basicBack:{aimDeg:0.46,spinX:-0.3,spinY:-0.55,power:0.66,directFirst:true,
+  basicBack:{aimDeg:-2.81,spinX:-0.3,spinY:-0.55,power:0.66,directFirst:true,
     balls:{white:[360,220],yellow:[540,200],red:[700,350]}},
   basicBackLong:{aimDeg:0.05,spinX:-0.4,spinY:-0.55,power:0.8,directFirst:true,
     balls:{white:[240,160],yellow:[530,140],red:[130,235]}},
@@ -6478,7 +6509,7 @@ var PRACTICE={
     balls:{white:[280,210],yellow:[480,140],red:[830,460]}},
   basicSideMid:{aimDeg:-18.49,spinX:0.55,spinY:0.28,power:0.7,directFirst:true,
     balls:{white:[250,200],yellow:[480,145],red:[100,80]}},
-  basicSide:{aimDeg:44.17,spinX:0.65,spinY:0.25,power:0.72,directFirst:true,
+  basicSide:{aimDeg:43.97,spinX:0.65,spinY:0.25,power:0.72,directFirst:true,
     balls:{white:[300,190],yellow:[450,310],red:[660,320]}},
   /* 앞돌리기: 제1적구 앞을 지나 장-단-장, 밀어치기 */
   basicFrontShort:{aimDeg:-33.16,spinX:0.35,spinY:0.55,power:0.7,directFirst:true,
@@ -6495,11 +6526,11 @@ var PRACTICE={
   basicThinLong:{aimDeg:-13.24,spinX:0.45,spinY:0.15,power:0.85,directFirst:true,
     balls:{white:[200,390],yellow:[440,355],red:[45,405]}},
   /* 더블쿠션: 쿠션 가까이 붙은 제2적구로 쿠션 두 개를 거쳐 파고든다 */
-  basicDoubleShort:{aimDeg:1.65,spinX:-0.3,spinY:-0.4,power:0.64,directFirst:true,
+  basicDoubleShort:{aimDeg:1.57,spinX:-0.3,spinY:-0.4,power:0.64,directFirst:true,
     balls:{white:[380,230],yellow:[550,215],red:[120,30]}},
   basicDouble:{aimDeg:-16.49,spinX:0.55,spinY:0.1,power:0.78,directFirst:true,
     balls:{white:[260,150],yellow:[430,120],red:[820,400]}},
-  basicDoubleLong:{aimDeg:-0.04,spinX:-0.35,spinY:-0.45,power:0.8,directFirst:true,
+  basicDoubleLong:{aimDeg:-0.36,spinX:-0.35,spinY:-0.45,power:0.8,directFirst:true,
     balls:{white:[240,190],yellow:[510,170],red:[100,110]}},
   /* 횡단샷: 장쿠션을 가로질러 반대편 장쿠션으로 */
   basicCrossShort:{aimDeg:45.87,spinX:0.25,spinY:0.2,power:0.64,directFirst:true,
@@ -6509,21 +6540,21 @@ var PRACTICE={
   basicCrossLong:{aimDeg:41.51,spinX:0.35,spinY:0.3,power:0.82,directFirst:true,
     balls:{white:[190,210],yellow:[450,415],red:[740,360]}},
   /* 세워치기: 장쿠션에 붙은 제1적구를 두껍게 맞혀 수구를 세운다 */
-  basicStandShort:{aimDeg:-52.49,spinX:0.35,spinY:0.5,power:0.66,directFirst:true,
+  basicStandShort:{aimDeg:-52.16,spinX:0.35,spinY:0.5,power:0.66,directFirst:true,
     balls:{white:[380,310],yellow:[550,65],red:[210,265]}},
-  basicStandMid:{aimDeg:-53.95,spinX:0.4,spinY:0.55,power:0.72,directFirst:true,
+  basicStandMid:{aimDeg:-53.58,spinX:0.4,spinY:0.55,power:0.72,directFirst:true,
     balls:{white:[350,350],yellow:[545,60],red:[240,260]}},
-  basicStandLong:{aimDeg:-49.22,spinX:0.45,spinY:0.6,power:0.8,directFirst:true,
+  basicStandLong:{aimDeg:-49.04,spinX:0.45,spinY:0.6,power:0.8,directFirst:true,
     balls:{white:[270,380],yellow:[530,55],red:[270,270]}},
   /* 걸어치기: 쿠션을 먼저 맞고 쿠션에 붙은 제1적구를 친다 */
-  basicWalkShort:{aimDeg:-52.19,spinX:0.45,spinY:0.2,power:0.64,bankFirst:true,
+  basicWalkShort:{aimDeg:-52.61,spinX:0.45,spinY:0.2,power:0.64,bankFirst:true,
     balls:{white:[440,320],yellow:[690,55],red:[380,455]}},
   basicWalkMid:{aimDeg:-47.5,spinX:0.5,spinY:0.25,power:0.72,bankFirst:true,
     balls:{white:[370,350],yellow:[750,52],red:[925,315]}},
-  basicWalkLong:{aimDeg:-39.27,spinX:0.55,spinY:0.3,power:0.8,bankFirst:true,
+  basicWalkLong:{aimDeg:-38.74,spinX:0.55,spinY:0.3,power:0.8,bankFirst:true,
     balls:{white:[300,360],yellow:[810,50],red:[875,380]}},
   /* 대회전: 쿠션 4~6개를 크게 돈다 */
-  basicGrandShort:{aimDeg:-29.78,spinX:0.5,spinY:0.55,power:0.78,directFirst:true,
+  basicGrandShort:{aimDeg:-29.86,spinX:0.5,spinY:0.55,power:0.78,directFirst:true,
     balls:{white:[320,370],yellow:[490,295],red:[570,85]}},
   basicGrandMid:{aimDeg:-33.03,spinX:0.6,spinY:0.55,power:0.86,directFirst:true,
     balls:{white:[270,390],yellow:[470,285],red:[125,385]}},
@@ -6572,7 +6603,7 @@ function syncPracticeActionBar(){
   $("devAiAltBtn").classList.toggle("hidden",!dev);
   $("devAiAltBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
   $("basicShootBtn").classList.toggle("hidden",!basic);
-  $("basicShootBtn").disabled=!(basic&&G.guidePhase);
+  $("basicShootBtn").disabled=!(basic&&G.guidePhase&&G.phase==="aim"&&!aiAnim);
   $("basicSetupWrap").classList.toggle("hidden",!basic);
   if(!basic)closeBasicSetupList();
   else syncBasicSetupList();
@@ -7290,6 +7321,13 @@ function startPractice(key,basic){
 function resetPractice(showGuide){
   if(!G||!G.practice)return;
   G.guidePhase=!!(G.basic&&showGuide);
+  /* 가이드를 다시 보여 주는 배치에서는 「직접 쳐보기」로 없앤 길도
+     되돌리고, 진행 중이던 AI 시범은 취소한다 */
+  if(showGuide)G.basicGuideHidden=false;
+  if(G.basic&&G.basicAiDemo){
+    G.basicAiDemo=false;aiAnim=null;pullMode=false;pullPx=0;
+    $("aiThink").classList.remove("show");
+  }
   var pat=PRACTICE[G.practice];
   G.balls=Object.keys(pat.balls).map(function(id){
     return {id:id,x:pat.balls[id][0],y:pat.balls[id][1],vx:0,vy:0};
@@ -7744,7 +7782,22 @@ function draw(){
   ctx.save();ctx.translate(RAIL,RAIL);
   drawParticles();
   var cue=ballById(G.balls,cueIdOf(G.turn));
-  if(G.phase==="aim"&&!placing&&(guideOn||isAITurn()||G.guidePhase||(G.devTest&&aiAnim)))drawGuide(cue);else guidePoints=[];
+  /* 「직접 쳐보기」로 길을 없앤 기본 연습에서는 가이드 선을 그리지
+     않는다(다음 세팅·다시 배치로 가이드 단계에 돌아오면 다시 보인다) */
+  var guideHidden=!!(G.basic&&G.basicGuideHidden&&!G.guidePhase);
+  if(G.phase==="aim"&&!placing&&!guideHidden&&(guideOn||isAITurn()||G.guidePhase||(G.devTest&&aiAnim)||(G.basic&&aiAnim)))drawGuide(cue);else guidePoints=[];
+  /* 기본 연습 AI 시범: 공이 구르는 동안에도 표시했던 가이드 길을
+     그대로 겹쳐 그려, 공이 길을 따라가는지 눈으로 비교할 수 있게 한다 */
+  if(G.basic&&G.basicAiDemo&&G.phase==="moving"&&guideSegs.length){
+    ctx.save();
+    ctx.setLineDash([7/view.zoom,7/view.zoom]);
+    ctx.strokeStyle="rgba(255,214,90,.75)";ctx.lineWidth=2.2/view.zoom;
+    ctx.lineCap="round";
+    ctx.beginPath();
+    guideSegs.forEach(function(sg){ctx.moveTo(sg[0],sg[1]);ctx.lineTo(sg[2],sg[3]);});
+    ctx.stroke();
+    ctx.restore();
+  }
   if(G.phase==="aim"&&!placing)drawCueStick(cue);
   G.balls.forEach(function(b){
     if(placing&&b.id===placing.id)return; // 옮기는 공은 떠 있는 공으로만 보인다
@@ -7918,6 +7971,7 @@ function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen,forceLen){
   });
   if(len<10)return 0;
   var ex=x+dirx*len,ey=y+diry*len;
+  guideSegs.push([x,y,ex,ey]);
   var grad=ctx.createLinearGradient(x,y,ex,ey);
   grad.addColorStop(0,"rgba(255,214,90,.95)");
   grad.addColorStop(1,"rgba(255,214,90,0)");
@@ -7934,15 +7988,19 @@ function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen,forceLen){
 }
 /* 가이드가 테이블 위에 찍는 쿠션 포인트를 모아 상단 인포란 칩에도 낸다 */
 var guidePoints=[];
+/* 가이드 길 구간(시범 샷이 구르는 동안 겹쳐 그리기용) */
+var guideSegs=[];
 function drawGuide(cue){
-  guidePoints=[];
-  var aiGuide=isAITurn()||!!(G.devTest&&aiAnim); // 개발자 테스트 AI 샷도 정한 길만 보여 준다
+  guidePoints=[];guideSegs=[];
+  var aiGuide=isAITurn()||!!(G.devTest&&aiAnim)||!!(G.basic&&aiAnim); // 개발자 테스트·기본 연습 AI 샷도 정한 길만 보여 준다
   /* AI가 칠 때도 정한 길을 보여 준다. 다만 길을 고르는 동안(think)에는
      아직 정한 길이 없으므로 가이드를 그리지 않는다. 예전에는 옛 조준
      방향을 중심으로 흔들리는 가이드를 보여 줘서, 읽은 길과 실제로
      치는 길이 전혀 달라 보였다. 길이 정해진 뒤(aim·stroke)에만
      실제로 칠 길 그대로를 두 번째 공을 맞은 뒤 방향까지 그린다 */
-  var aiThinking=aiGuide&&!!aiAnim&&aiAnim.stage==="think";
+  /* 기본 연습 시범은 길을 고르는 동안에도 표시해 둔 길을 그대로
+     보여 준다. 길이 정해지면 조준이 그 길로 옮겨 간다 */
+  var aiThinking=aiGuide&&!!aiAnim&&aiAnim.stage==="think"&&!G.basicAiDemo;
   if(aiThinking)return;
   if(!aiGuide&&!guideAllowed())return;
   // 기본 가이드: 큐 속도가 제일 좌측 기본값이어도 첫 번째 공을 맞힌 뒤
@@ -8027,6 +8085,7 @@ function drawGuide(cue){
         else{
           ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2/view.zoom;
           ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+dirx*allowed,py+diry*allowed);ctx.stroke();
+          guideSegs.push([px,py,px+dirx*allowed,py+diry*allowed]);
           ctx.setLineDash([]);
         }
         break;
@@ -8039,6 +8098,7 @@ function drawGuide(cue){
       var rx=px+dirx*routeReach,ry=py+diry*routeReach;
       ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2/view.zoom;
       ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(rx,ry);ctx.stroke();
+      guideSegs.push([px,py,rx,ry]);
       ctx.setLineDash([]);
       break;
     }
@@ -8052,6 +8112,7 @@ function drawGuide(cue){
       var sx2=px+dirx*reach,sy2=py+diry*reach;
       ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2/view.zoom;
       ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(sx2,sy2);ctx.stroke();
+      guideSegs.push([px,py,sx2,sy2]);
       ctx.setLineDash([]);
       break;
     }
@@ -8060,6 +8121,7 @@ function drawGuide(cue){
       var hx=px+dirx*tB,hy=py+diry*tB;
       ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2/view.zoom;
       ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(hx,hy);ctx.stroke();
+      guideSegs.push([px,py,hx,hy]);
       ctx.setLineDash([]);
       ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.8/view.zoom;
       ctx.beginPath();ctx.arc(hx,hy,BR,0,7);ctx.stroke();
@@ -8074,8 +8136,8 @@ function drawGuide(cue){
       var hitSpeed=fullRouteGuide?decayedSpeed(speed,tB)
         :Math.max(decayedSpeed(speed,tB),160);
       var hitTime=decayTime(speed,hitSpeed);
-      var followAt=follow*Math.exp(-0.10*hitTime); // 물리처럼 닿을 때까지 줄어든 밀어/끌어
-      spin*=Math.exp(-0.22*hitTime);
+      var followAt=follow*Math.exp(-0.55*hitTime); // 물리처럼 닿을 때까지 줄어든 밀어/끌어
+      spin*=Math.exp(-0.14*hitTime);
       ctx.strokeStyle="rgba(255,214,90,.95)";ctx.lineWidth=2.4/view.zoom;ctx.lineCap="round";
       var objLen=ballHits===0?74:52;
       ctx.beginPath();ctx.moveTo(hitBall.x,hitBall.y);
@@ -8088,7 +8150,7 @@ function drawGuide(cue){
         var vn=vx*nx+vy*ny,thick=Math.abs(vn)/(hs||1);
         var cvx=vx-0.98*vn*nx,cvy=vy-0.98*vn*ny;
         if(firstHit){
-          var f=followAt*330*thick;
+          var f=followAt*65*thick; // 물리와 같은 밀어/끌어 즉시 충격량
           cvx+=dirx*f;cvy+=diry*f;
           var throwAmt=0.07*thick*thick*(1-Math.abs(followAt)*0.75)*hs;
           var txv=-ny,tyv=nx;
@@ -8121,6 +8183,7 @@ function drawGuide(cue){
     ctx.strokeStyle=cushions===0?"rgba(255,255,255,.85)":"rgba(255,255,255,.5)";
     ctx.lineWidth=2/view.zoom;
     ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ex,ey);ctx.stroke();
+    guideSegs.push([px,py,ex,ey]);
     ctx.setLineDash([]);
     cushions++;
     // 다이아몬드 숫자: 쿠션 한 칸 = 10
@@ -8142,7 +8205,7 @@ function drawGuide(cue){
     // 연습·초보·AI 차례는 길의 끝이 자연스럽게 정해지도록 속도 바닥을 두지 않는다
     var cushSpeed=fullRouteGuide?decayedSpeed(speed,tC)
       :Math.max(decayedSpeed(speed,tC),160);
-    spin*=Math.exp(-0.22*Math.max(0,decayTime(speed,cushSpeed)))*0.55;
+    spin*=Math.exp(-0.14*Math.max(0,decayTime(speed,cushSpeed)))*0.55;
     var incx=dirx,incy=diry;
     var gv={vx:incx*cushSpeed,vy:incy*cushSpeed};
     cushionReflect(gv,side,spin);
@@ -8218,7 +8281,7 @@ function firstContact(cue){
     // 쿠션 뒤에 표시되는 두께가 실제로 맞는 두께와 같다.
     // 회전은 물리처럼 닿는 순간 먼저 0.55배로 깎인다
     var cushSpeed=Math.max(decayedSpeed(speed,tC),160);
-    spin*=Math.exp(-0.22*decayTime(speed,cushSpeed))*0.55;
+    spin*=Math.exp(-0.14*decayTime(speed,cushSpeed))*0.55;
     var gv={vx:dirx*cushSpeed,vy:diry*cushSpeed};
     cushionReflect(gv,side,spin);
     var ns=Math.hypot(gv.vx,gv.vy)||1;
@@ -10483,6 +10546,11 @@ function canAim(){return G&&G.phase==="aim"&&!isAITurn()&&
   !(G.devTest&&aiAnim)&&
   !placing&&!G.guidePhase&&
   !(cfg.mode==="online"&&NET.myTeam!==null&&G.turn!==NET.myTeam);}
+/* 기본 연습 가이드 단계: 조준은 잠그되 치기 버튼은 켜 둔다.
+   치기를 누르면 AI가 표시된 길을 쳐서 보여 준다 */
+function basicDemoReady(){
+  return !!(G&&G.basic&&G.guidePhase&&G.phase==="aim"&&!placing&&!aiAnim);
+}
 function currentPlayerName(){
   var team=G.teams[G.turn];return playerLabel(team.players[team.playerIdx]);
 }
@@ -10722,7 +10790,7 @@ function shoot(angle,pwr,sx,sy){
   var cueId=cueIdOf(G.turn);
   /* AI는 읽은 길 그대로 친다. 가장자리 당점 미스큐가 마지막 순간에
      방향을 확 틀어 버리면 가이드로 본 길과 전혀 다른 길을 치게 된다 */
-  var miscue=!isAITurn()&&!(G&&G.devTest)&&Math.random()<miscueProb(pwr,sx,sy);
+  var miscue=!isAITurn()&&!(G&&G.devTest)&&!(G&&G.basicAiDemo)&&Math.random()<miscueProb(pwr,sx,sy);
   if(miscue){
     // 가장자리 당점에서 큐가 빗맞아 수구가 옆으로 튀어 나간다
     angle+=(Math.random()<0.5?-1:1)*(0.24+Math.random()*0.3);
@@ -11043,6 +11111,14 @@ function endShot(){
       return;
     }
     if(G.practice){
+      /* AI 시범 샷은 내 시도가 아니므로 횟수에 세지 않고, 가이드
+         단계로 돌아가 다시 보거나 직접 칠 수 있게 한다 */
+      if(G.basic&&G.basicAiDemo){
+        G.basicAiDemo=false;
+        resetPractice(true);
+        setStatus(tr("basicAiDemoDone"));
+        return;
+      }
       G.practiceStats.tries++;
       if(scored)G.practiceStats.success++;
       G.teams[0].score=G.practiceStats.success;
@@ -11086,7 +11162,7 @@ function endShot(){
     passTurn();
   };
   /* 기본은 스킵: 굿샷일 때만 리플레이를 틀고, 그 외에는 바로 진행한다 */
-  if(!(G&&G.devTest)&&isGoodShot(shot,scored)&&shot.replayFrames&&shot.replayFrames.length>10)
+  if(!(G&&G.devTest)&&!(G&&G.basicAiDemo)&&isGoodShot(shot,scored)&&shot.replayFrames&&shot.replayFrames.length>10)
     startGoodShotReplay(shot,token,proceedAfterShot);
   else setTimeout(proceedAfterShot,1250);
 
@@ -11246,7 +11322,7 @@ function aiFallbackChoice(){
   return {angle:Math.atan2(red.y-cue.y,red.x-cue.x),power:0.65,spinX:0.3,spinY:0.3};
 }
 function syncAiThinkText(){
-  $("aiThink").textContent=G&&G.devTest?tr("devAiThink")
+  $("aiThink").textContent=G&&(G.devTest||G.basicAiDemo)?tr("devAiThink")
     :G&&G.lag?tr("aiThinkLag")
     :tr("aiThink",{suji:tr("suji",{n:diffParams().sujiNum})});
   var dots=document.createElement("span");dots.className="dots";
@@ -11263,9 +11339,13 @@ function scheduleAI(avoidCourses){
      stroke: 멈춘 길 그대로 큐를 당겨 친다. */
   syncAiThinkText();
   $("aiThink").classList.add("show");
-  if(G.devTest){setStatus(tr("devAiStatus"));syncPracticeActionBar();}
   aiAnim={token:token,stage:"think",t0:performance.now(),from:aimAngle};
-  function alive(){return G&&G.token===token&&G.phase==="aim"&&(isAITurn()||G.devTest);}
+  if(G.devTest){setStatus(tr("devAiStatus"));syncPracticeActionBar();}
+  if(G.basic&&G.basicAiDemo){
+    setStatus(tr("basicAiDemoStatus",{name:patName(G.practice)}));
+    syncPracticeActionBar();updateUI(); // 시범 중에는 치기·직접 쳐보기를 잠근다
+  }
+  function alive(){return G&&G.token===token&&G.phase==="aim"&&(isAITurn()||G.devTest||(G.basic&&G.basicAiDemo));}
   function bail(){aiAnim=null;$("aiThink").classList.remove("show");}
   function finishAIChoice(choice){
     if(!alive()){bail();return;}
@@ -11305,6 +11385,9 @@ function scheduleAI(avoidCourses){
         if(!alive())return;
         aimAngle=choice.angle;
         if(G.devTest)G.devAiShot=true;
+        /* 기본 연습 시범: 공이 구르는 동안은 가이드 구간(guideSegs)을
+           겹쳐 그리므로 가이드 단계는 여기서 끝낸다 */
+        if(G.basic&&G.basicAiDemo)G.guidePhase=false;
         shoot(choice.angle,choice.power,choice.spinX,choice.spinY);
       },1180);
     },2400);
@@ -11329,6 +11412,15 @@ function scheduleAI(avoidCourses){
     if(!done){setTimeout(stepChunk,devChunk?4:8);return;}
     finishAIChoice(choice||aiFallbackChoice());
   })();
+}
+/* 기본 연습 가이드 단계에서 치기를 누르면 AI가 알아서 길을 골라
+   치고, 공이 가이드 길을 따라가는 모습을 보여 준다. 시범 샷은
+   시도 횟수에 세지 않고, 끝나면 가이드 단계로 돌아온다 */
+function startBasicAiDemo(){
+  if(!basicDemoReady())return false;
+  G.basicAiDemo=true;
+  scheduleAI();
+  return true;
 }
 function smoothStep(t){t=clamp(t,0,1);return t*t*(3-2*t);}
 function updateAIAnim(now){
@@ -11565,7 +11657,7 @@ function updateUI(){
     }
     syncSoloBar();
   }
-  $("shootBtn").disabled=!canAim();
+  $("shootBtn").disabled=!canAim()&&!basicDemoReady();
   /* 다시 버튼은 연습(혼자 연습·패턴 실습·4구)에서만 치기 옆에 보인다.
      AI·사람·온라인 대련에서는 다시를 없애고 치기 버튼을 크게 쓴다 */
   var isPractice=!!(G.solo||G.practice);
@@ -12353,6 +12445,9 @@ function startCharge(team){
 }
 shootBtn.addEventListener("pointerdown",function(e){
   ensureAudio();
+  /* 기본 연습 가이드 단계: 치기를 누르면 게이지를 채우는 대신
+     AI가 표시된 길을 쳐서 보여 준다 */
+  if(basicDemoReady()){startBasicAiDemo();e.preventDefault();return;}
   if(!canAim())return;
   startCharge(0);
   shootBtn.setPointerCapture(e.pointerId);
@@ -12455,7 +12550,7 @@ function syncHumanPanel(){
     bottom.querySelectorAll(".fineaim button").forEach(function(b){
       b.disabled=false;});
     var bs=bottom.querySelector(".shootbtn");
-    if(bs)bs.disabled=!canAim();
+    if(bs)bs.disabled=!canAim()&&!basicDemoReady();
     return;
   }
   /* 지금 차례인 공의 전역 값을 그 공 상태에 저장해 둔다 */
@@ -12689,7 +12784,8 @@ document.addEventListener("keydown",function(e){
   var tag=e.target&&e.target.tagName;
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   if(kbKeyDown(e))return; // WASD 당점 · Q/E 미세 조정 · 방향키 큐 방향
-  if(e.code==="Space"&&canAim()&&!charging){startCharge();e.preventDefault();}
+  if(e.code==="Space"&&basicDemoReady()){ensureAudio();startBasicAiDemo();e.preventDefault();}
+  else if(e.code==="Space"&&canAim()&&!charging){startCharge();e.preventDefault();}
   if(e.key==="+"||e.key==="=")zoomStep(1.4);
   if(e.key==="-"||e.key==="_")zoomStep(1/1.4);
   if(e.key==="0")resetView();
@@ -12890,9 +12986,10 @@ $("devAiAltBtn").addEventListener("click",function(){
   syncPracticeActionBar(); // AI가 치는 동안 버튼을 잠근다
 });
 $("basicShootBtn").addEventListener("click",function(){
-  if(!G||!G.basic||!G.guidePhase)return;
+  if(!G||!G.basic||!G.guidePhase||aiAnim)return;
   ensureAudio();
   G.guidePhase=false; // 가이드를 봤으니 이제 직접 친다
+  G.basicGuideHidden=true; // 직접 칠 때는 가이드 길을 없앤다
   syncPracticeActionBar();updateUI();
   setStatus(tr("basicShootStatus",{name:patName(G.practice)}));
 });
@@ -13217,6 +13314,8 @@ function backToMenu(intentional){
 $("guideBtn").addEventListener("click",function(){
   if(!guideAllowed())return;
   guideOn=!guideOn;
+  /* 설정에서 가이드를 다시 켜면 「직접 쳐보기」로 없앤 길도 돌아온다 */
+  if(guideOn&&G)G.basicGuideHidden=false;
   syncGuideBtn();
 });
 $("cushionLabelBtn").addEventListener("click",function(){
@@ -14461,9 +14560,11 @@ $("maandooPlayBtn").addEventListener("click",function(){
   if(maandooActive)clearYouTubeBgm(); /* 내장 BGM으로 복귀 */
   else{maandooErrors=0;mediaPopupHidden=false;playMaandoo(maandooIdx);}
 });
-/* 미디어 화면 스샷: 유튜브·라이브 영상은 다른 사이트 화면이라
-   직접 읽을 수 없어, 화면 캡처에서 현재 탭을 골라 동영상 범위만
-   잘라 PNG로 저장한다. 스샷 버튼은 영상이 켜진 창(유튜브
+/* 미디어 화면 스샷: 스샷 버튼을 누르면 먼저 영상을 전체화면으로
+   띄운다. 유튜브·라이브 영상은 다른 사이트 화면이라 직접 읽을 수
+   없어, 화면 캡처에서 현재 탭을 골라 동영상 범위만 잘라 PNG로
+   저장하고, 캡처가 안 되는 기기에서는 전체화면 그대로 기기
+   스샷으로 크게 찍게 한다. 스샷 버튼은 영상이 켜진 창(유튜브
    제어바·라이브 제목줄)에만 있어 영상이 꺼져 있으면 보이지 않는다 */
 var mediaShotBusy=false;
 var mediaShotToastEl=null,mediaShotToastTimer=null;
@@ -14472,9 +14573,11 @@ function mediaShotToast(text,rect,holdMs){
     mediaShotToastEl=document.createElement("div");
     mediaShotToastEl.setAttribute("role","status");
     mediaShotToastEl.setAttribute("aria-live","polite");
-    document.body.appendChild(mediaShotToastEl);
   }
   var el=mediaShotToastEl;
+  /* 영상 전체화면 중에는 전체화면 요소 안에 있어야 안내가 보인다 */
+  var host=(typeof fsElement==="function"&&fsElement())||document.body;
+  if(el.parentNode!==host)host.appendChild(el);
   el.textContent=text;
   var cx=rect?rect.left+rect.width/2:window.innerWidth/2;
   var by=rect?rect.bottom-10:window.innerHeight-24;
@@ -14555,6 +14658,84 @@ function waitVideoFrame(video){
     }else setTimeout(finish,350);
   });
 }
+/* 스샷 버튼을 누르면 먼저 영상을 전체화면으로 띄운다. 화면 캡처가
+   되는 기기에서는 그 상태에서 캡처해 저장하고 원래 화면으로
+   돌아오고, 캡처가 안 되는 기기에서는 전체화면 그대로 두고 기기
+   스샷으로 크게 찍을 수 있게 한다(작게 찍히면 사진 세팅이
+   당구대를 인식하지 못한다) */
+var mediaShotFsEl=null,mediaShotCloseBtn=null,mediaShotCloseTimer=null;
+function mediaShotContainer(target){
+  return target&&target.parentElement?target.parentElement:null;
+}
+async function enterMediaShotFullscreen(target){
+  var box=mediaShotContainer(target);
+  if(!box)return false;
+  mediaShotFsEl=box;
+  if(typeof fsElement==="function"&&fsElement()===box)return true;
+  var req=box.requestFullscreen||box.webkitRequestFullscreen;
+  if(req){
+    try{
+      var p=req.call(box);
+      if(p&&p.catch)await Promise.race([p.catch(function(){}),
+        new Promise(function(r){setTimeout(r,700);})]);
+      else await new Promise(function(r){setTimeout(r,350);});
+    }catch(e){}
+    if(typeof fsElement==="function"&&fsElement()===box)return true;
+  }
+  /* 전체화면 API가 없거나 막히면 창 전체를 덮어 크게 보여 준다.
+     닫기 버튼은 잠시 뒤 사라져 스샷에 찍히지 않고, 화면을
+     누르면 다시 나타난다 */
+  box.classList.add("media-shot-full");
+  if(!mediaShotCloseBtn){
+    mediaShotCloseBtn=document.createElement("button");
+    mediaShotCloseBtn.type="button";
+    mediaShotCloseBtn.className="mediashotclose";
+    mediaShotCloseBtn.textContent="✕";
+    mediaShotCloseBtn.setAttribute("aria-label",tr("close"));
+    mediaShotCloseBtn.addEventListener("click",function(e){
+      e.preventDefault();e.stopPropagation();
+      exitMediaShotFullscreen();hideMediaShotToast();
+    });
+  }
+  box.appendChild(mediaShotCloseBtn);
+  mediaShotCloseBtn.classList.remove("dim");
+  clearTimeout(mediaShotCloseTimer);
+  mediaShotCloseTimer=setTimeout(function(){
+    if(mediaShotCloseBtn)mediaShotCloseBtn.classList.add("dim");
+  },3000);
+  box.addEventListener("pointerdown",mediaShotShowClose);
+  return true;
+}
+function mediaShotShowClose(){
+  if(!mediaShotCloseBtn||!mediaShotFsEl||
+     !mediaShotFsEl.classList.contains("media-shot-full"))return;
+  mediaShotCloseBtn.classList.remove("dim");
+  clearTimeout(mediaShotCloseTimer);
+  mediaShotCloseTimer=setTimeout(function(){
+    if(mediaShotCloseBtn)mediaShotCloseBtn.classList.add("dim");
+  },3000);
+}
+function exitMediaShotFullscreen(){
+  var box=mediaShotFsEl;
+  mediaShotFsEl=null;
+  clearTimeout(mediaShotCloseTimer);
+  if(mediaShotCloseBtn&&mediaShotCloseBtn.parentNode)
+    mediaShotCloseBtn.remove();
+  if(!box)return;
+  box.classList.remove("media-shot-full");
+  box.removeEventListener("pointerdown",mediaShotShowClose);
+  if(typeof fsElement==="function"&&fsElement()===box){
+    var exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit){try{var p=exit.call(document);
+      if(p&&p.catch)p.catch(function(){});}catch(e){}}
+  }
+}
+/* 사용자가 스와이프·뒤로가기로 전체화면을 나가면 안내도 함께 숨긴다 */
+document.addEventListener("fullscreenchange",function(){
+  if(mediaShotFsEl&&typeof fsElement==="function"&&!fsElement()){
+    mediaShotFsEl=null;hideMediaShotToast();
+  }
+});
 async function captureMediaShot(btn){
   var target=mediaShotTarget();
   var btnRect=btn?btn.getBoundingClientRect():null;
@@ -14566,11 +14747,18 @@ async function captureMediaShot(btn){
     setStatus(tr("shotNeedVideo"));
     mediaShotToast(tr("shotNeedVideo"),rect,2600);return;
   }
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
-    setStatus(tr("shotUnsupported"));
-    mediaShotToast(tr("shotUnsupported"),rect,3600);return;
-  }
   mediaShotBusy=true;
+  /* 먼저 영상을 전체화면으로 띄운다 */
+  var enteredFs=await enterMediaShotFullscreen(target);
+  rect=target.getBoundingClientRect();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
+    /* 캡처가 안 되는 기기: 전체화면 그대로 두고 기기 스샷으로
+       크게 찍게 안내한다 */
+    setStatus(tr("shotUnsupported"));
+    mediaShotToast(tr("shotUnsupported"),rect,5600);
+    mediaShotBusy=false;
+    return;
+  }
   setStatus(tr("shotPick"));
   mediaShotToast(tr("shotPick"),rect,0);
   var stream=null;
@@ -14658,6 +14846,8 @@ async function captureMediaShot(btn){
   }finally{
     if(stream)stream.getTracks().forEach(function(t){t.stop();});
     mediaShotBusy=false;
+    /* 캡처가 끝나면 스샷용 전체화면에서 나와 원래 화면으로 돌아간다 */
+    if(enteredFs)exitMediaShotFullscreen();
   }
 }
 ["ytShotBtn","liveShotBtn"].forEach(function(id){
