@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261219-2256">
+<meta name="samgu-version" content="20261219-2323">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -991,6 +991,18 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:18px;marg
      조금 어둡게 깔리되, 크기는 당점 공과 같게 둔다 */
   filter:saturate(1.05) brightness(.93);
   box-shadow:inset -9px -11px 20px rgba(20,30,45,.45),0 5px 14px rgba(0,0,0,.30)}
+/* 쿠션을 먼저 맞는 조준에서는 당점 공 뒤에 적구 대신 쿠션이
+   보인다: 위쪽 나무 레일(다이아몬드 포함)과 아래쪽 파란
+   쿠션 면이 당점 공 뒤로 이어지는 벽처럼 깔린다 */
+.objbehind.cushionbehind{left:0;width:100%;margin-left:0;
+  border-radius:calc(var(--ball)*.14);
+  border:1.5px solid rgba(20,28,38,.55);filter:none;
+  background:
+    radial-gradient(circle at 22% 13%, #f3e9d2 0,#f3e9d2 2.2%, transparent 3%),
+    radial-gradient(circle at 78% 13%, #f3e9d2 0,#f3e9d2 2.2%, transparent 3%),
+    linear-gradient(180deg,#6b4226 0%,#4a2c17 24%,#14507e 27%,
+      #1b639c 62%,#0f3d63 100%);
+  box-shadow:inset 0 -10px 18px rgba(10,25,45,.45),0 5px 14px rgba(0,0,0,.30)}
 .spinpad{position:absolute;top:0;left:50%;margin-left:calc(var(--ball)/-2);
   width:var(--ball);height:var(--ball);z-index:2;flex:none;border-radius:50%;cursor:pointer;touch-action:none;
   transition:opacity .18s ease;
@@ -1138,9 +1150,9 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .tablenotice>span{display:inline-block;max-width:100%;vertical-align:middle}
   /* 범위를 벗어나는 긴 문장은 좌측으로 흘러 끝까지 전부 보인다 */
   .tablenotice.marquee{text-align:left}
-  .tablenotice.marquee>span{max-width:none;animation:noticeflow var(--flowdur,8s) linear infinite}
+  .tablenotice.marquee>span{max-width:none;overflow:hidden;animation:noticeflow var(--flowdur,8s) linear infinite}
   .practiceinfo.marquee{text-align:left}
-  .practiceinfo.marquee>span{display:inline-block;animation:noticeflow var(--flowdur,8s) linear infinite}
+  .practiceinfo.marquee>span{display:inline-block;overflow:hidden;animation:noticeflow var(--flowdur,8s) linear infinite}
   .tablenotice:has(>span:empty){display:none}
   #statusText{display:none}
   .sb-actions{margin-left:auto}
@@ -1148,9 +1160,12 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   .practiceinfo>span{display:inline-block;max-width:100%;vertical-align:middle}
 }
 
+/* 문구 칸 자체를 옮기면 세로모드에서 왼쪽 고정 제목(모드·세팅
+   이름) 위로 덮쳐 겹친다. 칸은 제자리에 두고 글자만 칸 안에서
+   흘려, 넘치는 부분은 칸 경계에서 잘리게 한다 */
 @keyframes noticeflow{
-  0%,12%{transform:translateX(0)}
-  82%,100%{transform:translateX(calc(-1 * var(--flowshift,0px)))}
+  0%,12%{text-indent:0}
+  82%,100%{text-indent:calc(-1 * var(--flowshift,0px))}
 }
 @media (prefers-reduced-motion:reduce){
   .tablenotice,.practiceinfo{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
@@ -1249,9 +1264,59 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
   justify-content:center}
 .practiceactionbar #photoSetupBtn{grid-column:1/-1;
   justify-content:center}
+/* 세로모드 자유 연습: 흰공·노란공·빨간공·이미지 불러오기를
+   한 줄로 넣고 바 너비를 화면 전체로 늘려 좌측 빈공간을 없앤다 */
+@media (orientation:portrait){
+  .practiceactionbar:has(#photoSetupBtn:not(.hidden)){
+    align-self:stretch;width:100%;
+    grid-template-columns:1fr 1fr 1fr 1.65fr;gap:5px}
+  .practiceactionbar:has(#photoSetupBtn:not(.hidden)) button{
+    justify-content:center;min-width:0;padding:6px 4px;
+    font-size:12.5px;gap:5px}
+  .practiceactionbar:has(#photoSetupBtn:not(.hidden)) #photoSetupBtn{
+    grid-column:auto}
+}
+/* 개발자 테스트: 흰공·노란공·빨간공·이미지 불러오기·치기·
+   다른 코스 계산을 한 줄로 넣고, 유튜브 창은 없앤다 */
+body.dev-mode.in-game .mediadock,
+body.dev-mode.in-game .ytplayer,
+body.dev-mode.in-game #liveWin{display:none !important}
+body.dev-mode.in-game #shootBtn{display:none}
+body.dev-mode.in-game .practiceactionbar:has(#devAiBtn:not(.hidden)){
+  align-self:stretch;width:100%;display:grid;gap:5px;
+  grid-template-columns:.7fr .9fr .9fr 1.7fr 1fr 1.45fr}
+body.dev-mode.in-game .practiceactionbar:has(#devAiBtn:not(.hidden)) button{
+  justify-content:center;min-width:0;padding:6px 3px;
+  font-size:11.5px;gap:4px;white-space:normal;line-height:1.15;
+  text-align:center}
+body.dev-mode.in-game .practiceactionbar #photoSetupBtn{
+  grid-column:auto}
+body.dev-mode.in-game .practiceactionbar .photoicon{display:none}
+body.dev-mode.in-game .practiceactionbar .mball{display:none}
+#devSetupSelect{min-height:36px;max-width:100%;padding:4px 6px;
+  border-radius:12px;border:1.5px solid rgba(201,164,92,.55);
+  background:var(--panel2);color:var(--ink);font-weight:800;
+  font-size:12.5px;cursor:pointer}
+/* 개발자 테스트 세로모드: 유튜브 창이 빠진 만큼 당점 공을
+   좌측에 크게 만들고, 나머지 버튼은 우측 공간에 둔다 */
+@media (orientation:portrait){
+  body.dev-mode.in-game .controls{
+    --ball:clamp(118px,36vw,168px);
+    grid-template-columns:calc(var(--ball)*1.18) minmax(0,1fr)}
+  body.dev-mode.in-game .centerball{
+    --ball:clamp(118px,36vw,168px);
+    --ballvis:calc(var(--ball)*.94)}
+  body.dev-mode.in-game .ballstage{
+    width:calc(var(--ball)*1.18);height:var(--ball)}
+  body.dev-mode.in-game .shootrow{
+    flex-wrap:wrap;align-content:flex-start;gap:6px}
+  body.dev-mode.in-game #devSetupSelect{flex:1 1 100%}
+}
 /* 공 위치 인식 페이지는 잘리지 않게 화면 안에 전부 들어간다:
    사진이 남은 높이만큼만 차지하고 안내·범례·버튼은 항상 보인다 */
-#photoOverlay{padding:8px;
+/* 이미지 불러오기 창은 유튜브·라이브 창(z-index 55)보다 앞에
+   나와 아랫부분이 가려 잘리지 않게 제일 위에 둔다 */
+#photoOverlay{z-index:120;padding:8px;
   padding-bottom:max(8px,env(safe-area-inset-bottom,0px),
     var(--bottom-padding,0px))}
 .photosheet{max-width:920px;max-height:100%}
@@ -3213,6 +3278,18 @@ body.live-dock #liveWin .liveframe iframe{
     top:calc((var(--ball) - var(--ballvis))/2 - 2mm);
     margin-left:calc(var(--ballvis)/-2 - 2mm)}
 }
+/* 쿠션 표시는 뒤 적구 크기 규칙에 눌리지 않게 무대 너비 전체와
+   무대 높이로 깔린다(당점 공 뒤 벽처럼 보이게) */
+.centerball .objbehind.cushionbehind{left:0;width:100%;
+  height:var(--ball);top:0;margin-left:0}
+/* 쿠션은 당점 무대 배경으로도 깔아, 당점 공 뒤 벽으로 또렷이
+   보이게 한다 */
+.ballstage.cushionstage{border-radius:14px;
+  background:
+    radial-gradient(circle at 22% 13%, #f3e9d2 0,#f3e9d2 2.2%, transparent 3%),
+    radial-gradient(circle at 78% 13%, #f3e9d2 0,#f3e9d2 2.2%, transparent 3%),
+    linear-gradient(180deg,#6b4226 0%,#4a2c17 24%,#14507e 27%,
+      #1b639c 62%,#0f3d63 100%)}
 /* 인게임 유튜브 BGM 화면 위의 이전 곡·재생/정지·다음 곡 버튼은
    최상단 미디어 버튼과 중복이라 삭제한다. 닫기·크기·LIVE 버튼과
    설정창 안 유튜브 버튼은 종전 그대로 둔다 */
@@ -4332,7 +4409,7 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
       </div>
       <div class="hero-copy">
         <div class="hero-balls" aria-hidden="true"><i class="mball w"></i><i class="mball y"></i><i class="mball r"></i></div>
-        <h1 data-i18n-html="titleMain">SAMGU: Carom Master</h1>
+        <h1 id="menuTitle" data-i18n-html="titleMain">SAMGU: Carom Master</h1>
         <div class="hero-sub">CAROM BILLIARDS CLUB</div>
         <div class="hero-rule"></div>
         <div class="hero-feats">
@@ -4367,7 +4444,9 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
           <button data-mode="ai" data-i18n-html="modeAiBtn">AI와 대전<small>혼자서 컴퓨터 상대</small></button>
           <button data-mode="human" data-i18n-html="modeHuman">둘이 치기<small>같은 기기에서 번갈아</small></button>
           <button data-mode="online" class="online-mode-btn" data-i18n-html="modeOnline">온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small></button>
-          <button data-mode="devtest" data-i18n-html="modeDevTest">개발자 테스트<small>레일 포인트 고유 번호 · 공 배치 후 AI가 치기</small></button>
+          <!-- 개발자 테스트는 일단 그대로 보이게 둔다. 메뉴 제목(SAMGU)을
+               다섯 번 누르면 숨기고, 다시 다섯 번 누르면 불러온다 -->
+          <button data-mode="devtest" id="devTestModeBtn" data-i18n-html="modeDevTest">개발자 테스트<small>레일 포인트 고유 번호 · 공 배치 후 AI가 치기</small></button>
         </div>
       </div>
 
@@ -4598,6 +4677,11 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
               <button type="button" class="cuepickbtn on" data-cue-pick="white" aria-pressed="true" aria-label="흰공으로 치기" title="흰공으로 치기" data-i18n-aria="cuePickWhiteAria" data-i18n-title="cuePickWhiteAria"><span class="mball w" aria-hidden="true"></span><span class="cuepicklabel" data-i18n="ballShort_white">흰공</span></button>
               <button type="button" class="cuepickbtn" data-cue-pick="yellow" aria-pressed="false" aria-label="노란공으로 치기" title="노란공으로 치기" data-i18n-aria="cuePickYellowAria" data-i18n-title="cuePickYellowAria"><span class="mball y" aria-hidden="true"></span><span class="cuepicklabel" data-i18n="ballShort_yellow">노란공</span></button>
             </div>
+            <!-- 개발자 테스트: 기본 연습 세팅을 그대로 불러온다 -->
+            <select id="devSetupSelect" class="hidden"
+              aria-label="기본 연습 세팅 불러오기">
+              <option value="">기본 세팅 불러오기</option>
+            </select>
           </div>
         </div>
       </aside>
@@ -5343,7 +5427,7 @@ devTestTitle:{en:"Dev Test",zh:"开发者测试",ko:"개발자 테스트"},
 devTestTip:{en:"Rail points: top T1–T7 · bottom B1–B7 · left L1–L3 · right R1–R3 — place the balls, then tap “AI Shoot” and the AI plays its calculated line",zh:"库边点：上 T1–T7 · 下 B1–B7 · 左 L1–L3 · 右 R1–R3 — 摆好球后点“AI 击球”，AI 按计算路线击球",ko:"레일 포인트: 위 T1~T7 · 아래 B1~B7 · 왼쪽 L1~L3 · 오른쪽 R1~R3 — 공을 놓고 「AI가 치기」를 누르면 AI가 계산한 길로 칩니다"},
 devTestStatus:{en:"Dev test — place the balls where you want, then tap “AI Shoot”",zh:"开发者测试 — 把球摆到想要的位置后点“AI 击球”",ko:"개발자 테스트 — 공을 원하는 위치에 놓고 「AI가 치기」를 누르세요"},
 devAiBtn:{en:"AI Shoot",zh:"AI 击球",ko:"AI가 치기"},
-devAiAltBtn:{en:"AI: Another Course",zh:"AI 计算其他路线",ko:"AI 다른 코스 계산하기"},
+devAiAltBtn:{en:"Another Course",zh:"计算其他路线",ko:"다른 코스 계산"},
 devAiNoAlt:{en:"No more courses.",zh:"没有其他路线了。",ko:"더 이상의 길이 없습니다."},
 devAiThink:{en:"AI is calculating",zh:"AI 计算中",ko:"AI가 계산 중"},
 devAiStatus:{en:"The AI plays its calculated line — the guide is the calculation, the balls show the actual path",zh:"AI 按计算路线击球 — 引导线是计算，球的走向是实际",ko:"AI가 계산한 길로 쳐봅니다 — 가이드 선이 계산, 공이 가는 길이 실제입니다"},
@@ -6783,7 +6867,11 @@ var PRACTICE={
      실제로도 득점되는 각도를 시뮬레이션으로 확인해 넣은
      값이다. 각도를 탐색으로 찾으면 득점 구간이 좁아 가이드가
      엉뚱한 곳을 찍었다 */
-  basicBreak:{aimDeg:-8.71,spinX:0.385,spinY:0.385,power:0.65,mustFirst:"red",directFirst:true,
+  /* 초구 각도·세기는 75→5→50 길 그대로이되, 빨간 공이 노란 공
+     바로 옆을 지나가지 않게 잡았다. 종전 -8.71도·65%에서는
+     빨간 공이 노란 공에 바짝 붙어 지나가 각도·세기가 조금만
+     달라도 무조건 쫑이 났다 */
+  basicBreak:{aimDeg:-8.85,spinX:0.385,spinY:0.385,power:0.7,mustFirst:"red",directFirst:true,
     balls:{white:[250,315],yellow:[250,250],red:[750,250]}},
   basicFiveHalf:{aimDeg:-38.2,spinX:0.5,spinY:0.3,power:0.9,
     balls:{white:[180,380],yellow:[486,371],red:[143,260]}},
@@ -6890,6 +6978,15 @@ function syncCuePick(){
     });
   });
 }
+/* 자유 연습 초구 조준: 당점은 중앙에 두고, 가이드 길대로 치면
+   빨간 공이 상대 공과 쫑나지 않고 득점되는 각도·세기로 맞춘다.
+   종전 우상단 당점 길은 빨간 공이 상대 공 바로 옆을 지나가
+   세기·각도가 조금만 달라도 무조건 쫑이 났다 */
+function applyFreeBreakAim(){
+  aimAngle=-6*Math.PI/180;
+  setSpin(0,0);
+  power=0.75;syncPowerUI();
+}
 function setCuePick(ball){
   if(!cuePickVisible())return;
   if(ball!=="white"&&ball!=="yellow")return;
@@ -6909,6 +7006,20 @@ function setCuePick(ball){
       aimAngle=aim.angle;power=aim.power;
       setSpin(aim.spinX,aim.spinY);syncPowerUI();
     }else aimAtNearestObject();
+    setAimLocked(true);
+    resetChips();updateUI();
+  }else if(isFreePractice()&&G.breakPending){
+    /* 자유 연습 초구에서 칠 공을 바꾸면 고른 공이 초구 자리
+       (헤드 스팟 옆)에, 상대 공이 헤드 스팟에 오게 자리를
+       맞바꾸고 중앙 당점 초구 길로 다시 맞춘다. 자리 그대로
+       헤드 스팟 공으로 치면 가이드 길대로 쳐도 쫑이 난다 */
+    var cueB=ballById(G.balls,ball);
+    var otherB=ballById(G.balls,ball==="white"?"yellow":"white");
+    if(cueB&&otherB){
+      cueB.x=PW*0.25;cueB.y=PH*0.5+65;cueB._rx=cueB.x;cueB._ry=cueB.y;
+      otherB.x=PW*0.25;otherB.y=PH*0.5;otherB._rx=otherB.x;otherB._ry=otherB.y;
+    }
+    applyFreeBreakAim();
     setAimLocked(true);
     resetChips();updateUI();
   }else{
@@ -6941,8 +7052,21 @@ function syncPracticeActionBar(){
   });
   $("photoSetupBtn").classList.toggle("hidden",!free);
   var dev=!!(G&&G.devTest);
-  syncDevShootSwap(dev); // 개발자 모드에서는 AI가 치기가 큰 치기 자리로 간다
+  document.body.classList.toggle("dev-mode",dev);
+  /* 개발자 모드에서는 AI가 치기가 공 배치 버튼들과 한 줄에
+     들어가고, 큰 치기 버튼은 숨긴다(body.dev-mode 규칙) */
   $("devAiBtn").classList.toggle("hidden",!dev);
+  var devSel=$("devSetupSelect");
+  if(devSel){
+    devSel.classList.toggle("hidden",!dev);
+    if(dev&&devSel.options.length<2){
+      BASIC_ORDER.forEach(function(key,i){
+        var o=document.createElement("option");
+        o.value=key;o.textContent=(i+1)+". "+patName(key);
+        devSel.appendChild(o);
+      });
+    }
+  }
   $("devAiBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
   $("devAiAltBtn").classList.toggle("hidden",!dev);
   $("devAiAltBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
@@ -7851,13 +7975,9 @@ function placeSoloBalls(kind){
   if(G.four)aimAtNearestRed();
   else if(kind==="random")aimAtNearestObject();
   else if(!G.devTest){
-    /* 자유 연습 초구는 기본 연습 초구와 똑같이 세팅한다: 빨간 공
-       반두께, 우상단 1시 반 투팁, 중간 세기(75→5→50 길). 종전에는
-       빨간 공 정면 조준·무회전으로 시작해 같은 길로 쳐도 빨간 공이
-       노란 공과 쫑이 났다 */
-    aimAngle=-8.71*Math.PI/180;
-    setSpin(0.385,0.385);
-    power=0.65;syncPowerUI();
+    /* 자유 연습은 초구 배치를 놓고 당점은 중앙에 둔다. 조준·세기는
+       중앙 당점으로 가이드 길대로 치면 쫑 없이 득점되는 값이다 */
+    applyFreeBreakAim();
   }
   else aimAtRedBall();
   if(G.four||kind==="random"||G.devTest){setSpin(0,0);resetCueSpeed();}
@@ -8174,6 +8294,23 @@ function draw(){
     ctx.beginPath();
     guideSegs.forEach(function(sg){ctx.moveTo(sg[0],sg[1]);ctx.lineTo(sg[2],sg[3]);});
     ctx.stroke();
+    ctx.restore();
+  }
+  /* 개발자 테스트 궤적: 수구·적구가 실제로 간 길을 공 색으로
+     그어, 멈춘 뒤에도 다음 샷 전까지 남아 있게 한다 */
+  if(G.devTest&&G.devTrails){
+    var trailColors={white:"rgba(255,255,255,.9)",
+      yellow:"rgba(255,211,77,.9)",red:"rgba(255,107,107,.9)"};
+    ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+    Object.keys(G.devTrails).forEach(function(id){
+      var pts=G.devTrails[id];
+      if(!pts||pts.length<2)return;
+      ctx.strokeStyle=trailColors[id]||"rgba(255,255,255,.9)";
+      ctx.lineWidth=2.4/view.zoom;
+      ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+      pts.forEach(function(p){ctx.lineTo(p.x,p.y);});
+      ctx.stroke();
+    });
     ctx.restore();
   }
   if(G.phase==="aim"&&!placing)drawCueStick(cue);
@@ -8744,13 +8881,59 @@ function updateThickRead(text){
   lastThickRead=text;
   var el=$("thickRead");if(el)el.textContent=text;
 }
-function updateObjGhost(hit){
+function updateObjGhost(hit,cushionFirst){
   var el=$("objGhost"),pad=$("spinPad");if(!el)return;
   var topGhost=document.querySelector(".controls.human-top .objbehind");
-  if(!hit){
+  if(!hit&&!cushionFirst){
     if(lastObjGhost!==""||el.style.opacity!=="0"){lastObjGhost="";lastGhostFadeKey="";el.style.opacity="0";
       if(topGhost)topGhost.style.opacity="0";
+      [el,topGhost].forEach(function(g){
+        if(g&&g.parentElement){g.parentElement.classList.remove("cushionstage");
+          g.parentElement.style.backgroundColor="";
+          g.parentElement.style.height="";
+          g.parentElement.style.width="";}
+      });
       if(pad)pad.style.transform="";}
+    return;
+  }
+  if(cushionFirst){
+    /* 내 공이 쿠션을 먼저 때리는 조준에서는 당점 공 뒤에 적구가
+       나오지 않고 쿠션이 나온다. 쿠션은 벽이라 두께만큼
+       옮겨 가지 않고 무대 너비 전체에 깔린다 */
+    var humanC=typeof isHumanCtl==="function"&&isHumanCtl();
+    var keyC="cushion|"+(humanC?G.turn:"-");
+    var activeC=humanC&&G.turn===1?topGhost:el;
+    var idleC=humanC&&G.turn===1?el:topGhost;
+    if(keyC===lastObjGhost&&activeC&&activeC.style.opacity==="1")return;
+    lastObjGhost=keyC;lastGhostFadeKey="";
+    if(pad)pad.style.transform="";
+    [el,topGhost].forEach(function(g){
+      if(g){g.classList.add("cushionbehind");
+        if(g.parentElement){
+          g.parentElement.classList.add("cushionstage");
+          g.parentElement.style.backgroundColor="#14507e";
+          g.parentElement.style.height="calc(var(--ball)*.62)";
+          g.parentElement.style.width="calc(var(--ball)*1.02)";
+          g.parentElement.style.maxWidth="100%";
+        }}
+    });
+    if(activeC){
+      /* 뒤 적구 크기 규칙이 화면마다 달라, 쿠션 바 크기와 배경은
+         인라인으로도 확실히 지정해 눌리지 않게 한다 */
+      activeC.style.left="0";activeC.style.top="0";
+      activeC.style.width="100%";activeC.style.height="100%";
+      activeC.style.marginLeft="0";
+      activeC.style.borderRadius="14px";
+      activeC.style.background=
+        "radial-gradient(circle at 22% 13%, #f3e9d2 0,#f3e9d2 2.2%, transparent 3%),"+
+        "radial-gradient(circle at 78% 13%, #f3e9d2 0,#f3e9d2 2.2%, transparent 3%),"+
+        "linear-gradient(180deg,#6b4226 0%,#4a2c17 24%,#14507e 27%,"+
+        "#1b639c 62%,#0f3d63 100%)";
+      activeC.style.backgroundColor="#14507e";
+      activeC.style.transform="";
+      activeC.style.opacity="1";
+    }
+    if(idleC)idleC.style.opacity="0";
     return;
   }
   /* 1적구는 중앙 공 뒤에 있다. 앞 공이 가리고 삐져나온 부분만 보이므로,
@@ -8802,6 +8985,13 @@ function updateObjGhost(hit){
   if(key===lastObjGhost&&activeGhost&&
      activeGhost.style.opacity===fadeStr)return;
   lastObjGhost=key;
+  [el,topGhost].forEach(function(g){
+    if(g){g.classList.remove("cushionbehind");
+      if(g.parentElement){g.parentElement.classList.remove("cushionstage");
+        g.parentElement.style.backgroundColor="";
+        g.parentElement.style.height="";
+        g.parentElement.style.width="";}}
+  });
   var st=BALL_STYLE[hit.ball.id];
   var dot=st.dot?("radial-gradient(circle at 68% 36%, "+st.dot+" 0 4.5%, transparent 5.5%),"):"";
   var bg=dot+
@@ -8811,7 +9001,11 @@ function updateObjGhost(hit){
      위 패널은 180도 돌아간 상태라 같은 방향으로 밀면
      마주 앉은 사람 기준 좌우가 맞는다 */
   if(activeGhost){
+    activeGhost.style.left="";activeGhost.style.top="";
+    activeGhost.style.width="";activeGhost.style.height="";
+    activeGhost.style.marginLeft="";activeGhost.style.borderRadius="";
     activeGhost.style.background=bg;
+    activeGhost.style.backgroundColor="";
     activeGhost.style.transform="translateX("+off.toFixed(2)+"%)";
     activeGhost.style.opacity=fadeStr;
   }
@@ -8825,11 +9019,11 @@ function updateThickness(cue,paint){
     return;
   }
   var hit=firstContact(cue);
-  /* 중앙 공 뒤 적구는 처음 닿는 공이면 쿠션을 먼저 돌아 닿는
-     경우에도 보여 준다. 두께 표시와 테이블 위 고스트 볼이
-     쿠션 뒤 첫 적구까지 보여 주므로, 뒤 적구만 숨기면
-     두께를 눈으로 읽을 수 없다 */
-  updateObjGhost(hit);
+  /* 내 공이 쿠션을 먼저 때리는 조준(쿠션을 돌아 닿는 적구가
+     있어도, 닿는 적구가 없어도)에서는 당점 공 뒤에 적구가
+     나오지 않고 쿠션이 나온다. 적구를 바로 맞히는 조준에서만
+     뒤 적구가 삐져나와 두께를 보여 준다 */
+  updateObjGhost(hit,!hit||hit.cushions>0);
   if(hit){
     /* 두께는 미세 조정 아래 표시와 뒤 1적구의 삐져나온 부분으로만 보여 준다.
        어느 공인지는 뒤 공 색으로 구분되므로 공 이름은 빼고, (8/8) 같은
@@ -11297,6 +11491,12 @@ function shoot(angle,pwr,sx,sy){
   if(G.four){shot.four=true;shot.oppId=cueIdOf(1-G.turn);}
   if(G.breakPending){shot.mustFirst="red";G.breakPending=false;}
   G.shot=shot;G.phase="moving";
+  /* 개발자 테스트에서는 공이 가는 궤적을 남겨 실제 길과
+     가이드 계산 길을 눈으로 비교할 수 있게 한다 */
+  if(G.devTest){
+    G.devTrails={};
+    G.balls.forEach(function(b){G.devTrails[b.id]=[{x:b.x,y:b.y}];});
+  }
   /* 굿샷 리플레이용 녹화: 연습·AI 대련·두 사람 대련에서만 궤적을 남긴다.
      기본은 스킵이라 평소에는 재생하지 않고, 굿샷일 때만 endShot에서 튼다 */
   if(replayEligible()){
@@ -13337,6 +13537,28 @@ segWire("modeSeg",function(b){
       if(fr.bottom>br.bottom-70)box.scrollBy({top:fr.bottom-br.bottom+84,behavior:"smooth"});}
   }
 });
+/* 개발자 테스트 모드는 일단 그대로 보이게 둔다. 필요하면 메뉴
+   제목을 다섯 번 눌러 숨기고, 다시 다섯 번 눌러 불러온다 */
+(function(){
+  var btn=$("devTestModeBtn"),title=$("menuTitle");
+  if(!btn||!title)return;
+  var taps=0,lastTap=0;
+  title.addEventListener("click",function(){
+    var now=Date.now();
+    taps=(now-lastTap<2000)?taps+1:1;
+    lastTap=now;
+    if(taps<5)return;
+    taps=0;
+    var show=btn.classList.contains("hidden");
+    btn.classList.toggle("hidden",!show);
+    if(!show&&cfg.mode==="devtest"){
+      var practice=document.querySelector(
+        '#modeSeg button[data-mode="practice"]');
+      if(practice)practice.click();
+    }
+    if(show)btn.scrollIntoView({block:"nearest",behavior:"smooth"});
+  });
+})();
 segWire("diffSeg",function(b){cfg.diff=+b.getAttribute("data-diff");});
 segWire("subSeg",function(b){cfg.sub=+b.getAttribute("data-sub");});
 segWire("targetSeg",function(b){cfg.target=+b.getAttribute("data-target");
@@ -13512,6 +13734,37 @@ $("devAiAltBtn").addEventListener("click",function(){
     scheduleAI(G.devAiCourses.slice());
   }
   syncPracticeActionBar(); // AI가 치는 동안 버튼을 잠근다
+});
+/* 개발자 테스트에서 기본 연습 세팅을 그대로 불러온다. 공 자리와
+   교본 각도·당점·세기를 세팅값으로 놓고, 모드는 개발자 테스트로
+   남아 AI가 치기·다른 코스 계산을 그대로 쓸 수 있다 */
+function loadDevSetup(key){
+  if(!G||!G.devTest||aiAnim)return;
+  var pat=PRACTICE[key];if(!pat)return;
+  cancelPlacing();
+  G.balls=Object.keys(pat.balls).map(function(id){
+    return {id:id,x:pat.balls[id][0],y:pat.balls[id][1],vx:0,vy:0,
+      _rx:pat.balls[id][0],_ry:pat.balls[id][1]};
+  });
+  G.teamBall=["white","yellow"];G.turn=0;G.phase="aim";G.shot=null;
+  G.breakPending=!!pat.mustFirst;
+  G.devAiPosition=null;G.devAiCourses=[];G.devAiShot=false;
+  G.devTrails=null;
+  var aim=(pat.aimDeg!==undefined)
+    ?{angle:pat.aimDeg*Math.PI/180,power:pat.power,
+      spinX:pat.spinX,spinY:pat.spinY}
+    :findPracticeAim(pat);
+  if(aim){aimAngle=aim.angle;power=aim.power;}
+  else{aimAtNearestObject();power=pat.power;}
+  setSpin(aim?aim.spinX:pat.spinX,aim?aim.spinY:pat.spinY);
+  syncPowerUI();setAimLocked(true);
+  resetChips();updateUI();syncPracticeActionBar();
+  setStatus(patName(key)+" 세팅을 불러왔습니다 — 「AI가 치기」를 누르면 AI가 계산한 길로 칩니다");
+}
+$("devSetupSelect").addEventListener("change",function(){
+  ensureAudio();
+  if(this.value)loadDevSetup(this.value);
+  this.value="";
 });
 $("basicShootBtn").addEventListener("click",function(){
   if(!G||!G.basic||!G.guidePhase||aiAnim)return;
@@ -14176,6 +14429,14 @@ function loop(now){
       b._rx=p.x+(b.x-p.x)*alpha;
       b._ry=p.y+(b.y-p.y)*alpha;
     });
+    if(G.devTest&&G.devTrails){
+      G.balls.forEach(function(b){
+        var tr2=G.devTrails[b.id];if(!tr2)return;
+        var last=tr2[tr2.length-1];
+        if(!last||Math.hypot(b._rx-last.x,b._ry-last.y)>3)
+          tr2.push({x:b._rx,y:b._ry});
+      });
+    }
     if(G.shot&&G.shot.replayFrames&&G.shot.replayFrames.length<900)
       G.shot.replayFrames.push({t:now-G.shot.replayT0,
         balls:G.balls.map(function(b){return {id:b.id,x:b._rx,y:b._ry};})});
