@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-0011">
+<meta name="samgu-version" content="20261220-0019">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4669,6 +4669,22 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
   body.basic-mode.in-game #game .practiceinfo>span{
     display:inline;max-width:100%;transform:none;animation:none}
+}
+/* 기본 연습 전체화면(큰 태블릿 가로)만: 화면 위·아래에 여백을
+   주고, 당구대는 위 인포창 바로 아래에 붙여 가깝게 둔다.
+   우측 당점공창은 인포 아래 행에서 시작하지 않고 상단을 좌측
+   인포바 상단과 같은 높이에 맞춘다(점수판이 없는 기본 연습이라
+   그 행 우측은 비어 있다). 창모드·최대화·다른 모드는 그대로다 */
+@media (orientation:landscape) and (min-width:921px)
+  and (min-height:561px) and (pointer:coarse){
+  body:not(.ticker-on).basic-mode.is-fullscreen.in-game .wrap{
+    padding-top:18px;
+    padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))}
+  body.basic-mode.is-fullscreen.in-game #game .tablewrap{
+    align-items:flex-start}
+  body.basic-mode.is-fullscreen:not(.human-mode).no-scoreboard.in-game
+    #game .centerball{grid-row:2/span 2}
 }
 </style>
 </head>
