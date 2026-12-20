@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2252">
+<meta name="samgu-version" content="20261220-2302">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -6708,26 +6708,26 @@ function shotSpeedOf(pwr){
 }
 /* 유저와 AI는 같은 물리 엔진을 쓴다(stepPhysics의 감속·회전
    지속·소멸·쿠션 반발·각도·목적구 충돌 후 방향이 전부 한
-   식이다). 발사 속도 배율만 치는 쪽으로 갈린다:
-   - 유저(AI 대전 내 차례 포함)·연습·기본 연습·4구·둘이
-     치기·온라인·개발자 테스트: 배율 1. AI 대전에서 유저가
-     치는 공은 게이지 충전 속도(CHARGE_RATE)·게이지 세기→
-     발사 속도·주행 거리와 감속·회전·쿠션·충돌이 연습모드와
-     완전히 같은 기준이다. 유저 가이드·표시 속도도 이 배율로
-     계산하므로 연습모드 가이드와 어긋나지 않는다.
-   - AI 차례(AI 대전): 종전 그대로 1.18배. AI 물리와 난이도
-     (탐색·오차)는 바꾸지 않으므로, AI 탐색·AI 가이드·AI
-     실제 발사는 종전 속도를 그대로 쓴다.
-   shotSpeedScale은 지금 차례인 쪽의 배율이다. 실제 발사
-   (newShot)·AI 탐색 시뮬레이션(simulate)·가이드·두께·표시
-   속도가 모두 이 한 식을 공유하므로, 차례가 바뀌면 그쪽
-   기준으로 함께 바뀐다 */
+   식이다). 발사 속도 배율은 모드로만 갈리고 치는 쪽으로는
+   갈리지 않는다:
+   - AI 대전: 유저 차례와 AI 차례 모두 종전 AI 기준 1.18배.
+     같은 게이지 세기·같은 당점이면 유저 공과 AI 공의 발사
+     속도·주행 거리·최대 게이지에서 최대 거리가 완전히 같다.
+     게이지 충전 속도(CHARGE_RATE)도 양쪽이 같은 값을 쓴다.
+   - 그 밖의 모드(연습·기본 연습·4구·둘이 치기·온라인·
+     개발자 테스트): 배율 1로 종전 그대로다.
+   AI 물리와 난이도(탐색·오차)는 바꾸지 않으므로, AI 탐색·
+   AI 가이드·AI 실제 발사는 종전 속도를 그대로 쓴다.
+   shotSpeedScale은 지금 모드의 배율이다. 실제 발사(newShot)·
+   AI 탐색 시뮬레이션(simulate)·가이드·두께·표시 속도가 모두
+   이 한 식을 공유하므로, AI 대전에서는 유저 가이드와 표시
+   속도도 AI와 같은 기준으로 계산된다 */
 var AI_MATCH_SPEED_MULT=1.18;
 function isAiMatchPhysics(){
   return !!(cfg.mode==="ai"&&G&&!G.practice&&!G.solo);
 }
 function shotSpeedScale(){
-  return isAiMatchPhysics()&&G.turn===1?AI_MATCH_SPEED_MULT:1;
+  return isAiMatchPhysics()?AI_MATCH_SPEED_MULT:1;
 }
 function currentShotSpeedOf(pwr){return shotSpeedOf(pwr)*shotSpeedScale();}
 /* 종전 거리 기준의 세기 pwr와 같은 실제 속도를 내는 AI
@@ -12667,8 +12667,9 @@ function shoot(angle,pwr,sx,sy){
     pwr*=0.32;sx=0;sy=0;
   }
   /* 게이지 세기 그대로 발사한다. newShot이 같은 속도
-     단계표로 초기 속도를 정하되 배율은 차례 기준이다(유저는
-     연습모드와 같은 배율 1, AI 차례만 종전 1.18배). 이후
+     단계표로 초기 속도를 정하되 배율은 모드 기준이다(AI
+     대전에서는 유저·AI 모두 종전 AI 기준 1.18배라 같은
+     게이지·같은 당점이면 같은 속도와 거리로 간다). 이후
      주행·감속·회전·쿠션·충돌은 stepPhysics 한 엔진이
      계산한다 */
   var shot=newShot(cueId,angle,pwr,sx,sy);
@@ -13287,8 +13288,9 @@ function scheduleAI(avoidCourses,fixedShot){
       }catch(e){G.devAiPrediction=null;}
     }
     /* AI 발사 속도는 종전 그대로 currentShotSpeedOf
-       (choice.power)다(AI 차례 배율 1.18 포함, 유저 차례는
-       연습모드 배율 1). 게이지는 제일 좌측 기본값에서
+       (choice.power)다(AI 대전 배율 1.18 포함, 유저 차례도
+       같은 배율이라 같은 게이지면 같은 속도다). 게이지는
+       제일 좌측 기본값에서
        유저 충전 속도(CHARGE_RATE) 그대로 정한 세기까지 차오른다.
        종전에는 power를 한 번에 넣어 게이지가 0.45초 CSS 전환으로
        차올라 유저 충전보다 훨씬 빠르게 보였다. 기본 연습 시범과
