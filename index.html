@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-1302">
+<meta name="samgu-version" content="20261220-1310">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -6365,7 +6365,7 @@ function shotTags(shot){
 var aimAngle=0, power=0.02, /* 큐 속도 기본값은 게이지 제일 좌측 */ spinX=0, spinY=0, guideOn=true, cushionLabelOn=true, soundOn=true, aimLocked=true;
 var charging=false, pullMode=false, pullPx=0, aiAnim=null;
 var audioCtx=null;
-var TABLE_COND={cushion:1,cloth:1}; // 오늘의 테이블 컨디션 (경기마다 랜덤)
+var TABLE_COND={cushion:1,cloth:1}; // 테이블 컨디션: 전 모드 연습·자유 연습과 같은 표준
 
 function breakBalls(){
   return [
@@ -11835,8 +11835,11 @@ function turnStatusText(){
     tr("turnStatus",{name:currentPlayerName()});
 }
 function rollCondition(standard){
-  TABLE_COND=standard?{cushion:1,cloth:1}
-    :{cushion:0.92+Math.random()*0.16,cloth:0.85+Math.random()*0.33};
+  /* AI 대결·둘이 치기·온라인도 연습·자유 연습과 같은 표준
+     컨디션으로 친다. 경기마다 쿠션 탄성·천 마찰이 무작위로
+     달라지면 연습에서 맞춘 두께·당점·세기로 쳐도 각이
+     전혀 맞지 않으므로, 모드와 상관없이 항상 표준이다 */
+  TABLE_COND={cushion:1,cloth:1};
   syncCondChip();
 }
 function syncCondChip(){
@@ -11847,8 +11850,7 @@ function syncCondChip(){
     cloth:clothLabel,pct:Math.round(TABLE_COND.cloth*100)});
 }
 function startGame(onlineOpts){
-  rollCondition(false);
-  if(onlineOpts&&onlineOpts.cond){TABLE_COND=onlineOpts.cond;syncCondChip();}
+  rollCondition(true); // 온라인 상대가 보낸 컨디션으로 덮지 않는다(전 모드 표준)
   /* 이름 입력은 없앴다 — 추후 로그인 계정명을 불러오기 전까지 기본 표기만 쓴다.
      온라인에서는 기기별 익명 계정 닉네임(@net:이름)을 쓴다 */
   var playersA=onlineOpts?[onlineOpts.names[0]]:
@@ -17437,9 +17439,7 @@ function netApplyState(st){
   G.target=st.target;G.breakPending=st.breakPending;G.teamBall=st.teamBall;
   G.lag=st.lag;G.winner=st.winner;
   G.shot=st.shot?Object.assign({events:[]},st.shot):null;
-  if(st.cond&&(st.cond.cushion!==TABLE_COND.cushion||st.cond.cloth!==TABLE_COND.cloth)){
-    TABLE_COND=st.cond;syncCondChip();
-  }
+  /* 컨디션은 전 모드 표준이라 호스트가 보낸 값으로 바꾸지 않는다 */
   /* 상대 조준을 그대로 보여 준다(큐 방향·당점) */
   if(st.aim&&G.turn!==NET.myTeam&&G.phase==="aim"){
     aimAngle=st.aim.angle;
