@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2026">
+<meta name="samgu-version" content="20261220-2036">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4955,9 +4955,10 @@ body.basic-mode.in-game .relation{display:none !important}
           <button data-mode="ai" data-i18n-html="modeAiBtn">AI와 대전<small>혼자서 컴퓨터 상대</small></button>
           <button data-mode="human" data-i18n-html="modeHuman">둘이 치기<small>같은 기기에서 번갈아</small></button>
           <button data-mode="online" class="online-mode-btn" data-i18n-html="modeOnline">온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small></button>
-          <!-- 개발자 테스트는 일단 그대로 보이게 둔다. 메뉴 제목(SAMGU)을
-               다섯 번 누르면 숨기고, 다시 다섯 번 누르면 불러온다 -->
-          <button data-mode="devtest" id="devTestModeBtn" data-i18n-html="modeDevTest">개발자 테스트<small>레일 포인트 정식 번호 · 공 배치 후 AI가 치기</small></button>
+          <!-- 개발자 테스트는 기본으로 숨겨 둔다(기능은 그대로). 메뉴
+               제목(SAMGU)을 다섯 번 누르면 불러오고, 다시 다섯 번
+               누르면 숨긴다 -->
+          <button data-mode="devtest" id="devTestModeBtn" class="hidden" data-i18n-html="modeDevTest">개발자 테스트<small>레일 포인트 정식 번호 · 공 배치 후 AI가 치기</small></button>
         </div>
       </div>
 
@@ -9087,12 +9088,14 @@ function paintTable(g){
     g.closePath();g.fill();
   }
 }
-/* 개발자 테스트: 레일 다이아몬드 포인트를 정식 명칭인 다이아몬드
-   숫자로 표시한다. 한 칸=10으로 읽어 장쿠션은 왼쪽부터 10~70,
-   단쿠션은 위쪽부터 10~30이며, 가이드 쿠션 숫자와 같은 기준이다.
-   라벨은 다이아몬드 자리에 그대로 얹는다 */
+/* 개발자 테스트·연습 모드(기본·자유·4구): 레일 다이아몬드 포인트를
+   정식 명칭인 다이아몬드 숫자로 표시한다. 한 칸=10으로 읽어 장쿠션은
+   왼쪽부터 10~70, 단쿠션은 위쪽부터 10~30이며, 가이드 쿠션 숫자와
+   같은 기준이다. 라벨은 다이아몬드 자리에 그대로 얹는다.
+   기본 연습은 G.basic, 자유·4구·개발자는 G.solo로 구분되며
+   대전(AI·둘이·온라인)과 패턴 실습에는 표시하지 않는다 */
 function drawDevPointLabels(){
-  if(!G||!G.devTest)return;
+  if(!G||!(G.basic||G.solo))return;
   var pts=[],i;
   for(i=1;i<8;i++){
     pts.push([String(i*10),RAIL+PW*i/8,RAIL/2]);
@@ -14762,8 +14765,8 @@ segWire("modeSeg",function(b){
       if(fr.bottom>br.bottom-70)box.scrollBy({top:fr.bottom-br.bottom+84,behavior:"smooth"});}
   }
 });
-/* 개발자 테스트 모드는 일단 그대로 보이게 둔다. 필요하면 메뉴
-   제목을 다섯 번 눌러 숨기고, 다시 다섯 번 눌러 불러온다 */
+/* 개발자 테스트 모드는 기본으로 숨겨 둔다(기능은 그대로). 필요하면
+   메뉴 제목을 다섯 번 눌러 불러오고, 다시 다섯 번 눌러 숨긴다 */
 (function(){
   var btn=$("devTestModeBtn"),title=$("menuTitle");
   if(!btn||!title)return;
