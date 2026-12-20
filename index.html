@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2111">
+<meta name="samgu-version" content="20261220-2130">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -18690,7 +18690,7 @@ acctInit();
    기존 마우스·터치·키보드 조작과 물리·가이드 계산은 바꾸지 않고,
    패드 입력만 기존 동작(startCharge/releaseShoot/fineAim/setSpin/
    applyGrip/버튼 click 등)으로 연결한다.
-   - 왼쪽 스틱 좌우 조준(기울기 비례), 방향키 좌우 초미세 조준
+   - 왼쪽 스틱 화면 기준 조준(기울기 비례 속도), 방향키 좌우 초미세 조준
      (탭 0.002°·길게 가속), 오른쪽 스틱 당점(R3 중심), LT 정밀
    - A 길게 눌러 큐 속도 충전·놓아 발사, X 다시·리셋,
      Y AI 보조(기본 연습 AI모드·개발자 AI가 치기), B 취소·뒤로,
@@ -19108,15 +19108,23 @@ function gamePad(pad,pads,ctx,dt,now,edges,held,st){
   }
 
   if(myTurn&&canAim()){
-    /* 왼쪽 스틱 좌우 조준: 기울기에 비례해 속도 조절.
-       살짝 기울이면 아주 천천히, 끝까지 밀어도 과하게 빠르지
-       않게 완만한 곡선으로 최대 약 5.2°/초까지만 올린다.
-       스틱을 민 쪽으로 가이드가 움직이도록 방향키와 반대로
-       부호를 뒤집는다(fineAim은 양수에서 각도가 줄어든다) */
-    var ax=dz(pad.axes[0]);
-    if(ax){
-      var v=5.2*Math.pow(Math.abs(ax),2.15)*(ax<0?-1:1)*precise;
-      fineAim(-flip*v*dt);
+    /* 왼쪽 스틱 화면 기준 조준: 스틱을 민 화면 방향 그대로
+       가이드 끝이 움직인다. 위로 올리면 위로, 아래로 내리면
+       아래로, 좌우·대각선도 화면 방향 그대로 따라간다.
+       스틱 방향 단위벡터를 가이드에 수직인 성분으로 투영한
+       만큼만 회전하므로, 가이드가 스틱 방향과 나란해지면
+       자연히 멈춘다. 기울기에 비례해 속도 조절: 살짝
+       기울이면 아주 천천히, 끝까지 밀어도 과하게 빠르지 않게
+       완만한 곡선으로 최대 약 5.2°/초까지만 올린다.
+       fineAim은 양수에서 각도가 줄어드므로 부호를 뒤집는다 */
+    var sx=pad.axes[0]||0,sy=pad.axes[1]||0;
+    var smag=Math.hypot(sx,sy);
+    if(smag>DEAD){
+      var sm=(smag-DEAD)/(1-DEAD);
+      var perp=(flip*sx/smag)*(-Math.sin(aimAngle))+
+        (flip*sy/smag)*Math.cos(aimAngle);
+      var v=5.2*Math.pow(sm,2.15)*precise*perp;
+      fineAim(-v*dt);
     }
     /* 방향키 좌우 초미세 조준: 탭 0.002°, 길게 누르면 가속
        (미세 조정 버튼·Q/E와 같은 곡선) */
