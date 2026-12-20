@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-1213">
+<meta name="samgu-version" content="20261220-1225">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -12024,10 +12024,19 @@ function shoot(angle,pwr,sx,sy){
     return;
   }
   /* 다시 버튼용: 치기 직전 포지션(공 자리와 조준 방향·당점)을 기억해 둔다.
-     다시를 누르면 처음 배치가 아니라 방금 쳤던 이 포지션으로 돌아간다 */
+     다시를 누르면 처음 배치가 아니라 방금 쳤던 이 포지션으로 돌아간다.
+     공이 구르는 중이나 판정·리플레이 중에 다시를 눌러 샷을 중단하면
+     그 샷은 없었던 것으로 되돌리므로, 점수·시도 횟수도 함께 기억한다 */
   if(G.solo||G.practice){
     G.lastLayout={turn:G.turn,cue:cueIdOf(G.turn),aimAngle:angle,
-      spinX:sx,spinY:sy,
+      spinX:sx,spinY:sy,breakPending:!!G.breakPending,
+      run:G.run,inning:G.inning,
+      teams:JSON.parse(JSON.stringify(G.teams)),
+      solo:G.solo?JSON.parse(JSON.stringify(G.solo)):null,
+      practiceStats:G.practiceStats
+        ?JSON.parse(JSON.stringify(G.practiceStats)):null,
+      profile:{bestHigh:profile.bestHigh,titleKey:profile.titleKey||"",
+        badges:JSON.parse(JSON.stringify(profile.badges))},
       balls:G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y};})};
   }
   /* 개발자 모드에서 직접 친 경우도 방금 친 세팅과 코스를 기억해
@@ -12077,7 +12086,8 @@ function shoot(angle,pwr,sx,sy){
     G.devTrails={};
     G.balls.forEach(function(b){G.devTrails[b.id]=[{x:b.x,y:b.y}];});
   }
-  /* 굿샷 리플레이용 녹화: 연습·AI 대련·두 사람 대련에서만 궤적을 남긴다.
+  /* 굿샷 리플레이용 녹화: 패턴 실습·AI 대련·두 사람 대련에서만
+     궤적을 남긴다(자유 연습·기본 연습은 리플레이 없음).
      기본은 스킵이라 평소에는 재생하지 않고, 굿샷일 때만 endShot에서 튼다 */
   if(replayEligible()){
     shot.replayT0=performance.now();shot.replayPwr=pwr;
@@ -12103,14 +12113,16 @@ function shoot(angle,pwr,sx,sy){
     netBroadcastState();
 }
 /* ================= 굿샷 리플레이 =================
-   연습(혼자 연습·패턴 실습)·AI 대련·두 사람 대련에서만 쓴다.
-   4구와 온라인 대결은 제외한다. 기본은 스킵이라 평소 샷은 그냥
+   패턴 실습·AI 대련·두 사람 대련에서만 쓴다. 자유 연습과
+   기본 연습에서는 리플레이를 삭제한다(녹화도 하지 않는다).
+   4구와 온라인 대결도 제외한다. 기본은 스킵이라 평소 샷은 그냥
    넘어가고, 굿샷일 때만 득점 배너 뒤에 한 번 재생한다.
    재생 중 스킵 버튼을 누르면 최종 배치로 바로 돌아가 이어서 진행한다 */
 var REPLAY=null;
 function replayEligible(){
-  return !!G&&!G.four&&!G.lag&&
-    (G.practice||cfg.mode==="practice"||cfg.mode==="devtest"||cfg.mode==="ai"||cfg.mode==="human");
+  if(!G||G.four||G.lag)return false;
+  if(G.basic||(G.solo&&!G.devTest))return false; // 기본 연습·자유 연습
+  return !!(G.practice||cfg.mode==="devtest"||cfg.mode==="ai"||cfg.mode==="human");
 }
 function isGoodShot(shot,scored){
   if(!scored||!replayEligible())return false;
@@ -12950,13 +12962,15 @@ function updateUI(){
   }
   $("shootBtn").disabled=!canAim()&&!basicDemoReady();
   /* 다시 버튼은 연습(혼자 연습·패턴 실습·4구)에서만 치기 옆에 보인다.
-     AI·사람·온라인 대련에서는 다시를 없애고 치기 버튼을 크게 쓴다 */
+     AI·사람·온라인 대련에서는 다시를 없애고 치기 버튼을 크게 쓴다.
+     보이는 동안에는 항시 활성화한다: 공이 구르는 중이든 판정·리플레이
+     중이든, 가이드 단계나 AI 시범 중이든 눌러서 바로 다시 칠 수 있다 */
   var isPractice=!!(G.solo||G.practice);
   var isAiMatch=cfg.mode==="ai"&&!isPractice;
   var isHumanMatch=cfg.mode==="human"&&!isPractice;
   var isMatch=!isPractice&&(isAiMatch||isHumanMatch||cfg.mode==="online");
   $("retryBtn").classList.toggle("hidden",!isPractice);
-  $("retryBtn").disabled=!canAim();
+  $("retryBtn").disabled=false;
   syncCuePick();
   document.body.classList.toggle("practice-mode",isPractice);
   /* 자유 연습·기본 연습은 점수판을 없애고 그 높이만큼 당점 공과
@@ -14253,19 +14267,62 @@ $("startBtn").addEventListener("click",function(){
 function retryLastLayout(){
   if(!G)return;
   if(G.solo||G.practice){
-    if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
     var last=G.lastLayout;
+    /* 어떤 순간에든 다시 칠 수 있게, 진행 중인 것을 먼저 끊는다:
+       굴러가는 공, 판정 뒤 예약된 진행, 굿샷 리플레이, 기본 연습
+       AI 시범·개발자 AI, 공 배치, 큐 속도 충전이 되돌린 상태를
+       뒤늦게 건드리지 않게 토큰을 바꾸고 연출을 취소한다 */
+    var interrupted=G.phase==="moving"||G.phase==="judging"||
+      G.phase==="replay";
+    var wasGuide=!!G.guidePhase;
+    G.token=Math.random();
+    if(typeof cancelGoodShotReplay==="function")cancelGoodShotReplay();
+    aiAnim=null;charging=false;pullMode=false;pullPx=0;gesture=null;
+    cancelPlacing();
+    $("aiThink").classList.remove("show");
+    hideBanner();
+    $("goalOverlay").classList.add("hidden");goalContinueFn=null;
+    document.querySelectorAll(".luckyaction").forEach(function(el){
+      el.classList.remove("show");});
+    if(G.basic)G.basicAiDemo=false;
+    if(G.devTest){G.devAiShot=false;G.devAiPrediction=null;}
     if(last){
-      G.balls=last.balls.map(function(b){return {id:b.id,x:b.x,y:b.y,vx:0,vy:0};});
+      G.balls=last.balls.map(function(b){
+        return {id:b.id,x:b.x,y:b.y,vx:0,vy:0,_rx:b.x,_ry:b.y};});
       G.turn=last.turn;aimAngle=last.aimAngle;
+      G.breakPending=!!last.breakPending;
       /* 칠 공도 방금 쳤던 공으로 되돌린다(선택을 바꾼 뒤 다시를
          눌러도 그 샷 그대로 다시 친다) */
       if(last.cue==="white"||last.cue==="yellow")
         G.teamBall=[last.cue,last.cue==="white"?"yellow":"white"];
+      /* 샷이 끝나기 전에 중단한 경우에만 그 샷을 없었던 것으로
+         되돌린다. 이미 판정이 끝나 조준 단계로 돌아온 뒤의 다시는
+         종전대로 점수·시도 횟수를 그대로 두고 포지션만 되돌린다 */
+      if(interrupted&&last.teams){
+        G.teams=JSON.parse(JSON.stringify(last.teams));
+        G.run=last.run;G.inning=last.inning;
+        if(last.solo)G.solo=JSON.parse(JSON.stringify(last.solo));
+        if(last.practiceStats)
+          G.practiceStats=JSON.parse(JSON.stringify(last.practiceStats));
+        if(last.profile){
+          profile.bestHigh=last.profile.bestHigh;
+          profile.titleKey=last.profile.titleKey||"";
+          profile.badges=JSON.parse(JSON.stringify(last.profile.badges));
+          syncProfileUI();
+        }
+      }
     }
     G.phase="aim";G.shot=null;
-    /* 당점은 칠 때 맞춰 놓은 자리로, 큐 속도만 제일 좌측 기본값으로 */
-    setSpin(last?last.spinX||0:0,last?last.spinY||0:0);resetCueSpeed();
+    /* 기본 연습 가이드 단계에서 다시를 눌러도 바로 칠 수 있게
+       가이드 단계를 풀고 직접 치는 단계로 넘긴다 */
+    if(G.basic)G.guidePhase=false;
+    if(!last&&wasGuide){
+      /* 아직 친 샷이 없는 가이드 단계에서는 세팅에 맞춰 둔
+         조준·당점·세기를 그대로 두고 바로 치게 한다 */
+    }else{
+      /* 당점은 칠 때 맞춰 놓은 자리로, 큐 속도만 제일 좌측 기본값으로 */
+      setSpin(last?last.spinX||0:0,last?last.spinY||0:0);resetCueSpeed();
+    }
     setAimLocked(true);
     resetChips();updateUI();
     setStatus(tr(last?"retryStatus":"retryNoShot"));
