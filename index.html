@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-1133">
+<meta name="samgu-version" content="20261220-1154">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -13260,6 +13260,25 @@ function dragAimSpeedFactor(){
     :GUIDE_TURN_FAST;
   return base*CUE_MOVE_STAGE/7;
 }
+/* 드래그 지점이 큐의 어디쯤인지에 따른 회전 속도: 큐 앞부분
+   가까이에서 끌면 0.4배로 천천히 돌아 정교하게 맞출 수 있고,
+   뒷부분으로 갈수록 부드럽게 빨라져 큐 끝에서는 1.9배로
+   움직인다. 큐 앞쪽(적구 쪽)에서 끌 때도 앞부분과 같은
+   정교한 속도를 쓰고, 큐 끝보다 더 뒤에서 끌면 가장 빠른
+   속도를 유지한다. 큐 길이는 drawCueStick이 그리는 360과 같다 */
+var CUE_FRONT_DRAG=0.4;
+var CUE_REAR_DRAG=1.9;
+function cuePositionDragFactor(p){
+  if(!G)return 1;
+  var cue=ballById(G.balls,cueIdOf(G.turn));
+  if(!cue)return 1;
+  var dirx=Math.cos(aimAngle),diry=Math.sin(aimAngle);
+  var behind=(cue.x-p.x)*dirx+(cue.y-p.y)*diry;
+  var pull=pullMode?pullPx*0.55:power*34;
+  var t=clamp((behind-(BR+9+pull))/360,0,1);
+  t=t*t*(3-2*t); // 앞부분에서 뒷부분까지 서서히 빨라진다
+  return CUE_FRONT_DRAG+(CUE_REAR_DRAG-CUE_FRONT_DRAG)*t;
+}
 function fineAim(deg){if(canAim()){aimAngle-=deg*Math.PI/180*aimSpeedFactor();setAimLocked(true);markThicknessAdjusting();}}
 /* 왼쪽 위 미세 조정 버튼은 왼쪽·오른쪽 두 개만 두고, 토글 없이
    항상 가장 작은 움직임으로만 움직인다.
@@ -13670,7 +13689,9 @@ canvas.addEventListener("pointermove",function(e){
            해 손가락 흔들림에 방향이 민감하게 반응하지 않는다 */
         var step=aimDragOffset(delta)-aimDragOffset(gesture.prevDelta||0);
         if(gesture.touch)step*=0.55;
-        aimAngle+=step*dragAimSpeedFactor();
+        /* 큐 앞부분 가까이에서는 정교하게, 뒷부분으로 갈수록
+           빠르게 회전한다 */
+        aimAngle+=step*dragAimSpeedFactor()*cuePositionDragFactor(p);
         gesture.prevDelta=delta;
       }
       markThicknessAdjusting();
