@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2037">
+<meta name="samgu-version" content="20261220-2050">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4708,10 +4708,11 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
 
 /* 기본 연습 큰 가로 화면 우측 열 맨 위는 「치는 방법」(제목 줄과
    같은 행 우측 끝), 그 아래 세팅목록, 그 아래 당점 공 순서로
-   쌓는다. 세팅목록은 좌측 인포칸과 같은 행(2행)에 두고 상단을
-   인포칸 상단과 맞추며, 당점 공 칸은 세팅 버튼 높이(38px)와
-   간격(4px)만큼 내려 세팅 바로 아래에서 시작한다(JS가 세팅을
-   #game 격자 칸으로 옮긴다). 다른 모드·세로·작은 창은 그대로다 */
+   쌓는다. 세팅목록은 좌측 인포칸과 같은 행(2행)에 두고 상단과
+   높이를 인포칸과 똑같이 맞추며(같은 행에서 늘어나므로 인포칸
+   높이가 바뀌어도 함께 맞는다), 당점 공 칸은 세팅 바로 아래
+   행(3행)에서 시작한다(JS가 세팅을 #game 격자 칸으로 옮긴다).
+   다른 모드·세로·작은 창은 그대로다 */
 @media (orientation:landscape) and (min-width:921px)
   and (min-height:561px){
   body.basic-mode.in-game #game .howtoshootbtn,
@@ -4720,13 +4721,16 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
     grid-column:2;grid-row:1;justify-self:end;align-self:center;
     height:32px;min-height:32px;padding:5px 14px;font-size:13.5px}
   body.basic-mode.in-game #game>.basicsetupwrap{
-    grid-column:2;grid-row:2;justify-self:stretch;align-self:start;
+    grid-column:2;grid-row:2;justify-self:stretch;align-self:stretch;
     display:flex;width:100%;min-width:0;z-index:6}
-  body.basic-mode.in-game #game .centerball{
-    grid-row:2/span 2;margin-top:42px}
+  body.basic-mode.in-game #game .centerball,
+  body.basic-mode:not(.human-mode).no-scoreboard.in-game
+    #game .centerball{
+    grid-row:3;margin-top:0}
   body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn{
     display:inline-flex;align-items:center;justify-content:center;
-    gap:5px;width:100%;min-width:0;min-height:38px;padding:6px 14px;
+    gap:5px;width:100%;height:100%;min-width:0;min-height:38px;
+    padding:6px 14px;
     border-radius:999px;border:1.5px solid var(--line);
     background:var(--panel2);color:var(--ink);font:inherit;
     font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -7494,7 +7498,11 @@ var PRACTICE={
      달라도 무조건 쫑이 났다 */
   basicBreak:{aimDeg:-8.85,spinX:0.385,spinY:0.385,power:0.7,mustFirst:"red",directFirst:true,
     balls:{white:[250,315],yellow:[250,250],red:[750,250]}},
-  basicFiveHalf:{aimDeg:-37.81,spinX:0.35,spinY:0.3,power:0.9,
+  /* 파이브앤하프 기준 당점은 상단 순회전 2팁(우상단 1시 반
+     투팁, 초구와 같은 위치)이다. 조준각은 그 당점으로 같은
+     장-단-장 길(1쿠션 50·2쿠션 15·3쿠션 55)을 돌아 노란 공·
+     빨간 공을 모두 맞히는 득점 구간 한가운데로 맞췄다 */
+  basicFiveHalf:{aimDeg:-38.135,spinX:0.385,spinY:0.385,power:0.9,
     balls:{white:[180,380],yellow:[486,371],red:[143,260]}},
   /* 뒤돌리기: 제1적구 뒤 단쿠션부터 단-장-단 */
   basicBackShort:{aimDeg:1.5,spinX:-0.2,spinY:-0.7,power:0.65,directFirst:true,
