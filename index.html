@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2018">
+<meta name="samgu-version" content="20261220-2022">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -19047,11 +19047,13 @@ function gamePad(pad,pads,ctx,dt,now,edges,held,st){
   if(myTurn&&canAim()){
     /* 왼쪽 스틱 좌우 조준: 기울기에 비례해 속도 조절.
        살짝 기울이면 아주 천천히, 끝까지 밀어도 과하게 빠르지
-       않게 완만한 곡선으로 최대 약 5.2°/초까지만 올린다 */
+       않게 완만한 곡선으로 최대 약 5.2°/초까지만 올린다.
+       스틱을 민 쪽으로 가이드가 움직이도록 방향키와 반대로
+       부호를 뒤집는다(fineAim은 양수에서 각도가 줄어든다) */
     var ax=dz(pad.axes[0]);
     if(ax){
       var v=5.2*Math.pow(Math.abs(ax),2.15)*(ax<0?-1:1)*precise;
-      fineAim(flip*v*dt);
+      fineAim(-flip*v*dt);
     }
     /* 방향키 좌우 초미세 조준: 탭 0.002°, 길게 누르면 가속
        (미세 조정 버튼·Q/E와 같은 곡선) */
