@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-1724">
+<meta name="samgu-version" content="20261220-1921">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1289,6 +1289,8 @@ body.dev-mode.in-game .practiceactionbar:has(#devAiBtn:not(.hidden)) button{
 body.dev-mode.in-game .practiceactionbar #photoSetupBtn{
   grid-column:auto}
 body.dev-mode.in-game .practiceactionbar .photoicon{display:none}
+/* 개발자 테스트 공 숨기기: 기존 한 줄 아래에 세 버튼을 나눠 둔다 */
+body.dev-mode.in-game .practiceactionbar .devhidebtn{grid-column:span 2}
 body.dev-mode.in-game .practiceactionbar .mball{display:none}
 #devSetupSelect{min-height:36px;max-width:100%;padding:4px 6px;
   border-radius:12px;border:1.5px solid rgba(201,164,92,.55);
@@ -4834,20 +4836,14 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
           <button data-mode="online" class="online-mode-btn" data-i18n-html="modeOnline">온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small></button>
           <!-- 개발자 테스트는 일단 그대로 보이게 둔다. 메뉴 제목(SAMGU)을
                다섯 번 누르면 숨기고, 다시 다섯 번 누르면 불러온다 -->
-          <button data-mode="devtest" id="devTestModeBtn" data-i18n-html="modeDevTest">개발자 테스트<small>레일 포인트 고유 번호 · 공 배치 후 AI가 치기</small></button>
+          <button data-mode="devtest" id="devTestModeBtn" data-i18n-html="modeDevTest">개발자 테스트<small>레일 포인트 정식 번호 · 공 배치 후 AI가 치기</small></button>
         </div>
       </div>
 
-      <div class="field">
-        <span class="flabel"><span class="step">02</span><span data-i18n="ballChoiceLabel">내 수구 선택</span></span>
-        <div class="seg" id="ballSeg">
-          <button data-ball="white" class="on" data-i18n-html="ballWhiteBtn"><span class="mball w" style="width:15px;height:15px;vertical-align:-3px;margin-right:7px"></span>흰 공<small>흰 공을 내 수구로</small></button>
-          <button data-ball="yellow" data-i18n-html="ballYellowBtn"><span class="mball y" style="width:15px;height:15px;vertical-align:-3px;margin-right:7px"></span>노란 공<small>노란 공을 내 수구로</small></button>
-        </div>
-      </div>
+      <!-- 내 수구 선택은 삭제: 선공이 흰공, 후공이 노란공으로 고정 -->
 
       <div class="field hidden" id="diffField">
-        <span class="flabel"><span class="step">03</span><span data-i18n="diffLabel">AI 난이도</span></span>
+        <span class="flabel"><span class="step">02</span><span data-i18n="diffLabel">AI 난이도</span></span>
         <div class="seg" id="diffSeg">
           <button data-diff="0" class="on" data-i18n-html="diff0Btn">초보 · 8~12점<small>가끔 득점</small></button>
           <button data-diff="1" data-i18n-html="diff1Btn">중수 · 15~21점<small>자주 득점</small></button>
@@ -4862,7 +4858,7 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
       </div>
 
       <div class="field hidden" id="onlineField">
-        <span class="flabel"><span class="step">03</span><span data-i18n="onlineLabel">온라인 대결</span></span>
+        <span class="flabel"><span class="step">02</span><span data-i18n="onlineLabel">온라인 대결</span></span>
         <div class="onlinebox">
           <div class="onlineaccount">
             <span class="onlineacctlabel" data-i18n="onlineNickLabel">닉네임</span>
@@ -4895,7 +4891,7 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
       </div>
 
       <div class="field" id="targetField">
-        <span class="flabel"><span class="step" id="targetStep">03</span><span data-i18n="targetMenuLabel">목표 점수</span></span>
+        <span class="flabel"><span class="step" id="targetStep">02</span><span data-i18n="targetMenuLabel">목표 점수</span></span>
         <div class="seg" id="targetSeg">
           <button data-target="5" data-i18n-html="target5Btn"><b>5점</b><small>짧은 승부</small></button>
           <button data-target="10" class="on" data-i18n-html="target10Btn"><b>10점</b><small>표준</small></button>
@@ -4980,6 +4976,10 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
           <input type="file" id="photoFileInput" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
           <button type="button" class="hidden" id="devAiBtn" data-i18n="devAiBtn">AI가 치기</button>
           <button type="button" class="hidden" id="devAiAltBtn" data-i18n="devAiAltBtn">AI 다른 코스 계산하기</button>
+          <!-- 개발자 테스트: 원하는 공을 숨겨 가이드·물리·AI 계산에서 뺀다 -->
+          <button type="button" class="hidden devhidebtn" data-hide-ball="white" aria-pressed="false"><span data-i18n="devHide_white">흰공 숨기기</span></button>
+          <button type="button" class="hidden devhidebtn" data-hide-ball="yellow" aria-pressed="false"><span data-i18n="devHide_yellow">노란공 숨기기</span></button>
+          <button type="button" class="hidden devhidebtn" data-hide-ball="red" aria-pressed="false"><span data-i18n="devHide_red">빨간공 숨기기</span></button>
           <span class="basicsetupwrap hidden" id="basicSetupWrap">
             <button type="button" id="basicNextBtn" aria-haspopup="listbox" aria-expanded="false"><span id="basicNextLabel">1. 초구(브레이크샷)</span><span aria-hidden="true">▾</span></button>
             <span class="basicsetuplist hidden" id="basicSetupList" role="listbox" aria-label="세팅 목록"></span>
@@ -5441,7 +5441,7 @@ modeFour:{en:"4-Ball Practice<small>Alternate cue balls · hit both reds</small>
 modeAiBtn:{en:"AI Match<small>Play against the computer</small>",zh:"AI 对战<small>与电脑对战</small>",ko:"AI와 대전<small>혼자서 컴퓨터 상대</small>"},
 modeHuman:{en:"Two Players<small>Take turns on one device</small>",zh:"双人对打<small>在同一设备轮流击球</small>",ko:"둘이 치기<small>같은 기기에서 번갈아</small>"},
 modeOnline:{en:"Online Versus<small>Random match or room code 1:1</small>",zh:"在线对战<small>随机匹配·房间代码 1:1</small>",ko:"온라인 대결<small>랜덤 매칭·방 코드로 다른 기기 사람과 1:1</small>"},
-modeDevTest:{en:"Dev Test<small>Unique rail-point labels · place balls, AI shoots</small>",zh:"开发者测试<small>每个库边点唯一编号 · 摆球后 AI 击球</small>",ko:"개발자 테스트<small>레일 포인트 고유 번호 · 공 배치 후 AI가 치기</small>"},
+modeDevTest:{en:"Dev Test<small>Official rail-point numbers · place balls, AI shoots</small>",zh:"开发者测试<small>库边点正式编号 · 摆球后 AI 击球</small>",ko:"개발자 테스트<small>레일 포인트 정식 번호 · 공 배치 후 AI가 치기</small>"},
 onlineLabel:{en:"Online Versus",zh:"在线对战",ko:"온라인 대결"},
 onlineNickLabel:{en:"Nickname",zh:"昵称",ko:"닉네임"},
 onlineMyId:{en:"My ID",zh:"我的 ID",ko:"내 아이디"},
@@ -5686,8 +5686,8 @@ howto16:{en:"<b>Music</b> : choose jazz BGM, latest hits, or a YouTube link in S
 howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. During a match, Settings also has Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。比赛中设置里还有返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
 manual:{en:"How to Play",zh:"使用方法",ko:"사용법"},
 manualHead1:{en:"How to Start a Game",zh:"如何开始游戏",ko:"게임 시작 방법"},
-manualStart1:{en:"<b>Order</b> : in Match Setup pick 01 Match type → 02 Your cue ball (white or yellow) → the extra option for that mode (AI level or online connection) → target score (5 · 10 · 15 · 20), then press START (Start Match) at the bottom.",zh:"<b>顺序</b>：在比赛设置中依次选择 01 对战方式 → 02 你的母球（白球或黄球）→ 该模式的附加选项（AI 难度或在线连接）→ 目标分数（5 · 10 · 15 · 20），然后按下方 START（开始比赛）按钮。",ko:"<b>순서</b> : 경기 설정에서 01 대전 방식 → 02 내 수구(흰 공·노란 공) → 방식별 추가 설정(AI 난이도·온라인 연결) → 목표 점수(5·10·15·20) 순서로 고른 뒤, 아래 START(경기 시작하기) 버튼을 누릅니다."},
-manualStart2:{en:"<b>Cue ball · target</b> : the ball you pick is yours and your opponent uses the other color. In a match, reaching the target first does not end it at once — the other side gets an equalizing inning, and a tie goes to extra innings. In practice and 4-ball you are asked whether to keep going or stop.",zh:"<b>母球 · 目标分数</b>：你选的球是你的母球，对手用另一色。对战中先达到目标分数不会立刻结束，对方有一次追平局机会，平局则进入加局。练习和四球达到目标后会询问继续还是结束。",ko:"<b>수구 · 목표 점수</b> : 고른 공이 내 수구이고 상대는 다른 색 공을 씁니다. 대결에서 먼저 목표 점수에 닿아도 바로 끝나지 않고 상대에게 후구(동등 이닝) 기회가 주어지며, 동점이면 연장전으로 이어집니다. 연습·4구에서는 목표를 달성하면 계속할지 그만할지 묻습니다."},
+manualStart1:{en:"<b>Order</b> : in Match Setup pick 01 Match type → the extra option for that mode (AI level or online connection) → target score (5 · 10 · 15 · 20), then press START (Start Match) at the bottom.",zh:"<b>顺序</b>：在比赛设置中依次选择 01 对战方式 → 该模式的附加选项（AI 难度或在线连接）→ 目标分数（5 · 10 · 15 · 20），然后按下方 START（开始比赛）按钮。",ko:"<b>순서</b> : 경기 설정에서 01 대전 방식 → 방식별 추가 설정(AI 난이도·온라인 연결) → 목표 점수(5·10·15·20) 순서로 고른 뒤, 아래 START(경기 시작하기) 버튼을 누릅니다."},
+manualStart2:{en:"<b>Cue ball · target</b> : the lag winner breaks with the white ball and the other side uses yellow. In a match, reaching the target first does not end it at once — the other side gets an equalizing inning, and a tie goes to extra innings. In practice and 4-ball you are asked whether to keep going or stop.",zh:"<b>母球 · 目标分数</b>：争球胜者用白球开球，对方用黄球。对战中先达到目标分数不会立刻结束，对方有一次追平局机会，平局则进入加局。练习和四球达到目标后会询问继续还是结束。",ko:"<b>수구 · 목표 점수</b> : 뱅킹샷으로 정해진 선공이 흰 공으로 초구를 치고, 후공은 노란 공을 씁니다. 대결에서 먼저 목표 점수에 닿아도 바로 끝나지 않고 상대에게 후구(동등 이닝) 기회가 주어지며, 동점이면 연장전으로 이어집니다. 연습·4구에서는 목표를 달성하면 계속할지 그만할지 묻습니다."},
 manualStart3:{en:"<b>Lag shot</b> : AI, human, and online matches start with a lag to decide who breaks. Hit the far short cushion and bring your ball back closest to the starting cushion to break first; touching a long cushion or the opponent's ball is a foul. Free practice and 4-ball start right from the layout, with no lag.",zh:"<b>争先球</b>：AI、真人、在线对战先用争先球决定先手。击中对面短库后让球回到离出发库最近的一方先手；碰到长库或对手的球是犯规。自由练习和四球没有争先球，直接从摆球开始。",ko:"<b>뱅킹샷</b> : AI·사람·온라인 대결은 뱅킹샷으로 선공을 정합니다. 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 더 가깝게 붙인 쪽이 선공이고, 장쿠션이나 상대 공을 맞히면 파울입니다. 자유 연습과 4구는 뱅킹샷 없이 바로 배치에서 시작합니다."},
 manualStart4:{en:"<b>Scoring (three-cushion)</b> : your cue ball must hit both object balls, touching a cushion at least 3 times before it reaches the second object ball — order does not matter, and cushions first (a bank shot) count too. In a match a bank shot scores 2 points; in practice it scores 1. Score and you keep shooting; miss and the turn passes.",zh:"<b>得分（三星）</b>：母球要击中两个目标球，并且在碰到第二个目标球之前至少碰库 3 次——顺序不限，先碰库（翻袋）也可以。对战中翻袋得 2 分，练习中得 1 分。得分继续击球，未得分则换对方。",ko:"<b>득점(3쿠션)</b> : 수구가 적구 두 개를 모두 맞히되, 두 번째 적구에 닿기 전에 쿠션을 3번 이상 맞혀야 합니다. 적구 순서는 상관없고, 쿠션을 먼저 도는 빈 쿠션치기도 인정됩니다. 대결에서 빈 쿠션치기는 2점, 연습에서는 1점입니다. 득점하면 계속 치고, 실패하면 차례가 넘어갑니다."},
 manualHead2:{en:"Game Types",zh:"游戏种类",ko:"게임 종류"},
@@ -5698,10 +5698,10 @@ manualMode4:{en:"<b>Two Players</b> : two people face each other across the tabl
 manualMode5:{en:"<b>Online match</b> : 1:1 against someone on another device, by random match or a room code. See “How to Play Online” below for the steps.",zh:"<b>在线对战</b>：通过随机匹配或房间代码，与另一台设备的人 1:1 对战。步骤见下方“在线对战方法”。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 자세한 순서는 아래 ‘온라인 대적하는 방법’을 보세요."},
 manualHead3:{en:"Shooting (Controls)",zh:"击球方法（操作）",ko:"치는 방법 (조작)"},
 manualHead4:{en:"How to Play Online",zh:"在线对战方法",ko:"온라인 대적하는 방법"},
-manualOnline1:{en:"<b>Prepare</b> : choose Online Match as the match type. Check your nickname — your ID looks like Nickname#XXXX — and pick your cue ball and target score. Signing in with Google keeps the same ID and records on any device.",zh:"<b>准备</b>：对战方式选择在线对战。确认昵称——你的 ID 形如昵称#XXXX——并选择母球和目标分数。用 Google 登录后，换设备也能继续使用同一 ID 和记录。",ko:"<b>준비</b> : 대전 방식에서 온라인 대결을 고릅니다. 닉네임을 확인하고(내 아이디는 닉네임#XXXX 형태), 내 수구와 목표 점수도 골라 둡니다. 구글로 로그인하면 기기를 바꿔도 같은 아이디와 기록을 그대로 써요."},
+manualOnline1:{en:"<b>Prepare</b> : choose Online Match as the match type. Check your nickname — your ID looks like Nickname#XXXX — and pick the target score. Signing in with Google keeps the same ID and records on any device.",zh:"<b>准备</b>：对战方式选择在线对战。确认昵称——你的 ID 形如昵称#XXXX——并选择目标分数。用 Google 登录后，换设备也能继续使用同一 ID 和记录。",ko:"<b>준비</b> : 대전 방식에서 온라인 대결을 고릅니다. 닉네임을 확인하고(내 아이디는 닉네임#XXXX 형태), 목표 점수도 골라 둡니다. 구글로 로그인하면 기기를 바꿔도 같은 아이디와 기록을 그대로 써요."},
 manualOnline2:{en:"<b>Random match</b> : press Random Match and you connect automatically with someone waiting now. If nobody is waiting, you wait until another player presses Random Match; press Cancel Matching to stop waiting.",zh:"<b>随机匹配</b>：按随机匹配即可自动连接正在等待的对手。没人等待时你会先等待，直到另一位玩家按随机匹配；按取消匹配可停止等待。",ko:"<b>랜덤 매칭</b> : 랜덤 매칭 버튼을 누르면 지금 기다리는 상대와 자동으로 연결됩니다. 기다리는 사람이 없으면 다른 사람이 랜덤 매칭을 누를 때까지 기다리고, 매칭 취소를 누르면 대기를 그만둡니다."},
 manualOnline3:{en:"<b>Room code (play a friend)</b> : one side presses Create Room and shares the 6-character room code (use Copy Code); the other side types the code in the box and presses Join. The code is the only thing you need to pass on.",zh:"<b>房间代码（与朋友对战）</b>：一方按创建房间，把 6 位房间代码发给朋友（可用复制代码）；另一方在输入框填入代码并按加入。只需要传递这个代码。",ko:"<b>방 코드(아는 사람과)</b> : 한쪽이 방 만들기를 누르고 나온 6자리 방 코드를 상대에게 알려 줍니다(코드 복사 버튼 사용). 상대는 입력칸에 코드를 넣고 참가를 누르면 됩니다. 전달할 것은 코드뿐이에요."},
-manualOnline4:{en:"<b>Starting</b> : once connected, your opponent's ID appears above and on the scoreboard. The side whose Start Match button lights up (the host) presses it and both screens start together from the lag shot; the other side just waits. The guest automatically gets the opposite cue ball, and the host's target score applies.",zh:"<b>开始</b>：连接后上方和记分牌会显示对手 ID。开始比赛按钮亮起的一方（房主）按下后，双方画面同时从争先球开始；另一方等待即可。客方自动使用另一色母球，目标分数以房主设置为准。",ko:"<b>경기 시작</b> : 연결되면 상대 아이디가 위쪽과 점수판에 표시됩니다. 경기 시작하기 버튼이 켜진 쪽(방장)이 누르면 양쪽 화면이 뱅킹샷부터 함께 시작되고, 상대는 기다리면 됩니다. 게스트는 반대 색 수구를 자동으로 받고, 목표 점수는 방장 설정으로 적용됩니다."},
+manualOnline4:{en:"<b>Starting</b> : once connected, your opponent's ID appears above and on the scoreboard. The side whose Start Match button lights up (the host) presses it and both screens start together from the lag shot; the other side just waits. The lag winner breaks with the white ball and the other side uses yellow; the host's target score applies.",zh:"<b>开始</b>：连接后上方和记分牌会显示对手 ID。开始比赛按钮亮起的一方（房主）按下后，双方画面同时从争先球开始；另一方等待即可。争球胜者用白球开球，对方用黄球；目标分数以房主设置为准。",ko:"<b>경기 시작</b> : 연결되면 상대 아이디가 위쪽과 점수판에 표시됩니다. 경기 시작하기 버튼이 켜진 쪽(방장)이 누르면 양쪽 화면이 뱅킹샷부터 함께 시작되고, 상대는 기다리면 됩니다. 뱅킹샷 선공이 흰 공으로 초구를 치고 후공은 노란 공을 쓰며, 목표 점수는 방장 설정으로 적용됩니다."},
 manualOnline5:{en:"<b>During the match</b> : you aim and shoot only on your turn, and your opponent's shots play out live on your screen. Chat with the chat box (bottom-left on PC; on mobile use the Chat/YouTube switch button at the bottom). Leaving mid-match counts as a forfeit loss. When it ends, use Rematch to ask for another game.",zh:"<b>比赛中</b>：只能在自己回合瞄准击球，对手的击球会实时显示在你的画面上。用聊天框聊天（PC 在左下角，手机用底部聊天/YouTube 切换按钮）。中途离开按弃权判负。结束后可用再来一局请求重赛。",ko:"<b>경기 중</b> : 내 차례에만 조준하고 칠 수 있고, 상대 샷은 내 화면에 실시간으로 보입니다. 채팅칸으로 대화할 수 있어요(PC는 왼쪽 아래, 모바일은 하단 채팅·유튜브 전환 버튼). 경기 중 나가면 기권패가 됩니다. 끝나면 다시 대결로 재대결을 요청할 수 있어요."},
 manualHead5:{en:"Media Guide",zh:"媒体使用方法",ko:"미디어 사용법"},
 manualMedia1:{en:"<b>LIVE pro streams</b> : press LIVE on the main screen, at the top of the game screen, or in the media area to open the pro tournament stream. Switch channels with the PBA TV · BilliardsTV · Kozoom·UMB tabs; if nothing is live, a past live replay plays at random. Close with ✕ and change the window size with ⤢.",zh:"<b>LIVE 职业直播</b>：按主画面、游戏画面上方或媒体区的 LIVE 打开职业比赛直播。用 PBA TV · BilliardsTV · Kozoom·UMB 标签切换频道；没有直播时随机播放以往直播回放。用 ✕ 关闭，用 ⤢ 改变窗口大小。",ko:"<b>LIVE 프로 대회 생중계</b> : 메인 화면, 게임 화면 상단, 미디어 공간의 LIVE 버튼을 누르면 프로 대회 생중계가 열립니다. PBA TV · BilliardsTV · Kozoom·UMB 탭으로 채널을 바꾸고, 생중계가 없으면 지난 라이브 다시보기가 랜덤으로 재생됩니다. ✕로 닫고 ⤢로 창 크기를 바꿉니다."},
@@ -5777,7 +5777,7 @@ patTip_back:{en:"Hit the 1st object ball thin and send the cue ball to the cushi
 patTip_thin:{en:"Graze the 1st object ball very thin so the cue ball keeps almost the same direction. Aim where the ghost ball barely overlaps the edge.",zh:"极薄地擦过第一目标球，让母球方向几乎不变。瞄准虚拟球刚好擦到边缘的位置。",ko:"제1적구를 아주 얇게 스쳐 수구의 방향을 거의 그대로 유지하세요. 고스트 볼이 적구 가장자리에 살짝 겹치는 지점이 조준점입니다."},
 patTip_cross:{en:"Long cushion – short cushion – long cushion across the table. Hit firmly with running english so the speed survives to the end.",zh:"长库—短库—长库横穿球台。要大力并带顺塞，让速度保持到最后。",ko:"긴 쿠션-짧은 쿠션-긴 쿠션으로 테이블을 가로지르는 길입니다. 힘이 끝까지 살아 있어야 하니 세게, 회전은 진행 방향으로 실으세요."},
 patTip_grand:{en:"A grand route around 4–5 cushions. It needs strong power and spin that lives to the end. If you make it, think about the next layout too.",zh:"绕 4~5 个库的大路线。需要强力和坚持到最后的旋转。成功后也想想下一杆的摆位。",ko:"쿠션 4~5개를 크게 도는 화려한 길입니다. 강한 힘과 끝까지 사는 회전이 필요해요. 성공하면 다음 배치까지 생각해 보세요."},
-patTip_basicBreak:{en:"The opening layout. Hit half of the red ball (1st object ball) with a 1:30 two-tip upper-right tip so the cue ball travels long–short–long, hitting the third cushion at B5, and comes back to the yellow ball.",zh:"开局摆球。以半颗红球（第一目标球）厚度击球，带1点半方向两塞右上塞，让母球走长库—短库—长库，第三库落在B5，再回到黄球。",ko:"초구 배치입니다. 빨간 공(1적구)의 절반 두께를 맞히고 우상단 1시 반 투팁 당점으로 쳐서, 수구가 장쿠션-단쿠션-장쿠션을 돌며 3번째 쿠션 B5를 맞고 노란 공으로 오게 하세요."},
+patTip_basicBreak:{en:"The opening layout. Hit half of the red ball (1st object ball) with a 1:30 two-tip upper-right tip so the cue ball travels long–short–long, hitting the third cushion at the 50 point, and comes back to the yellow ball.",zh:"开局摆球。以半颗红球（第一目标球）厚度击球，带1点半方向两塞右上塞，让母球走长库—短库—长库，第三库落在50点，再回到黄球。",ko:"초구 배치입니다. 빨간 공(1적구)의 절반 두께를 맞히고 우상단 1시 반 투팁 당점으로 쳐서, 수구가 장쿠션-단쿠션-장쿠션을 돌며 3번째 쿠션 50포인트를 맞고 노란 공으로 오게 하세요."},
 patTip_basicFiveHalf:{en:"The five-and-half system: send the cue ball to the long cushion first and read the arrival from the diamond points. Running english keeps the angle alive around the table.",zh:"五半系统：先让母球打长库，用菱形点读出到达点。顺塞能让角度绕台保持。",ko:"파이브앤하프 시스템입니다. 수구를 장쿠션부터 보내고 다이아몬드 포인트로 도착 지점을 읽으세요. 진행 회전을 실어야 각이 테이블을 돌아 살아납니다."},
 patTip_basicFront:{en:"Hit the 1st object ball half-full and take the nearest cushion first. A high tip (follow) sending the cue ball forward is the key.",zh:"以中等厚度击中第一目标球，先走最近的库。高击球点（推杆）让母球向前是关键。",ko:"제1적구를 중간 두께로 맞히고 가까운 쿠션부터 돌리세요. 상단 당점(밀어치기)으로 수구가 앞으로 나가게 하는 것이 핵심입니다."},
 patTip_basicBack:{en:"Hit the 1st object ball thin and send the cue ball to the cushion behind. A low tip (draw) pulls it back; too thick and the cue ball dies.",zh:"薄击第一目标球，把母球送向后方库。低击球点（拉杆）把母球拉回；打太厚母球就死了。",ko:"제1적구를 얇게 맞혀 수구를 뒤쪽 쿠션으로 보내세요. 하단 당점(끌어치기)이 수구를 뒤로 빼 줍니다. 두껍게 맞으면 수구가 죽습니다."},
@@ -5814,10 +5814,18 @@ practiceTipPat:{en:"{tip} (Suggested power {power}%, attempts {tries} · made {s
 practiceStatus:{en:"{name} drill — drag on the table to set the direction, release to lock it. Check the ghost ball.",zh:"{name}练习 — 在球台上拖动确定方向，松开锁定。注意虚拟球位置。",ko:"{name} 실습 — 테이블을 드래그해 방향을 정하고 놓으면 고정됩니다. 고스트 볼을 확인하세요"},
 soloTitle:{en:"Free Practice",zh:"自由练习",ko:"자유 연습"},
 devTestTitle:{en:"Dev Test",zh:"开发者测试",ko:"개발자 테스트"},
-devTestTip:{en:"Rail points: top T1–T7 · bottom B1–B7 · left L1–L3 · right R1–R3 — place the balls, then tap “AI Shoot” and the AI plays its calculated line",zh:"库边点：上 T1–T7 · 下 B1–B7 · 左 L1–L3 · 右 R1–R3 — 摆好球后点“AI 击球”，AI 按计算路线击球",ko:"레일 포인트: 위 T1~T7 · 아래 B1~B7 · 왼쪽 L1~L3 · 오른쪽 R1~R3 — 공을 놓고 「AI가 치기」를 누르면 AI가 계산한 길로 칩니다"},
+devTestTip:{en:"Rail points use the official diamond numbers: long rails 10–70 · short rails 10–30 (one diamond = 10) — place the balls, then tap “AI Shoot” and the AI plays its calculated line",zh:"库边点使用正式菱形编号：长库 10–70 · 短库 10–30（一个菱形=10）— 摆好球后点“AI 击球”，AI 按计算路线击球",ko:"레일 포인트는 정식 다이아몬드 숫자입니다: 장쿠션 10~70 · 단쿠션 10~30 (한 칸=10) — 공을 놓고 「AI가 치기」를 누르면 AI가 계산한 길로 칩니다"},
 devTestStatus:{en:"Dev test — place the balls where you want, then tap “AI Shoot”",zh:"开发者测试 — 把球摆到想要的位置后点“AI 击球”",ko:"개발자 테스트 — 공을 원하는 위치에 놓고 「AI가 치기」를 누르세요"},
 devAiBtn:{en:"AI Shoot",zh:"AI 击球",ko:"AI가 치기"},
 devAiAltBtn:{en:"Another Course",zh:"计算其他路线",ko:"다른 코스 계산"},
+devHide_white:{en:"Hide White",zh:"隐藏白球",ko:"흰공 숨기기"},
+devHide_yellow:{en:"Hide Yellow",zh:"隐藏黄球",ko:"노란공 숨기기"},
+devHide_red:{en:"Hide Red",zh:"隐藏红球",ko:"빨간공 숨기기"},
+devShow_white:{en:"Show White",zh:"显示白球",ko:"흰공 보이기"},
+devShow_yellow:{en:"Show Yellow",zh:"显示黄球",ko:"노란공 보이기"},
+devShow_red:{en:"Show Red",zh:"显示红球",ko:"빨간공 보이기"},
+devHiddenStatus:{en:"{ball} hidden — left out of the guide, physics and AI calculation",zh:"已隐藏{ball} — 不参与引导线、物理和 AI 计算",ko:"{ball} 숨김 — 가이드·물리·AI 계산에서 빠집니다"},
+devShownStatus:{en:"{ball} shown again",zh:"已重新显示{ball}",ko:"{ball} 다시 보입니다"},
 devAiNoAlt:{en:"No more courses.",zh:"没有其他路线了。",ko:"더 이상의 길이 없습니다."},
 devAiThink:{en:"AI is calculating",zh:"AI 计算中",ko:"AI가 계산 중"},
 devAiStatus:{en:"The AI plays its calculated line — the guide is the calculation, the balls show the actual path",zh:"AI 按计算路线击球 — 引导线是计算，球的走向是实际",ko:"AI가 계산한 길로 쳐봅니다 — 가이드 선이 계산, 공이 가는 길이 실제입니다"},
@@ -5848,6 +5856,8 @@ photoReselect:{en:"Choose Another Photo",zh:"重新选择照片",ko:"사진 다�
 photoCancel:{en:"Cancel",zh:"取消",ko:"취소"},
 photoApply:{en:"Apply Setup",zh:"应用摆球",ko:"세팅 적용"},
 photoApplied:{en:"Photo setup applied — you shoot the {ball}",zh:"已应用照片摆球 — 你打{ball}",ko:"사진 세팅을 적용했어요 — {ball}으로 치세요"},
+photoLearnedApplied:{en:"Photo setup applied — the closest of your {n} collected scoring routes is set as the aim, tip and power",zh:"已应用照片摆球 — 已把收集的 {n} 条得分路线中最接近的一条设为方向、击球点和力度",ko:"사진 세팅을 적용했어요 — 모아 둔 득점 길 {n}개 중 가장 비슷한 길을 조준·당점·세기에 적용했습니다"},
+photoRecordSaved:{en:"Route data collected ({n} total) — load a similar layout again and it will be applied",zh:"已收集这条路线数据（累计 {n} 条）— 再次载入相似摆球时会自动应用",ko:"이 길 데이터를 모았어요 (누적 {n}개) — 비슷한 배치를 다시 불러오면 조준·당점·세기에 적용합니다"},
 photoAnalyzing:{en:"Analyzing the photo…",zh:"正在分析照片…",ko:"사진을 분석하는 중이에요…"},
 photoLoadFail:{en:"Could not load that photo. Try another one.",zh:"没能打开这张照片，请换一张试试。",ko:"사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요"},
 photoLegendCorner:{en:"Corner",zh:"四角",ko:"모서리"},
@@ -6205,7 +6215,7 @@ var G=null; // game
    고수 22·25, 마스터 28·30·35·40으로 오른다 */
 var SUJI_LADDER=[3,7,12,18,20,22,25,28,30,35,40];
 var profile={sujiIdx:0,sujiVer:2,rp:0,matches:0,wins:0,points:0,innings:0,
-  bestAvg:0,bestHigh:0,beatDiff:-1,badges:{},titleKey:""};
+  bestAvg:0,bestHigh:0,beatDiff:-1,badges:{},titleKey:"",photoRoutes:[]};
 function profileSuji(){return SUJI_LADDER[profile.sujiIdx];}
 function profileTitle(){
   var s=profileSuji();
@@ -6545,6 +6555,7 @@ function stepPhysicsOnce(balls,shot,dt){
   var cushioned={},collided={};
   // integrate + friction
   for(i=0;i<balls.length;i++){b=balls[i];
+    if(b.hidden){b.vx=0;b.vy=0;continue;} // 숨긴 공은 굴러가지 않는다
     var sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy);
     if(sp>0){
       var ns=sp-(FRIC_A+FRIC_B*sp)*TABLE_COND.cloth*dt;
@@ -6577,6 +6588,7 @@ function stepPhysicsOnce(balls,shot,dt){
   }
   // cushions: 입사각=반사각을 기본으로, 속도와 회전에 따라 보정한다
   for(i=0;i<balls.length;i++){b=balls[i];
+    if(b.hidden)continue; // 숨긴 공은 쿠션 판정에서도 빠진다
     var isCue=shot&&b.id===shot.cueId;
     /* 반사는 쿠션에 닿기 직전 회전으로 계산하고, 회전 소모는
        cushionHit이 그 뒤에 적용해 다음 쿠션부터 반영된다 */
@@ -6595,6 +6607,7 @@ function stepPhysicsOnce(balls,shot,dt){
   // ball-ball: 연속 충돌 판정 먼저, 이미 겹쳐 시작한 경우만 겹침 판정
   for(i=0;i<balls.length;i++)for(j=i+1;j<balls.length;j++){
     var a=balls[i],c=balls[j],min=BR*2;
+    if(a.hidden||c.hidden)continue; // 숨긴 공과는 부딪히지 않는다
     if(!cushioned[a.id]&&!cushioned[c.id]&&!collided[a.id]&&!collided[c.id]){
       var r0x=prev[j].x-prev[i].x,r0y=prev[j].y-prev[i].y;
       var drx=(c.x-a.x)-r0x,dry=(c.y-a.y)-r0y;
@@ -6639,7 +6652,7 @@ function stepPhysicsOnce(balls,shot,dt){
   // track closest approach (AI partial evaluation, squared distances)
   if(shot&&shot.trackMin){
     var cue=shot.cueRef||ballById(balls,shot.cueId);
-    for(i=0;i<balls.length;i++){b=balls[i];if(b.id===shot.cueId)continue;
+    for(i=0;i<balls.length;i++){b=balls[i];if(b.id===shot.cueId||b.hidden)continue;
       var dd=dist2(cue,b);
       if(shot.minDist[b.id]===undefined||dd<shot.minDist[b.id])shot.minDist[b.id]=dd;
     }
@@ -6716,7 +6729,7 @@ function cushionReflect(b,side,spinX,spinY,isObject){
   /* 세팅 기준(실제 코스): 초구 배치에서 빨간 공 좌측 반두께,
      우상단 1시 반 투팁, 중간 세기로 치면 수구가 장쿠션
      75포인트 → 단쿠션 5포인트 → 아래 장쿠션 우측에서
-     3번째 포인트(B5·50포인트)를 맞고 노란 공으로 간다.
+     3번째 포인트(50포인트)를 맞고 노란 공으로 간다.
      아래 반발·접선 유지·회전 킥·회전 잔존값은 그 포인트와
      포인트를 잇는 코스가 나오도록 맞춘 값이며, 가이드·AI·
      모든 코스가 같은 값을 쓴다 */
@@ -6858,7 +6871,7 @@ function allStopped(balls){
 }
 function simulate(ballsIn,cueId,angle,pwr,sx,sy,full,dt,mustFirst){
   dt=dt||DT;
-  var balls=ballsIn.map(function(b){return{id:b.id,x:b.x,y:b.y,vx:0,vy:0};});
+  var balls=ballsIn.map(function(b){return{id:b.id,x:b.x,y:b.y,vx:0,vy:0,hidden:!!b.hidden};});
   var shot=newShot(cueId,angle,pwr,sx,sy);
   if(mustFirst)shot.mustFirst=mustFirst; // 초구 탐색도 실제 판정과 같은 규칙으로
   var cue=ballById(balls,cueId);
@@ -6875,7 +6888,7 @@ function simulate(ballsIn,cueId,angle,pwr,sx,sy,full,dt,mustFirst){
       var v=Math.sqrt(cue.vx*cue.vx+cue.vy*cue.vy);
       if(v<270){
         var stopDist=(v/FRIC_B-(FRIC_A/(FRIC_B*FRIC_B))*Math.log(1+FRIC_B*v/FRIC_A))/TABLE_COND.cloth,dmin=1e9,omax=0,i,b;
-        for(i=0;i<balls.length;i++){b=balls[i];if(b.id===cueId)continue;
+        for(i=0;i<balls.length;i++){b=balls[i];if(b.id===cueId||b.hidden)continue;
           var os=Math.sqrt(b.vx*b.vx+b.vy*b.vy);if(os>omax)omax=os;
           if(!shot.hits[b.id]){var dd=Math.sqrt(dist2(cue,b));if(dd<dmin)dmin=dd;}
         }
@@ -6886,7 +6899,7 @@ function simulate(ballsIn,cueId,angle,pwr,sx,sy,full,dt,mustFirst){
   var hits=Object.keys(shot.hits).length;
   var miss=0;
   balls.forEach(function(b){
-    if(b.id!==cueId&&!shot.hits[b.id])
+    if(b.id!==cueId&&!b.hidden&&!shot.hits[b.id])
       miss+=Math.sqrt(shot.minDist[b.id]===undefined?360000:shot.minDist[b.id]);
   });
   var value=(shot.scored?10000:0)+hits*500+Math.min(shot.cushion,3)*130-miss*0.85;
@@ -6897,7 +6910,7 @@ function simulate(ballsIn,cueId,angle,pwr,sx,sy,full,dt,mustFirst){
   if(hits===0&&shot.cushion>=1)value+=40;       // bank-first lines stay in play
   var pos=0;
   if(full){
-    var others=balls.filter(function(b){return b.id!==cueId;});
+    var others=balls.filter(function(b){return b.id!==cueId&&!b.hidden;});
     var spread=others.length>1?Math.sqrt(dist2(others[0],others[1])):0;
     var cueGap=others.length>1?(Math.sqrt(dist2(cue,others[0]))+Math.sqrt(dist2(cue,others[1])))/2
       :(others.length?Math.sqrt(dist2(cue,others[0])):0);
@@ -7611,6 +7624,19 @@ function syncPracticeActionBar(){
   $("devAiBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
   $("devAiAltBtn").classList.toggle("hidden",!dev);
   $("devAiAltBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
+  /* 개발자 테스트 공 숨기기: 숨긴 공은 버튼이 켜진 상태로 보이고,
+     이름도 「보이기」로 바뀐다 */
+  bar.querySelectorAll("[data-hide-ball]").forEach(function(b){
+    var id=b.getAttribute("data-hide-ball");
+    var ball=G?ballById(G.balls,id):null; // 게임 시작 전(G 없음)에도 불린다
+    var hid=!!(ball&&ball.hidden);
+    b.classList.toggle("hidden",!dev);
+    b.classList.toggle("on",hid);
+    b.setAttribute("aria-pressed",hid?"true":"false");
+    b.disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim&&!charging);
+    var label=b.querySelector("span");
+    if(label)label.textContent=tr((hid?"devShow_":"devHide_")+id);
+  });
   $("basicAiBtn").classList.toggle("hidden",!basic);
   $("basicAiBtn").disabled=!(basic&&G.phase==="aim"&&!placing&&!aiAnim&&!charging);
   syncCuePickPlacement();
@@ -7676,6 +7702,7 @@ function startPlacing(id){
   if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
   if(placing&&placing.id===id){cancelPlacing();return;} // 같은 버튼을 다시 누르면 취소
   var b=ballById(G.balls,id);if(!b)return;
+  b.hidden=false; // 숨긴 공을 배치하려면 먼저 다시 보이게 한다
   placing={id:id,x:b.x,y:b.y,pointerId:null};
   gesture=null;setAimLocked(true);
   syncPracticeActionBar();updateUI();
@@ -7700,6 +7727,7 @@ function finishPlacing(){
   placing=null;
   G.lastLayout=null; // 새로 놓은 배치에서는 다시가 옛 포지션으로 돌아가지 않는다
   G.devAiPosition=null;G.devAiCourses=null;
+  G.photoPractice=false;G.photoPending=null; // 직접 옮긴 배치는 사진 연습이 아니다
   G.breakPending=false; // 공을 옮겨 놓으면 더 이상 초구 배치가 아니다
   aimAtNearestObject();
   setAimLocked(true);
@@ -8143,6 +8171,68 @@ function photoCanvasPos(e){
           y:(e.clientY-rect.top)*cv.height/Math.max(1,rect.height),
           cssScale:cv.width/Math.max(1,rect.width)};
 }
+/* ================= 이미지 불러오기 길 데이터 =================
+   사진 세팅으로 연습한 길(공 배치·칠 공·조준 각도·당점·세기·
+   결과)을 모아 두고, 비슷한 배치를 다시 불러오면 득점했던 길 중
+   가장 비슷한 길을 조준·당점·세기에 그대로 적용한다. 데이터는
+   프로필에 쌓여 구글 로그인 계정 기록(acctSave)과 함께 저장된다 */
+function photoRouteList(){
+  if(!Array.isArray(profile.photoRoutes))profile.photoRoutes=[];
+  return profile.photoRoutes;
+}
+function photoLayoutOf(balls){
+  var out=[];
+  ["white","yellow","red"].forEach(function(id){
+    var b=ballById(balls,id);
+    out.push(b?Math.round(b.x):0,b?Math.round(b.y):0);
+  });
+  return out;
+}
+function photoLayoutDist(a,b){
+  var sum=0;
+  for(var i=0;i<6;i++){var d=(a[i]||0)-(b[i]||0);sum+=d*d;}
+  return Math.sqrt(sum);
+}
+/* 지금 배치와 비슷한 득점 길 중 가장 가까운 것을 찾는다 */
+function photoLearnedRoute(layout,cue){
+  var best=null,bestD=Infinity,scored=0;
+  photoRouteList().forEach(function(r){
+    if(!r||!r.ok||r.c!==cue||!Array.isArray(r.b))return;
+    scored++;
+    var d=photoLayoutDist(layout,r.b);
+    if(d<bestD){bestD=d;best=r;}
+  });
+  return {route:(best&&bestD<=70)?best:null,scored:scored,dist:bestD};
+}
+function photoRecordRoute(pending,scored,shot){
+  if(!pending)return;
+  var list=photoRouteList();
+  var rec={b:pending.layout,c:pending.cue,
+    a:Math.round(pending.angle*180/Math.PI*100)/100,
+    sx:Math.round(pending.sx*1000)/1000,
+    sy:Math.round(pending.sy*1000)/1000,
+    p:Math.round(pending.pwr*1000)/1000,
+    ok:scored?1:0,h:Object.keys(shot.hits||{}).length,
+    cu:shot.cushion||0,n:1,t:Date.now()};
+  /* 거의 같은 배치·같은 길은 새로 쌓지 않고 횟수와 결과만 갱신한다 */
+  for(var i=0;i<list.length;i++){
+    var r=list[i];
+    if(r&&r.c===rec.c&&Array.isArray(r.b)&&
+       photoLayoutDist(r.b,rec.b)<=12&&
+       Math.abs(r.a-rec.a)<=0.3&&
+       Math.abs(r.sx-rec.sx)<=0.05&&Math.abs(r.sy-rec.sy)<=0.05&&
+       Math.abs(r.p-rec.p)<=0.05){
+      r.n=(r.n||1)+1;r.ok=rec.ok;r.h=rec.h;r.cu=rec.cu;r.t=rec.t;
+      r.b=rec.b;r.a=rec.a;r.sx=rec.sx;r.sy=rec.sy;r.p=rec.p;
+      if(typeof acctSave==="function")acctSave(true);
+      return list.length;
+    }
+  }
+  list.push(rec);
+  while(list.length>160)list.shift(); // 오래된 길부터 버린다
+  if(typeof acctSave==="function")acctSave(true);
+  return list.length;
+}
 function applyPhotoSetup(){
   if(!photoState||!isFreePractice())return;
   if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
@@ -8185,13 +8275,25 @@ function applyPhotoSetup(){
      흰공·노란공 중 칠 공을 고르면 그 공으로 친다 */
   var cueBall=cueIdOf(0);
   G.turn=0;G.phase="aim";G.shot=null;G.run=0;G.breakPending=false;
-  aimAtNearestObject();
-  setSpin(0,0);resetCueSpeed();
+  /* 이 배치부터 연습하는 길은 데이터로 모은다 */
+  G.photoPractice=true;G.photoPending=null;
+  /* 모아 둔 득점 길 중 이 배치와 가장 비슷한 길을 적용한다 */
+  var learned=photoLearnedRoute(photoLayoutOf(G.balls),cueBall);
+  if(learned.route){
+    aimAngle=learned.route.a*Math.PI/180;
+    setSpin(learned.route.sx,learned.route.sy);
+    power=clamp(learned.route.p,0.02,1);syncPowerUI();
+  }else{
+    aimAtNearestObject();
+    setSpin(0,0);resetCueSpeed();
+  }
   setAimLocked(true);
   closePhotoSetup();
   syncPracticeActionBar();
   resetChips();updateUI();
-  setStatus(tr("photoApplied",{ball:tr("ballShort_"+cueBall)}));
+  setStatus(learned.route
+    ?tr("photoLearnedApplied",{n:learned.scored})
+    :tr("photoApplied",{ball:tr("ballShort_"+cueBall)}));
 }
 $("photoSetupBtn").addEventListener("click",openPhotoSetup);
 $("photoFileInput").addEventListener("change",function(e){
@@ -8421,6 +8523,7 @@ function resetPractice(showGuide){
    점수판 왼쪽은 득점, 오른쪽은 시도 횟수를 센다. */
 function startFour(){startSolo(true);}
 function startSolo(four){
+  cfg.myBall="white"; // 수구 선택 없이 흰공으로 시작한다(선공 흰공·후공 노란공)
   cancelPlacing();
   rollCondition(true); // 연습은 일정한 테이블 컨디션으로
   var otherBall=cfg.myBall==="white"?"yellow":"white";
@@ -8471,7 +8574,7 @@ function syncSoloBar(){
 function aimAtNearestObject(){
   var cue=ballById(G.balls,cueIdOf(G.turn)),best=null,bestD=Infinity;
   G.balls.forEach(function(b){
-    if(b.id===cue.id)return;
+    if(b.id===cue.id||b.hidden)return;
     var d=dist2(cue,b);
     if(d<bestD){bestD=d;best=b;}
   });
@@ -8484,7 +8587,7 @@ function aimAtRedBall(){
 function aimAtNearestRed(){
   var cue=ballById(G.balls,cueIdOf(G.turn)),best=null,bestD=Infinity;
   G.balls.forEach(function(b){
-    if(b.id!=="red"&&b.id!=="red2")return;
+    if((b.id!=="red"&&b.id!=="red2")||b.hidden)return;
     var d=dist2(cue,b);
     if(d<bestD){bestD=d;best=b;}
   });
@@ -8524,6 +8627,7 @@ function placeSoloBalls(kind){
   if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
   cancelPlacing();
   G.balls=kind==="random"?randomSoloBalls():(G.four?fourBalls():breakBallsFor(0));
+  G.photoPractice=false;G.photoPending=null; // 새 배치를 깔면 사진 연습은 끝난다
   G.lastLayout=null; // 새로 깐 배치에서는 다시가 옛 포지션으로 돌아가지 않는다
   G.devAiPosition=null;G.devAiCourses=null;
   G.turn=0;G.phase="aim";G.shot=null;G.run=0;
@@ -8826,20 +8930,20 @@ function paintTable(g){
     g.closePath();g.fill();
   }
 }
-/* 개발자 테스트: 레일 다이아몬드 포인트마다 중복 없는 고유 이름을
-   붙인다. 위 T1~T7, 아래 B1~B7, 왼쪽 L1~L3, 오른쪽 R1~R3이고
-   번호는 왼쪽(장쿠션)·위쪽(단쿠션)에서부터 센다. 라벨은 다이아몬드
-   자리에 그대로 얹어 어느 포인트인지 헷갈리지 않게 한다 */
+/* 개발자 테스트: 레일 다이아몬드 포인트를 정식 명칭인 다이아몬드
+   숫자로 표시한다. 한 칸=10으로 읽어 장쿠션은 왼쪽부터 10~70,
+   단쿠션은 위쪽부터 10~30이며, 가이드 쿠션 숫자와 같은 기준이다.
+   라벨은 다이아몬드 자리에 그대로 얹는다 */
 function drawDevPointLabels(){
   if(!G||!G.devTest)return;
   var pts=[],i;
   for(i=1;i<8;i++){
-    pts.push(["T"+i,RAIL+PW*i/8,RAIL/2]);
-    pts.push(["B"+i,RAIL+PW*i/8,CH-RAIL/2]);
+    pts.push([String(i*10),RAIL+PW*i/8,RAIL/2]);
+    pts.push([String(i*10),RAIL+PW*i/8,CH-RAIL/2]);
   }
   for(i=1;i<4;i++){
-    pts.push(["L"+i,RAIL/2,RAIL+PH*i/4]);
-    pts.push(["R"+i,CW-RAIL/2,RAIL+PH*i/4]);
+    pts.push([String(i*10),RAIL/2,RAIL+PH*i/4]);
+    pts.push([String(i*10),CW-RAIL/2,RAIL+PH*i/4]);
   }
   ctx.save();
   ctx.font="900 16px 'Share Tech Mono','Noto Sans KR',monospace";
@@ -8882,7 +8986,7 @@ function draw(){
   /* 「치기」로 길을 없앤 기본 연습에서는 가이드 선을 그리지
      않는다(다음 세팅·다시 배치로 가이드 단계에 돌아오면 다시 보인다) */
   var guideHidden=!!(G.basic&&G.basicGuideHidden&&!G.guidePhase&&!G.basicGuideKeep);
-  if(G.phase==="aim"&&!placing&&!G.basicResetReady&&!guideHidden&&(guideOn||isAITurn()||G.guidePhase||(G.basic&&G.basicGuideKeep)||(G.devTest&&aiAnim)||(G.basic&&aiAnim)))drawGuide(cue);else guidePoints=[];
+  if(G.phase==="aim"&&!placing&&!cue.hidden&&!G.basicResetReady&&!guideHidden&&(guideOn||isAITurn()||G.guidePhase||(G.basic&&G.basicGuideKeep)||(G.devTest&&aiAnim)||(G.basic&&aiAnim)))drawGuide(cue);else guidePoints=[];
   /* 기본 연습 AI 시범: 정답길을 치는 순간 정답길은 사라지고
      공 궤적만 보여 준다(궤적은 아래에서 그린다) */
   /* 개발자 테스트·기본 연습 궤적: 수구·적구가 실제로 간 길을 공
@@ -8907,8 +9011,9 @@ function draw(){
     });
     ctx.restore();
   }
-  if(G.phase==="aim"&&!placing&&!G.basicResetReady)drawCueStick(cue);
+  if(G.phase==="aim"&&!placing&&!cue.hidden&&!G.basicResetReady)drawCueStick(cue);
   G.balls.forEach(function(b){
+    if(b.hidden)return; // 개발자 테스트에서 숨긴 공은 그리지 않는다
     if(placing&&b.id===placing.id)return; // 옮기는 공은 떠 있는 공으로만 보인다
     drawBall(b,b.id===cue.id&&G.phase==="aim");
   });
@@ -9018,7 +9123,7 @@ function guideBaseSpeed(speed){return Math.max(speed,GUIDE_BASE_SPEED);}
 /* 연습·초보(끝까지)·AI 차례(두 번째 공 맞은 뒤 방향까지) 가이드의 길 계산용 기준 속도.
    시스템 계산은 중간 세기(힘 65%)를 기준으로 하므로 방향도 그
    속도로 계산한다. 초구에서 1시 반 투팁으로 3쿠션 30점
-   (표시 50·B5)을 맞히면 노란 공으로 가는 길이 그대로 나온다.
+   (표시 50포인트)을 맞히면 노란 공으로 가는 길이 그대로 나온다.
    실제로 그리는 선의 길이는 실제 큐 속도로 갈 수 있는 만큼만으로
    끊는다. 게이지가 왕복하면 선이 길어졌다 짧아진다 */
 var GUIDE_FULL_SPEED=1140;
@@ -9072,7 +9177,7 @@ function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen,forceLen){
   len=Math.min(len,tx,ty);
   var ghost=null;
   G.balls.forEach(function(b){
-    if(b.id===cue.id||hitIds[b.id])return;
+    if(b.id===cue.id||b.hidden||hitIds[b.id])return;
     var ox=b.x-x,oy=b.y-y,proj=ox*dirx+oy*diry;
     if(proj<=0)return;
     var perp2=ox*ox+oy*oy-proj*proj,rr=BR*2;
@@ -9090,7 +9195,7 @@ function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen,forceLen){
   ctx.setLineDash([6/view.zoom,5/view.zoom]);ctx.strokeStyle=grad;ctx.lineWidth=2.6/view.zoom;ctx.lineCap="round";
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
   ctx.setLineDash([]);
-  if(ghost){
+  if(ghost&&!guidePathOnly){
     ctx.strokeStyle="rgba(255,214,90,.8)";ctx.lineWidth=1.8/view.zoom;
     ctx.beginPath();ctx.arc(ghost.x,ghost.y,BR,0,7);ctx.stroke();
   }
@@ -9101,8 +9206,15 @@ function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen,forceLen){
 var guidePoints=[];
 /* 가이드 길 구간 모음 */
 var guideSegs=[];
+/* 파이브앤하프 정답길: 수구가 가는 길만 보여 주고 적구 방향선·
+   고스트 볼은 그리지 않는다 */
+var guidePathOnly=false;
+function fiveHalfPathOnly(){
+  return !!(G&&G.basic&&G.practice==="basicFiveHalf"&&G.guidePhase);
+}
 function drawGuide(cue){
   guidePoints=[];guideSegs=[];
+  guidePathOnly=fiveHalfPathOnly();
   var aiGuide=isAITurn()||!!(G.devTest&&aiAnim)||!!(G.basic&&aiAnim); // 개발자 테스트·기본 연습 AI 샷도 정한 길만 보여 준다
   /* AI가 칠 때도 정한 길을 보여 준다. 다만 길을 고르는 동안(think)에는
      아직 정한 길이 없으므로 가이드를 그리지 않는다. 예전에는 옛 조준
@@ -9130,7 +9242,13 @@ function drawGuide(cue){
   var limitedGuide=tier==="c3"||tier==="c2"||tier==="c1";
   var beginnerGuide=tier==="full2";
   var practiceGuide=tier==="full";
-  var fullRouteGuide=practiceGuide||beginnerGuide;
+  /* AI 대전 초구: 가이드 길의 각도를 연습모드와 같은 기준 속도
+     (GUIDE_FULL_SPEED)로 계산한다. 종전에는 수지 단계 가이드라
+     최소 속도(560)로 계산해, 같은 두께·당점·세기로 맞춰도
+     연습모드와 다른 각도로 보였다. 보이는 길의 끝(단계별
+     쿠션 수)은 종전대로 둔다 */
+  var breakGuide=!!(G.breakPending&&cfg.mode==="ai"&&!G.practice&&!G.solo);
+  var fullRouteGuide=practiceGuide||beginnerGuide||breakGuide;
   var dirx=Math.cos(aimAngle),diry=Math.sin(aimAngle);
   var px=cue.x,py=cue.y;
   /* speed는 길의 방향 계산용(기본 구간은 최소 속도로, 연습·초보·AI 차례는
@@ -9218,7 +9336,7 @@ function drawGuide(cue){
     var tC=Math.min(tx,ty);
     var hitBall=null,tB=1e9;
     G.balls.forEach(function(b){
-      if(b.id===cue.id||hitIds[b.id])return;
+      if(b.id===cue.id||b.hidden||hitIds[b.id])return;
       var ox=b.x-px,oy=b.y-py;
       var proj=ox*dirx+oy*diry;
       if(proj<=0)return;
@@ -9279,10 +9397,12 @@ function drawGuide(cue){
       ctx.setLineDash([]);
       if(masseA){var moff=masseOff(tB);hx+=-diry*moff;hy+=dirx*moff;
         rotateDir(masseTheta(tB));segAmp*=Math.exp(-tB/masseV0);}
-      ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.8/view.zoom;
-      ctx.beginPath();ctx.arc(hx,hy,BR,0,7);ctx.stroke();
-      ctx.fillStyle="rgba(255,255,255,.14)";
-      ctx.beginPath();ctx.arc(hx,hy,BR,0,7);ctx.fill();
+      if(!guidePathOnly){
+        ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.8/view.zoom;
+        ctx.beginPath();ctx.arc(hx,hy,BR,0,7);ctx.stroke();
+        ctx.fillStyle="rgba(255,255,255,.14)";
+        ctx.beginPath();ctx.arc(hx,hy,BR,0,7);ctx.fill();
+      }
       // AI 차례는 두 번째 공을 맞은 다음 방향까지 알려 준다:
       // 두 번째 공이 밀리는 방향과 수구가 꺾이는 방향 구간만
       // 보여 주고, 그 뒤 길은 이어서 그리지 않는다
@@ -9298,10 +9418,12 @@ function drawGuide(cue){
          상하 회전은 시간과 굴러간 거리만큼 함께 죽는다 */
       var followAt=NAT_ROLL+(follow-NAT_ROLL)*Math.exp(-0.16*hitTime-tB/1800);
       spin*=Math.exp(-0.07*hitTime);
-      ctx.strokeStyle="rgba(255,214,90,.95)";ctx.lineWidth=2.4/view.zoom;ctx.lineCap="round";
-      var objLen=ballHits===0?74:52;
-      ctx.beginPath();ctx.moveTo(hitBall.x,hitBall.y);
-      ctx.lineTo(hitBall.x+nx*objLen,hitBall.y+ny*objLen);ctx.stroke();
+      if(!guidePathOnly){
+        ctx.strokeStyle="rgba(255,214,90,.95)";ctx.lineWidth=2.4/view.zoom;ctx.lineCap="round";
+        var objLen=ballHits===0?74:52;
+        ctx.beginPath();ctx.moveTo(hitBall.x,hitBall.y);
+        ctx.lineTo(hitBall.x+nx*objLen,hitBall.y+ny*objLen);ctx.stroke();
+      }
       // 충돌 뒤 수구 속도: 실제 물리와 같은 식(반발·밀어/끌어·스로우).
       // 방향은 받쳐 준 속도로, 실제 속도는 실제 큐 속도로 따로 계산한다
       var firstHit=ballHits===0;
@@ -9370,7 +9492,7 @@ function drawGuide(cue){
       ?(side==="t"?"T":"B")+clamp(Math.round(ex/PW*8),1,7)
       :(side==="l"?"L":"R")+clamp(Math.round(ey/PH*4),1,3);
     guidePoints.push({n:cushions,val:pointVal,side:side,name:pointName});
-    guideLabel(G.devTest?pointName+"·"+pointVal:String(pointVal),lx,ly);
+    guideLabel(String(pointVal),lx,ly); // 개발자 모드도 정식 포인트 숫자만 낸다
     // 실제 물리와 같은 반사 보정(속도·회전)을 가이드에도 적용.
     // 속도와 회전은 쿠션까지 굴러가는 동안 줄어든 값이고, 반사는
     // 닿기 직전 회전으로 하며 회전 소모는 그 뒤에 적용한다.
@@ -9441,7 +9563,7 @@ function firstContact(cue){
     var tC=Math.min(tx,ty);
     var hitBall=null,tB=1e9,hitPerp=0,hitSigned=0;
     G.balls.forEach(function(b){
-      if(b.id===cue.id)return;
+      if(b.id===cue.id||b.hidden)return;
       var ox=b.x-px,oy=b.y-py;
       var proj=ox*dirx+oy*diry;
       if(proj<=0)return;
@@ -9653,7 +9775,7 @@ function updateObjGhost(hit,cushionFirst){
   if(idleGhost)idleGhost.style.opacity="0";
 }
 function updateThickness(cue,paint){
-  var show=G.phase==="aim"&&!isAITurn()&&!G.lag;
+  var show=G.phase==="aim"&&!isAITurn()&&!G.lag&&!cue.hidden;
   if(!show){
     updateObjGhost(null);
     updateThickRead(G.lag?tr("lagThick"):tr("thickDefault"));
@@ -9672,7 +9794,9 @@ function updateThickness(cue,paint){
     updateThickRead(tr("thickRead",{
       thick:thicknessText(hit.thick).split(" · ")[0].replace(/\s*\([^)]*\)\s*$/,""),
       show:thickPct(1-hit.thick)}));
-    if(paint!==false)drawThickness(hit);
+    /* 파이브앤하프 정답길에서는 수구가 가는 길만 보이게 두께
+       렌즈·고스트 볼을 겹쳐 그리지 않는다 */
+    if(paint!==false&&!fiveHalfPathOnly())drawThickness(hit);
   }else{
     updateThickRead(tr("noObj"));
   }
@@ -11873,6 +11997,8 @@ function updateLiveTicker(){
 /* ================= game flow ================= */
 function isAITurn(){return cfg.mode==="ai"&&G&&!G.practice&&G.turn===1;}
 function canAim(){return G&&G.phase==="aim"&&!isAITurn()&&
+  !(G.devTest&&ballById(G.balls,cueIdOf(G.turn))&&
+    ballById(G.balls,cueIdOf(G.turn)).hidden)&&
   !(G.devTest&&aiAnim)&&
   !placing&&!G.guidePhase&&!G.basicResetReady&&
   !(cfg.mode==="online"&&NET.myTeam!==null&&G.turn!==NET.myTeam);}
@@ -11979,6 +12105,7 @@ function startGame(onlineOpts){
     cfg.mode==="human"?defaultPlayerCodes("@player:",cfg.size):["@me"];
   var playersB=onlineOpts?[onlineOpts.names[1]]:
     cfg.mode==="human"?defaultPlayerCodes("@opp:",cfg.size):["@ai:"+cfg.diff];
+  if(!onlineOpts)cfg.myBall="white"; // 대전은 선공 흰공·후공 노란공 고정
   var hostBall=onlineOpts?onlineOpts.hostBall:cfg.myBall;
   var otherBall=hostBall==="white"?"yellow":"white";
   G={
@@ -12093,6 +12220,12 @@ function decideLag(){
   setTimeout(function(){
     if(!G||G.token!==token)return;
     G.lag=null;
+    /* 대전모드(AI·둘이 치기·온라인) 모두 선공이 흰공으로
+       시작한다. 뱅킹샷 승자가 흰공, 상대가 노란공을 맡는다.
+       온라인은 호스트가 정한 teamBall이 상태 동기화로 게스트에게
+       그대로 전달된다 */
+    G.teamBall=winner===0?["white","yellow"]:["yellow","white"];
+    if(cfg.mode==="human")resetHumanCtl(); // 공이 바뀌었으니 당점·그립도 처음부터
     G.balls=breakBallsFor(winner);
     G.turn=winner;G.inning=1;G.breakPending=true;
     beginVisit(true);
@@ -12160,14 +12293,14 @@ function shoot(angle,pwr,sx,sy){
         ?JSON.parse(JSON.stringify(G.practiceStats)):null,
       profile:{bestHigh:profile.bestHigh,titleKey:profile.titleKey||"",
         badges:JSON.parse(JSON.stringify(profile.badges))},
-      balls:G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y};})};
+      balls:G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y,hidden:!!b.hidden};})};
   }
   /* 개발자 모드에서 직접 친 경우도 방금 친 세팅과 코스를 기억해
      둔다. 다른 코스를 누르면 공이 멈춘 자리가 아니라 이 세팅으로
      되돌려, 직접 친 코스를 빼고 AI가 다른 길로 다시 계산한다.
      AI가 친 샷(devAiShot)은 이미 쌓인 코스 기록을 건드리지 않는다 */
   if(G.devTest&&!G.devAiShot){
-    G.devAiPosition=G.balls.map(function(b){return{id:b.id,x:b.x,y:b.y};});
+    G.devAiPosition=G.balls.map(function(b){return{id:b.id,x:b.x,y:b.y,hidden:!!b.hidden};});
     G.devAiBreakPending=!!G.breakPending;
     G.devAiTurn=G.turn;
     G.devAiCourses=[];
@@ -12190,6 +12323,10 @@ function shoot(angle,pwr,sx,sy){
         badges:JSON.parse(JSON.stringify(profile.badges))}};
   }
   var cueId=cueIdOf(G.turn);
+  /* 이미지 불러오기 연습: 지금 배치에서 치는 길을 결과와 함께 모은다 */
+  if(G.photoPractice&&G.solo&&!G.four&&!G.devTest)
+    G.photoPending={layout:photoLayoutOf(G.balls),cue:cueId,
+      angle:angle,pwr:pwr,sx:sx,sy:sy};
   /* AI는 읽은 길 그대로 친다. 가장자리 당점 미스큐가 마지막 순간에
      방향을 확 틀어 버리면 가이드로 본 길과 전혀 다른 길을 치게 된다 */
   var miscue=!isAITurn()&&!(G&&G.devTest)&&!(G&&G.basicAiDemo)&&Math.random()<miscueProb(pwr,sx,sy);
@@ -12393,6 +12530,11 @@ function endShot(){
   if(G.lag){endLagShot();return;}
   var shot=G.shot,team=G.teams[G.turn],other=G.teams[1-G.turn];
   var scored=shot.scored;
+  if(G.photoPending){
+    var photoTotal=photoRecordRoute(G.photoPending,scored,shot);
+    G.photoPending=null;
+    G.photoRecordNote=tr("photoRecordSaved",{n:photoTotal});
+  }
   var fourFoul=!!(G.four&&shot.fourFoul);
   /* 빈 쿠션치기(Bank shot): 대련에서 적구보다 쿠션을 먼저 맞히고 3쿠션으로 득점하면
      사람·AI·상대 누구든 2점이다. 혼자 연습·패턴 실습은 종전대로 1점 */
@@ -12519,8 +12661,10 @@ function endShot(){
       }
       resetChips();updateUI();
       setStatus(devAiResult||(goalReached?tr("soloGoalStatus",{target:G.target})
+        :G.photoRecordNote?G.photoRecordNote
         :scored?tr("soloContinueStatus")
         :tr("soloMissStatus")));
+      G.photoRecordNote=null;
       if(goalReached)askGoalContinue(tr("soloGoalBanner",{target:G.target}),
         tr("soloGoalSub",{shots:G.solo.shots,
           rate:Math.round((G.solo.made||0)/G.solo.shots*100)}));
@@ -14378,13 +14522,11 @@ segWire("diffSeg",function(b){cfg.diff=+b.getAttribute("data-diff");});
 segWire("subSeg",function(b){cfg.sub=+b.getAttribute("data-sub");});
 segWire("targetSeg",function(b){cfg.target=+b.getAttribute("data-target");
   if(typeof netSendLobby==="function")netSendLobby();});
-segWire("ballSeg",function(b){cfg.myBall=b.getAttribute("data-ball");
-  if(typeof netSendLobby==="function")netSendLobby();});
 /* 목표 점수는 연습·대결 모두에서 고른다. 연습에서는 난이도·팀 단계가
    없어 세 번째 단계가 되고, 목표에 닿으면 달성으로 알려준다 */
 function syncTargetField(){
   var practiceMode=cfg.mode==="practice"||cfg.mode==="basic"||cfg.mode==="four"||cfg.mode==="devtest";
-  $("targetStep").textContent=(practiceMode||cfg.mode==="human")?"03":"04";
+  $("targetStep").textContent=(practiceMode||cfg.mode==="human")?"02":"03";
   $("targetHint").innerHTML=practiceMode?tr("targetHintPractice"):tr("targetHintMatch");
 }
 function syncStartBtn(){
@@ -14438,7 +14580,7 @@ function retryLastLayout(){
     if(G.devTest){G.devAiShot=false;G.devAiPrediction=null;}
     if(last){
       G.balls=last.balls.map(function(b){
-        return {id:b.id,x:b.x,y:b.y,vx:0,vy:0,_rx:b.x,_ry:b.y};});
+        return {id:b.id,x:b.x,y:b.y,vx:0,vy:0,_rx:b.x,_ry:b.y,hidden:!!b.hidden};});
       G.turn=last.turn;aimAngle=last.aimAngle;
       G.breakPending=!!last.breakPending;
       /* 칠 공도 방금 쳤던 공으로 되돌린다(선택을 바꾼 뒤 다시를
@@ -14553,10 +14695,29 @@ document.querySelectorAll("[data-place-ball]").forEach(function(b){
     ensureAudio();startPlacing(b.getAttribute("data-place-ball"));
   });
 });
+/* 개발자 테스트 공 숨기기: 원하는 공을 숨기면 가이드·물리·AI
+   계산에서 모두 빠지고, 다시 누르면 그 자리에서 다시 보인다.
+   수구를 숨기면 치기·AI가 치기가 잠기고, 보이게 하면 풀린다 */
+function toggleDevHideBall(id){
+  if(!G||!G.devTest||aiAnim||placing||charging)return;
+  if(G.phase!=="aim"){setStatus(tr("layoutWait"));return;}
+  var b=ballById(G.balls,id);if(!b)return;
+  b.hidden=!b.hidden;b.vx=0;b.vy=0;
+  if(G.devTrails)delete G.devTrails[id]; // 숨긴 공의 지난 궤적도 지운다
+  G.devAiPosition=null;G.devAiCourses=null; // 바뀐 배치 기준으로 다시 계산한다
+  resetChips();updateUI();
+  setStatus(tr(b.hidden?"devHiddenStatus":"devShownStatus",
+    {ball:tr("ball_"+id)}));
+}
+document.querySelectorAll("[data-hide-ball]").forEach(function(b){
+  b.addEventListener("click",function(){
+    ensureAudio();toggleDevHideBall(b.getAttribute("data-hide-ball"));
+  });
+});
 /* 개발자 테스트 포지션: AI가 치기 전 배치를 저장해 두고, 다른 코스
    계산을 누르면 같은 포지션으로 되돌린 뒤 이미 친 코스를 빼고 찾는다 */
 function devSnapshotPosition(){
-  G.devAiPosition=G.balls.map(function(b){return{id:b.id,x:b.x,y:b.y};});
+  G.devAiPosition=G.balls.map(function(b){return{id:b.id,x:b.x,y:b.y,hidden:!!b.hidden};});
   /* 초구 여부와 차례까지 같이 기억한다. 공 자리만 되돌리면
      다른 코스 재계산에서 초구 규칙이 풀려 가까운 공을
      1적구로 잡아 버린다 */
@@ -14568,7 +14729,7 @@ function devRestorePosition(){
   if(!G.devAiPosition)return false;
   G.devAiPosition.forEach(function(p){
     var b=ballById(G.balls,p.id);
-    if(b){b.x=p.x;b.y=p.y;b.vx=0;b.vy=0;b._rx=b.x;b._ry=b.y;}
+    if(b){b.x=p.x;b.y=p.y;b.vx=0;b.vy=0;b._rx=b.x;b._ry=b.y;b.hidden=!!p.hidden;}
   });
   G.turn=G.devAiTurn||0;
   G.breakPending=!!G.devAiBreakPending; // 방금 친 세팅 그대로 다시 계산한다
@@ -15338,7 +15499,7 @@ function loop(now){
     var sig=moving?"":(aimAngle.toFixed(5)+"|"+power.toFixed(3)+"|"+spinX.toFixed(3)+"|"+
       spinY.toFixed(3)+"|"+view.zoom.toFixed(3)+"|"+view.cx.toFixed(1)+"|"+view.cy.toFixed(1)+"|"+
       G.phase+"|"+G.turn+"|"+guideOn+"|"+G.guidePhase+"|"+cushionLabelOn+"|"+canvas.width+"|"+
-      G.balls.map(function(b){return b.x.toFixed(1)+","+b.y.toFixed(1);}).join(";"));
+      G.balls.map(function(b){return b.x.toFixed(1)+","+b.y.toFixed(1)+(b.hidden?"h":"");}).join(";")); // 숨긴 공도 서명에 넣어 즉시 다시 그린다
     if(moving||sig!==lastDrawSig){lastDrawSig=sig;draw();}
   }else{
     lastDrawSig=""; // 메뉴에서 돌아오면 같은 배치라도 반드시 다시 그린다
@@ -17017,9 +17178,9 @@ function netSyncUI(){
     rbtn.classList.remove("cancel");
     rbtn.textContent=tr("onlineRandom");
   }
-  /* 게스트는 수구·목표 점수를 방장 설정으로 받는다 */
+  /* 게스트는 목표 점수를 방장 설정으로 받는다 */
   var guestLocked=NET.connected&&NET.role==="guest";
-  document.querySelectorAll("#ballSeg button,#targetSeg button").forEach(function(b){
+  document.querySelectorAll("#targetSeg button").forEach(function(b){
     b.disabled=guestLocked;
   });
   /* 상태 문구: 로비에서만 현재 단계에 맞게 다시 쓴다(경기 중에는 건드리지 않음).
@@ -17503,9 +17664,6 @@ function netSyncSegUI(){
   document.querySelectorAll("#targetSeg button").forEach(function(b){
     b.classList.toggle("on",+b.getAttribute("data-target")===cfg.target);
   });
-  document.querySelectorAll("#ballSeg button").forEach(function(b){
-    b.classList.toggle("on",b.getAttribute("data-ball")===cfg.myBall);
-  });
 }
 function netHostStart(){
   if(cfg.mode!=="online"||NET.role!=="host"||!NET.connected)return;
@@ -17515,7 +17673,7 @@ function netHostStart(){
   var oppUid=NET.opp?NET.opp.uid:"";
   var opts={names:["@net:"+netMyName()+"|"+netUidSuffix(NET.account.uid),
     "@net:"+oppName+"|"+netUidSuffix(oppUid)],
-    hostBall:cfg.myBall,target:cfg.target};
+    hostBall:"white",target:cfg.target};
   chatClear();
   startGame(opts);
   chatSyncUI();
@@ -17910,7 +18068,7 @@ function acctNum(v,max){
 }
 function acctCleanProfile(p){
   var o={sujiIdx:0,sujiVer:2,rp:0,matches:0,wins:0,points:0,innings:0,
-    bestAvg:0,bestHigh:0,beatDiff:-1,badges:{},titleKey:""};
+    bestAvg:0,bestHigh:0,beatDiff:-1,badges:{},titleKey:"",photoRoutes:[]};
   if(!p||typeof p!=="object")return o;
   /* 생초보 3·7·초보 12 단계가 앞에 붙기 전 기록(sujiVer 없음)은
      옛 단계표가 18부터였으므로 새 단계표의 같은 수지 위치로 옮긴다 */
@@ -17933,6 +18091,21 @@ function acctCleanProfile(p){
   /* 고른 호칭은 실제로 받은 칭호일 때만 이어받는다 */
   o.titleKey=(typeof p.titleKey==="string"&&o.badges[p.titleKey])
     ?p.titleKey:"";
+  /* 이미지 불러오기 길 데이터: 숫자만 골라 최대 160개까지 잇는다 */
+  if(Array.isArray(p.photoRoutes)){
+    p.photoRoutes.slice(-160).forEach(function(r){
+      if(!r||!Array.isArray(r.b)||r.b.length<6)return;
+      if(r.c!=="white"&&r.c!=="yellow")return;
+      var b=r.b.slice(0,6).map(function(v){
+        v=+v;return isFinite(v)?Math.max(0,Math.min(1000,Math.round(v))):0;});
+      function num(v,lo,hi){v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):0;}
+      o.photoRoutes.push({b:b,c:r.c,
+        a:num(r.a,-180,180),sx:num(r.sx,-1,1),sy:num(r.sy,-1,1),
+        p:num(r.p,0,1),ok:r.ok?1:0,
+        h:Math.min(2,acctNum(r.h,2)),cu:Math.min(20,acctNum(r.cu,20)),
+        n:Math.max(1,acctNum(r.n,100000)),t:+r.t||0});
+    });
+  }
   return o;
 }
 /* 이 기기 기록과 계정 기록을 합친다: 어느 쪽 기록도 잃지 않게
@@ -17953,6 +18126,16 @@ function acctMergeProfile(local,cloud){
   });
   /* 고른 호칭은 계정에 저장된 선택을 우선하고, 없으면 이 기기 선택을 잇는다 */
   o.titleKey=b.titleKey||a.titleKey;
+  /* 사진 길 데이터는 양쪽을 합치고, 같은 길은 횟수가 많은 쪽을 남긴다 */
+  var routeMap={};
+  a.photoRoutes.concat(b.photoRoutes).forEach(function(r){
+    var key=r.c+"|"+r.b.join(",")+"|"+Math.round(r.a*2);
+    if(!routeMap[key]||(r.n||1)>(routeMap[key].n||1)||
+       ((r.n||1)===(routeMap[key].n||1)&&r.t>routeMap[key].t))
+      routeMap[key]=r;
+  });
+  o.photoRoutes=Object.keys(routeMap).map(function(k){return routeMap[k];})
+    .sort(function(x,y){return x.t-y.t;}).slice(-160);
   return o;
 }
 function acctCleanRank(r){
