@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-1921">
+<meta name="samgu-version" content="20261220-2001">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4756,6 +4756,55 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
     color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;
     cursor:pointer;white-space:nowrap}
 }
+/* 개발자 테스트만: 점수판을 없애고(연습 모드와 같은
+   no-scoreboard) 당점 공 공간을 최대한 크게 쓴다. 큰 가로
+   화면에서는 우측 열을 넓히고, 전체화면에서도 공 칸이
+   점수판이 있던 행까지 차지한다(공 지름은 fitBallBox가
+   칸 너비·높이에 맞춰 키운다). 세로 화면에서는 점수판이
+   빠진 높이만큼 당점 공을 더 키운다. 다른 모드 배치는
+   종전 그대로다 */
+@media (orientation:landscape) and (min-width:921px)
+  and (min-height:561px){
+  body.dev-mode.in-game #game{
+    grid-template-columns:minmax(0,1fr) clamp(360px,30vw,460px)}
+  body.dev-mode.in-game #game .centerball{grid-row:2/span 2}
+}
+@media (orientation:portrait){
+  body.dev-mode.in-game .controls,
+  body.dev-mode.in-game .centerball{
+    --ball:clamp(132px,40vw,196px)}
+}
+/* 개발자 테스트만: 당점 공 아래 당점 위치 조절 버튼과
+   AI가 치기 버튼. 다른 모드에서는 보이지 않는다 */
+.devspinbtns,.devaishootbtn{display:none}
+body.dev-mode.in-game .devspinbtns{
+  display:flex;gap:5px;width:100%;
+  max-width:calc(var(--ball)*1.62);margin-top:3px}
+body.dev-mode.in-game .devspinbtns button{
+  flex:1 1 0;min-width:0;min-height:34px;padding:4px 2px;
+  border-radius:10px;border:1.5px solid var(--line);
+  background:var(--panel2);color:var(--ink);font:inherit;
+  font-size:14px;font-weight:900;cursor:pointer;
+  touch-action:none;user-select:none;-webkit-user-select:none}
+body.dev-mode.in-game .devspinbtns button:active{
+  border-color:var(--brass2);background:rgba(201,164,92,.18)}
+body.dev-mode.in-game .devaishootbtn{
+  display:block;width:100%;max-width:calc(var(--ball)*1.62);
+  min-height:38px;padding:6px 10px;border-radius:12px;
+  border:1.5px solid rgba(232,200,126,.75);
+  background:linear-gradient(180deg,#263242,#141c26);
+  color:#f4d98f;font:inherit;font-size:15px;font-weight:900;
+  cursor:pointer;user-select:none;-webkit-user-select:none}
+body.dev-mode.in-game .devaishootbtn:disabled{
+  opacity:.45;cursor:default}
+/* 폰 가로 개발자 테스트: 버튼 두 줄이 들어갈 만큼 공 칸을
+   늘리고, 두께 인포는 그 아래로 내린다 */
+@media (orientation:landscape) and (max-height:560px)
+  and (max-width:760px){
+  body.dev-mode.in-game #game .centerball{aspect-ratio:auto}
+  body.dev-mode.in-game #game .thickread{
+    margin-top:calc(var(--midcol) + 86px)}
+}
 </style>
 </head>
 <body>
@@ -5028,6 +5077,17 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
             </div>
           </div>
           <div class="spinlabel" id="spinLabel">중심 당점 — 회전 없음</div>
+          <!-- 개발자 테스트만: 당점 위치를 버튼으로 한 칸씩 조절한다
+               (누르고 있으면 계속 움직인다) -->
+          <div class="devspinbtns" role="group" aria-label="당점 위치 조절 버튼">
+            <button type="button" data-devspin="-1,0" aria-label="당점 왼쪽으로" data-i18n-aria="devSpinLeft">◀</button>
+            <button type="button" data-devspin="0,1" aria-label="당점 위로" data-i18n-aria="devSpinUp">▲</button>
+            <button type="button" data-devspin="0,0" aria-label="당점 중심으로" data-i18n="spinCenterBtn">중심</button>
+            <button type="button" data-devspin="0,-1" aria-label="당점 아래로" data-i18n-aria="devSpinDown">▼</button>
+            <button type="button" data-devspin="1,0" aria-label="당점 오른쪽으로" data-i18n-aria="devSpinRight">▶</button>
+          </div>
+          <!-- 개발자 테스트만: 당점 공 아래에서 바로 AI가 치게 한다 -->
+          <button type="button" class="devaishootbtn" id="devAiShootBtn" data-i18n="devAiBtn">AI가 치기</button>
         </div>
 
         <div class="side side-right">
@@ -5817,6 +5877,10 @@ devTestTitle:{en:"Dev Test",zh:"开发者测试",ko:"개발자 테스트"},
 devTestTip:{en:"Rail points use the official diamond numbers: long rails 10–70 · short rails 10–30 (one diamond = 10) — place the balls, then tap “AI Shoot” and the AI plays its calculated line",zh:"库边点使用正式菱形编号：长库 10–70 · 短库 10–30（一个菱形=10）— 摆好球后点“AI 击球”，AI 按计算路线击球",ko:"레일 포인트는 정식 다이아몬드 숫자입니다: 장쿠션 10~70 · 단쿠션 10~30 (한 칸=10) — 공을 놓고 「AI가 치기」를 누르면 AI가 계산한 길로 칩니다"},
 devTestStatus:{en:"Dev test — place the balls where you want, then tap “AI Shoot”",zh:"开发者测试 — 把球摆到想要的位置后点“AI 击球”",ko:"개발자 테스트 — 공을 원하는 위치에 놓고 「AI가 치기」를 누르세요"},
 devAiBtn:{en:"AI Shoot",zh:"AI 击球",ko:"AI가 치기"},
+devSpinLeft:{en:"Move tip left",zh:"击球点左移",ko:"당점 왼쪽으로"},
+devSpinRight:{en:"Move tip right",zh:"击球点右移",ko:"당점 오른쪽으로"},
+devSpinUp:{en:"Move tip up",zh:"击球点上移",ko:"당점 위로"},
+devSpinDown:{en:"Move tip down",zh:"击球点下移",ko:"당점 아래로"},
 devAiAltBtn:{en:"Another Course",zh:"计算其他路线",ko:"다른 코스 계산"},
 devHide_white:{en:"Hide White",zh:"隐藏白球",ko:"흰공 숨기기"},
 devHide_yellow:{en:"Hide Yellow",zh:"隐藏黄球",ko:"노란공 숨기기"},
@@ -7622,6 +7686,8 @@ function syncPracticeActionBar(){
     }
   }
   $("devAiBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
+  var devAiShoot=$("devAiShootBtn");
+  if(devAiShoot)devAiShoot.disabled=$("devAiBtn").disabled;
   $("devAiAltBtn").classList.toggle("hidden",!dev);
   $("devAiAltBtn").disabled=!(dev&&G.phase==="aim"&&!placing&&!aiAnim);
   /* 개발자 테스트 공 숨기기: 숨긴 공은 버튼이 켜진 상태로 보이고,
@@ -8763,6 +8829,19 @@ function fitBallBox(){
        삐져나오는 무대 너비(공 지름의 1.62배)가 칸을 넘지 않게 한다 */
     ball=Math.min((boxR.width-20)/1.66,boxR.height-labelH-24)*0.98;
     ball=clamp(ball,32,232);
+    /* 개발자 테스트는 넓어진 우측 열과 점수판 행까지 차지한
+       공 칸을 꽉 채우게, 무대 너비(공 지름의 1.62배)와
+       칸 높이가 허용하는 만큼 최대한 키운다. 공 아래 당점
+       조절·AI가 치기 버튼 두 줄 높이도 빼고 잰다 */
+    if(document.body.classList.contains("dev-mode")){
+      var devBtns=box.querySelector(".devspinbtns");
+      var devAi=box.querySelector(".devaishootbtn");
+      var btnH=(devBtns?devBtns.offsetHeight+6:0)+
+        (devAi?devAi.offsetHeight+6:0);
+      ball=Math.min((boxR.width-22)/1.62,
+        boxR.height-labelH-btnH-18);
+      ball=clamp(ball,32,288);
+    }
     /* 기본 연습 전체화면·창모드 최대화는 우측 열에 큐 속도·
        버튼·세팅이 쌓여 당점 공 높이를 조금 줄인다 */
     if(document.body.classList.contains("basic-mode")&&
@@ -13257,10 +13336,10 @@ function updateUI(){
   $("retryBtn").disabled=false;
   syncCuePick();
   document.body.classList.toggle("practice-mode",isPractice);
-  /* 자유 연습·기본 연습은 점수판을 없애고 그 높이만큼 당점 공과
-     당구대를 키운다(4구·개발자 테스트·대결은 종전대로) */
+  /* 자유 연습·기본 연습·개발자 테스트는 점수판을 없애고 그
+     높이만큼 당점 공과 당구대를 키운다(4구·대결은 종전대로) */
   document.body.classList.toggle("no-scoreboard",
-    !!((G.solo&&!G.four&&!G.devTest)||G.basic));
+    !!((G.solo&&!G.four)||G.basic));
   document.body.classList.toggle("match-mode",isMatch);
   /* 둘이 치기: 미디어 화면 없이 당구대를 중앙에 두고
      제어판을 위아래에 하나씩 둔다(위쪽은 마주 앉은 사람용으로 뒤집힘) */
@@ -13490,6 +13569,47 @@ document.querySelectorAll(
     setSpin(v[0],v[1],0);
   });
 });
+/* 개발자 테스트 당점 위치 조절 버튼: 한 번 누르면 WASD와
+   같은 한 칸(0.04)씩 움직이고, 누르고 있으면 계속 움직인다.
+   가운데 버튼은 당점을 중심으로 되돌린다 */
+document.querySelectorAll(
+  "#game .controls:not(.human-top) .devspinbtns button").forEach(function(b){
+  var v=b.getAttribute("data-devspin").split(",").map(Number);
+  var holdTimer=null,holdInt=null,suppressClick=false;
+  function step(){
+    if(v[0]===0&&v[1]===0){setSpin(0,0,0);return;}
+    if(v[1]<0&&spinY>=0.99){setSpin(spinX,0.78,0);return;}
+    setSpin(spinX+v[0]*0.04,spinY+v[1]*0.04,0);
+  }
+  function stopHold(){
+    if(holdTimer)clearTimeout(holdTimer);
+    if(holdInt)clearInterval(holdInt);
+    holdTimer=null;holdInt=null;
+  }
+  b.addEventListener("pointerdown",function(e){
+    e.preventDefault();suppressClick=true;step();
+    stopHold();
+    holdTimer=setTimeout(function(){
+      holdInt=setInterval(step,70);
+    },380);
+  });
+  b.addEventListener("pointerup",stopHold);
+  b.addEventListener("pointerleave",stopHold);
+  b.addEventListener("pointercancel",stopHold);
+  b.addEventListener("click",function(){
+    if(suppressClick){suppressClick=false;return;}
+    step();
+  });
+});
+/* 개발자 테스트 당점 공 아래 AI가 치기: 공 배치 버튼 줄의
+   AI가 치기와 같은 동작이다 */
+(function(){
+  var btn=$("devAiShootBtn");if(!btn)return;
+  btn.addEventListener("click",function(){
+    var ai=$("devAiBtn");
+    if(ai&&!ai.disabled)ai.click();
+  });
+})();
 /* 두께 조절 중에는 앞 공을 반투명하게 유지한다. 한 번 누르는 짧은
    조절에서도 결과를 볼 수 있게 마지막 조절 뒤 잠시 더 유지하다가
    서서히 원래대로 돌아온다. */
