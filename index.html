@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-1225">
+<meta name="samgu-version" content="20261220-1302">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1279,7 +1279,6 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 body.dev-mode.in-game .mediadock,
 body.dev-mode.in-game .ytplayer,
 body.dev-mode.in-game #liveWin{display:none !important}
-body.dev-mode.in-game #shootBtn{display:none}
 body.dev-mode.in-game .practiceactionbar:has(#devAiBtn:not(.hidden)){
   align-self:stretch;width:100%;display:grid;gap:5px;
   grid-template-columns:.7fr .9fr .9fr 1.7fr 1fr 1.45fr}
@@ -7526,7 +7525,7 @@ function syncPracticeActionBar(){
   var dev=!!(G&&G.devTest);
   document.body.classList.toggle("dev-mode",dev);
   /* 개발자 모드에서는 AI가 치기가 공 배치 버튼들과 한 줄에
-     들어가고, 큰 치기 버튼은 숨긴다(body.dev-mode 규칙) */
+     들어가고, 치기 버튼은 종전 자리 그대로 둔다 */
   $("devAiBtn").classList.toggle("hidden",!dev);
   var devSel=$("devSetupSelect");
   if(devSel){
