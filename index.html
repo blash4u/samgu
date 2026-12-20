@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2104">
+<meta name="samgu-version" content="20261220-2111">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -678,6 +678,26 @@ body.ticker-on .wrap{padding-top:50px}
 .seg button.on small{color:#d8c9a3}
 /* 대전 방식은 네 가지(연습·4구·AI·사람)라 2×2로 가지런히 둔다 */
 #modeSeg button{flex:1 1 40%;min-width:0}
+/* 모드는 누르면 바로 진입하므로 자유 연습 등 어느 모드에도 상시
+   하이라이트를 두지 않는다. 하이라이트는 누르는 버튼에만 준다.
+   목표 점수·난이도 같은 선택 상태(.on) 하이라이트는 그대로다 */
+#modeSeg button.on{border-color:rgba(255,255,255,.14);background:var(--club-panel2);
+  color:var(--club-ink);box-shadow:none}
+#modeSeg button.on small{color:var(--club-muted)}
+#modeSeg button.on:hover{border-color:rgba(232,200,126,.6)}
+/* 메인 모드 버튼 눌림: 누르는 순간 살짝 들어가고 밝아지며 테두리가 빛난다.
+   진입은 클릭(손을 뗄 때) 그대로라, 눌림 표시는 :active로만 빠르게 준다 */
+#modeSeg button{transition:transform .07s ease,filter .07s ease,border-color .07s ease,box-shadow .07s ease,background .07s ease}
+#modeSeg button:active:not(:disabled){
+  transform:translateY(2px) scale(.965);
+  filter:brightness(1.35);
+  border-color:#ffe9a8;color:#fff;
+  background:linear-gradient(180deg,rgba(201,164,92,.42),rgba(201,164,92,.22));
+  box-shadow:0 0 0 2px rgba(232,200,126,.95),0 0 24px rgba(232,200,126,.9),
+    inset 0 3px 12px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,233,168,.85)}
+#modeSeg button:active:not(:disabled) small{color:#ffe9a8}
+@media (prefers-reduced-motion:reduce){
+  #modeSeg button:active:not(:disabled){transform:none}}
 /* AI 단계 안 1·2·3단계: 난이도 버튼 아래 한 줄로 둔다 */
 .subseg{margin-top:8px}
 #subSeg button{flex:1 1 0;min-width:0}
@@ -4870,6 +4890,23 @@ body.basic-mode.in-game .relation{display:none !important}
   body.basic-mode.in-game .centerball{
     --ball:clamp(72px,min(32dvh,11vw),124px)}
 }
+/* 클릭 가능한 버튼 전반 눌림 하이라이트: 누르는 순간 살짝 들어가고
+   밝아지며 테두리가 빛난다. transform·그림자만 써서 배치·크기는
+   바뀌지 않고 당구대를 가리는 요소도 새로 생기지 않는다.
+   비활성 버튼은 하이라이트하지 않는다. 모드 버튼은 위의 더 강한
+   규칙(#modeSeg)이 그대로 우선한다 */
+button,.seg button{transition:transform .07s ease,filter .07s ease,border-color .07s ease,box-shadow .07s ease}
+button:active:not(:disabled){
+  transform:translateY(1px) scale(.97);
+  filter:brightness(1.35);
+  border-color:#ffe9a8;
+  box-shadow:0 0 0 2px rgba(232,200,126,.95),0 0 16px rgba(232,200,126,.75),
+    inset 0 3px 10px rgba(0,0,0,.5)}
+/* 맥동 애니메이션이 그림자를 덮는 버튼도 누르는 동안은 눌림
+   하이라이트가 보이게 애니메이션을 잠시 멈춘다 */
+.benefitbtn:active:not(:disabled),.livebtn.has-live:active:not(:disabled){animation:none}
+@media (prefers-reduced-motion:reduce){
+  button:active:not(:disabled){transform:none}}
 </style>
 </head>
 <body>
