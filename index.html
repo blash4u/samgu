@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2330">
+<meta name="samgu-version" content="20261220-2338">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5629,7 +5629,7 @@ rankHigh:{en:"High Run",zh:"最高连得",ko:"하이런"},
 rankColRank:{en:"Rank",zh:"名次",ko:"순위"},
 rankColId:{en:"ID",zh:"ID",ko:"아이디"},
 rankColRecord:{en:"W-L",zh:"胜-负",ko:"전적"},
-rankMe:{en:"me",zh:"我",ko:"나"},
+rankMe:{en:"User",zh:"用户",ko:"유저"},
 benefit:{en:"Rankings",zh:"排行榜",ko:"순위표"},
 benefitAria:{en:"View rankings",zh:"查看排行榜",ko:"순위표 보기"},
 titleList:{en:"Badges & titles",zh:"徽章与称号",ko:"뱃지 · 칭호"},
@@ -5885,7 +5885,7 @@ diff1:{en:"Intermediate",zh:"中级",ko:"중수"},
 diff2:{en:"Advanced",zh:"高级",ko:"고수"},
 diff3:{en:"Master",zh:"大师",ko:"마스터"},
 suji:{en:"Level {n}",zh:"水平 {n}",ko:"{n}점"},
-me:{en:"Me",zh:"我",ko:"나"},
+me:{en:"User",zh:"用户",ko:"유저"},
 keep:{en:"Keep Shooting",zh:"继续击球",ko:"계속 치기"},
 trainee:{en:"Trainee",zh:"练习者",ko:"연습생"},
 playerN:{en:"Player {n}",zh:"选手 {n}",ko:"선수 {n}"},
@@ -6339,27 +6339,30 @@ function scoreboardPlayerLabel(code){
 var PW=1000, PH=500, RAIL=46, CW=PW+RAIL*2, CH=PH+RAIL*2, BR=11;
 var DT=1/180;
 /* AI 난이도는 초보·중수·고수·마스터 네 단계로 나누고, 각 단계 안을
-   다시 1·2·3단계로 나눈다(모두 12단계). 2단계가 종전 실력이고
-   1단계는 조금 쉽게, 3단계는 조금 어렵게 친다.
-   초보는 빈 쿠션치기 남발을 줄이고(아래 탐색에서 직접 길 우선) 오차·실수를
-   조금 줄여 에버리지를 살짝 올렸다 */
+   다시 1·2·3단계로 나눈다(모두 12단계). err은 조준 각도 오차(도,
+   삼각분포 최대폭), perr은 세기 오차(비율, 균등분포 최대폭),
+   blunder는 오차가 2.2~3.2배로 커지는 큰 실수 확률이다.
+   12단계 전체에서 단계가 오를수록 세 값이 모두 단조롭게 줄어,
+   낮은 난이도일수록 자주 틀리고 마스터도 가끔은 틀린다.
+   종전 값은 오차가 득점 각도 여유보다 훨씬 작아 사실상 다 맞혔다.
+   물리·가이드 세팅은 연습모드 기준 그대로고, 난이도는 이 오차로만 갈린다 */
 var DIFFS=[
   [ /* 초보 */
-    {sujiNum:"8",  err:0.46,perr:0.080,blunder:0.26, defense:false, position:false},
-    {sujiNum:"10", err:0.36,perr:0.060,blunder:0.18, defense:false, position:false},
-    {sujiNum:"12", err:0.28,perr:0.048,blunder:0.12, defense:false, position:false}],
-  [ /* 중수: 에버리지를 조금 낮춰 오차·힘 오차·실수를 조금씩 키웠다 */
-    {sujiNum:"15", err:0.34,perr:0.048,blunder:0.075,defense:false, position:false},
-    {sujiNum:"18", err:0.28,perr:0.038,blunder:0.045,defense:false, position:false},
-    {sujiNum:"21", err:0.22,perr:0.032,blunder:0.03, defense:false, position:false}],
+    {sujiNum:"8",  err:1.00,perr:0.115,blunder:0.190,defense:false, position:false},
+    {sujiNum:"10", err:0.85,perr:0.100,blunder:0.150,defense:false, position:false},
+    {sujiNum:"12", err:0.70,perr:0.085,blunder:0.110,defense:false, position:false}],
+  [ /* 중수 */
+    {sujiNum:"15", err:0.64,perr:0.075,blunder:0.080,defense:false, position:false},
+    {sujiNum:"18", err:0.55,perr:0.065,blunder:0.060,defense:false, position:false},
+    {sujiNum:"21", err:0.46,perr:0.055,blunder:0.042,defense:false, position:false}],
   [ /* 고수 */
-    {sujiNum:"22", err:0.14,perr:0.022,blunder:0.012,defense:true,  position:false},
-    {sujiNum:"24", err:0.10,perr:0.018,blunder:0.008,defense:true,  position:false},
-    {sujiNum:"27", err:0.07,perr:0.014,blunder:0.004,defense:true,  position:false}],
-  [ /* 마스터 */
-    {sujiNum:"28", err:0.05, perr:0.011,blunder:0.002,defense:true,  position:false},
-    {sujiNum:"30+",err:0.03, perr:0.008,blunder:0.0,  defense:true,  position:true},
-    {sujiNum:"33+",err:0.018,perr:0.005,blunder:0.0,  defense:true,  position:true}]
+    {sujiNum:"22", err:0.36,perr:0.042,blunder:0.026,defense:true,  position:false},
+    {sujiNum:"24", err:0.30,perr:0.035,blunder:0.018,defense:true,  position:false},
+    {sujiNum:"27", err:0.25,perr:0.029,blunder:0.012,defense:true,  position:false}],
+  [ /* 마스터: 가장 정확하지만 오차와 큰 실수가 남아 100%는 아니다 */
+    {sujiNum:"28", err:0.19,perr:0.022,blunder:0.009,defense:true,  position:false},
+    {sujiNum:"30+",err:0.16,perr:0.018,blunder:0.006,defense:true,  position:true},
+    {sujiNum:"33+",err:0.13,perr:0.014,blunder:0.003,defense:true,  position:true}]
 ];
 function diffParams(){return DIFFS[cfg.diff][cfg.sub==null?1:cfg.sub];}
 function $(id){return document.getElementById(id);}
@@ -7491,31 +7494,11 @@ function* aiChooseShotGen(avoidCourses){
     power:clamp(best.power*(1+pwrErr),0.12,1),
     spinX:best.spinX||0, spinY:best.spinY||0, course:courseSig
   };
-  /* 최종 검증: 오차를 더해도 계획한 길 그대로 가는지 확인한다.
-     첫 적구와 쿠션을 먼저 도는 횟수가 계획과 달라지면 오차를 줄여
-     다시 보고, 그래도 안 되면 계획한 길 그대로 친다.
-     초구에서는 빨간 공을 먼저 맞히는지가 기준이다 */
-  function routeOk(chk){
-    if(chk.kiss)return false; // 오차로 생긴 럭키 길도 계산에 넣지 않는다
-    if(G.breakPending)return chk.firstHitId==="red";
-    if(best.hits>=1)
-      return chk.firstHitId===best.firstHitId&&
-        (chk.cushionBeforeFirst||0)===(best.cushionBeforeFirst||0);
-    return true;
-  }
-  for(var vi=0;vi<6;vi++){
-    var chk=aiEval(result.angle,result.power,result.spinX,result.spinY);
-    yield;
-    if(routeOk(chk))break;
-    err/=2;pwrErr/=2;
-    /* 코스 기록을 잃으면 다음 다른 코스 계산이 방금 친 길을
-       빼지 못해 같은 길을 다시 칠 수 있어 그대로 들고 간다 */
-    result={angle:best.angle+err,power:clamp(best.power*(1+pwrErr),0.12,1),
-      spinX:best.spinX||0,spinY:best.spinY||0,course:courseSig};
-    if(vi===5)
-      result={angle:best.angle,power:best.power,spinX:best.spinX||0,
-        spinY:best.spinY||0,course:courseSig};
-  }
+  /* 난이도 오차는 그대로 적용한다. 종전에는 오차로 길이 바뀌면
+     오차를 절반씩 줄여 결국 계획한 길 그대로 쳐서, 난이도와
+     상관없이 거의 다 맞혔다. 이제는 올바른 길을 노리다 각도·세기
+     오차로 빗나가는 것까지가 그 난이도의 실력이다(초구도 마찬가지).
+     개발자 테스트는 diff 오차가 0이라 종전대로 정확히 친다 */
   return result;
 }
 </script>
