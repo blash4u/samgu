@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2036">
+<meta name="samgu-version" content="20261220-2037">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -688,13 +688,6 @@ body.ticker-on .wrap{padding-top:50px}
 #targetSeg button small{white-space:nowrap;font-size:12px}
 .targethint{margin:8px 2px 0;font-size:12.5px;color:var(--club-muted);line-height:1.5}
 .targethint b{color:var(--brass2)}
-.startbtn{width:100%;margin-top:clamp(10px,1.8dvh,16px);padding:clamp(12px,2dvh,15px);
-  position:sticky;bottom:0;z-index:2;border:1px solid #8a6d33;border-radius:14px;
-  font-size:19px;font-weight:900;letter-spacing:.04em;color:#241a05;
-  background:linear-gradient(180deg,#f0d48a,#c9a45c 55%,#a98343);
-  box-shadow:0 12px 28px rgba(201,164,92,.32),inset 0 1px 0 rgba(255,255,255,.65)}
-.startbtn:hover{filter:brightness(1.06)}
-.startbtn:active{transform:translateY(1px)}
 
 /* ---------- 온라인 대결: 방 코드 + 기기별 익명 계정 ---------- */
 /* 온라인 대결은 별도 아이콘처럼 강조하지 않고, 둘이 치기와
@@ -739,7 +732,6 @@ body.ticker-on .wrap{padding-top:50px}
   border:1px solid rgba(232,200,126,.6);background:transparent;color:var(--brass2);white-space:nowrap}
 .onlinestatus{margin:0;font-size:13px;font-weight:800;line-height:1.5;color:#e6dcc4}
 .onlinehint{margin:0;font-size:12px;line-height:1.55;color:var(--club-muted)}
-.startbtn:disabled{opacity:.5;cursor:default;filter:grayscale(.35);box-shadow:none}
 
 /* ---------- game layout: 한 화면 고정, 테이블만 남은 공간에 맞춤 ---------- */
 #game{display:flex;flex-direction:column;flex:1;min-height:0;gap:6px}
@@ -1706,7 +1698,6 @@ body.human-mode .cuepick{display:none !important}
   .seg button{padding:8px 6px;font-size:14px;min-height:42px}
   .seg button small{display:none}
   #diffSeg button small,#subSeg button small{display:block;font-size:11px;margin-top:1px}
-  .startbtn{margin-top:12px;padding:13px;font-size:17px}
 }
 /* 가로모드(낮은 화면): 조작부는 오른쪽에 두되 그 안에서도 중앙 공을
    중심으로 왼쪽 미세 조정, 오른쪽 샷 관련으로 나눈다. 미디어 공간은
@@ -4847,7 +4838,6 @@ body.pad-on .padhint{display:block}
 .padfocus{outline:3px solid var(--brass2)!important;outline-offset:2px;
   filter:brightness(1.18)}
 body.pad-on #shootBtn::after{content:" · A";font-weight:900;opacity:.85}
-body.pad-on #startBtn::after{content:" · A";font-weight:900;opacity:.85}
 body.pad-on #retryBtn::after{content:"X";font-weight:900;opacity:.85}
 body.pad-on #basicAiBtn::after,body.pad-on #devAiBtn::after,
 body.pad-on #devAiShootBtn::after{content:" · Y";font-weight:900;opacity:.85}
@@ -5022,8 +5012,6 @@ body.basic-mode.in-game .relation{display:none !important}
         </div>
         <p class="targethint" id="targetHint"><b>목표 점수</b>에 닿으면 달성을 축하하고 계속할지 그만할지 묻습니다.</p>
       </div>
-
-      <button class="startbtn" id="startBtn">START</button>
     </div>
   </section>
 
@@ -5638,7 +5626,7 @@ onlineHint:{en:"Random Match connects you automatically with someone waiting now
 onlineIdle:{en:"Press Random Match to connect with a waiting opponent, or create a room / join with a code.",zh:"按随机匹配即可连接等待中的对手，也可以创建房间或用代码加入。",ko:"랜덤 매칭을 누르면 기다리는 상대와 바로 연결돼요. 방을 만들거나 코드로 참가할 수도 있어요."},
 onlineSearching:{en:"Looking for an opponent… if someone is waiting, you'll connect right away.",zh:"正在寻找对手…有人等待时立即连接。",ko:"상대를 찾는 중… 기다리는 사람이 있으면 바로 연결돼요."},
 onlineWaitingRandom:{en:"Waiting for an opponent… you'll connect automatically when someone presses Random Match.",zh:"等待对手中…有人按随机匹配时自动连接。",ko:"상대를 기다리는 중… 다른 사람이 랜덤 매칭을 누르면 자동으로 연결돼요."},
-onlineMatchedHost:{en:"Matched with {id}! Press Start Match.",zh:"已与 {id} 匹配！请按开始比赛。",ko:"{id}님과 매칭됐어요! 경기 시작을 누르세요."},
+onlineMatchedHost:{en:"Matched with {id}! Press Online again to start.",zh:"已与 {id} 匹配！请再按一次在线对决开始比赛。",ko:"{id}님과 매칭됐어요! 온라인 대결을 한 번 더 누르세요."},
 onlineMatchedGuest:{en:"Matched with {id}. Waiting for the match to start.",zh:"已与 {id} 匹配。等待比赛开始。",ko:"{id}님과 매칭됐어요. 경기 시작을 기다리세요."},
 onlineMatchCancelled:{en:"Matching cancelled.",zh:"已取消匹配。",ko:"매칭을 취소했어요."},
 onlineOppLeftWaiting:{en:"Your opponent left. Waiting for another opponent…",zh:"对手已离开。等待其他对手…",ko:"상대가 나갔어요. 다른 상대를 기다리는 중…"},
@@ -5646,7 +5634,7 @@ onlineOppLeftSearching:{en:"Your opponent left. Looking for another opponent…"
 onlineCreating:{en:"Creating room…",zh:"正在创建房间…",ko:"방을 만드는 중…"},
 onlineWaitingGuest:{en:"Waiting for your opponent — tell them code {code}.",zh:"等待对手加入 — 请告诉对方代码 {code}。",ko:"상대 입장 대기 중 — 코드 {code}를 알려 주세요."},
 onlineJoining:{en:"Joining room {code}…",zh:"正在加入房间 {code}…",ko:"{code} 방에 참가하는 중…"},
-onlineJoinedHost:{en:"{id} joined! Press Start Match.",zh:"{id} 已加入！请按开始比赛。",ko:"{id}님 입장! 경기 시작을 누르세요."},
+onlineJoinedHost:{en:"{id} joined! Press Online again to start.",zh:"{id} 已加入！请再按一次在线对决开始比赛。",ko:"{id}님 입장! 온라인 대결을 한 번 더 누르세요."},
 onlineJoinedGuest:{en:"Connected to host {id}. Waiting for the match to start.",zh:"已连接房主 {id}。等待比赛开始。",ko:"방장 {id}님과 연결됐어요. 경기 시작을 기다리세요."},
 onlineConnected:{en:"Connected. Waiting for your opponent's name…",zh:"已连接。等待对手昵称…",ko:"연결됐어요. 상대 닉네임을 기다리는 중…"},
 onlineErrLib:{en:"Could not load the online connection. Check your network and try again.",zh:"无法加载在线连接。请检查网络后重试。",ko:"온라인 연결을 불러오지 못했어요. 네트워크를 확인하고 다시 시도해 주세요."},
@@ -5661,8 +5649,6 @@ onlineWaitTurn:{en:"{name} to shoot — please wait",zh:"轮到 {name} 击球 �
 titleOnline:{en:"Online vs {name}",zh:"在线对战 {name}",ko:"{name}님과 온라인 대결"},
 modeOnlineLabel:{en:"Online 1:1 · Room {code}",zh:"在线 1:1 · 房间 {code}",ko:"온라인 1:1 · 방 {code}"},
 modeRandomLabel:{en:"Online 1:1 · Random match",zh:"在线 1:1 · 随机匹配",ko:"온라인 1:1 · 랜덤 매칭"},
-startOnlineWait:{en:"Waiting for opponent",zh:"等待对手连接",ko:"상대 연결 대기"},
-startOnlineGuest:{en:"Waiting for host to start",zh:"等待房主开始",ko:"호스트 시작 대기 중"},
 onlineRematchReq:{en:"Request Rematch",zh:"请求再战",ko:"재대결 요청"},
 onlineRematchWaiting:{en:"Rematch requested — waiting for your opponent",zh:"已请求再战 — 等待对手",ko:"재대결을 요청했어요 — 상대 응답 대기 중"},
 ballChoiceLabel:{en:"My Cue Ball",zh:"选择我的母球",ko:"내 수구 선택"},
@@ -5689,7 +5675,6 @@ target15Btn:{en:"<b>15 pts</b><small>Long game</small>",zh:"<b>15 分</b><small>
 target20Btn:{en:"<b>20 pts</b><small>Tournament feel</small>",zh:"<b>20 分</b><small>比赛感觉</small>",ko:"<b>20점</b><small>대회 느낌</small>"},
 targetHintPractice:{en:"Reaching the <b>target score</b> celebrates the goal and asks whether to keep playing or stop.",zh:"达到<b>目标分数</b>时会庆祝达成，并询问继续还是结束。",ko:"<b>목표 점수</b>에 닿으면 달성을 축하하고 계속할지 그만할지 묻습니다."},
 targetHintMatch:{en:"Reaching the <b>target score</b> celebrates the goal and asks whether to keep playing or stop. Continuing gives the opponent an equalizing inning.",zh:"达到<b>目标分数</b>时会庆祝达成，并询问继续还是结束。继续则给对手一次追平局的机会。",ko:"<b>목표 점수</b>에 닿으면 달성을 축하하고 계속할지 그만할지 묻습니다. 계속하면 후구(동등 이닝) 기회가 상대에게 주어집니다."},
-startMatch:{en:"Start Match →",zh:"开始比赛 →",ko:"경기 시작하기 →"},
 scoreboardAria:{en:"Scoreboard",zh:"记分牌",ko:"점수판"},
 aimStatus:{en:"Take aim",zh:"请瞄准",ko:"조준하세요"},
 objBall1:{en:"1st object",zh:"第一目标球",ko:"제1적구"},
@@ -5827,7 +5812,7 @@ howto16:{en:"<b>Music</b> : choose jazz BGM, latest hits, or a YouTube link in S
 howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. During a match, Settings also has Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。比赛中设置里还有返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
 manual:{en:"How to Play",zh:"使用方法",ko:"사용법"},
 manualHead1:{en:"How to Start a Game",zh:"如何开始游戏",ko:"게임 시작 방법"},
-manualStart1:{en:"<b>Order</b> : in Match Setup pick 01 Match type → the extra option for that mode (AI level or online connection) → target score (5 · 10 · 15 · 20), then press START (Start Match) at the bottom.",zh:"<b>顺序</b>：在比赛设置中依次选择 01 对战方式 → 该模式的附加选项（AI 难度或在线连接）→ 目标分数（5 · 10 · 15 · 20），然后按下方 START（开始比赛）按钮。",ko:"<b>순서</b> : 경기 설정에서 01 대전 방식 → 방식별 추가 설정(AI 난이도·온라인 연결) → 목표 점수(5·10·15·20) 순서로 고른 뒤, 아래 START(경기 시작하기) 버튼을 누릅니다."},
+manualStart1:{en:"<b>Order</b> : choose the target score (5 · 10 · 15 · 20) first, then press a match type to enter it right away with the current settings. For Online, press Online to open the connection options; once connected, the host presses Online again to start.",zh:"<b>顺序</b>：先选择目标分数（5 · 10 · 15 · 20），再按对战方式即可用当前设置立即进入。在线对决先按在线对决打开连接选项，连接后由房主再按一次在线对决开始。",ko:"<b>순서</b> : 목표 점수(5·10·15·20)를 먼저 고른 뒤 대전 방식을 누르면 현재 설정 그대로 바로 들어갑니다. 온라인 대결은 눌러 연결 칸을 열고, 연결된 뒤 방장이 온라인 대결을 한 번 더 누르면 시작됩니다."},
 manualStart2:{en:"<b>Cue ball · target</b> : the lag winner breaks with the white ball and the other side uses yellow. In a match, reaching the target first does not end it at once — the other side gets an equalizing inning, and a tie goes to extra innings. In practice and 4-ball you are asked whether to keep going or stop.",zh:"<b>母球 · 目标分数</b>：争球胜者用白球开球，对方用黄球。对战中先达到目标分数不会立刻结束，对方有一次追平局机会，平局则进入加局。练习和四球达到目标后会询问继续还是结束。",ko:"<b>수구 · 목표 점수</b> : 뱅킹샷으로 정해진 선공이 흰 공으로 초구를 치고, 후공은 노란 공을 씁니다. 대결에서 먼저 목표 점수에 닿아도 바로 끝나지 않고 상대에게 후구(동등 이닝) 기회가 주어지며, 동점이면 연장전으로 이어집니다. 연습·4구에서는 목표를 달성하면 계속할지 그만할지 묻습니다."},
 manualStart3:{en:"<b>Lag shot</b> : AI, human, and online matches start with a lag to decide who breaks. Hit the far short cushion and bring your ball back closest to the starting cushion to break first; touching a long cushion or the opponent's ball is a foul. Free practice and 4-ball start right from the layout, with no lag.",zh:"<b>争先球</b>：AI、真人、在线对战先用争先球决定先手。击中对面短库后让球回到离出发库最近的一方先手；碰到长库或对手的球是犯规。自由练习和四球没有争先球，直接从摆球开始。",ko:"<b>뱅킹샷</b> : AI·사람·온라인 대결은 뱅킹샷으로 선공을 정합니다. 반대 단쿠션을 맞혀 돌아온 공을 출발 쿠션에 더 가깝게 붙인 쪽이 선공이고, 장쿠션이나 상대 공을 맞히면 파울입니다. 자유 연습과 4구는 뱅킹샷 없이 바로 배치에서 시작합니다."},
 manualStart4:{en:"<b>Scoring (three-cushion)</b> : your cue ball must hit both object balls, touching a cushion at least 3 times before it reaches the second object ball — order does not matter, and cushions first (a bank shot) count too. In a match a bank shot scores 2 points; in practice it scores 1. Score and you keep shooting; miss and the turn passes.",zh:"<b>得分（三星）</b>：母球要击中两个目标球，并且在碰到第二个目标球之前至少碰库 3 次——顺序不限，先碰库（翻袋）也可以。对战中翻袋得 2 分，练习中得 1 分。得分继续击球，未得分则换对方。",ko:"<b>득점(3쿠션)</b> : 수구가 적구 두 개를 모두 맞히되, 두 번째 적구에 닿기 전에 쿠션을 3번 이상 맞혀야 합니다. 적구 순서는 상관없고, 쿠션을 먼저 도는 빈 쿠션치기도 인정됩니다. 대결에서 빈 쿠션치기는 2점, 연습에서는 1점입니다. 득점하면 계속 치고, 실패하면 차례가 넘어갑니다."},
@@ -5842,7 +5827,7 @@ manualHead4:{en:"How to Play Online",zh:"在线对战方法",ko:"온라인 대�
 manualOnline1:{en:"<b>Prepare</b> : choose Online Match as the match type. Check your nickname — your ID looks like Nickname#XXXX — and pick the target score. Signing in with Google keeps the same ID and records on any device.",zh:"<b>准备</b>：对战方式选择在线对战。确认昵称——你的 ID 形如昵称#XXXX——并选择目标分数。用 Google 登录后，换设备也能继续使用同一 ID 和记录。",ko:"<b>준비</b> : 대전 방식에서 온라인 대결을 고릅니다. 닉네임을 확인하고(내 아이디는 닉네임#XXXX 형태), 목표 점수도 골라 둡니다. 구글로 로그인하면 기기를 바꿔도 같은 아이디와 기록을 그대로 써요."},
 manualOnline2:{en:"<b>Random match</b> : press Random Match and you connect automatically with someone waiting now. If nobody is waiting, you wait until another player presses Random Match; press Cancel Matching to stop waiting.",zh:"<b>随机匹配</b>：按随机匹配即可自动连接正在等待的对手。没人等待时你会先等待，直到另一位玩家按随机匹配；按取消匹配可停止等待。",ko:"<b>랜덤 매칭</b> : 랜덤 매칭 버튼을 누르면 지금 기다리는 상대와 자동으로 연결됩니다. 기다리는 사람이 없으면 다른 사람이 랜덤 매칭을 누를 때까지 기다리고, 매칭 취소를 누르면 대기를 그만둡니다."},
 manualOnline3:{en:"<b>Room code (play a friend)</b> : one side presses Create Room and shares the 6-character room code (use Copy Code); the other side types the code in the box and presses Join. The code is the only thing you need to pass on.",zh:"<b>房间代码（与朋友对战）</b>：一方按创建房间，把 6 位房间代码发给朋友（可用复制代码）；另一方在输入框填入代码并按加入。只需要传递这个代码。",ko:"<b>방 코드(아는 사람과)</b> : 한쪽이 방 만들기를 누르고 나온 6자리 방 코드를 상대에게 알려 줍니다(코드 복사 버튼 사용). 상대는 입력칸에 코드를 넣고 참가를 누르면 됩니다. 전달할 것은 코드뿐이에요."},
-manualOnline4:{en:"<b>Starting</b> : once connected, your opponent's ID appears above and on the scoreboard. The side whose Start Match button lights up (the host) presses it and both screens start together from the lag shot; the other side just waits. The lag winner breaks with the white ball and the other side uses yellow; the host's target score applies.",zh:"<b>开始</b>：连接后上方和记分牌会显示对手 ID。开始比赛按钮亮起的一方（房主）按下后，双方画面同时从争先球开始；另一方等待即可。争球胜者用白球开球，对方用黄球；目标分数以房主设置为准。",ko:"<b>경기 시작</b> : 연결되면 상대 아이디가 위쪽과 점수판에 표시됩니다. 경기 시작하기 버튼이 켜진 쪽(방장)이 누르면 양쪽 화면이 뱅킹샷부터 함께 시작되고, 상대는 기다리면 됩니다. 뱅킹샷 선공이 흰 공으로 초구를 치고 후공은 노란 공을 쓰며, 목표 점수는 방장 설정으로 적용됩니다."},
+manualOnline4:{en:"<b>Starting</b> : once connected, your opponent's ID appears above and on the scoreboard. The host presses Online again and both screens start together from the lag shot; the other side just waits. The lag winner breaks with the white ball and the other side uses yellow; the host's target score applies.",zh:"<b>开始</b>：连接后上方和记分牌会显示对手 ID。房主再按一次在线对决后，双方画面同时从争先球开始；另一方等待即可。争球胜者用白球开球，对方用黄球；目标分数以房主设置为准。",ko:"<b>경기 시작</b> : 연결되면 상대 아이디가 위쪽과 점수판에 표시됩니다. 방장이 온라인 대결을 한 번 더 누르면 양쪽 화면이 뱅킹샷부터 함께 시작되고, 상대는 기다리면 됩니다. 뱅킹샷 선공이 흰 공으로 초구를 치고 후공은 노란 공을 쓰며, 목표 점수는 방장 설정으로 적용됩니다."},
 manualOnline5:{en:"<b>During the match</b> : you aim and shoot only on your turn, and your opponent's shots play out live on your screen. Chat with the chat box (bottom-left on PC; on mobile use the Chat/YouTube switch button at the bottom). Leaving mid-match counts as a forfeit loss. When it ends, use Rematch to ask for another game.",zh:"<b>比赛中</b>：只能在自己回合瞄准击球，对手的击球会实时显示在你的画面上。用聊天框聊天（PC 在左下角，手机用底部聊天/YouTube 切换按钮）。中途离开按弃权判负。结束后可用再来一局请求重赛。",ko:"<b>경기 중</b> : 내 차례에만 조준하고 칠 수 있고, 상대 샷은 내 화면에 실시간으로 보입니다. 채팅칸으로 대화할 수 있어요(PC는 왼쪽 아래, 모바일은 하단 채팅·유튜브 전환 버튼). 경기 중 나가면 기권패가 됩니다. 끝나면 다시 대결로 재대결을 요청할 수 있어요."},
 manualHead5:{en:"Media Guide",zh:"媒体使用方法",ko:"미디어 사용법"},
 manualMedia1:{en:"<b>LIVE pro streams</b> : press LIVE on the main screen, at the top of the game screen, or in the media area to open the pro tournament stream. Switch channels with the PBA TV · BilliardsTV · Kozoom·UMB tabs; if nothing is live, a past live replay plays at random. Close with ✕ and change the window size with ⤢.",zh:"<b>LIVE 职业直播</b>：按主画面、游戏画面上方或媒体区的 LIVE 打开职业比赛直播。用 PBA TV · BilliardsTV · Kozoom·UMB 标签切换频道；没有直播时随机播放以往直播回放。用 ✕ 关闭，用 ⤢ 改变窗口大小。",ko:"<b>LIVE 프로 대회 생중계</b> : 메인 화면, 게임 화면 상단, 미디어 공간의 LIVE 버튼을 누르면 프로 대회 생중계가 열립니다. PBA TV · BilliardsTV · Kozoom·UMB 탭으로 채널을 바꾸고, 생중계가 없으면 지난 라이브 다시보기가 랜덤으로 재생됩니다. ✕로 닫고 ⤢로 창 크기를 바꿉니다."},
@@ -14748,7 +14733,7 @@ function segWire(id,fn){
     });
   });
 }
-segWire("modeSeg",function(b){
+function applyModeSelection(b){
   cfg.mode=b.getAttribute("data-mode");
   $("diffField").classList.toggle("hidden",cfg.mode!=="ai");
   if(cfg.mode==="human")cfg.size=1; /* 둘이 치기는 1:1 고정 */
@@ -14757,13 +14742,20 @@ segWire("modeSeg",function(b){
     netDisconnect();
   if(cfg.mode==="online"&&typeof netSyncUI==="function")netSyncUI();
   syncTargetField();
-  syncStartBtn();
   if(cfg.mode==="online"){
     /* 온라인 방 칸이 아래에 가려지지 않게 보이게 스크롤한다 */
     var f=$("onlineField"),box=f.closest(".menu-setup");
     if(box){var fr=f.getBoundingClientRect(),br=box.getBoundingClientRect();
       if(fr.bottom>br.bottom-70)box.scrollBy({top:fr.bottom-br.bottom+84,behavior:"smooth"});}
   }
+}
+/* START 버튼 없이 모드를 누르는 것 자체가 진입이다. 클릭·터치와
+   패드 A 선택 모두 이 길을 타며, 현재 선택된 설정을 그대로 쓴다.
+   온라인만 상대 연결이 먼저라 처음 누르면 연결 칸을 열고, 연결된
+   방장이 한 번 더 누르면 그때 경기를 시작한다 */
+segWire("modeSeg",function(b){
+  applyModeSelection(b);
+  enterSelectedMode();
 });
 /* 개발자 테스트 모드는 기본으로 숨겨 둔다(기능은 그대로). 필요하면
    메뉴 제목을 다섯 번 눌러 불러오고, 다시 다섯 번 눌러 숨긴다 */
@@ -14782,7 +14774,13 @@ segWire("modeSeg",function(b){
     if(!show&&cfg.mode==="devtest"){
       var practice=document.querySelector(
         '#modeSeg button[data-mode="practice"]');
-      if(practice)practice.click();
+      if(practice){
+        /* 숨길 때는 선택만 자유 연습으로 돌리고 진입하지 않는다 */
+        document.querySelectorAll("#modeSeg button").forEach(function(x){
+          x.classList.remove("on");});
+        practice.classList.add("on");
+        applyModeSelection(practice);
+      }
     }
     if(show)btn.scrollIntoView({block:"nearest",behavior:"smooth"});
   });
@@ -14798,21 +14796,15 @@ function syncTargetField(){
   $("targetStep").textContent=(practiceMode||cfg.mode==="human")?"02":"03";
   $("targetHint").innerHTML=practiceMode?tr("targetHintPractice"):tr("targetHintMatch");
 }
-function syncStartBtn(){
-  var btn=$("startBtn");
-  if(cfg.mode==="online"){
-    if(NET.connected&&NET.role==="host"){btn.disabled=false;btn.textContent=tr("startMatch");}
-    else{btn.disabled=true;
-      btn.textContent=tr(NET.connected?"startOnlineGuest":"startOnlineWait");}
-    return;
-  }
-  btn.disabled=false;
-  btn.textContent=(cfg.mode==="practice"||cfg.mode==="basic"||cfg.mode==="four"||cfg.mode==="devtest")?"START":tr("startMatch");
-}
-
-$("startBtn").addEventListener("click",function(){
+function enterSelectedMode(){
   ensureAudio();
-  if(cfg.mode==="online"){if(typeof netHostStart==="function")netHostStart();}
+  if(cfg.mode==="online"){
+    /* 연결 전에는 온라인 연결 칸에 머물고, 연결된 방장이
+       온라인 대결을 한 번 더 눌렀을 때만 경기를 시작한다 */
+    if(!(NET.connected&&NET.role==="host"))return;
+    if(typeof netHostStart==="function")netHostStart();
+    if(!$("menu").classList.contains("hidden"))return;
+  }
   else if(cfg.mode==="practice"||cfg.mode==="devtest")startSolo();
   else if(cfg.mode==="basic")startBasic();
   else if(cfg.mode==="four")startFour();
@@ -14821,7 +14813,7 @@ $("startBtn").addEventListener("click",function(){
      직전 미디어 높이를 재 둘 수 있어, 처음 인게임 화면의
      유튜브 높이와 최대화했다가 돌아올 때의 높이가 같아진다 */
   maybeAutoFullscreen();
-});
+}
 /* 다시: 처음 배치가 아니라 방금 쳤던 포지션으로 돌아가 그 샷을 다시 친다.
    조준 방향(두께)과 당점도 칠 때 맞춰 놓은 그대로 되돌린다.
    아직 친 샷이 없으면 지금 포지션 그대로 두고 당점만 중앙으로 맞춘다 */
@@ -15424,7 +15416,7 @@ function toggleBgm(){
 /* 기본 BGM 켜고 끄기는 설정에서만 한다 */
 $("bgmBtnSettings").addEventListener("click",toggleBgm);
 /* 전체화면: 브라우저 주소창·메뉴에 화면이 가리지 않게 페이지 전체를
-   화면에 채운다. 터치 기기에서는 START를 누를 때 자동으로 들어가고,
+   화면에 채운다. 터치 기기에서는 모드를 눌러 들어갈 때 자동으로 들어가고,
    전체화면 API가 없는 기기(아이폰 사파리 등)에서는 버튼을 숨기지 않고
    홈 화면에 추가하는 방법을 안내한다 */
 var fsUserOff=false;
@@ -15560,12 +15552,12 @@ function quitGame(){
   window.close();
   setTimeout(showQuitHelp,350);
 }
-/* START 클릭은 사용자 동작이라 이 안에서 전체화면 요청이 허용된다.
+/* 모드 클릭은 사용자 동작이라 이 안에서 전체화면 요청이 허용된다.
    주소창에 가리는 터치 기기에서만, 직접 끈 적이 없을 때만 들어간다 */
 function maybeAutoFullscreen(){
   if(fsUserOff||fsElement()||!fsSupported())return;
   if(!window.matchMedia||!window.matchMedia("(pointer:coarse)").matches)return;
-  /* 큰 태블릿 창모드로 열어 둔 화면은 START를 눌러도 전체화면으로
+  /* 큰 태블릿 창모드로 열어 둔 화면은 모드를 눌러도 전체화면으로
      고정하지 않고 창모드 그대로 둔다. 전체화면은 버튼으로만 들어간다 */
   if(typeof isWindowLandscape==="function"&&isWindowLandscape())return;
   enterFullscreen(false);
@@ -16568,7 +16560,7 @@ function applyLanguage(lang){
     b.classList.toggle("on",on);
     b.setAttribute("aria-pressed",on?"true":"false");
   });
-  syncTargetField();syncStartBtn();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();updateLiveTicker();syncFsBtns();syncLiveReplayBtn();
+  syncTargetField();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();updateLiveTicker();syncFsBtns();syncLiveReplayBtn();
   syncLiveDockClass(); /* 팝업 닫기 버튼 설명도 언어·화면 방향에 맞춘다 */
   syncProfileUI(); // 내 수지·칭호·AI 해금 표시도 언어를 따라간다
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
@@ -17474,7 +17466,6 @@ function netSyncUI(){
       netSetStatus(tr("onlineIdle"));
     }
   }
-  syncStartBtn();
   chatSyncUI();
 }
 function netSend(obj){
@@ -18775,7 +18766,9 @@ function setPadFocus(el){
 }
 function defaultFocus(ctx,els){
   var pref=null,i,cands;
-  if(ctx.type==="menu")pref=$("startBtn");
+  if(ctx.type==="menu")
+    pref=document.querySelector("#modeSeg button.on")||
+      document.querySelector("#modeSeg button");
   else if(ctx.type==="list")pref=ctx.el.querySelector("button.on");
   else if(ctx.type==="overlay"){
     var id=ctx.el.id;
