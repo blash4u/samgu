@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-1310">
+<meta name="samgu-version" content="20261220-1606">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -8816,11 +8816,16 @@ function draw(){
     ctx.stroke();
     ctx.restore();
   }
-  /* 개발자 테스트 궤적: 수구·적구가 실제로 간 길을 공 색으로
-     그어, 멈춘 뒤에도 다음 샷 전까지 남아 있게 한다 */
-  if(G.devTest&&G.devTrails){
-    var trailColors={white:"rgba(255,255,255,.9)",
-      yellow:"rgba(255,211,77,.9)",red:"rgba(255,107,107,.9)"};
+  /* 개발자 테스트·기본 연습 궤적: 수구·적구가 실제로 간 길을 공
+     색으로 그어, 멈춘 뒤에도 다음 샷 전까지 남아 있게 한다.
+     기본 연습은 가이드 길과 겹쳐 봐도 눈이 덜 피로하게 채도를
+     조금 낮춘 색으로 그린다 */
+  if((G.devTest||G.basic)&&G.devTrails){
+    var trailColors=G.basic
+      ?{white:"rgba(255,255,255,.9)",
+        yellow:"rgba(233,202,108,.9)",red:"rgba(225,122,122,.9)"}
+      :{white:"rgba(255,255,255,.9)",
+        yellow:"rgba(255,211,77,.9)",red:"rgba(255,107,107,.9)"};
     ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
     Object.keys(G.devTrails).forEach(function(id){
       var pts=G.devTrails[id];
@@ -12081,9 +12086,9 @@ function shoot(angle,pwr,sx,sy){
   if(G.four){shot.four=true;shot.oppId=cueIdOf(1-G.turn);}
   if(G.breakPending){shot.mustFirst="red";G.breakPending=false;}
   G.shot=shot;G.phase="moving";
-  /* 개발자 테스트에서는 공이 가는 궤적을 남겨 실제 길과
-     가이드 계산 길을 눈으로 비교할 수 있게 한다 */
-  if(G.devTest){
+  /* 개발자 테스트·기본 연습에서는 공이 가는 궤적을 남겨 실제
+     길과 가이드 계산 길을 눈으로 비교할 수 있게 한다 */
+  if(G.devTest||G.basic){
     G.devTrails={};
     G.balls.forEach(function(b){G.devTrails[b.id]=[{x:b.x,y:b.y}];});
   }
@@ -15140,7 +15145,7 @@ function loop(now){
       b._rx=p.x+(b.x-p.x)*alpha;
       b._ry=p.y+(b.y-p.y)*alpha;
     });
-    if(G.devTest&&G.devTrails){
+    if((G.devTest||G.basic)&&G.devTrails){
       G.balls.forEach(function(b){
         var tr2=G.devTrails[b.id];if(!tr2)return;
         var last=tr2[tr2.length-1];
