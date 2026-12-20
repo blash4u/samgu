@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2236">
+<meta name="samgu-version" content="20261220-2243">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -6086,6 +6086,7 @@ lagBannerSub:{en:"Decide who breaks — hit the far short cushion and bring your
 lagStatus:{en:"{name} to lag — hit the right short cushion and finish closest to the left short cushion",zh:"{name}争先 — 击中右侧短库，停得离左侧短库最近",ko:"{name} 뱅킹샷 — 오른쪽 단쿠션을 맞혀 돌아온 공을 왼쪽 단쿠션에 가장 가깝게 붙이세요"},
 lagAiFirst:{en:" (AI shoots first)",zh:"（AI 先击）",ko:" (AI가 먼저 칩니다)"},
 lagPowerHint:{en:" · about 34–38% power is the mark",zh:" · 力度约 34~38% 为宜",ko:" · 세기 34~38% 안팎이 기준입니다"},
+lagPowerHintAi:{en:" · about 26–29% power is the mark",zh:" · 力度约 26~29% 为宜",ko:" · 세기 26~29% 안팎이 기준입니다"},
 foulOppBall:{en:"You hit the opponent's ball",zh:"击中了对手的球",ko:"상대 공을 맞혔습니다"},
 foulNoFar:{en:"You didn't reach the far short cushion",zh:"没有碰到对面短库",ko:"반대쪽 단쿠션에 닿지 못했습니다"},
 foulOtherFirst:{en:"Another cushion was hit before the far short cushion",zh:"在对面短库之前先碰到了其他库",ko:"반대쪽 단쿠션보다 다른 쿠션을 먼저 맞혔습니다"},
@@ -6705,11 +6706,33 @@ function shotSpeedOf(pwr){
   var h=p1-p0,u=(pwr-p0)/h,u2=u*u,u3=u2*u;
   return (2*u3-3*u2+1)*v0+(u3-2*u2+u)*h*m0+(-2*u3+3*u2)*v1+(u3-u2)*h*m1;
 }
-/* 유저와 AI는 같은 물리 엔진을 쓴다. 게이지 세기→발사 속도는
-   차례·모드와 상관없이 위 속도 단계표 하나뿐이며, AI 대결
-   유저 샷만 따로 끌어올리던 중간 게이지 보정은 없다. 가이드·
-   표시 속도·실제 발사가 모두 이 한 식을 공유한다 */
-function currentShotSpeedOf(pwr){return shotSpeedOf(pwr);}
+/* 유저와 AI는 같은 물리 엔진을 쓴다. 같은 게이지 세기·같은
+   당점이면 유저 공과 AI 공의 발사 속도와 주행 거리가 같다.
+   AI 대전에서만 유저·AI 둘 다 같은 게이지로 더 멀리 가도록
+   발사 속도 기준을 1.18배로 올린다(천 마찰까지 넣으면 주행
+   거리는 세기 구간에 따라 약 28~36% 길어진다). 연습·기본
+   연습·4구·둘이 치기·온라인·개발자 테스트는 배율 1이라
+   종전 거리 그대로다. 가이드·표시 속도·AI 탐색·실제 발사가
+   모두 이 한 식을 공유하므로 서로 어긋나지 않는다 */
+var AI_MATCH_SPEED_MULT=1.18;
+function isAiMatchPhysics(){
+  return !!(cfg.mode==="ai"&&G&&!G.practice&&!G.solo);
+}
+function shotSpeedScale(){return isAiMatchPhysics()?AI_MATCH_SPEED_MULT:1;}
+function currentShotSpeedOf(pwr){return shotSpeedOf(pwr)*shotSpeedScale();}
+/* 종전 거리 기준의 세기 pwr와 같은 실제 속도를 내는 지금
+   모드의 게이지 세기. AI 대전에서는 더 낮은 게이지가 되고,
+   다른 모드에서는 입력 그대로다. AI 후보 세기·과한 힘 기준·
+   뱅킹샷 탐색 구간을 새 거리 기준에 맞출 때 쓴다 */
+function equivalentMatchPower(pwr){
+  if(!isAiMatchPhysics())return pwr;
+  var target=shotSpeedOf(pwr)/AI_MATCH_SPEED_MULT,lo=0,hi=1;
+  for(var i=0;i<32;i++){
+    var mid=(lo+hi)/2;
+    if(shotSpeedOf(mid)<target)lo=mid;else hi=mid;
+  }
+  return clamp((lo+hi)/2,0.02,1);
+}
 /* 큐를 당기는 거리도 유저·AI 같은 기준이다: 세기 pwr에 비례한다.
    유저 충전 중 큐 위치와 AI 연출의 최대 당김이 이 값을 공유한다 */
 function cuePullOf(pwr){return clamp(pwr,0,1)*34;}
@@ -6717,7 +6740,7 @@ function newShot(cueId,angle,pwr,sx,sy){
   return {cueId:cueId,cushion:0,cushionBeforeFirst:null,hits:{},judged:false,scored:false,firstHit:false,kiss:false,
     spinX:sx,spinY:sy,spinX0:sx,spinY0:sy,curveAmp:curveAmpOf(sx,sy),
     dirx:Math.cos(angle),diry:Math.sin(angle),
-    speed:shotSpeedOf(pwr),armed:{l:true,r:true,t:true,b:true},events:null,minDist:{},cushionSides:[],cushionPoints:[]};
+    speed:currentShotSpeedOf(pwr),armed:{l:true,r:true,t:true,b:true},events:null,minDist:{},cushionSides:[],cushionPoints:[]};
 }
 
 /* ================= physics (shared by game + AI simulation) =================
@@ -7077,7 +7100,7 @@ function simulate(ballsIn,cueId,angle,pwr,sx,sy,full,dt,mustFirst){
   shot.trackMin=true;shot.cueRef=cue;
   cue.vx=shot.dirx*shot.speed;cue.vy=shot.diry*shot.speed;
   /* 최고 힘 공은 약 10.5초까지 구르므로 상한을 그보다 길게 잡는다 */
-  var steps=0,maxSteps=Math.round((full?14:11)/dt);
+  var steps=0,maxSteps=Math.round((full?14:11)*shotSpeedScale()/dt);
   while(steps<maxSteps){
     stepPhysics(balls,shot,dt);steps++;
     if(shot.judged&&!full)break;
@@ -7141,13 +7164,14 @@ function aiRoutePenalty(r){
   if(r.hits===0)p+=650;                     // 적구를 아예 못 맞히는 길
   var sm=Math.sqrt((r.spinX||0)*(r.spinX||0)+(r.spinY||0)*(r.spinY||0));
   if(sm>0.68)p+=(sm-0.68)*900;              // 극단적인 당점
-  if(r.power>0.86)p+=(r.power-0.86)*1600;   // 과한 힘으로 도는 길
+  var hardPower=equivalentMatchPower(0.86);
+  if(r.power>hardPower)p+=(r.power-hardPower)*1600; // 과한 힘으로 도는 길
   if(r.hits>0&&r.firstThick!==undefined){
     if(r.firstThick<0.16)p+=180;            // 너무 얇은 두께
     else if(r.firstThick>0.97)p+=120;       // 정면 두께
     /* 얇은 두께는 속도가 있어야 각이 살고(롱앵글·더블쿠션),
        정면에 가까운 두께에 과한 밀어는 키스와 짧은 각을 부른다 */
-    if(r.firstThick<0.35&&r.power<0.55)p+=150;
+    if(r.firstThick<0.35&&r.power<equivalentMatchPower(0.55))p+=150;
     if(r.firstThick>0.88&&(r.spinY||0)>0.5)p+=110;
   }
   return p;
@@ -7177,7 +7201,8 @@ function aiAdjWidth(r){
   if(r.cushion>4)w-=(r.cushion-4)*0.07;
   var sm=Math.sqrt((r.spinX||0)*(r.spinX||0)+(r.spinY||0)*(r.spinY||0));
   if(sm>0.68)w-=(sm-0.68)*0.35;
-  if(r.power>0.86)w-=(r.power-0.86)*0.8;
+  var hardPower=equivalentMatchPower(0.86);
+  if(r.power>hardPower)w-=(r.power-hardPower)*0.8;
   return w;
 }
 function* refineShotGen(start,budget,avoided){
@@ -7195,7 +7220,7 @@ function* refineShotGen(start,budget,avoided){
         var a=cur.angle,pw=cur.power,sx=cur.spinX,sy=cur.spinY;
         if(p===0)a+=sgn*steps[0];
         else if(p===1)sx=clamp(sx+sgn*steps[1],-0.82,0.82);
-        else if(p===2)pw=clamp(pw+sgn*steps[2],0.34,0.98);
+        else if(p===2)pw=clamp(pw+sgn*steps[2],equivalentMatchPower(0.34),0.98);
         else sy=clamp(sy+sgn*steps[3],-0.82,0.82);
         var sm=Math.sqrt(sx*sx+sy*sy);
         if(sm>0.82){sx*=0.82/sm;sy*=0.82/sm;}
@@ -7234,7 +7259,7 @@ function* widenWindowGen(cand,avoided){
   var best=cand,bestW=cand.width||0;
   var vars=[[0.07,0,0],[-0.07,0,0],[0,0.22,0],[0,-0.22,0],[0,0,0.22],[0,0,-0.22]];
   for(var i=0;i<vars.length;i++){
-    var pw=clamp(cand.power+vars[i][0],0.34,0.98);
+    var pw=clamp(cand.power+vars[i][0],equivalentMatchPower(0.34),0.98);
     var sx=clamp(cand.spinX+vars[i][1],-0.82,0.82);
     var sy=clamp(cand.spinY+vars[i][2],-0.82,0.82);
     var sm=Math.sqrt(sx*sx+sy*sy);if(sm>0.82){sx*=0.82/sm;sy*=0.82/sm;}
@@ -7269,6 +7294,11 @@ function* aiChooseShotGen(avoidCourses){
   var combos=[[0.6,0,0.4],[0.72,0.65,0.3],[0.72,-0.65,0.3],[0.5,0,-0.55],[0.58,0,0],
     [0.8,0.8,0.35],[0.8,-0.8,0.35],[0.66,0.55,-0.5],[0.66,-0.55,-0.5],
     [0.88,0.7,-0.7],[0.88,-0.7,-0.7]];
+  /* 후보 가족의 세기는 종전 거리 기준 값이라, AI 대전에서는
+     같은 실제 속도를 내는 낮은 게이지로 바꿔 탐색을 시작한다.
+     다듬기 단계에서는 그 위아래로 자유롭게 움직일 수 있다 */
+  combos=combos.map(function(cb){
+    return [equivalentMatchPower(cb[0]),cb[1],cb[2]];});
   var coarse=[],i,c;
   for(c=0;c<combos.length;c++){
     var stepDeg=c<5?1:3; // 시스템 가족은 3도 간격으로 훑는다
@@ -7299,8 +7329,8 @@ function* aiChooseShotGen(avoidCourses){
       var offs=[-10,0,10];
       for(var fi=0;fi<offs.length;fi++){
         var ang=Math.atan2(ob.y-m[1],ob.x-m[0])+offs[fi]*Math.PI/1800;
-        coarse.push(aiEval(ang,0.72,0.6,0.3));
-        coarse.push(aiEval(ang,0.72,-0.6,0.3));
+        coarse.push(aiEval(ang,equivalentMatchPower(0.72),0.6,0.3));
+        coarse.push(aiEval(ang,equivalentMatchPower(0.72),-0.6,0.3));
       }
       yield;
     }
@@ -7313,15 +7343,15 @@ function* aiChooseShotGen(avoidCourses){
   for(pv=0;pv<=40;pv+=5){railPts.push([BR,pv/40*PH]);railPts.push([PW-BR,pv/40*PH]);}
   for(var rp=0;rp<railPts.length;rp++){
     var pang=Math.atan2(railPts[rp][1]-cueB.y,railPts[rp][0]-cueB.x);
-    coarse.push(aiEval(pang,0.72,0.65,0.3));
-    coarse.push(aiEval(pang,0.72,-0.65,0.3));
+    coarse.push(aiEval(pang,equivalentMatchPower(0.72),0.65,0.3));
+    coarse.push(aiEval(pang,equivalentMatchPower(0.72),-0.65,0.3));
     /* 투즐 계산처럼 팁 수 단계(1팁·3팁)로도 같은 포인트를 겨냥한다.
        팁 1개 차이가 도착 포인트 1개 차이로 이어지는 길이다 */
     if(rp%2===0){
-      coarse.push(aiEval(pang,0.72,0.3,0.25));
-      coarse.push(aiEval(pang,0.72,-0.3,0.25));
-      coarse.push(aiEval(pang,0.78,0.8,0.3));
-      coarse.push(aiEval(pang,0.78,-0.8,0.3));
+      coarse.push(aiEval(pang,equivalentMatchPower(0.72),0.3,0.25));
+      coarse.push(aiEval(pang,equivalentMatchPower(0.72),-0.3,0.25));
+      coarse.push(aiEval(pang,equivalentMatchPower(0.78),0.8,0.3));
+      coarse.push(aiEval(pang,equivalentMatchPower(0.78),-0.8,0.3));
     }
     if((rp&7)===7)yield;
   }
@@ -7334,9 +7364,9 @@ function* aiChooseShotGen(avoidCourses){
       var dxC=corners[cn][0]-midX,dyC=corners[cn][1]-midY;
       if(Math.abs(dxC)<1&&Math.abs(dyC)<1)continue;
       var bang=Math.atan2(dyC,dxC);
-      coarse.push(aiEval(bang,0.72,0.45,0.2));
-      coarse.push(aiEval(bang,0.72,-0.45,0.2));
-      coarse.push(aiEval(bang,0.66,0,0));
+      coarse.push(aiEval(bang,equivalentMatchPower(0.72),0.45,0.2));
+      coarse.push(aiEval(bang,equivalentMatchPower(0.72),-0.45,0.2));
+      coarse.push(aiEval(bang,equivalentMatchPower(0.66),0,0));
     }
     yield;
   }
@@ -7439,9 +7469,9 @@ function* aiChooseShotGen(avoidCourses){
           redB=ballById(G.balls,"red");
       if(G.breakPending&&cueB2&&redB)
         return {angle:Math.atan2(redB.y-cueB2.y,redB.x-cueB2.x),
-          power:0.65,spinX:0.3,spinY:0.3,
+          power:equivalentMatchPower(0.65),spinX:0.3,spinY:0.3,
           course:{angle:Math.atan2(redB.y-cueB2.y,redB.x-cueB2.x),
-            power:0.65,spinX:0.3,spinY:0.3,bank:false,
+            power:equivalentMatchPower(0.65),spinX:0.3,spinY:0.3,bank:false,
             firstHitId:"red",cushionBeforeFirst:0,scored:false}};
       return {noAltCourse:true};
     }
@@ -9337,7 +9367,8 @@ function guideReach(speed){
    방향은 이 속도 이상으로 계산하고 실제 큐 속도는 그 이상 길어지는
    구간에만 쓴다 */
 var GUIDE_BASE_SPEED=560;
-function guideBaseSpeed(speed){return Math.max(speed,GUIDE_BASE_SPEED);}
+function guideBaseSpeed(speed){
+  return Math.max(speed,GUIDE_BASE_SPEED*shotSpeedScale());}
 /* 연습·초보(끝까지)·AI 차례(두 번째 공 맞은 뒤 방향까지) 가이드의 길 계산용 기준 속도.
    시스템 계산은 중간 세기(힘 65%)를 기준으로 하므로 방향도 그
    속도로 계산한다. 초구에서 1시 반 투팁으로 3쿠션 30점
@@ -9345,6 +9376,7 @@ function guideBaseSpeed(speed){return Math.max(speed,GUIDE_BASE_SPEED);}
    실제로 그리는 선의 길이는 실제 큐 속도로 갈 수 있는 만큼만으로
    끊는다. 게이지가 왕복하면 선이 길어졌다 짧아진다 */
 var GUIDE_FULL_SPEED=1140;
+function guideFullSpeed(){return GUIDE_FULL_SPEED*shotSpeedScale();}
 /* 거리 dist를 굴러간 뒤의 속도. 물리의 마찰
    dv/dt=-(FRIC_A+FRIC_B·v)·cloth를 거리로 바꿔 적분한 식이라,
    쿠션에 닿을 때 속도가 실제 샷과 같다. 이 감소를 빼고 처음
@@ -9485,7 +9517,7 @@ function drawGuide(cue){
      (1·2·3쿠션)에서 약한 힘일 때 최소 속도(560)로 계산해, 같은
      세기라도 AI 가이드와 유저 가이드의 방향 기준이 달랐다 */
   var speed=(charging||pullMode)?actualSpeed
-    :(fullRouteGuide?Math.max(actualSpeed,GUIDE_FULL_SPEED)
+    :(fullRouteGuide?Math.max(actualSpeed,guideFullSpeed())
       :guideBaseSpeed(actualSpeed)),spin=spinX,follow=spinY;
   /* 처음 조준할 때(게이지를 올리기 전)는 큐 속도가 제일 좌측
      기본값이어도 연습·초보는 길 전체를, AI 차례는 두 번째 공을 맞은 뒤
@@ -9636,7 +9668,7 @@ function drawGuide(cue){
          게이지를 올리는 중(유저 충전·AI 당김)에도 실제 속도로
          계산해, 약한 세기에서 가이드 방향이 실제 샷과 어긋나지 않는다 */
       var hitSpeed=(fullRouteGuide||charging||pullMode)?decayedSpeed(speed,tB)
-        :Math.max(decayedSpeed(speed,tB),160);
+        :Math.max(decayedSpeed(speed,tB),160*shotSpeedScale());
       var hitTime=decayTime(speed,hitSpeed);
       /* 물리처럼 닿을 때까지 줄어든 밀어/끌어·옆회전.
          상하 회전은 시간과 굴러간 거리만큼 함께 죽는다 */
@@ -9733,7 +9765,7 @@ function drawGuide(cue){
     // 연습·초보·AI 차례는 길의 끝이 자연스럽게 정해지도록 속도 바닥을 두지 않는다.
     // 게이지를 올리는 중에도 실제 속도로 반사해 가이드와 실제 샷을 맞춘다
     var cushSpeed=(fullRouteGuide||charging||pullMode)?decayedSpeed(speed,tC)
-      :Math.max(decayedSpeed(speed,tC),160);
+      :Math.max(decayedSpeed(speed,tC),160*shotSpeedScale());
     var cushTime=Math.max(0,decayTime(speed,cushSpeed));
     spin*=Math.exp(-0.07*cushTime);
     follow=NAT_ROLL+(follow-NAT_ROLL)*Math.exp(-0.16*cushTime-tC/1800);
@@ -9823,7 +9855,7 @@ function firstContact(cue){
     // 쿠션 뒤에 표시되는 두께가 실제로 맞는 두께와 같다.
     // 반사는 닿기 직전 회전으로, 회전 소모는 그 뒤에 적용한다
     var cushSpeed=(charging||pullMode)?decayedSpeed(speed,tC)
-      :Math.max(decayedSpeed(speed,tC),160);
+      :Math.max(decayedSpeed(speed,tC),160*shotSpeedScale());
     var cushTime=Math.max(0,decayTime(speed,cushSpeed));
     spin*=Math.exp(-0.07*cushTime);
     follow=NAT_ROLL+(follow-NAT_ROLL)*Math.exp(-0.16*cushTime-tC/1800);
@@ -12439,7 +12471,7 @@ function beginLagTurn(){
     /* 설명 문장이 길어 기본 1.4초로는 읽을 수 없으므로 5초간 보여 준다 */
     showBanner(tr("lagBanner"),tr("lagBannerSub"),false,5000);
   setStatus(tr("lagStatus",{name:currentPossessiveName()})+
-    (isAITurn()?tr("lagAiFirst"):tr("lagPowerHint")));
+    (isAITurn()?tr("lagAiFirst"):tr(cfg.mode==="ai"?"lagPowerHintAi":"lagPowerHint")));
   if(isAITurn())scheduleAI();
 }
 function endLagShot(){
@@ -12518,7 +12550,8 @@ function* aiLagChoiceGen(){
   // 세기를 훑어 쿠션에 가장 가깝게 멈추는 힘을 찾고, 난이도만큼 오차를 준다
   var cueId=cueIdOf(G.turn),best=null;
   var lagStep=0;
-  for(var pw=0.34;pw<=0.60;pw+=0.005){
+  for(var pw0=0.34;pw0<=0.60;pw0+=0.005){
+    var pw=equivalentMatchPower(pw0);
     var r=simulate(G.balls,cueId,0,pw,0,0,true);
     if((++lagStep&7)===0)yield;
     if(!r.endBalls)continue;
@@ -12526,9 +12559,12 @@ function* aiLagChoiceGen(){
     if(r.cushion<1||r.hits>0)continue;
     if(!best||end.x<best.x)best={power:pw,x:end.x};
   }
-  var base=best?best.power:0.46;
+  var base=best?best.power:equivalentMatchPower(0.46);
   // 뱅킹샷은 플레이어가 이기기 쉽게 AI 오차를 넉넉히 준다 (난이도 순서는 유지)
   var errP=[0.075,0.050,0.035,0.022][cfg.diff]*(1.15-cfg.sub*0.15);
+  /* 게이지 오차도 새 거리 기준의 게이지 간격으로 줄여,
+     실제 속도 오차는 종전과 같은 크기로 유지한다 */
+  errP*=(equivalentMatchPower(0.5)-equivalentMatchPower(0.4))/0.1;
   var tri=(Math.random()+Math.random()-1);
   var angle=(Math.random()+Math.random()-1)*diffParams().err*1.5*Math.PI/180;
   return {angle:angle,power:clamp(base+tri*errP,0.2,0.85),spinX:0,spinY:0};
@@ -13178,9 +13214,9 @@ function finishGame(winner){
 function avg(t){return t.score/Math.max(1,t.innings);}
 function aiFallbackChoice(){
   // 탐색이 어떤 이유로든 실패해도 경기가 멈추지 않게 기본 샷으로 이어 간다
-  if(G.lag)return {angle:0,power:0.46,spinX:0,spinY:0};
+  if(G.lag)return {angle:0,power:equivalentMatchPower(0.46),spinX:0,spinY:0};
   var cue=ballById(G.balls,cueIdOf(G.turn)),red=ballById(G.balls,"red");
-  return {angle:Math.atan2(red.y-cue.y,red.x-cue.x),power:0.65,spinX:0.3,spinY:0.3};
+  return {angle:Math.atan2(red.y-cue.y,red.x-cue.x),power:equivalentMatchPower(0.65),spinX:0.3,spinY:0.3};
 }
 function syncAiThinkText(){
   $("aiThink").textContent=G&&(G.devTest||G.basicAiDemo)?tr("devAiThink")
@@ -13239,7 +13275,7 @@ function scheduleAI(avoidCourses,fixedShot){
       }catch(e){G.devAiPrediction=null;}
     }
     /* 큐 속도 기준은 유저와 같다. 발사 속도는 유저와 같은
-       shotSpeedOf(choice.power)이고, 게이지는 제일 좌측 기본값에서
+       currentShotSpeedOf(choice.power)이고, 게이지는 제일 좌측 기본값에서
        유저 충전 속도(CHARGE_RATE) 그대로 정한 세기까지 차오른다.
        종전에는 power를 한 번에 넣어 게이지가 0.45초 CSS 전환으로
        차올라 유저 충전보다 훨씬 빠르게 보였다. 기본 연습 시범과
