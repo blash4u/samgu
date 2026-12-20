@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2352">
+<meta name="samgu-version" content="20261221-0000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -3501,8 +3501,9 @@ body.human-mode.in-game #game .tablewrap{margin-top:auto;margin-bottom:auto}
 /* 노란 공을 치는 쪽 제어판의 가운데 당점 공은 노란색으로 낸다.
    흰 공을 치면 종전 흰색 그대로다. 어느 쪽이 노란 공인지는
    경기 설정(내 수구)에 따라 JS가 ball-yellow 클래스로 정한다.
-   둘이 치기는 위·아래 패널이 각자 공 색을 따르고, 나머지
-   모드는 내가 치는 공 색을 따른다(4구는 차례인 공 색) */
+   둘이 치기는 위·아래 패널이 각자 공 색을 따르고, AI 대전과
+   4구는 지금 차례인 수구 색을, 나머지 모드는 내가 치는 공
+   색을 따른다 */
 #game .controls.ball-yellow .spinpad{
   background:radial-gradient(circle at 38% 32%, #fff8d6, #ffd94d 58%, #e3b83a);
   border-color:#c9a227;
@@ -14591,10 +14592,12 @@ function syncHumanPanel(){
   if(!bottom)return;
   if(!isHumanCtl()){
     /* 다른 모드에서는 아래 패널이 종전대로 전부를 맡는다.
-       가운데 당점 공 색은 내가 치는 공 색을 따른다: 4구는
-       흰·노란 공을 번갈아 치므로 지금 차례인 공, 온라인은
-       내 팀 공, 나머지는 내 수구(패턴 실습은 흰 공)다 */
+       가운데 당점 공 색은 치는 공 색을 따른다: 4구와 AI 대전은
+       유저·AI 차례 모두 지금 차례인 수구(흰 공이면 흰색, 노란
+       공이면 노란색), 온라인은 내 팀 공, 나머지는 내 수구
+       (패턴 실습은 흰 공)다 */
     var myBall=(G&&G.four)?cueIdOf(G.turn)
+      :(cfg.mode==="ai"&&G&&!G.practice&&!G.solo)?cueIdOf(G.turn)
       :(cfg.mode==="online"&&NET.myTeam!==null)?cueIdOf(NET.myTeam)
       :cueIdOf(0);
     bottom.classList.toggle("ball-yellow",myBall==="yellow");
