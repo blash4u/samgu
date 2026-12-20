@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-1631">
+<meta name="samgu-version" content="20261220-1724">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4511,11 +4511,11 @@ body.basic-mode.in-game #liveWin{display:none !important}
 body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
   min-width:0}
 /* 기본 연습 큰 가로 화면(PC·태블릿): 전체화면·창모드 모두
-   AI모드·치기·다시 버튼과 세팅을 우측 열(유튜브 자리)에 쌓고,
-   전체화면에서는 큐 속도를 버튼 바로 위에, 세팅은 버튼 바로
-   아래에 둔다(JS가 큐 속도·버튼 줄·세팅을 이 순서로 옮긴다).
-   창모드 큐 속도는 종전 자리 그대로다. 세팅 버튼은 우측 열
-   너비를 다 쓰고, 당구대 아래 빈 칠 공 선택 줄은 접는다 */
+   AI모드·치기·다시 버튼을 우측 열(유튜브 자리)에 쌓고,
+   전체화면에서는 큐 속도를 버튼 바로 위에 둔다(JS가 큐 속도·
+   버튼 줄을 이 순서로 옮긴다). 세팅은 우측 상단으로 올린다
+   (아래쪽 규칙). 창모드 큐 속도는 종전 자리 그대로다.
+   당구대 아래 빈 칠 공 선택 줄은 접는다 */
 @media (orientation:landscape) and (min-width:921px)
   and (min-height:561px){
   body.basic-mode.in-game #game .mediadock{display:flex !important;
@@ -4554,7 +4554,7 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
   body.basic-mode.in-game #game .tablecol>.cuepick{display:none}
 }
 /* 기본 연습 레노버 탭 창모드(작은 창): 버튼은 종전대로 우측 열에
-   있고, 세팅도 우측 열 맨 아래(그립·큐 속도 아래)로 옮긴다.
+   있고, 세팅은 우측 열 맨 위로 올린다(아래쪽 규칙).
    당구대 아래 빈 칠 공 선택 줄은 접는다 */
 @media (orientation:landscape) and (min-width:761px)
   and (min-height:461px) and (max-height:560px)
@@ -4644,8 +4644,8 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
   body.basic-mode.in-game #game .modetitle{pointer-events:none}
 }
 /* 기본 연습 창모드(작은 창)도 전체화면과 같은 구성으로 둔다:
-   우측 열을 당점 공·두께·미세 조정·그립·큐 속도·AI모드/치기/
-   다시·세팅 순서로 쌓고, 세 버튼은 전체화면처럼 같은 너비로
+   우측 열을 세팅(맨 위)·당점 공·두께·미세 조정·그립·큐 속도·
+   AI모드/치기/다시 순서로 쌓고, 세 버튼은 전체화면처럼 같은 너비로
    나란히 둔다. 당구대는 좌우 여백을 줄이고 우측 열을 조금
    좁혀 그만큼 크게 키운다. 다른 모드·기기 배치는 그대로다 */
 @media (orientation:landscape) and (min-width:761px)
@@ -4693,6 +4693,66 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 26px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
   body.basic-mode.in-game #game .practiceinfo>span{
     display:inline;max-width:100%;transform:none;animation:none}
+}
+
+/* 기본 연습 세팅은 우측 하단이 아니라 우측 상단에 둔다.
+   큰 가로 화면에서는 우측 열 맨 위 행(제목 줄과 같은 행)에,
+   태블릿에서는 같은 행 우측 끝의 「치는 방법」 버튼 왼쪽에
+   나란히 둔다(JS가 세팅을 #game 격자 칸으로 옮긴다) */
+@media (orientation:landscape) and (min-width:921px)
+  and (min-height:561px){
+  body.basic-mode.in-game #game>.basicsetupwrap{
+    grid-column:2;grid-row:1;justify-self:stretch;align-self:center;
+    display:flex;width:100%;min-width:0;z-index:6}
+  body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn{
+    display:inline-flex;align-items:center;justify-content:center;
+    gap:5px;width:100%;min-width:0;min-height:38px;padding:6px 14px;
+    border-radius:999px;border:1.5px solid var(--line);
+    background:var(--panel2);color:var(--ink);font:inherit;
+    font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+  body.basic-mode.in-game #game>.basicsetupwrap #basicNextLabel{
+    overflow:hidden;text-overflow:ellipsis}
+  body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn:hover,
+  body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn:active{
+    border-color:var(--brass2)}
+  body.basic-mode.in-game #game>.basicsetupwrap .basicsetuplist button{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1.5px solid rgba(255,255,255,.18);background:var(--panel2);
+    color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;
+    cursor:pointer;white-space:nowrap}
+}
+@media (orientation:landscape) and (min-width:921px)
+  and (min-height:561px) and (pointer:coarse){
+  /* 태블릿 우측 상단 끝은 「치는 방법」 자리라 세팅은 그 왼쪽에 둔다 */
+  body.basic-mode.in-game #game>.basicsetupwrap{
+    justify-self:start;width:auto;max-width:calc(100% - 120px)}
+  body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn{
+    padding:6px 10px;font-size:12.5px}
+}
+/* 레노버 탭 창모드(작은 창)도 세팅을 우측 열 맨 위
+   (상단 줄 바로 아래, 당점 공 위)로 올린다 */
+@media (orientation:landscape) and (min-width:761px)
+  and (min-height:461px) and (max-height:560px)
+  and (pointer:coarse){
+  body.basic-mode.in-game #game>.basicsetupwrap{
+    grid-column:2;grid-row:2;justify-self:stretch;align-self:center;
+    display:flex;width:100%;min-width:0;z-index:6}
+  body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn{
+    display:inline-flex;align-items:center;justify-content:center;
+    gap:5px;width:100%;min-width:0;min-height:38px;padding:6px 14px;
+    border-radius:999px;border:1.5px solid var(--line);
+    background:var(--panel2);color:var(--ink);font:inherit;
+    font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+  body.basic-mode.in-game #game>.basicsetupwrap #basicNextLabel{
+    overflow:hidden;text-overflow:ellipsis}
+  body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn:hover,
+  body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn:active{
+    border-color:var(--brass2)}
+  body.basic-mode.in-game #game>.basicsetupwrap .basicsetuplist button{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1.5px solid rgba(255,255,255,.18);background:var(--panel2);
+    color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;
+    cursor:pointer;white-space:nowrap}
 }
 </style>
 </head>
@@ -5519,6 +5579,7 @@ ballTitle:{en:"Tip position",zh:"击球点",ko:"당점"},
 spinPadAria:{en:"Tip position ball. On PC, WASD moves the tip position",zh:"击球点球。PC 上用 WASD 移动击球点",ko:"당점 조절 공, PC에서는 WASD 키로 당점 위치를 움직입니다"},
 thickDefault:{en:"Thickness — aim to see",zh:"厚薄 — 瞄准时显示",ko:"두께 — 조준하면 표시"},
 shootBtn:{en:"Shoot",zh:"击球",ko:"치기"},
+basicResetBtn:{en:"Reset",zh:"重置",ko:"리셋"},
 retryBtn:{en:"Again",zh:"重来",ko:"다시"},
 retryAria:{en:"Go back to the position you just shot and shoot again",zh:"回到刚才击球的球形再打",ko:"방금 친 포지션으로 돌아가 다시 치기"},
 retryStatus:{en:"Back to the position you just shot — tip restored to where you shot from",zh:"已回到刚才击球的球形 — 击球点已恢复到击球时的位置",ko:"방금 친 포지션으로 돌아왔습니다 — 당점도 칠 때 그대로입니다"},
@@ -5770,10 +5831,11 @@ basicTitle:{en:"Basic Practice",zh:"基本练习",ko:"기본 연습"},
 basicMode:{en:"Basic",zh:"基本练习",ko:"기본 연습"},
 basicAiBtn:{en:"AI Mode",zh:"AI 模式",ko:"AI모드"},
 nextSetup:{en:"Next Setup",zh:"下一个摆球",ko:"다음 세팅"},
-basicGuideStatus:{en:"Press AI Mode and the AI will play the guide line for you, or hold Shoot to shoot it yourself with the guide line showing",zh:"点“AI 模式”AI 会按引导线打给你看，按住“击球”则看着引导线自己打",ko:"「AI모드」를 누르면 AI가 가이드 길로 쳐서 보여 줍니다. 「치기」를 누르고 있으면 가이드 길을 보며 직접 칩니다"},
-basicShootStatus:{en:"Now shoot it yourself with the guide line showing. Adjust the aim, tip and power as you like",zh:"现在看着引导线自己击球，可调整方向、击球点和力度",ko:"이제 가이드 길을 보며 직접 치세요. 방향·당점·세기를 바꿔 봐도 됩니다"},
+basicGuideStatus:{en:"This is the answer line. Press AI Mode and the AI will play it for you; press Shoot and the answer line disappears so you can adjust and shoot it yourself",zh:"这是正解路线。点“AI 模式”AI 会按这条路线打给你看；点“击球”正解路线会消失，由你自己调整击球",ko:"정답길입니다. 「AI모드」를 누르면 AI가 이 길로 쳐서 보여 주고, 「치기」를 누르면 정답길이 사라져 직접 조정해서 칠 수 있습니다"},
+basicShootStatus:{en:"The answer line is hidden. Use only the guide and adjust the aim, tip and power yourself",zh:"正解路线已隐藏。只看引导线，自己调整方向、击球点和力度",ko:"정답길은 숨겼습니다. 가이드만 보고 방향·당점·세기를 직접 조정해서 치세요"},
 basicAiDemoStatus:{en:"The AI is playing this line; watch how the ball follows the guide",zh:"AI 正在打这条路线，看球如何沿引导线走",ko:"AI가 이 길을 쳐서 보여 줍니다. 공이 가이드 길을 따라가는지 보세요"},
-basicAiDemoDone:{en:"AI demo done — press AI Mode to watch again, or Shoot to shoot with the guide line showing",zh:"AI 示范结束 — 点“AI 模式”再看一次，或点“击球”看着引导线自己打",ko:"AI 시범이 끝났어요 — 「AI모드」로 다시 보거나, 「치기」로 가이드 길을 보며 직접 치세요"},
+basicAiDemoDone:{en:"AI demo done — press AI Mode to watch again, or Shoot to hide the answer line and adjust it yourself",zh:"AI 示范结束 — 点“AI 模式”再看一次，或点“击球”隐藏正解路线自己调整",ko:"AI 시범이 끝났어요 — 「AI모드」로 다시 보거나, 「치기」를 눌러 정답길을 숨기고 직접 조정해서 치세요"},
+basicResetStatus:{en:"Check the ball trails — press Reset to put the balls back at the start",zh:"看看球的轨迹 — 点“重置”回到最初摆球",ko:"공 궤적을 확인하세요 — 「리셋」을 누르면 처음 위치로 돌아갑니다"},
 placeBallPrompt:{en:"{ball} — place it where you want",zh:"{ball} — 把它放到想要的位置",ko:"{ball} — 원하는 위치에 놓으세요"},
 placeBallOverlap:{en:"It overlaps another ball — move it a little",zh:"与另一颗球重叠了 — 稍微挪开一点",ko:"다른 공과 겹칩니다 — 조금 옮겨 놓으세요"},
 placedStatus:{en:"{ball} placed — keep shooting",zh:"{ball}已摆好 — 继续击球",ko:"{ball}을 놓았습니다 — 계속 치세요"},
@@ -5883,6 +5945,7 @@ soloGoalSub:{en:"{shots} shots · {rate}% success — keep shooting",zh:"{shots}
 soloGoalStatus:{en:"Target {target} pts reached! Keep shooting",zh:"达到目标 {target} 分！继续击球",ko:"목표 {target}점 달성! 계속 치세요"},
 soloScoredStatus:{en:"Scored! {score} pts · run of {run} — keep shooting",zh:"得分！{score} 分 · 连得 {run} — 继续击球",ko:"득점! {score}점 · {run}연속 — 계속 치세요"},
 soloMissStatus:{en:"Still your turn even after a miss",zh:"失误后仍是你的回合",ko:"실패해도 계속 내 차례입니다"},
+soloContinueStatus:{en:"Keep shooting from where the balls stopped",zh:"从球停下的位置继续击球",ko:"공이 멈춘 자리에서 계속 치세요"},
 practiceSuccessStatus:{en:"Made it! Shoot the same layout again to lock in the feel",zh:"成功！再打一次同样的球形巩固手感",ko:"성공! 같은 배치를 다시 쳐서 감각을 굳혀 보세요"},
 practiceFailStatus:{en:"So close. Try the same layout again — check the ghost ball and tip position",zh:"差一点。再试一次同样的球形 — 注意虚拟球和击球点",ko:"아쉬워요. 같은 배치로 다시 도전하세요 — 고스트 볼과 당점을 확인해 보세요"},
 targetReached:{en:"Target reached!",zh:"达到目标！",ko:"목표 도달!"},
@@ -7260,25 +7323,27 @@ var BASIC_ORDER=["basicBreak","basicFiveHalf",
 var PRACTICE={
   front:{spinX:0.35,spinY:0.55,power:0.7,
     balls:{white:[334,322],yellow:[470,250],red:[673,173]}},
-  side:{spinX:0.65,spinY:0.25,power:0.72,
+  side:{spinX:0.65,spinY:0.25,power:0.72,basicAimDeg:39.34,basicSpinX:0.4,basicSpinY:0.45,basicPower:0.7,
     balls:{white:[314,212],yellow:[430,300],red:[644,333]}},
   back:{spinX:-0.3,spinY:-0.55,power:0.66,
     balls:{white:[377,236],yellow:[520,210],red:[688,336]}},
-  thin:{spinX:0.55,spinY:0.1,power:0.78,
+  thin:{spinX:0.55,spinY:0.1,power:0.78,basicAimDeg:-14.64,basicSpinX:0.35,basicSpinY:0.1,basicPower:0.85,
     balls:{white:[317,358],yellow:[460,330],red:[647,214]}},
-  cross:{spinX:0.6,spinY:0.3,power:0.8,
+  cross:{spinX:0.6,spinY:0.3,power:0.8,basicAimDeg:16.6,basicSpinX:0.3,basicSpinY:0.2,basicPower:0.95,
     balls:{white:[216,119],yellow:[420,170],red:[651,296]}},
-  grand:{spinX:0.75,spinY:0.45,power:0.92,
+  grand:{spinX:0.75,spinY:0.45,power:0.92,basicAimDeg:-17.72,basicSpinX:0.7,basicSpinY:0.65,basicPower:0.85,
     balls:{white:[357,364],yellow:[500,320],red:[654,204]}},
   /* 기본 연습 세팅 (흰 공이 수구). 초구·파이브앤하프에 더해
      교본의 기본 길 10종(뒤돌리기·옆돌리기·앞돌리기·빗겨치기·
      더블쿠션·횡단샷·세워치기·걸어치기·대회전·빈쿠션치기)을
      짧은각·중간각·긴각으로 나눈 32개에, 튜토리얼 핵심 패턴
      실습 중 중복 없는 4개를 더해 세팅 목록은 모두 36개다.
-     aimDeg는 추천
-     당점·세기에서 가이드 선이 적구1·적구2를 모두 맞히고
-     실제로도 득점되는 각도를 시뮬레이션으로 확인해 넣은
-     값이다. 각도를 탐색으로 찾으면 득점 구간이 좁아 가이드가
+     aimDeg·당점·세기는 세팅 상황에 맞는 정답 당점(뒤돌리기·
+     더블쿠션은 하단 끌어치기, 앞돌리기·세워치기·대회전은
+     상단 밀어치기, 옆돌리기·걸어치기·빈쿠션·파이브앤하프는
+     진행 회전)에서 가이드 선이 적구1·적구2를 모두 맞히고
+     실제로도 쫑 없이 득점되는 값을 시뮬레이션으로 확인해
+     넣었다. 각도를 탐색으로 찾으면 득점 구간이 좁아 가이드가
      엉뚱한 곳을 찍었다 */
   /* 초구 각도·세기는 75→5→50 길 그대로이되, 빨간 공이 노란 공
      바로 옆을 지나가지 않게 잡았다. 종전 -8.71도·65%에서는
@@ -7286,19 +7351,19 @@ var PRACTICE={
      달라도 무조건 쫑이 났다 */
   basicBreak:{aimDeg:-8.85,spinX:0.385,spinY:0.385,power:0.7,mustFirst:"red",directFirst:true,
     balls:{white:[250,315],yellow:[250,250],red:[750,250]}},
-  basicFiveHalf:{aimDeg:-38.2,spinX:0.5,spinY:0.3,power:0.9,
+  basicFiveHalf:{aimDeg:-37.81,spinX:0.35,spinY:0.3,power:0.9,
     balls:{white:[180,380],yellow:[486,371],red:[143,260]}},
   /* 뒤돌리기: 제1적구 뒤 단쿠션부터 단-장-단 */
   basicBackShort:{aimDeg:1.5,spinX:-0.2,spinY:-0.7,power:0.65,directFirst:true,
     balls:{white:[430,210],yellow:[610,195],red:[313,99]}},
-  basicBack:{aimDeg:-0.1,spinX:-0.3,spinY:-0.4,power:0.55,directFirst:true,
+  basicBack:{aimDeg:0.04,spinX:-0.35,spinY:-0.5,power:0.7,directFirst:true,
     balls:{white:[360,220],yellow:[540,200],red:[700,350]}},
   basicBackLong:{aimDeg:-0.095,spinX:-0.2,spinY:-0.5,power:0.8,directFirst:true,
     balls:{white:[240,160],yellow:[530,140],red:[130,235]}},
   /* 옆돌리기: 장쿠션 가까이 제1적구를 맞혀 장-단-장 */
-  basicSideShort:{aimDeg:-23.855,spinX:0.5,spinY:0.25,power:0.66,directFirst:true,
+  basicSideShort:{aimDeg:-20.82,spinX:0.4,spinY:0.3,power:0.65,directFirst:true,
     balls:{white:[280,210],yellow:[480,140],red:[830,460]}},
-  basicSideMid:{aimDeg:-18.03,spinX:0.55,spinY:0.28,power:0.7,directFirst:true,
+  basicSideMid:{aimDeg:-16.03,spinX:0.4,spinY:0.35,power:0.65,directFirst:true,
     balls:{white:[250,200],yellow:[480,145],red:[100,80]}},
   basicSide:{aimDeg:39,spinX:0.3,spinY:0.2,power:0.8,directFirst:true,
     balls:{white:[280,180],yellow:[520,400],red:[433,429]}},
@@ -7338,25 +7403,25 @@ var PRACTICE={
   basicStandLong:{aimDeg:-50.995,spinX:0.35,spinY:0.6,power:0.8,directFirst:true,
     balls:{white:[270,380],yellow:[530,55],red:[270,270]}},
   /* 걸어치기: 쿠션을 먼저 맞고 쿠션에 붙은 제1적구를 친다 */
-  basicWalkShort:{aimDeg:-55.275,spinX:0.45,spinY:0.2,power:0.64,bankFirst:true,
+  basicWalkShort:{aimDeg:-56.11,spinX:0.4,spinY:0.2,power:0.8,bankFirst:true,
     balls:{white:[440,320],yellow:[690,55],red:[380,455]}},
-  basicWalkMid:{aimDeg:-44.645,spinX:0.5,spinY:0.25,power:0.72,bankFirst:true,
+  basicWalkMid:{aimDeg:-48.67,spinX:0.3,spinY:0.4,power:0.75,bankFirst:true,
     balls:{white:[370,350],yellow:[750,52],red:[925,315]}},
-  basicWalkLong:{aimDeg:-41.465,spinX:0.55,spinY:0.3,power:0.8,bankFirst:true,
+  basicWalkLong:{aimDeg:-41.24,spinX:0.3,spinY:0.55,power:0.75,bankFirst:true,
     balls:{white:[300,360],yellow:[810,50],red:[875,380]}},
   /* 대회전: 쿠션 4~6개를 크게 돈다 */
-  basicGrandShort:{aimDeg:-29.045,spinX:0.5,spinY:0.55,power:0.8,directFirst:true,
+  basicGrandShort:{aimDeg:-27.86,spinX:0.4,spinY:0.65,power:0.75,directFirst:true,
     balls:{white:[320,370],yellow:[490,295],red:[154,118]}},
-  basicGrandMid:{aimDeg:-31.44,spinX:0.6,spinY:0.55,power:0.86,directFirst:true,
+  basicGrandMid:{aimDeg:-30.73,spinX:0.45,spinY:0.6,power:0.95,directFirst:true,
     balls:{white:[270,390],yellow:[470,285],red:[125,385]}},
-  basicGrandLong:{aimDeg:-31.345,spinX:0.65,spinY:0.6,power:0.9,directFirst:true,
+  basicGrandLong:{aimDeg:-30.81,spinX:0.35,spinY:0.6,power:0.95,directFirst:true,
     balls:{white:[210,410],yellow:[460,275],red:[100,430]}},
   /* 빈쿠션치기: 쿠션을 먼저 돌아 제1적구를 찾는다 (원·투·쓰리뱅크) */
   basicBank:{aimDeg:-36.805,spinX:0.4,spinY:0.5,power:0.9,bankFirst:true,
     balls:{white:[200,400],yellow:[880,90],red:[905,150]}},
-  basicBankMid:{aimDeg:-37.995,spinX:0.6,spinY:0.25,power:0.83,bankFirst:true,
+  basicBankMid:{aimDeg:-37.45,spinX:0.35,spinY:0.45,power:0.8,bankFirst:true,
     balls:{white:[240,380],yellow:[885,225],red:[600,375]}},
-  basicBankLong:{aimDeg:-38.09,spinX:0.65,spinY:0.3,power:0.86,bankFirst:true,
+  basicBankLong:{aimDeg:-42.01,spinX:0.4,spinY:0.35,power:0.9,bankFirst:true,
     balls:{white:[200,400],yellow:[585,420],red:[425,430]}}
 };
 /* ================= 자유 연습 공 배치 =================
@@ -7418,15 +7483,20 @@ function syncCuePickPlacement(){
     var smallWindow=window.matchMedia(
       "(orientation: landscape) and (min-width: 761px) and (min-height: 461px) and (max-height: 560px) and (pointer: coarse)").matches;
     if(largeLand&&dock){
-      /* 우측 열: (전체화면 큐 속도) · 버튼 줄 · 세팅 순서 */
+      /* 우측 열: (전체화면 큐 속도) · 버튼 줄 순서로 쌓고,
+         세팅은 우측 하단이 아니라 우측 상단(#game 격자
+         우측 열 맨 위 행)에 둔다 */
       if(row&&row.parentNode!==dock)dock.appendChild(row);
-      if(setup&&setup.parentNode!==dock)dock.appendChild(setup);
-      else if(setup&&row&&setup.previousElementSibling!==row)
-        dock.appendChild(setup);
+      var gameEl=$("game");
+      if(setup&&gameEl&&setup.parentNode!==gameEl)
+        gameEl.appendChild(setup);
     }else if(smallWindow){
       if(row&&side&&row.parentNode!==side)side.appendChild(row);
-      if(setup&&side&&setup.parentNode!==side)
-        side.appendChild(setup);
+      /* 작은 창도 세팅은 우측 열 맨 위(#game 격자 우측 열
+         상단 행)에 둔다 */
+      var gameEl2=$("game");
+      if(setup&&gameEl2&&setup.parentNode!==gameEl2)
+        gameEl2.appendChild(setup);
     }else{
       if(setup&&setup.parentNode!==box)box.appendChild(setup);
       var moveRow=document.body.classList
@@ -8277,10 +8347,11 @@ function startPractice(key,basic){
 }
 function resetPractice(showGuide){
   if(!G||!G.practice)return;
+  G.basicResetReady=false; // 처음 위치로 배치되면 치기로 돌아온다
   G.guidePhase=!!(G.basic&&showGuide);
   /* 가이드를 다시 보여 주는 배치에서는 「치기」로 없앤 길도
      되돌리고, 진행 중이던 AI 시범은 취소한다 */
-  if(showGuide)G.basicGuideHidden=false;
+  if(showGuide){G.basicGuideHidden=false;G.basicGuideKeep=false;}
   if(G.basic&&G.basicAiDemo){
     G.basicAiDemo=false;aiAnim=null;pullMode=false;pullPx=0;
     $("aiThink").classList.remove("show");
@@ -8295,10 +8366,17 @@ function resetPractice(showGuide){
      각도뿐 아니라 실제 판정도 빨간 공을 먼저 맞혀야 득점이다 */
   G.breakPending=!!pat.mustFirst;
   G.inning=G.practiceStats.tries+1;
-  /* 기본 연습은 세팅에 넣어 둔 검증된 각도를 쓴다(가이드가
-     적구1·적구2를 모두 맞힌다). 패턴 실습은 종전 탐색 그대로다 */
-  var aim=(G.basic&&pat.aimDeg!==undefined)
-    ?{angle:pat.aimDeg*Math.PI/180,power:pat.power,spinX:pat.spinX,spinY:pat.spinY}
+  /* 기본 연습은 세팅에 넣어 둔 검증된 각도·당점·세기를 쓴다
+     (가이드가 적구1·적구2를 모두 맞힌다). 튜토리얼 패턴과
+     겹치는 세팅은 기본 연습 전용 basic* 값을 따로 두고,
+     패턴 실습은 종전 탐색 그대로다 */
+  var basicAimDeg=pat.basicAimDeg!==undefined
+    ?pat.basicAimDeg:pat.aimDeg;
+  var aim=(G.basic&&basicAimDeg!==undefined)
+    ?{angle:basicAimDeg*Math.PI/180,
+      power:pat.basicPower!==undefined?pat.basicPower:pat.power,
+      spinX:pat.basicSpinX!==undefined?pat.basicSpinX:pat.spinX,
+      spinY:pat.basicSpinY!==undefined?pat.basicSpinY:pat.spinY}
     :findPracticeAim(pat);
   var presetPower;
   if(aim){aimAngle=aim.angle;presetPower=aim.power;}
@@ -8804,19 +8882,9 @@ function draw(){
   /* 「치기」로 길을 없앤 기본 연습에서는 가이드 선을 그리지
      않는다(다음 세팅·다시 배치로 가이드 단계에 돌아오면 다시 보인다) */
   var guideHidden=!!(G.basic&&G.basicGuideHidden&&!G.guidePhase&&!G.basicGuideKeep);
-  if(G.phase==="aim"&&!placing&&!guideHidden&&(guideOn||isAITurn()||G.guidePhase||(G.basic&&G.basicGuideKeep)||(G.devTest&&aiAnim)||(G.basic&&aiAnim)))drawGuide(cue);else guidePoints=[];
-  /* 기본 연습 AI 시범: 공이 구르는 동안에도 표시했던 가이드 길을
-     그대로 겹쳐 그려, 공이 길을 따라가는지 눈으로 비교할 수 있게 한다 */
-  if(G.basic&&G.basicAiDemo&&G.phase==="moving"&&guideSegs.length){
-    ctx.save();
-    ctx.setLineDash([7/view.zoom,7/view.zoom]);
-    ctx.strokeStyle="rgba(255,214,90,.75)";ctx.lineWidth=2.2/view.zoom;
-    ctx.lineCap="round";
-    ctx.beginPath();
-    guideSegs.forEach(function(sg){ctx.moveTo(sg[0],sg[1]);ctx.lineTo(sg[2],sg[3]);});
-    ctx.stroke();
-    ctx.restore();
-  }
+  if(G.phase==="aim"&&!placing&&!G.basicResetReady&&!guideHidden&&(guideOn||isAITurn()||G.guidePhase||(G.basic&&G.basicGuideKeep)||(G.devTest&&aiAnim)||(G.basic&&aiAnim)))drawGuide(cue);else guidePoints=[];
+  /* 기본 연습 AI 시범: 정답길을 치는 순간 정답길은 사라지고
+     공 궤적만 보여 준다(궤적은 아래에서 그린다) */
   /* 개발자 테스트·기본 연습 궤적: 수구·적구가 실제로 간 길을 공
      색으로 그어, 멈춘 뒤에도 다음 샷 전까지 남아 있게 한다.
      기본 연습은 가이드 길과 겹쳐 봐도 눈이 덜 피로하게 채도를
@@ -8839,7 +8907,7 @@ function draw(){
     });
     ctx.restore();
   }
-  if(G.phase==="aim"&&!placing)drawCueStick(cue);
+  if(G.phase==="aim"&&!placing&&!G.basicResetReady)drawCueStick(cue);
   G.balls.forEach(function(b){
     if(placing&&b.id===placing.id)return; // 옮기는 공은 떠 있는 공으로만 보인다
     drawBall(b,b.id===cue.id&&G.phase==="aim");
@@ -9031,7 +9099,7 @@ function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen,forceLen){
 }
 /* 가이드가 테이블 위에 찍는 쿠션 포인트를 모아 상단 인포란 칩에도 낸다 */
 var guidePoints=[];
-/* 가이드 길 구간(시범 샷이 구르는 동안 겹쳐 그리기용) */
+/* 가이드 길 구간 모음 */
 var guideSegs=[];
 function drawGuide(cue){
   guidePoints=[];guideSegs=[];
@@ -11806,22 +11874,70 @@ function updateLiveTicker(){
 function isAITurn(){return cfg.mode==="ai"&&G&&!G.practice&&G.turn===1;}
 function canAim(){return G&&G.phase==="aim"&&!isAITurn()&&
   !(G.devTest&&aiAnim)&&
-  !placing&&!G.guidePhase&&
+  !placing&&!G.guidePhase&&!G.basicResetReady&&
   !(cfg.mode==="online"&&NET.myTeam!==null&&G.turn!==NET.myTeam);}
 /* 기본 연습 가이드 단계: 조준은 잠그되 AI모드·치기 버튼은
    켜 둔다. AI모드는 표시된 길을 AI가 쳐서 보여 준다 */
 function basicDemoReady(){
   return !!(G&&G.basic&&G.guidePhase&&G.phase==="aim"&&!placing&&!aiAnim);
 }
-/* 기본 연습 가이드 단계에서 「치기」를 누르면 가이드 길을
-   보며 직접 치는 단계로 넘어간다(AI 시범은 「AI모드」) */
+/* 기본 연습 정답길 단계에서 「치기」를 누르면 정답길이
+   사라지고, 가이드만 보며 방향·당점·세기를 직접 조정해서
+   치는 단계로 넘어간다(AI 시범은 「AI모드」). 정답 조준·
+   당점·세기도 지워 제1적구 정면·중심 당점부터 시작한다 */
 function enterBasicManual(){
   if(!basicDemoReady())return false;
   G.guidePhase=false;
   G.basicGuideHidden=false;
-  G.basicGuideKeep=true; // 직접 칠 때도 가이드 길을 보며 친다
+  G.basicGuideKeep=false; // 정답길은 숨기고 내 조준 가이드만 낸다
+  var pat=PRACTICE[G.practice];
+  var cue=ballById(G.balls,cueIdOf(0));
+  var first=ballById(G.balls,(pat&&pat.mustFirst)||"yellow");
+  if(cue&&first)
+    aimAngle=Math.atan2(first.y-cue.y,first.x-cue.x);
+  setSpin(0,0);resetCueSpeed();setAimLocked(true);resetChips();
   syncPracticeActionBar();updateUI();
   setStatus(tr("basicShootStatus",{name:patName(G.practice)}));
+  return true;
+}
+/* 기본 연습에서 직접 치면 치기 버튼이 리셋으로 바뀐다.
+   공 궤적은 그대로 남아 있고, 리셋을 눌러야 궤적이
+   사라지면서 처음 위치로 배치되고 다시 치기로 돌아온다 */
+function syncShootBtnLabel(){
+  var b=$("shootBtn");if(!b)return;
+  b.textContent=tr(G&&G.basic&&G.basicResetReady
+    ?"basicResetBtn":"shootBtn");
+}
+function basicResetLayout(){
+  if(!G||!G.basic||!G.basicResetReady)return false;
+  /* 공이 구르는 중이나 판정 대기 중에 눌러도 바로 되돌린다.
+     아직 세지 않은 샷은 없었던 것으로 점수·시도를 되돌린다 */
+  var interrupted=G.phase==="moving"||G.phase==="judging"||
+    G.phase==="replay";
+  var last=G.lastLayout;
+  G.token=Math.random();
+  if(typeof cancelGoodShotReplay==="function")cancelGoodShotReplay();
+  aiAnim=null;charging=false;pullMode=false;pullPx=0;gesture=null;
+  $("aiThink").classList.remove("show");
+  hideBanner();
+  $("goalOverlay").classList.add("hidden");goalContinueFn=null;
+  document.querySelectorAll(".luckyaction").forEach(function(el){
+    el.classList.remove("show");});
+  G.basicAiDemo=false;
+  if(interrupted&&last){
+    if(last.teams)G.teams=JSON.parse(JSON.stringify(last.teams));
+    G.run=last.run;G.inning=last.inning;
+    if(last.practiceStats)
+      G.practiceStats=JSON.parse(JSON.stringify(last.practiceStats));
+    if(last.profile){
+      profile.bestHigh=last.profile.bestHigh;
+      profile.titleKey=last.profile.titleKey||"";
+      profile.badges=JSON.parse(JSON.stringify(last.profile.badges));
+      syncProfileUI();
+    }
+  }
+  G.basicResetReady=false;
+  resetPractice(true); // 궤적이 사라지고 처음 위치·정답길로, 버튼은 치기로
   return true;
 }
 function currentPlayerName(){
@@ -12087,6 +12203,8 @@ function shoot(angle,pwr,sx,sy){
   if(G.four){shot.four=true;shot.oppId=cueIdOf(1-G.turn);}
   if(G.breakPending){shot.mustFirst="red";G.breakPending=false;}
   G.shot=shot;G.phase="moving";
+  /* 기본 연습 직접 샷: 궤적을 보여 주고 치기는 리셋으로 바뀐다 */
+  if(G.basic&&!G.basicAiDemo)G.basicResetReady=true;
   /* 개발자 테스트·기본 연습에서는 공이 가는 궤적을 남겨 실제
      길과 가이드 계산 길을 눈으로 비교할 수 있게 한다 */
   if(G.devTest||G.basic){
@@ -12335,8 +12453,12 @@ function endShot(){
       hits<2?tr("missHits",{n:hits}):
       tr("missCushion",{n:shot.cushion});
   }
-  showBanner(msg,sub,lucky);
-  if(lucky)showLuckyAction();
+  /* 기본 연습·자유 연습에서는 쳐도 성공 메시지를 띄우지 않는다
+     (실패 안내는 종전대로, 4구·개발자 테스트·패턴 실습도 종전대로) */
+  var noSuccessMsg=!!(scored&&(G.basic||
+    (G.solo&&!G.four&&!G.devTest)));
+  if(!noSuccessMsg)showBanner(msg,sub,lucky);
+  if(lucky&&!noSuccessMsg)showLuckyAction();
 
   var proceedAfterShot=function(){
     if(!G||G.token!==token)return;
@@ -12382,11 +12504,7 @@ function endShot(){
       aimAtNearestObject();
       setAimLocked(true);
       var goalReached=scored&&!G.solo.goalShown&&G.teams[0].score>=G.target;
-      if(goalReached){
-        G.solo.goalShown=true;
-        showBanner(tr("soloGoalBanner",{target:G.target}),
-          tr("soloGoalSub",{shots:G.solo.shots,rate:Math.round((G.solo.made||0)/G.solo.shots*100)}));
-      }
+      if(goalReached)G.solo.goalShown=true; // 성공 배너 없이 계속 여부만 묻는다
       var devAiResult=null;
       if(G.devTest&&G.devAiShot){
         var pred=G.devAiPrediction;
@@ -12401,7 +12519,7 @@ function endShot(){
       }
       resetChips();updateUI();
       setStatus(devAiResult||(goalReached?tr("soloGoalStatus",{target:G.target})
-        :scored?tr("soloScoredStatus",{score:G.teams[0].score,run:G.run})
+        :scored?tr("soloContinueStatus")
         :tr("soloMissStatus")));
       if(goalReached)askGoalContinue(tr("soloGoalBanner",{target:G.target}),
         tr("soloGoalSub",{shots:G.solo.shots,
@@ -12421,6 +12539,19 @@ function endShot(){
       if(scored)G.practiceStats.success++;
       G.teams[0].score=G.practiceStats.success;
       G.teams[1].score=G.practiceStats.tries;
+      if(G.basic){
+        /* 자동으로 재배치하지 않는다: 공이 멈춘 자리와 궤적을
+           그대로 두고, 리셋을 눌러야 처음 위치로 돌아간다 */
+        G.phase="aim";G.shot=null;
+        flowText($("practiceBar"),tr("practiceTipPat",
+          {tip:tr("patTip_"+G.practice),
+          power:Math.round(PRACTICE[G.practice].power*100),
+          tries:G.practiceStats.tries,
+          success:G.practiceStats.success}));
+        resetChips();updateUI();
+        setStatus(tr("basicResetStatus"));
+        return;
+      }
       resetPractice();
       setStatus(scored?tr("practiceSuccessStatus"):tr("practiceFailStatus"));
       return;
@@ -12462,7 +12593,7 @@ function endShot(){
   /* 기본은 스킵: 굿샷일 때만 리플레이를 틀고, 그 외에는 바로 진행한다 */
   if(!(G&&G.devTest)&&!(G&&G.basicAiDemo)&&isGoodShot(shot,scored)&&shot.replayFrames&&shot.replayFrames.length>10)
     startGoodShotReplay(shot,token,proceedAfterShot);
-  else setTimeout(proceedAfterShot,1250);
+  else setTimeout(proceedAfterShot,noSuccessMsg?350:1250);
 
   function continueRun(){
     if(cfg.size===2)team.playerIdx=1-team.playerIdx; // scotch doubles: partner continues
@@ -12683,8 +12814,8 @@ function scheduleAI(avoidCourses){
         if(!alive())return;
         aimAngle=choice.angle;
         if(G.devTest)G.devAiShot=true;
-        /* 기본 연습 시범: 공이 구르는 동안은 가이드 구간(guideSegs)을
-           겹쳐 그리므로 가이드 단계는 여기서 끝낸다 */
+        /* 기본 연습 시범: 치는 순간 정답길이 사라지도록
+           가이드 단계는 여기서 끝낸다(궤적만 남는다) */
         if(G.basic&&G.basicAiDemo)G.guidePhase=false;
         shoot(choice.angle,choice.power,choice.spinX,choice.spinY);
       },1180);
@@ -12967,7 +13098,9 @@ function updateUI(){
     }
     syncSoloBar();
   }
-  $("shootBtn").disabled=!canAim()&&!basicDemoReady();
+  syncShootBtnLabel();
+  $("shootBtn").disabled=!(G.basic&&G.basicResetReady)&&
+    !canAim()&&!basicDemoReady();
   /* 다시 버튼은 연습(혼자 연습·패턴 실습·4구)에서만 치기 옆에 보인다.
      AI·사람·온라인 대련에서는 다시를 없애고 치기 버튼을 크게 쓴다.
      보이는 동안에는 항시 활성화한다: 공이 구르는 중이든 판정·리플레이
@@ -13832,9 +13965,16 @@ function startCharge(team){
 }
 shootBtn.addEventListener("pointerdown",function(e){
   ensureAudio();
-  /* 기본 연습 가이드 단계: 치기를 누르면 직접 치는 단계로
-     넘어가 게이지를 채운다(AI 시범은 AI모드 버튼) */
-  if(basicDemoReady())enterBasicManual();
+  /* 기본 연습 리셋 상태: 누르면 궤적이 사라지고 처음 위치로 */
+  if(G&&G.basic&&G.basicResetReady){
+    basicResetLayout();e.preventDefault();return;
+  }
+  /* 기본 연습 정답길 단계: 치기를 처음 누르면 정답길이
+     사라지고 직접 조정하는 단계로만 넘어간다. 조정 뒤
+     다시 눌러야 게이지가 차오른다(AI 시범은 AI모드 버튼) */
+  if(basicDemoReady()){
+    enterBasicManual();e.preventDefault();return;
+  }
   if(!canAim())return;
   startCharge(0);
   shootBtn.setPointerCapture(e.pointerId);
@@ -13937,7 +14077,8 @@ function syncHumanPanel(){
     bottom.querySelectorAll(".fineaim button").forEach(function(b){
       b.disabled=false;});
     var bs=bottom.querySelector(".shootbtn:not(.basicaibtn)");
-    if(bs)bs.disabled=!canAim()&&!basicDemoReady();
+    if(bs)bs.disabled=!(G&&G.basic&&G.basicResetReady)&&
+      !canAim()&&!basicDemoReady();
     return;
   }
   /* 지금 차례인 공의 전역 값을 그 공 상태에 저장해 둔다 */
@@ -14172,8 +14313,10 @@ document.addEventListener("keydown",function(e){
   var tag=e.target&&e.target.tagName;
   if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
   if(kbKeyDown(e))return; // WASD 당점 · Q/E 미세 조정 · 방향키 큐 방향
-  if(e.code==="Space"&&basicDemoReady()){ensureAudio();enterBasicManual();startCharge();e.preventDefault();}
-  else if(e.code==="Space"&&canAim()&&!charging){startCharge();e.preventDefault();}
+  if(e.code==="Space"&&G&&G.basic&&G.basicResetReady&&!e.repeat){
+    ensureAudio();basicResetLayout();e.preventDefault();}
+  else if(e.code==="Space"&&basicDemoReady()&&!e.repeat){ensureAudio();enterBasicManual();e.preventDefault();}
+  else if(e.code==="Space"&&canAim()&&!charging&&!e.repeat){startCharge();e.preventDefault();}
   if(e.key==="+"||e.key==="=")zoomStep(1.4);
   if(e.key==="-"||e.key==="_")zoomStep(1/1.4);
   if(e.key==="0")resetView();
@@ -14291,7 +14434,7 @@ function retryLastLayout(){
     $("goalOverlay").classList.add("hidden");goalContinueFn=null;
     document.querySelectorAll(".luckyaction").forEach(function(el){
       el.classList.remove("show");});
-    if(G.basic)G.basicAiDemo=false;
+    if(G.basic){G.basicAiDemo=false;G.basicResetReady=false;}
     if(G.devTest){G.devAiShot=false;G.devAiPrediction=null;}
     if(last){
       G.balls=last.balls.map(function(b){
@@ -14321,12 +14464,18 @@ function retryLastLayout(){
     }
     G.phase="aim";G.shot=null;
     G.devTrails=null; // 공을 다시 배치하는 순간 지난 샷 궤적은 사라진다
-    /* 기본 연습 가이드 단계에서 다시를 눌러도 바로 칠 수 있게
-       가이드 단계를 풀고 직접 치는 단계로 넘긴다 */
-    if(G.basic)G.guidePhase=false;
+    /* 기본 연습 정답길 단계에서 다시를 눌러도 바로 칠 수 있게
+       정답길 단계를 풀고 직접 조정하는 단계로 넘긴다 */
+    if(G.basic){G.guidePhase=false;G.basicGuideKeep=false;}
     if(!last&&wasGuide){
-      /* 아직 친 샷이 없는 가이드 단계에서는 세팅에 맞춰 둔
-         조준·당점·세기를 그대로 두고 바로 치게 한다 */
+      /* 아직 친 샷이 없는 정답길 단계에서는 정답 조준·당점·
+         세기를 지우고 제1적구 정면·중심 당점부터 조정하게 한다 */
+      var pat=PRACTICE[G.practice];
+      var cue=ballById(G.balls,cueIdOf(0));
+      var first=ballById(G.balls,(pat&&pat.mustFirst)||"yellow");
+      if(cue&&first)
+        aimAngle=Math.atan2(first.y-cue.y,first.x-cue.x);
+      setSpin(0,0);resetCueSpeed();
     }else{
       /* 당점은 칠 때 맞춰 놓은 자리로, 큐 속도만 제일 좌측 기본값으로 */
       setSpin(last?last.spinX||0:0,last?last.spinY||0:0);resetCueSpeed();
@@ -14466,9 +14615,13 @@ function loadDevSetup(key){
   G.breakPending=!!pat.mustFirst;
   G.devAiPosition=null;G.devAiCourses=[];G.devAiShot=false;
   G.devTrails=null;
-  var aim=(pat.aimDeg!==undefined)
-    ?{angle:pat.aimDeg*Math.PI/180,power:pat.power,
-      spinX:pat.spinX,spinY:pat.spinY}
+  var basicAimDeg=pat.basicAimDeg!==undefined
+    ?pat.basicAimDeg:pat.aimDeg;
+  var aim=(basicAimDeg!==undefined)
+    ?{angle:basicAimDeg*Math.PI/180,
+      power:pat.basicPower!==undefined?pat.basicPower:pat.power,
+      spinX:pat.basicSpinX!==undefined?pat.basicSpinX:pat.spinX,
+      spinY:pat.basicSpinY!==undefined?pat.basicSpinY:pat.spinY}
     :findPracticeAim(pat);
   if(aim){aimAngle=aim.angle;power=aim.power;}
   else{aimAtNearestObject();power=pat.power;}
@@ -15986,6 +16139,7 @@ function applyLanguage(lang){
   syncProfileUI(); // 내 수지·칭호·AI 해금 표시도 언어를 따라간다
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
   syncPowerUI(); // 그립·큐 속도·당점 라벨
+  syncShootBtnLabel(); // 기본 연습 리셋 상태면 라벨 유지
   var ytErr=$("ytError");
   if(ytErr&&!ytErr.classList.contains("hidden"))ytErr.textContent=tr("ytInvalid");
   if(typeof refreshMediaSearchLanguage==="function")refreshMediaSearchLanguage();
