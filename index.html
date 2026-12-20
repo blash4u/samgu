@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-1123">
+<meta name="samgu-version" content="20261220-1133">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5932,7 +5932,7 @@ spinDrawLabel:{en:"Draw (low tip)",zh:"拉杆（低击球点）",ko:"끌어치�
 spinRightLabel:{en:"Right spin",zh:"右塞",ko:"우회전"},
 spinLeftLabel:{en:"Left spin",zh:"左塞",ko:"좌회전"},
 spinCenterLabel:{en:"Center tip — no spin",zh:"中心击球点 — 无旋转",ko:"중심 당점 — 회전 없음"},
-spinMasseLabel:{en:"Massé (topmost tip)",zh:"扎杆（最顶端击球点）",ko:"맛세이(꼭대기 당점)"},
+spinMasseLabel:{en:"Massé (topmost tip)",zh:"扎杆（最顶端击球点）",ko:"찍어치기(꼭대기 당점)"},
 miscueRisk:{en:" · Miscue risk {pct}%",zh:" · 滑杆风险 {pct}%",ko:" · 미스큐 위험 {pct}%"},
 continueMatch:{en:"Match continues",zh:"比赛继续",ko:"계속 대결합니다"},
 continueMatchSub:{en:"The opponent declined the restart",zh:"对手拒绝了重新开始",ko:"상대방이 처음부터 다시 치기를 거절했습니다"},
@@ -6444,7 +6444,8 @@ function shotSpeedOf(pwr){
 }
 function newShot(cueId,angle,pwr,sx,sy){
   return {cueId:cueId,cushion:0,cushionBeforeFirst:null,hits:{},judged:false,scored:false,firstHit:false,kiss:false,
-    spinX:sx,spinY:sy,spinX0:sx,spinY0:sy,dirx:Math.cos(angle),diry:Math.sin(angle),
+    spinX:sx,spinY:sy,spinX0:sx,spinY0:sy,curveAmp:curveAmpOf(sx,sy),
+    dirx:Math.cos(angle),diry:Math.sin(angle),
     speed:shotSpeedOf(pwr),armed:{l:true,r:true,t:true,b:true},events:null,minDist:{},cushionSides:[],cushionPoints:[]};
 }
 
@@ -6487,11 +6488,12 @@ function stepPhysicsOnce(balls,shot,dt){
       var ns=sp-(FRIC_A+FRIC_B*sp)*TABLE_COND.cloth*dt;
       /* 멈춤 문턱을 낮춰 마지막에 툭 끊기지 않고 살살 굴러 멈추게 한다 */
       if(ns<2.6){b.vx=0;b.vy=0;}else{b.vx*=ns/sp;b.vy*=ns/sp;}
-      /* 맛세이: 꼭대기에 가까운 상단 당점에 좌·우회전이 함께
-         실리면 수구가 진행 방향 옆으로 휘어 간다. 약하게 칠수록
-         휘는 시간이 길어 더 크게 꺾이고, 세게 치면 곧게 뻗는다 */
-      if(shot&&b.id===shot.cueId&&shot.spinY>0.68&&shot.spinX){
-        var ma=masseAccel(shot.spinX,shot.spinY,sp);
+      /* 찍어치기·강한 회전: 수구가 진행 방향 옆으로 휘어
+         포물선을 그린다. 곡선 힘(curveAmp)은 굴러가며 서서히
+         죽고, 적구·쿠션에 부딪히면 남은 회전만큼 다시 실려
+         다음 구간에서도 포물선이 이어진다 */
+      if(shot&&b.id===shot.cueId&&shot.curveAmp){
+        var ma=curveAccelAmp(shot.curveAmp,sp);
         var mvx=b.vx,mvy=b.vy,msp=Math.sqrt(mvx*mvx+mvy*mvy)||1;
         b.vx+=-mvy/msp*ma*dt;b.vy+=mvx/msp*ma*dt;
       }
@@ -6505,6 +6507,7 @@ function stepPhysicsOnce(balls,shot,dt){
     var cueB=ballById(balls,shot.cueId);
     var cueSp=cueB?Math.sqrt(cueB.vx*cueB.vx+cueB.vy*cueB.vy):0;
     shot.spinX*=Math.exp(-0.07*dt);
+    shot.curveAmp*=Math.exp(-1.0*dt); // 포물선 힘은 구간마다 서서히 죽는다
     /* 상하 회전은 0으로 죽지 않고 자연 구름(NAT_ROLL)으로
        수렴한다. 가이드의 followAt 계산도 같은 식을 쓴다 */
     shot.spinY=NAT_ROLL+(shot.spinY-NAT_ROLL)*
@@ -6605,13 +6608,30 @@ function followImpulse(spinY,thick,sp){
     (1+1.2*Math.pow(Math.max(0,Math.abs(spinY)-0.45),2))*
     Math.pow(clamp(sp/850,0,1),0.6);
 }
-/* 맛세이 곡선 가속: 꼭대기 쪽 상단 당점(0.68 위)에 좌·우회전이
-   실릴 때만 옆으로 휘는 가속이 생긴다. 당점이 꼭대기에
-   가까울수록, 좌·우회전이 클수록 더 휘고, 큐 속도가 빠를수록
-   휘는 시간이 짧아 곡선은 완만해진다. 가이드 첫 구간도 같은
-   값으로 휘어 그린다 */
+/* 포물선 곡선 힘: 찍어치기(꼭대기 쪽 상단 당점 0.68 위)에
+   좌·우회전이 실릴 때 크게 휘고, 상단 당점이 아니어도 회전을
+   많이 주면(옆회전 0.42 위) 그만큼 옆으로 휘어 포물선을
+   그린다. 회전 방향·양과 큐 속도에 비례해 휘는 양이 정해진다.
+   곡선 힘은 굴러가며 서서히 죽고, 적구·쿠션에 부딪히면 남은
+   회전으로 다시 계산한 값과 죽어 가던 값의 55% 중 큰 쪽으로
+   다시 실려, 부딪힌 뒤 구간에서도 포물선이 이어진다.
+   가이드도 구간마다 같은 값으로 휘어 그린다 */
+function curveAmpOf(sx,sy){
+  if(!sx)return 0;
+  var top=clamp((sy-0.68)/0.30,0,1);
+  var side=clamp((Math.abs(sx)-0.42)/0.40,0,1)*0.5;
+  return sx*Math.max(top,side);
+}
+function curveAccelAmp(amp,sp){
+  return 2400*amp*clamp(sp/1000,0.35,1.15);
+}
 function masseAccel(sx,sy,sp){
-  return 2400*sx*clamp((sy-0.68)/0.30,0,1)*clamp(sp/1000,0.35,1.15);
+  return curveAccelAmp(curveAmpOf(sx,sy),sp);
+}
+function rearmCurveAmp(oldAmp,sx,sy){
+  var rem=curveAmpOf(sx,sy);
+  var mag=Math.max(Math.abs(rem),Math.abs(oldAmp)*0.55);
+  return (rem||oldAmp)<0?-mag:mag;
 }
 /* 스로우: 공끼리 마찰이 적구를 접선 방향으로 끌고 간다.
    접선 속도 성분과 옆회전 표면 속도의 합이 방향과 크기를 정해,
@@ -6704,6 +6724,8 @@ function cushionHit(b,shot,side,impact){
   var vtC=(side==="l"||side==="r")?Math.abs(b.vy):Math.abs(b.vx);
   shot.spinX*=cushionSpinKeep(impact,vtC);
   shot.spinY*=0.55;
+  /* 쿠션에서 튕긴 뒤에도 남은 회전만큼 포물선이 이어진다 */
+  shot.curveAmp=rearmCurveAmp(shot.curveAmp,shot.spinX,shot.spinY);
 }
 function registerObjectHit(balls,shot,other,preCue,nx,ny){
   if(shot.hits[other.id])return; // only the first contact with each object ball matters
@@ -6747,6 +6769,8 @@ function registerObjectHit(balls,shot,other,preCue,nx,ny){
     shot.spinX*=0.92;
     shot.spinY*=0.6;
   }
+  /* 적구에 부딪힌 뒤에도 남은 회전만큼 포물선이 이어진다 */
+  shot.curveAmp=rearmCurveAmp(shot.curveAmp,shot.spinX,shot.spinY);
   shot.hits[other.id]=true;
   if(shot.four){
     /* 4구: 빨간 공 2개를 모두 맞히면 득점(쿠션 수 무관).
@@ -9057,17 +9081,29 @@ function drawGuide(cue){
      이어진다. 치기를 눌러 게이지가 움직이는
      동안에는 실제 큐 속도로 돌아가 선이 길어졌다 짧아진다 */
   if(fullRouteGuide&&!G.lag&&!charging&&!pullMode)actualSpeed=speed;
-  /* 맛세이 가이드: 꼭대기 당점에서는 첫 구간이 실제 공처럼
-     옆으로 휘어 그려진다. 휘는 양은 물리와 같은 masseAccel로
-     계산하고, 구간 끝점도 그만큼 옮겨 다음 구간을 잇는다 */
-  var masseA=(spinY>0.68&&spinX)?masseAccel(spinX,spinY,actualSpeed):0;
-  var masseV0=actualSpeed;
+  /* 포물선 가이드: 찍어치기·강한 회전에서는 모든 구간이 실제
+     공처럼 옆으로 휘어 그려진다. 휘는 양은 물리와 같은 곡선
+     힘으로 계산하고, 구간 끝점과 진행 방향도 그만큼 옮겨
+     적구·쿠션 뒤 구간까지 포물선이 이어진다 */
+  var segAmp=curveAmpOf(spinX,spinY);
+  var masseA=0,masseV0=actualSpeed;
   function masseOff(len){
-    return masseA?0.5*masseA*Math.pow(len/Math.max(1,masseV0),2):0;
+    if(!masseA)return 0;
+    var t=len/Math.max(1,masseV0); // 곡선 힘 감쇠(초당 e^-1)까지 반영
+    return masseA*(t-(1-Math.exp(-t)));
+  }
+  function masseTheta(len){
+    if(!masseA)return 0;
+    var t=len/Math.max(1,masseV0);
+    return Math.atan(masseA*(1-Math.exp(-t))/Math.max(1,masseV0));
+  }
+  function rotateDir(theta){
+    var c=Math.cos(theta),s=Math.sin(theta),ndx=dirx*c-diry*s;
+    diry=dirx*s+diry*c;dirx=ndx;
   }
   function guidePath(x,y,ex,ey,step){
     ctx.beginPath();
-    if(!masseA||step!==0){
+    if(!masseA){
       ctx.moveTo(x,y);ctx.lineTo(ex,ey);
       guideSegs.push([x,y,ex,ey]);return;
     }
@@ -9102,6 +9138,8 @@ function drawGuide(cue){
   // 연습·초보는 끝까지, AI 차례는 두 번째 공 맞은 뒤 방향까지 가므로 쿠션·공
   // 이벤트를 넉넉히 따라간다. 실제 종료는 선 길이·두 번째 공·모드별 끝 쿠션이 정한다
   for(var step=0;step<40;step++){
+    masseV0=Math.max(1,actualSpeed);
+    masseA=curveAccelAmp(segAmp,actualSpeed);
     var tx=dirx>0.0001?(PW-BR-px)/dirx:(dirx<-0.0001?(BR-px)/dirx:1e9);
     var ty=diry>0.0001?(PH-BR-py)/diry:(diry<-0.0001?(BR-py)/diry:1e9);
     var tC=Math.min(tx,ty);
@@ -9166,7 +9204,8 @@ function drawGuide(cue){
       ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2/view.zoom;
       guidePath(px,py,hx,hy,step);ctx.stroke();
       ctx.setLineDash([]);
-      if(step===0&&masseA){var moff=masseOff(tB);hx+=-diry*moff;hy+=dirx*moff;}
+      if(masseA){var moff=masseOff(tB);hx+=-diry*moff;hy+=dirx*moff;
+        rotateDir(masseTheta(tB));segAmp*=Math.exp(-tB/masseV0);}
       ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.8/view.zoom;
       ctx.beginPath();ctx.arc(hx,hy,BR,0,7);ctx.stroke();
       ctx.fillStyle="rgba(255,255,255,.14)";
@@ -9214,6 +9253,7 @@ function drawGuide(cue){
       var thickGuide=Math.abs(dirx*nx+diry*ny);
       if(firstHit){spin*=1-0.10*thickGuide;follow=followAt*0.35;}
       else{spin*=0.92;follow*=0.6;}
+      segAmp=rearmCurveAmp(segAmp,spin,follow);
       hitIds[hitBall.id]=true;ballHits++;
       var cvx=after.vx,cvy=after.vy;
       var cs=Math.hypot(cvx,cvy);
@@ -9236,9 +9276,10 @@ function drawGuide(cue){
     ctx.lineWidth=2/view.zoom;
     guidePath(px,py,ex,ey,step);ctx.stroke();
     ctx.setLineDash([]);
-    if(step===0&&masseA){
+    if(masseA){
       var coff=masseOff(tC);
       ex=clamp(ex-diry*coff,BR,PW-BR);ey=clamp(ey+dirx*coff,BR,PH-BR);
+      rotateDir(masseTheta(tC));segAmp*=Math.exp(-tC/masseV0);
     }
     cushions++;
     // 다이아몬드 숫자: 쿠션 한 칸 = 10
@@ -9284,6 +9325,7 @@ function drawGuide(cue){
       :Math.abs(incx*cushSpeed);
     spin*=cushionSpinKeep(vnG,vtG);
     follow*=0.55;
+    segAmp=rearmCurveAmp(segAmp,spin,follow);
     var isBaseCushion=cushions===baseCushion;
     var actualReach=guideReach(actualSpeed);
     /* 끝 쿠션에서만 끊는다. 기본 쿠션(공 맞은 뒤 첫 쿠션)에서 실제
@@ -13065,12 +13107,25 @@ function updateSpinLabel(){
   el.className=r.warn?"spinlabel warn":"spinlabel";
   el.textContent=r.text;
 }
+/* 당점 점 표시 위치(%). 꼭대기(sy=1)에서는 점 중심이 공의
+   제일 최상단 외곽선에 닿게 하고, 좌·우회전이 함께 실리면
+   그만큼 외곽선을 따라 내려온 자리에 둔다 */
+function spinTipPos(sx,sy){
+  if(sy>=0.99){
+    var cx=Math.min(1,Math.abs(sx));
+    return {left:50+sx*46,
+      top:50-50*Math.sqrt(Math.max(0,1-cx*cx))};
+  }
+  return {left:50+sx*46,top:50-sy*46};
+}
 function setSpin(sx,sy,team){
-  /* 공의 꼭대기(밀어치기 최상단)까지 당점을 찍을 수 있다.
-     중심에서 멀어질수록 미스큐 확률이 오르는 것은 miscueProb이
-     단계적으로 계산한다 */
+  /* 공의 꼭대기까지 당점을 찍을 수 있다. 기존 꼭대기 구간
+     (상단 0.82)에 닿으면 바로 제일 최상단(sy=1)으로 넘어가
+     찍어치기로 표기한다. 중심에서 멀어질수록 미스큐 확률이
+     오르는 것은 miscueProb이 단계적으로 계산한다 */
   var m=Math.hypot(sx,sy);
   if(m>0.98){sx*=0.98/m;sy*=0.98/m;}
+  if(sy>=0.82)sy=1;
   if(isHumanCtl()&&team!==undefined&&team!==G.turn){
     /* 상대 차례에 내 패널 당점을 바꾸면 내 공에만 저장한다 */
     var st=humanState(team);st.spinX=sx;st.spinY=sy;
@@ -13081,9 +13136,9 @@ function setSpin(sx,sy,team){
   if(isHumanCtl()){
     var cur=humanState(G.turn);cur.spinX=sx;cur.spinY=sy;
   }
-  var tip=$("spinTip");
-  tip.style.left=(50+spinX*46)+"%";
-  tip.style.top=(50-spinY*46)+"%";
+  var tip=$("spinTip"),tp=spinTipPos(spinX,spinY);
+  tip.style.left=tp.left+"%";
+  tip.style.top=tp.top+"%";
   updateSpinLabel();
   document.querySelectorAll(
     "#game .controls:not(.human-top) .spinpresets button").forEach(function(b){
@@ -13302,7 +13357,10 @@ function kbTick(now){
     if((sx||sy)&&now-kbSpinStart>180){
       var sp=Math.min(1.4,0.45*Math.pow(2,(now-kbSpinStart-180)/800));
       var inv=1/Math.hypot(sx,sy); // 대각선에서도 같은 속도
-      setSpin(spinX+sx*inv*sp*dt,spinY+sy*inv*sp*dt);
+      /* 꼭대기(찍어치기)에서 아래로 내릴 때는 스냅 구간 아래로
+         바로 내려와야 갇히지 않는다 */
+      if(sy<0&&spinY>=0.99)setSpin(spinX+sx*inv*sp*dt,0.78);
+      else setSpin(spinX+sx*inv*sp*dt,spinY+sy*inv*sp*dt);
     }
     /* Q/E 미세 조정: 버튼 홀드와 같은 지연·가속·상한 */
     var fd=(kbKeys.KeyE?1:0)-(kbKeys.KeyQ?1:0);
@@ -13346,7 +13404,8 @@ function kbKeyDown(e){
   kbSyncKeyUI();
   if(!e.repeat){ // 한 번 누른 만큼 먼저 한 칸 움직인다
     if(e.code==="KeyW")setSpin(spinX,spinY+KB_SPIN_TAP);
-    else if(e.code==="KeyS")setSpin(spinX,spinY-KB_SPIN_TAP);
+    else if(e.code==="KeyS")setSpin(spinX,
+      spinY>=0.99?0.78:spinY-KB_SPIN_TAP);
     else if(e.code==="KeyA")setSpin(spinX-KB_SPIN_TAP,spinY);
     else if(e.code==="KeyD")setSpin(spinX+KB_SPIN_TAP,spinY);
     else if(e.code==="KeyQ")fineAim(-FINE_STEPS.small.tap);
@@ -13869,8 +13928,9 @@ function syncHumanPanel(){
     if(tip){
       /* 위 패널은 돌아간 상태라 같은 좌표로 두면 마주 앉은
          사람 기준 당점 위치가 맞는다 */
-      tip.style.left=(50+st.spinX*46)+"%";
-      tip.style.top=(50-st.spinY*46)+"%";
+      var tp=spinTipPos(st.spinX,st.spinY);
+      tip.style.left=tp.left+"%";
+      tip.style.top=tp.top+"%";
     }
     el.querySelectorAll(".spinpresets button").forEach(function(b){
       var v=b.getAttribute("data-spin").split(",").map(Number);
