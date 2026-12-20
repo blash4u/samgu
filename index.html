@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2022">
+<meta name="samgu-version" content="20261220-2026">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -615,6 +615,24 @@ body.ticker-on .wrap{padding-top:50px}
   color:var(--brass2);white-space:nowrap}
 .accountout:hover,.accountout:active{border-color:#fff;color:#fff}
 .accountmsg{margin:7px 2px 0;font-size:12.5px;font-weight:700;line-height:1.55;color:#f0b3b3}
+/* 가로모드 메인: 내 정보(프로필·계정) 칸 높이를 줄여 우측 설정 칸이
+   스크롤 없이 한 화면에 들어오게 한다. 기록·뱃지 버튼은 그대로 두고
+   뱃지 버튼을 기록 오른쪽 빈자리에 올려 한 줄을 아낀다.
+   세로모드와 게임 화면 배치는 그대로다 */
+@media (orientation:landscape){
+  .menu-setup .profilecard{margin-top:8px;padding:8px 12px;display:grid;
+    grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+  .menu-setup .profilecard .prow{grid-column:1/-1}
+  .menu-setup .profilecard .psuji{font-size:18px}
+  .menu-setup .profilecard .paccount{grid-column:1/-1;margin-top:3px;font-size:12px}
+  .menu-setup .profilecard .pstats{margin-top:2px;font-size:12px;line-height:1.4}
+  .menu-setup .profilecard .badgeopenbtn{margin-top:2px;min-height:32px;
+    padding:5px 12px;font-size:12.5px;white-space:nowrap}
+  .menu-setup .profilecard .pbar{grid-column:1/-1;margin-top:5px;height:5px}
+  .menu-setup .profilecard .pnext{grid-column:1/-1;margin-top:3px}
+  .menu-setup .accountbar{margin-top:6px;padding:6px 10px}
+  .menu-setup .googlebtn{min-height:32px;padding:4px 13px;font-size:13px}
+}
 /* 순위표: 내 기록과 만난 상대들의 에버리지·하이런 비교 */
 .rankcard{margin-top:10px;padding:11px 14px;border:1px solid var(--club-line);
   border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
