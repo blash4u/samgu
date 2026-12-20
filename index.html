@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2050">
+<meta name="samgu-version" content="20261220-2104">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -9821,13 +9821,17 @@ function updateObjGhost(hit,cushionFirst){
     var idleC=humanC&&G.turn===1?el:topGhost;
     if(keyC===lastObjGhost&&activeC&&activeC.style.opacity==="1")return;
     lastObjGhost=keyC;lastGhostFadeKey="";
-    if(pad)pad.style.transform="";
+    if(pad){pad.style.transform="";pad.style.opacity="1";
+      pad.style.filter="none";}
     [el,topGhost].forEach(function(g){
       if(g){g.classList.add("cushionbehind");
         if(g.parentElement){
           g.parentElement.classList.add("cushionstage");
           g.parentElement.style.backgroundColor="";
-          g.parentElement.style.height="calc(var(--ball)*.62)";
+          /* 무대 높이는 다른 세팅과 같은 var(--ball)로 둔다.
+             줄이면 당점 공이 아래로 꺼져 칸 아래로 잘리고
+             위에 빈 공간만 남는다(파이브앤하프에서 확인) */
+          g.parentElement.style.height="var(--ball)";
           g.parentElement.style.width="calc(var(--ball)*1.02)";
           g.parentElement.style.maxWidth="100%";
         }}
