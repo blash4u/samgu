@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261220-2338">
+<meta name="samgu-version" content="20261220-2352">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -6337,6 +6337,14 @@ function scoreboardPlayerLabel(code){
 }
 /* ================= constants ================= */
 var PW=1000, PH=500, RAIL=46, CW=PW+RAIL*2, CH=PH+RAIL*2, BR=11;
+/* 레일 보이는 비율만 실제 대대(경기면 2840×1420mm, 1단위=2.84mm)에
+   맞춘 값이다. 쿠션 노즈에서 바깥 끝까지 약 130mm(46단위)는 그대로 두고,
+   그 안을 쿠션 고무가 위에서 보이는 너비 약 38mm(13.4단위)와
+   나무 레일 약 93mm(32.6단위)로 나눈다. 다이아몬드 포인트는
+   쿠션에 붙지 않게 나무 레일의 한가운데(바깥 끝에서 16.3단위,
+   쿠션 노즈에서 약 84mm)에 둔다. 경기면 PW·PH와 쿠션 안쪽 경계는
+   바꾸지 않으므로 물리·가이드 계산은 종전과 같다 */
+var CUSH_W=13.4, WOOD_W=RAIL-CUSH_W, DIA_OFF=WOOD_W/2;
 var DT=1/180;
 /* AI 난이도는 초보·중수·고수·마스터 네 단계로 나누고, 각 단계 안을
    다시 1·2·3단계로 나눈다(모두 12단계). err은 조준 각도 오차(도,
@@ -9114,8 +9122,9 @@ function paintTable(g){
   }
   g.fillStyle=paintTable._wood;roundRect(0,0,CW,CH,26,g);g.fill();
   g.strokeStyle="rgba(0,0,0,.5)";g.lineWidth=2;g.stroke();
-  // cushion
-  g.fillStyle="#14507e";roundRect(RAIL-16,RAIL-16,PW+32,PH+32,14,g);g.fill();
+  // cushion: 실제 두께 비율(CUSH_W)만큼만, 바깥쪽은 나무 레일(WOOD_W)
+  g.fillStyle="#14507e";roundRect(RAIL-CUSH_W,RAIL-CUSH_W,PW+CUSH_W*2,PH+CUSH_W*2,12,g);g.fill();
+  g.strokeStyle="rgba(0,0,0,.45)";g.lineWidth=1.5;g.stroke();
   // cloth
   g.fillStyle=paintTable._cloth;g.fillRect(RAIL,RAIL,PW,PH);
   g.strokeStyle="rgba(255,255,255,.20)";g.lineWidth=1.5;
@@ -9131,9 +9140,9 @@ function paintTable(g){
   g.fillStyle="#f3e9d2";
   var i,x,y;
   for(i=1;i<8;i++){x=RAIL+PW*i/8;
-    diamond(x,RAIL/2);diamond(x,CH-RAIL/2);}
+    diamond(x,DIA_OFF);diamond(x,CH-DIA_OFF);}
   for(i=1;i<4;i++){y=RAIL+PH*i/4;
-    diamond(RAIL/2,y);diamond(CW-RAIL/2,y);}
+    diamond(DIA_OFF,y);diamond(CW-DIA_OFF,y);}
   function diamond(cx,cy){
     g.beginPath();g.moveTo(cx,cy-6);g.lineTo(cx+4.5,cy);g.lineTo(cx,cy+6);g.lineTo(cx-4.5,cy);
     g.closePath();g.fill();
@@ -9149,18 +9158,19 @@ function drawDevPointLabels(){
   if(!G||!(G.basic||G.solo))return;
   var pts=[],i;
   for(i=1;i<8;i++){
-    pts.push([String(i*10),RAIL+PW*i/8,RAIL/2]);
-    pts.push([String(i*10),RAIL+PW*i/8,CH-RAIL/2]);
+    pts.push([String(i*10),RAIL+PW*i/8,DIA_OFF]);
+    pts.push([String(i*10),RAIL+PW*i/8,CH-DIA_OFF]);
   }
   for(i=1;i<4;i++){
-    pts.push([String(i*10),RAIL/2,RAIL+PH*i/4]);
-    pts.push([String(i*10),CW-RAIL/2,RAIL+PH*i/4]);
+    pts.push([String(i*10),DIA_OFF,RAIL+PH*i/4]);
+    pts.push([String(i*10),CW-DIA_OFF,RAIL+PH*i/4]);
   }
   ctx.save();
   ctx.font="900 16px 'Share Tech Mono','Noto Sans KR',monospace";
   ctx.textAlign="center";ctx.textBaseline="middle";
   pts.forEach(function(pt){
-    roundRect(pt[1]-17,pt[2]-11,34,22,6,ctx);
+    /* 숫자 칸도 나무 레일(WOOD_W) 안에 들어오게 줄인다 */
+    roundRect(pt[1]-15,pt[2]-10,30,20,6,ctx);
     ctx.fillStyle="rgba(8,13,20,.88)";ctx.fill();
     ctx.strokeStyle="rgba(232,200,126,.9)";ctx.lineWidth=1.2;ctx.stroke();
     ctx.fillStyle="#ffe9a8";ctx.fillText(pt[0],pt[1],pt[2]+0.5);
