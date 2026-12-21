@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1208">
+<meta name="samgu-version" content="20261221-1212">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -6461,6 +6461,9 @@ var DT=1/180;
    blunder는 오차가 2.2~3.2배로 커지는 큰 실수 확률이다.
    12단계 전체에서 단계가 오를수록 세 값이 모두 단조롭게 줄어,
    낮은 난이도일수록 자주 틀리고 마스터도 가끔은 틀린다.
+   중수 구간은 득점과 연속 득점이 과하게 이어지지 않도록 세 오차를
+   모두 넓혔되, 초보 3단계보다 정확하고 고수 1단계보다 부정확한
+   순서와 1·2·3단계 사이의 간격은 그대로 유지한다.
    종전 값은 오차가 득점 각도 여유보다 훨씬 작아 사실상 다 맞혔다.
    물리·가이드 세팅은 연습모드 기준 그대로고, 난이도는 이 오차로만 갈린다 */
 var DIFFS=[
@@ -6469,9 +6472,9 @@ var DIFFS=[
     {sujiNum:"10", err:0.85,perr:0.100,blunder:0.150,defense:false, position:false},
     {sujiNum:"12", err:0.70,perr:0.085,blunder:0.110,defense:false, position:false}],
   [ /* 중수 */
-    {sujiNum:"15", err:0.64,perr:0.075,blunder:0.080,defense:false, position:false},
-    {sujiNum:"18", err:0.55,perr:0.065,blunder:0.060,defense:false, position:false},
-    {sujiNum:"21", err:0.46,perr:0.055,blunder:0.042,defense:false, position:false}],
+    {sujiNum:"15", err:0.68,perr:0.082,blunder:0.105,defense:false, position:false},
+    {sujiNum:"18", err:0.60,perr:0.072,blunder:0.086,defense:false, position:false},
+    {sujiNum:"21", err:0.52,perr:0.062,blunder:0.068,defense:false, position:false}],
   [ /* 고수 */
     {sujiNum:"22", err:0.36,perr:0.042,blunder:0.026,defense:true,  position:false},
     {sujiNum:"24", err:0.30,perr:0.035,blunder:0.018,defense:true,  position:false},
