@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1622">
+<meta name="samgu-version" content="20261221-1633">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1217,6 +1217,15 @@ body.live-dock .mediaempty,body.yt-dock .mediaempty{visibility:hidden}
 
 /* ---------- education ---------- */
 .overlay{position:fixed;inset:0;background:rgba(6,10,14,.72);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+/* 유저 승리·짐(패배) 메뉴는 하단 유튜브 영상(z-index 55, 확대
+   59)·라이브 창·미디어 도크보다 제일 앞에 띄운다: 영상이
+   실행 중이어도 메뉴 아랫부분이 영상에 가려 잘리지 않는다.
+   둘이 치기 복제본도 같은 클래스를 복사해 함께 앞에 온다 */
+.overlay.winfront{z-index:130}
+body:not(.human-mode) .overlay.winfront{
+  padding-bottom:max(14px,env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px))}
+.overlay.winfront .sheet{max-height:100%}
 .sheet{background:linear-gradient(180deg,#161e28 0%,#10161f 100%);color:var(--ink);border-radius:18px;max-width:860px;width:100%;max-height:92dvh;
   display:flex;flex-direction:column;box-shadow:var(--shadow);border:1px solid rgba(201,164,92,.45)}
 .sheet header{display:flex;align-items:center;gap:10px;padding:16px 20px 10px}
@@ -5910,7 +5919,7 @@ body.basic-mode.in-game #game .shootrow #reviewBtn{order:4;
 </div>
 
 <!-- ======= WIN ======= -->
-<div class="overlay hidden" id="winOverlay">
+<div class="overlay winfront hidden" id="winOverlay">
   <div class="sheet" style="max-width:520px">
     <div class="body winbox">
       <div class="goalburstwrap" id="winBurst"><span class="goalburst">🏆</span><i style="--x:-72px;--y:-46px;--c:#ffd166;--d:.05s"></i><i style="--x:72px;--y:-46px;--c:#ff7a9e;--d:.12s"></i><i style="--x:-88px;--y:8px;--c:#7ee0c2;--d:.18s"></i><i style="--x:88px;--y:8px;--c:#8ecbff;--d:.08s"></i><i style="--x:-52px;--y:52px;--c:#ff9f6e;--d:.22s"></i><i style="--x:52px;--y:52px;--c:#ffd166;--d:.15s"></i><i style="--x:0px;--y:-76px;--c:#fff3c4;--d:.1s"></i></div>
