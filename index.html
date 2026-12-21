@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-0010">
+<meta name="samgu-version" content="20261221-1126">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -9810,13 +9810,18 @@ function drawGuide(cue){
     var side,pointVal;
     if(tx<ty){side=dirx>0?"r":"l";pointVal=Math.round(ey/PH*40/5)*5;}
     else{side=diry>0?"b":"t";pointVal=Math.round(ex/PW*80/5)*5;}
-    // 맞힐 쿠션 위치를 링으로 찍어 준다
+    // 맞힐 쿠션 위치를 링으로 찍어 준다. ex·ey는 쿠션에 닿는 순간의
+    // 공 중심이라 쿠션 안쪽 경계에서 공 반지름(BR)만큼 떨어져 있다.
+    // 가이드선·반사 계산은 공 중심 그대로 두고, 포인트 마커(링·점·숫자)만
+    // 공이 닿는 쿠션 안쪽 경계 위로 옮겨 찍는다
+    var mx=side==="l"?0:side==="r"?PW:ex;
+    var my=side==="t"?0:side==="b"?PH:ey;
     ctx.strokeStyle="rgba(255,214,90,.95)";ctx.lineWidth=2.2/view.zoom;
-    ctx.beginPath();ctx.arc(ex,ey,9/view.zoom,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(mx,my,9/view.zoom,0,7);ctx.stroke();
     ctx.fillStyle="rgba(255,214,90,.95)";
-    ctx.beginPath();ctx.arc(ex,ey,3.6/view.zoom,0,7);ctx.fill();
-    var lx=clamp(ex+(side==="l"?24:side==="r"?-24:0),40,PW-40);
-    var ly=clamp(ey+(side==="t"?24:side==="b"?-16:4),16,PH-8);
+    ctx.beginPath();ctx.arc(mx,my,3.6/view.zoom,0,7);ctx.fill();
+    var lx=clamp(mx+(side==="l"?24:side==="r"?-24:0),40,PW-40);
+    var ly=clamp(my+(side==="t"?24:side==="b"?-16:4),16,PH-8);
     var pointName=(side==="t"||side==="b")
       ?(side==="t"?"T":"B")+clamp(Math.round(ex/PW*8),1,7)
       :(side==="l"?"L":"R")+clamp(Math.round(ey/PH*4),1,3);
