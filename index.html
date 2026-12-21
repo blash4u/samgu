@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-2055">
+<meta name="samgu-version" content="20261221-2057">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5542,6 +5542,54 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     #game .tablewrap{
     width:calc(100% + 12px);max-width:100vw;margin-left:-6px}
 }
+/* 모바일 기본 연습 가로(폰): 세팅 드롭다운은 당점볼 외곽선
+   안에 넣지 않고, 당점볼 구역 높이를 드롭다운 높이(38px)와
+   간격(5px)만큼 줄인 뒤 그 위에 둔다. 드롭다운 너비는
+   당점볼 상자와 같은 열 너비로 맞추고, 줄어든 만큼만
+   차지하므로 두께 인포·그립/큐 속도·당구대 위치는 그대로다
+   (자리 이동은 syncCuePickPlacement가 모바일 가로에서만
+   당점볼 상자 앞 형제로 옮긴다). 세로·태블릿 배치는 그대로다 */
+@media (orientation:landscape) and (max-height:460px),
+  (orientation:landscape) and (max-height:560px)
+    and (max-width:760px){
+  body.basic-mode.in-game #game
+    .controls:not(.human-top)>.basicsetupwrap{
+    grid-column:2;grid-row:3/span 3;align-self:start;
+    justify-self:stretch;display:flex;width:100%;min-width:0;
+    height:38px;position:relative;z-index:6}
+  body.basic-mode.in-game #game
+    .controls:not(.human-top)>.basicsetupwrap #basicNextBtn{
+    display:inline-flex;align-items:center;justify-content:center;
+    gap:4px;width:100%;min-width:0;height:38px;min-height:38px;
+    padding:5px 7px;border-radius:14px;
+    border:1.5px solid rgba(201,164,92,.9);
+    background:linear-gradient(180deg,rgba(201,164,92,.30),
+      rgba(201,164,92,.12));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),
+      0 0 0 1px rgba(201,164,92,.25);
+    color:#f3d894;font:inherit;font-size:13.5px;font-weight:900;
+    letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+  body.basic-mode.in-game #game
+    .controls:not(.human-top)>.basicsetupwrap #basicNextBtn:hover,
+  body.basic-mode.in-game #game
+    .controls:not(.human-top)>.basicsetupwrap #basicNextBtn:active{
+    border-color:var(--brass2);color:#ffe9b0}
+  body.basic-mode.in-game #game
+    .controls:not(.human-top)>.basicsetupwrap .basicsetuplist{
+    left:0;right:auto;min-width:100%}
+  body.basic-mode.in-game #game
+    .controls:not(.human-top)>.basicsetupwrap .basicsetuplist button{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1.5px solid rgba(255,255,255,.18);background:var(--panel2);
+    color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;
+    cursor:pointer;white-space:nowrap}
+  /* 당점볼 구역: 정사각형 높이를 드롭다운+간격만큼 줄이고
+     그만큼 아래로 내려, 드롭다운이 외곽선 위에 선다 */
+  body.basic-mode.in-game #game .centerball{
+    grid-column:2;grid-row:3/span 3;align-self:start;
+    height:calc(var(--midcol) - 43px);aspect-ratio:auto;
+    margin-top:43px;padding:4px;gap:2px;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -8674,10 +8722,13 @@ function syncCuePickPlacement(){
         "(orientation: landscape) and (max-height: 460px), "+
         "(orientation: landscape) and (max-height: 560px) "+
         "and (max-width: 760px)").matches;
-      /* 모바일·태블릿 세로 기본 연습: 세팅 드롭다운은 당구대
-         아래 줄이 아니라 당점구 외곽선 안쪽 상단에 둔다
+      /* 모바일 가로 기본 연습: 세팅 드롭다운은 당점볼 외곽선
+         안에 넣지 않고 당점볼 상자 앞 형제로 옮겨, 높이를
+         줄인 당점볼 구역 위에 둔다(배치는 스타일 끝 규칙).
+         모바일·태블릿 세로 기본 연습은 종전대로 당구대 아래
+         줄이 아니라 당점구 외곽선 안쪽 상단에 둔다
          (너비·외곽선은 당점구 상자와 맞추고 강조한다) */
-      var mobileBasic=mobileLand||window.matchMedia(
+      var mobilePortraitBasic=window.matchMedia(
         "(orientation: portrait) and (max-width: 600px)").matches;
       var tabletPortraitBasic=window.matchMedia(
         "(orientation: portrait) and (min-width: 601px) "+
@@ -8686,7 +8737,11 @@ function syncCuePickPlacement(){
         "and (pointer: coarse)").matches;
       var centerBall=document.querySelector(
         "#game .controls:not(.human-top) .centerball");
-      if((mobileBasic||tabletPortraitBasic)&&centerBall){
+      if(mobileLand&&centerBall&&centerBall.parentNode){
+        if(setup&&(setup.parentNode!==centerBall.parentNode||
+            setup.nextElementSibling!==centerBall))
+          centerBall.parentNode.insertBefore(setup,centerBall);
+      }else if((mobilePortraitBasic||tabletPortraitBasic)&&centerBall){
         if(setup&&setup.parentNode!==centerBall)
           centerBall.insertBefore(setup,centerBall.firstChild);
       }else if(setup&&setup.parentNode!==box)box.appendChild(setup);
