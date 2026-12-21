@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1555">
+<meta name="samgu-version" content="20261221-1607">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5106,6 +5106,137 @@ body.basic-mode.in-game #game .shootrow #reviewBtn{order:4;
   body.in-game #game .retrybtn{height:clamp(48px,13dvh,60px);
     flex-direction:column;gap:1px;font-size:12.5px;padding:4px 2px}
   body.in-game #game .retrybtn .retryicon{font-size:15px}
+}
+/* ===== 태블릿 세로모드: 기본 연습·자유 연습 조작부 =====
+   폰 세로(600px 이하)·가로·PC 배치는 건드리지 않고, 태블릿
+   세로(601~920px + 921px 이상 터치)에서만 바꾼다.
+   기본 연습: AI모드·치기·다시 치기·다시 보기 네 버튼을 조작부
+   제일 하단 한 줄로 내리고, 미세 조정은 우측에, 그 아래에
+   그립과 큐 속도를 쌓으며, 좌측 당점 공은 우측 열 너비를
+   뺀 남은 가로폭 안에서 최대한 크게 키운다. 유튜브가 없는
+   기본 연습은 조작부가 남은 세로 공간을 전부 차지해 버튼
+   줄이 화면 제일 아래에 붙고, 남는 높이는 미세 조정 버튼이
+   가져간다. 전체화면에서는 버튼 줄이 미디어 공간으로 옮겨져
+   조작부 아래 제일 하단에 그대로 선다.
+   자유 연습: 다시 치기·다시 보기를 두 줄로 쌓아 그만큼
+   치기 버튼을 다시 크게 키운다(칠 공 선택은 종전대로
+   그 우측에 위아래로 선다) */
+@media (orientation:portrait) and (min-width:601px) and (max-width:920px),
+  (orientation:portrait) and (min-width:921px) and (pointer:coarse){
+  /* --- 기본 연습 --- */
+  /* 시스템 드롭박스는 당구대 우측 끝에 맞춰 정렬한다
+     (목록도 드롭박스 우측 기준으로 펼쳐져 화면 안에 든다) */
+  body.basic-mode.in-game #game .tablecol>.cuepick{
+    align-self:flex-end}
+  body.basic-mode.in-game #game .controls{
+    --ball:clamp(150px,min(28dvh,
+      calc((100vw - clamp(220px,32vw,320px) - 62px)/1.62)),360px);
+    flex:1 1 auto;min-height:0;width:100%;
+    grid-template-columns:minmax(0,1fr) clamp(220px,32vw,320px);
+    grid-template-rows:minmax(96px,1fr) auto auto auto auto;
+    grid-template-areas:"ball fine" "ball grip" "ball cue"
+      "thick thick" "shoot shoot";
+    column-gap:14px;row-gap:8px;align-items:center}
+  /* 미세 조정과 두께 인포를 한 묶음에서 풀어 각자 칸에 넣는다 */
+  body.basic-mode.in-game #game .controls .side-left{
+    display:contents}
+  body.basic-mode.in-game #game .controls .finectl{
+    grid-area:fine;align-self:stretch;min-height:0;width:100%}
+  body.basic-mode.in-game #game .controls .fineaim{
+    flex:1 1 auto;min-height:0;width:100%}
+  body.basic-mode.in-game #game .controls .fineaim button{
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:6px;height:auto;min-height:64px;
+    padding:8px}
+  body.basic-mode.in-game #game .controls .fineaim button b{
+    font-size:26px}
+  body.basic-mode.in-game #game .controls .fineaim button .steplabel{
+    font-size:12px;margin-top:0}
+  /* 좌측 당점 공: 남은 가로폭을 다 쓰는 가장 큰 지름 */
+  body.basic-mode.in-game #game .controls .centerball{
+    grid-area:ball;justify-self:center;align-self:center;
+    --ball:clamp(150px,min(28dvh,
+      calc((100vw - clamp(220px,32vw,320px) - 62px)/1.62)),360px)}
+  body.basic-mode.in-game #game .controls .sliders>div:first-child{
+    grid-area:grip;min-width:0;width:100%}
+  body.basic-mode.in-game #game .controls .cuectl{
+    grid-area:cue;min-width:0;width:100%}
+  body.basic-mode.in-game #game .controls input[type=range]{
+    height:26px}
+  body.basic-mode.in-game #game .controls .cuegauge{height:18px}
+  /* 두께 인포는 공과 우측 열 아래 한 줄로 편다 */
+  body.basic-mode.in-game #game .controls .thickread{
+    grid-area:thick;width:100%;height:30px;min-height:30px;
+    padding:2px 10px;font-size:13px}
+  /* 네 버튼은 제일 하단 한 줄, 같은 너비로 나란히 선다 */
+  body.basic-mode.in-game #game .controls .shootrow{
+    grid-area:shoot;min-width:0;width:100%;align-self:stretch}
+  body.basic-mode.in-game #game .shootrow{gap:8px}
+  body.basic-mode.in-game #game .shootrow #basicAiBtn{order:1}
+  body.basic-mode.in-game #game .shootrow #shootBtn{order:2}
+  body.basic-mode.in-game #game .shootrow #retryBtn{order:3}
+  body.basic-mode.in-game #game .shootrow #reviewBtn{order:4}
+  body.basic-mode.in-game #game .shootrow #basicAiBtn,
+  body.basic-mode.in-game #game .shootrow #shootBtn,
+  body.basic-mode.in-game #game .shootrow #retryBtn,
+  body.basic-mode.in-game #game .shootrow #reviewBtn{
+    flex:1 1 0;width:auto;min-width:0;aspect-ratio:auto;
+    height:clamp(68px,6.5dvh,88px);
+    min-height:clamp(68px,6.5dvh,88px);padding:6px 4px}
+  body.basic-mode.in-game #game .shootrow #shootBtn{font-size:23px}
+  body.basic-mode.in-game #game .shootrow #basicAiBtn{font-size:19px}
+  body.basic-mode.in-game #game .shootrow .retrybtn .retryicon{
+    font-size:19px}
+  body.basic-mode.in-game #game .shootrow .retrybtn .retrylabel{
+    font-size:15px}
+  /* 전체화면: 버튼 줄이 든 미디어 공간이 조작부 아래
+     제일 하단에 붙는다 */
+  body.basic-mode.is-fullscreen.in-game #game .mediadock{
+    width:100%}
+  /* 시스템 드롭박스 아래 설명 문구: 한 줄을 넘는 긴 문장은
+     좌측으로 흘러 끝까지 전부 보인다. 문구 칸 너비(100cqw)보다
+     짧으면 이동량이 0이라 가운데 그대로 서고, 길면 넘치는
+     만큼만 흘러 마지막 글자까지 보인다. 흐름 속도는
+     measureFlow가 넘치는 길이에 맞춰 넣은 --flowdur를 쓴다 */
+  body.basic-mode.in-game #game .practiceinfo{
+    container-type:inline-size;text-align:left}
+  body.basic-mode.in-game #game .practiceinfo>span{
+    display:block;width:max-content;max-width:none;
+    margin:0 auto;overflow:visible;
+    animation:basicTipFlow var(--flowdur,16s) linear infinite}
+  @keyframes basicTipFlow{
+    0%,12%{transform:translateX(0)}
+    82%,100%{transform:translateX(min(0px,calc(-100% + 100cqw)))}}
+  @media (prefers-reduced-motion:reduce){
+    body.basic-mode.in-game #game .practiceinfo>span{
+      animation:none;width:auto;max-width:100%;
+      white-space:normal;word-break:keep-all;
+      overflow-wrap:anywhere}}
+  /* --- 자유 연습 --- */
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow{
+    display:grid;gap:7px;width:100%;min-width:0;
+    height:clamp(88px,8.5dvh,108px);
+    grid-template-columns:minmax(0,1fr) clamp(84px,12.5vw,104px) 52px;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"shoot retry cue" "shoot review cue"}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow #shootBtn{
+    grid-area:shoot;width:auto;min-width:0;height:auto;
+    min-height:0;padding:6px 4px;font-size:24px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow #retryBtn{grid-area:retry}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow #reviewBtn{grid-area:review}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow #retryBtn,
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow #reviewBtn{
+    width:auto;min-width:0;height:auto;min-height:0;
+    padding:4px 2px;flex-direction:column;gap:1px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow .cuepick{
+    grid-area:cue;width:auto;min-width:0;align-self:stretch}
 }
 </style>
 </head>
@@ -14751,22 +14882,33 @@ function showBanner(msg,sub,lucky,holdMs,side){
 function measureFlow(container){
   if(!container)return;
   var span=container.querySelector("span");if(!span)return;
-  container.classList.remove("marquee");
-  requestAnimationFrame(function(){
+  function measure(){
+    container.classList.remove("marquee");
     var cs=getComputedStyle(container);
     /* 인포창 맨 앞 고정 제목이 있으면 문구가 쓸 수 있는 너비는
        문구 칸 자체의 너비다 */
     var avail=span.clientWidth||
       container.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-    var w=span.scrollWidth;
-    if(avail>0&&w>avail+2){
+    if(!(avail>0))return;
+    /* 문구 칸 너비에 눌린 상태에서는 실제 문장 길이가 재지지
+       않으므로, 잠깐 한 줄 전체 너비로 펴서 재고 바로 되돌린다
+       (같은 프레임 안이라 화면에 그려지지 않는다) */
+    var prevMax=span.style.maxWidth,prevW=span.style.width;
+    span.style.maxWidth="none";span.style.width="max-content";
+    var w=span.getBoundingClientRect().width;
+    span.style.maxWidth=prevMax;span.style.width=prevW;
+    if(w>avail+2){
       var shift=w-avail;
       container.style.setProperty("--flowshift",shift+"px");
       container.style.setProperty("--flowdur",
         Math.max(4.5,shift/38/0.7+1.8).toFixed(1)+"s");
       container.classList.add("marquee");
     }
-  });
+  }
+  /* 바로 한 번 재고, 배치가 자리 잡은 다음 프레임에 다시 재서
+     긴 문장이 잘린 채로 남지 않게 한다 */
+  measure();
+  requestAnimationFrame(measure);
 }
 function flowText(container,text){
   var span=container?container.querySelector("span"):null;
