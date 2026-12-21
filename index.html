@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-2051">
+<meta name="samgu-version" content="20261221-2055">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5189,10 +5189,11 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
 @media (orientation:portrait) and (min-width:601px) and (max-width:920px),
   (orientation:portrait) and (min-width:921px) and (pointer:coarse){
   /* --- 기본 연습 --- */
-  /* 시스템 드롭박스는 당구대 우측 끝에 맞춰 정렬한다
-     (목록도 드롭박스 우측 기준으로 펼쳐져 화면 안에 든다) */
+  /* 세팅 드롭다운은 당점구 외곽선 안쪽 상단에 넣는다
+     (자리 이동은 syncCuePickPlacement). 당구대 아래 빈
+     칠 공 선택 줄은 접어 그 높이를 조작부가 쓴다 */
   body.basic-mode.in-game #game .tablecol>.cuepick{
-    align-self:flex-end}
+    display:none}
   /* 시스템 드롭박스: 높이와 좌우 폭을 넓히고 금색 테두리·
      어두운 바탕·금색 글자로 눈에 잘 들어오게 하며, 펼쳐지는
      목록도 박스 폭에 맞춰 넓힌다 */
@@ -5240,11 +5241,20 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     font-size:26px}
   body.basic-mode.in-game #game .controls .fineaim button .steplabel{
     font-size:12px;margin-top:0}
-  /* 좌측 당점 공: 남은 가로폭을 다 쓰는 가장 큰 지름 */
+  /* 좌측 당점 공: 남은 가로폭을 다 쓰는 가장 큰 지름.
+     칸을 위아래로 다 채워 세팅 드롭다운이 외곽선 안쪽
+     상단에 붙고, 공은 드롭다운 아래 남은 공간 가운데에
+     선다. 드롭다운 너비는 공 무대 너비와 같게 맞춘다 */
   body.basic-mode.in-game #game .controls .centerball{
-    grid-area:ball;justify-self:center;align-self:center;
+    grid-area:ball;justify-self:stretch;align-self:stretch;
+    justify-content:flex-start;gap:8px;min-height:0;
     --ball:clamp(150px,min(28dvh,
       calc((100vw - clamp(220px,32vw,320px) - 62px)/1.62)),360px)}
+  body.basic-mode.in-game #game .controls .centerball
+    .basicsetupwrap{flex:none}
+  body.basic-mode.in-game #game .controls .centerball .ballwrap{
+    flex:1 1 auto;min-height:0;width:100%;
+    justify-content:center}
   body.basic-mode.in-game #game .controls .sliders>div:first-child{
     grid-area:grip;min-width:0;width:100%}
   body.basic-mode.in-game #game .controls .cuectl{
@@ -5256,10 +5266,13 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
   body.basic-mode.in-game #game .controls .thickread{
     grid-area:thick;width:100%;height:30px;min-height:30px;
     padding:2px 10px;font-size:13px}
-  /* 네 버튼은 제일 하단 한 줄, 같은 너비로 나란히 선다 */
+  /* 네 버튼은 제일 하단 한 줄, 같은 너비로 나란히 선다.
+     버튼 자체만 크게 키우고, 버튼 줄을 박스로 감싸지
+     않는다(배경·테두리·여백 없음) */
   body.basic-mode.in-game #game .controls .shootrow{
     grid-area:shoot;min-width:0;width:100%;align-self:stretch}
-  body.basic-mode.in-game #game .shootrow{gap:8px}
+  body.basic-mode.in-game #game .shootrow{gap:10px;
+    background:none;border:none;box-shadow:none;padding:0}
   body.basic-mode.in-game #game .shootrow #basicAiBtn{order:1}
   body.basic-mode.in-game #game .shootrow #shootBtn{order:2}
   body.basic-mode.in-game #game .shootrow #retryBtn{order:3}
@@ -5269,14 +5282,14 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
   body.basic-mode.in-game #game .shootrow #retryBtn,
   body.basic-mode.in-game #game .shootrow #reviewBtn{
     flex:1 1 0;width:auto;min-width:0;aspect-ratio:auto;
-    height:clamp(50px,4.6dvh,60px);
-    min-height:clamp(50px,4.6dvh,60px);padding:4px}
-  body.basic-mode.in-game #game .shootrow #shootBtn{font-size:23px}
-  body.basic-mode.in-game #game .shootrow #basicAiBtn{font-size:19px}
+    height:clamp(78px,7.2dvh,96px);
+    min-height:clamp(78px,7.2dvh,96px);padding:6px 4px}
+  body.basic-mode.in-game #game .shootrow #shootBtn{font-size:30px}
+  body.basic-mode.in-game #game .shootrow #basicAiBtn{font-size:24px}
   body.basic-mode.in-game #game .shootrow .retrybtn .retryicon{
-    font-size:19px}
+    font-size:24px}
   body.basic-mode.in-game #game .shootrow .retrybtn .retrylabel{
-    font-size:15px}
+    font-size:18px}
   /* 전체화면: 버튼 줄이 든 미디어 공간이 조작부 아래
      제일 하단에 붙는다 */
   body.basic-mode.is-fullscreen.in-game #game .mediadock{
@@ -5308,9 +5321,8 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
      나눠 가져, 미세 조정 버튼이 대략 반 높이가 되고
      흰공·노란공이 그 아래를 채운다.
      우측: 치기·다시 치기·다시 보기 세 버튼만 남는다. 다시
-     치기·다시 보기는 종전 너비 그대로 두 줄로 쌓아 높이만
-     치기 높이에 맞춰 나누고, 치기는 흰공·노란공이 빠진
-     여백까지 전부 채우게 크게 키운다 */
+     치기·다시 보기는 폭을 넓혀 치기와 같은 너비로 공간을
+     채우고 두 줄로 쌓아 높이만 치기 높이에 맞춰 나눈다 */
   body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
     #game .controls .side-left .finectl{
     flex:1.15 1 0;min-height:0;width:100%}
@@ -5335,7 +5347,7 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     #game .shootrow{
     display:grid;gap:7px;width:100%;min-width:0;
     height:clamp(88px,8.5dvh,108px);
-    grid-template-columns:minmax(0,1fr) clamp(84px,12.5vw,104px);
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     grid-template-rows:minmax(0,1fr) minmax(0,1fr);
     grid-template-areas:"shoot retry" "shoot review"}
   body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
@@ -5350,8 +5362,9 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     #game .shootrow #retryBtn,
   body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
     #game .shootrow #reviewBtn{
-    width:auto;min-width:0;height:100%;min-height:0;
-    align-self:stretch;padding:4px 2px;flex-direction:column;gap:1px}
+    width:100%;min-width:0;height:100%;min-height:0;
+    justify-self:stretch;align-self:stretch;
+    padding:4px 2px;flex-direction:column;gap:1px}
   /* --- AI 대전 ---
      치기 버튼을 조금 줄이고 그 옆(우측)에 다시 보기를 같은
      높이로 둔다. 다시 보기는 방금 친 샷(내 샷·AI 샷 모두)을
@@ -8661,14 +8674,19 @@ function syncCuePickPlacement(){
         "(orientation: landscape) and (max-height: 460px), "+
         "(orientation: landscape) and (max-height: 560px) "+
         "and (max-width: 760px)").matches;
-      /* 모바일 기본 연습: 세팅 드롭다운은 당구대 아래 줄이
-         아니라 당점구 바로 위에 둔다(너비·외곽선은 당점구
-         상자와 맞추고 강조한다). 태블릿 세로는 종전 자리다 */
+      /* 모바일·태블릿 세로 기본 연습: 세팅 드롭다운은 당구대
+         아래 줄이 아니라 당점구 외곽선 안쪽 상단에 둔다
+         (너비·외곽선은 당점구 상자와 맞추고 강조한다) */
       var mobileBasic=mobileLand||window.matchMedia(
         "(orientation: portrait) and (max-width: 600px)").matches;
+      var tabletPortraitBasic=window.matchMedia(
+        "(orientation: portrait) and (min-width: 601px) "+
+        "and (max-width: 920px), "+
+        "(orientation: portrait) and (min-width: 921px) "+
+        "and (pointer: coarse)").matches;
       var centerBall=document.querySelector(
         "#game .controls:not(.human-top) .centerball");
-      if(mobileBasic&&centerBall){
+      if((mobileBasic||tabletPortraitBasic)&&centerBall){
         if(setup&&setup.parentNode!==centerBall)
           centerBall.insertBefore(setup,centerBall.firstChild);
       }else if(setup&&setup.parentNode!==box)box.appendChild(setup);
