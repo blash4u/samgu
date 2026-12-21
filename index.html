@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1302">
+<meta name="samgu-version" content="20261221-1313">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4983,33 +4983,37 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
 /* 큰 가로 화면 당점공 패널: 두께·삐짐은 별도 막대가 아니라
    당점공 패널 외곽선 안에 함께 넣는다(공 칸이 위쪽, 두께 줄이
    아래쪽을 맡아 한 외곽선으로 닫힌다). 당점공·당점 인포·두께
-   인포는 패널 가운데에 중앙 정렬하고, 공 너비가 크기를 제한해
-   남는 높이는 공 위·공과 당점 인포 사이·당점 인포와 두께
-   사이 세 곳에 고르게 나누되(space-evenly), 두께 글자 아래
-   여백은 줄이고 그만큼을 공 위 여백(칸 위쪽 padding)으로
-   옮긴다. 공 무대 높이를 보이는 공 지름과 같게
-   하고, 공 크기는 fitBallBox가 아래 글자가 잘리지 않는
-   범위에서 칸 너비·높이에 맞춰 최대로 조절한다 */
+   인포는 패널 가운데에 중앙 정렬한다. 두께 인포 아래 여백은
+   작게(4px) 줄이고 공·인포 묶음을 칸 아래쪽에 붙여, 남는
+   높이가 전부 공 위 여백이 되게 한다(공이 위 테두리에 닿지
+   않는다). 뒤 목적구는 당점공보다 지름 14px 크게 그려 정면
+   두께에서도 양옆으로 7px씩 삐져나와 보이게 하고, 공 무대
+   높이는 뒤 목적구 지름과 같게 한다. 공 크기는 fitBallBox가
+   아래 글자가 잘리지 않는 범위에서 칸 너비·높이에 맞춰
+   조절한다 */
 @media (orientation:landscape) and (min-width:921px)
   and (min-height:561px){
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball{
-    justify-content:space-evenly;align-items:center;text-align:center;
-    padding:clamp(10px,2.4dvh,26px) 8px 0;gap:0;overflow:hidden;
+    justify-content:flex-end;align-items:center;text-align:center;
+    padding:clamp(12px,2dvh,20px) 8px 2px;gap:6px;overflow:hidden;
     border-bottom:none;border-radius:16px 16px 0 0}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .ballwrap{margin:0 auto;flex:none}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .ballstage{
-    height:calc(var(--ball)*.7 + 4mm) !important;
+    height:calc(var(--ball)*.7 + 4mm + 14px) !important;
     max-width:100%}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
-    #game .centerball .spinpad,
+    #game .centerball .spinpad{top:7px}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
-    #game .centerball .objbehind:not(.cushionbehind){top:0}
+    #game .centerball .objbehind:not(.cushionbehind){
+    top:0;width:calc(var(--ball)*.7 + 4mm + 14px);
+    height:calc(var(--ball)*.7 + 4mm + 14px);
+    margin-left:calc(var(--ball)*-.35 - 2mm - 7px)}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .objbehind.cushionbehind{
-    top:calc(var(--balld)*.3984) !important}
+    top:calc(7px + var(--balld)*.3984) !important}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .spinlabel{
     flex:none;width:auto;max-width:calc(100% - 8px);margin:0 auto;
@@ -5022,9 +5026,9 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .thickread{
     width:100%;max-width:100%;margin:0;justify-self:stretch;
-    height:auto;min-height:25px;
-    padding:0 8px clamp(4px,1.4dvh,14px);
-    align-items:center;justify-content:center;text-align:center;
+    height:28px;min-height:28px;align-self:end;
+    padding:0 8px 4px;
+    align-items:flex-end;justify-content:center;text-align:center;
     border:1px solid rgba(201,164,92,.45);border-top:none;
     border-radius:0 0 16px 16px;
     background:#10161f;color:var(--ink)}
@@ -5708,7 +5712,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
 <!-- AI 길 읽는 중 팝업: 당구대 우측 상단 모서리에 띄운다.
      테이블 래퍼의 쌓임 맥락에 갇혀 상태줄·점수판에 덮이지
      않도록 body 바로 아래에 둔다(자리는 syncAiThinkRect) -->
-<div class="aithink" id="aiThink">AI가 길을 읽는 중<span class="dots"></span></div>
+<div class="aithink" id="aiThink">AI 치는 중<span class="dots"></span></div>
 
 <script>
 "use strict";
@@ -6318,7 +6322,7 @@ scotchPartner:{en:" (Scotch doubles — partner's turn)",zh:"（轮替双打 —
 winTitle:{en:"{names} win!",zh:"{names}获胜！",ko:"{names} 승리!"},
 winDetail:{en:"Final score {a} : {b} · {inning} innings · high run {high} · average {avg}",zh:"最终比分 {a} : {b} · {inning} 轮 · 最高连得 {high} · 平均 {avg}",ko:"최종 점수 {a} : {b} · {inning}이닝 · 하이런 {high} · 에버리지 {avg}"},
 aiThinkLag:{en:"AI is preparing the lag shot",zh:"AI 正在准备争先球",ko:"AI가 뱅킹샷을 준비 중"},
-aiThink:{en:"AI ({suji}) is reading the table",zh:"AI（{suji}）正在看球路",ko:"AI({suji})가 길을 읽는 중"},
+aiThink:{en:"AI is shooting",zh:"AI 击球中",ko:"AI 치는 중"},
 chipLagTurn:{en:"Lagging",zh:"争先中",ko:"뱅킹샷 차례"},
 chipWaiting:{en:"Waiting",zh:"等待中",ko:"대기 중"},
 modeAi:{en:"Vs AI {diff}",zh:"对战 AI {diff}",ko:"AI {diff}와 대결"},
@@ -9280,11 +9284,28 @@ function syncBannerRect(){
   syncReplayRect();
   syncAiThinkRect();
 }
-/* AI 길 읽는 중 팝업 자리: 당구대(캔버스) 우측 상단 모서리
-   안쪽 8px. 요소가 body 바로 아래에 있어 화면 고정 좌표
-   그대로 상태줄·점수판 위에 실제로 보이고, 화면 밖으로
-   잘리지 않게 붙잡는다 */
+/* AI 치는 중 팝업 자리: 상단 정보창 우측 빈곳, 당구대 바로 위
+   우측이다. 캔버스 우측 끝에 맞추고 캔버스 위쪽으로 8px 띄워
+   정보창 안에 겹쳐 보인다. 요소가 body 바로 아래에 있어 화면
+   고정 좌표 그대로 상태줄·점수판 위에 실제로 보이고, 화면
+   밖으로 잘리지 않게 붙잡는다 */
 var lastAiThinkRectKey="";
+/* AI 차례 내내(길 읽기·조준·스트로크·공이 구르는 동안) 팝업을
+   유지하고, 내 차례가 되면 숨긴다. 개발자·기본 연습 시범은
+   연출(aiAnim)이 도는 동안만 종전대로 보인다 */
+function syncAiThinkVisibility(){
+  var el=$("aiThink");if(!el)return;
+  var aiTurn=typeof isAITurn==="function"&&isAITurn()&&
+    G.phase!=="over"&&!$("game").classList.contains("hidden");
+  var show=aiTurn||!!aiAnim;
+  if(show&&!el.classList.contains("show")){
+    if(aiTurn&&typeof syncAiThinkText==="function")syncAiThinkText();
+    el.classList.add("show");
+  }else if(!show&&el.classList.contains("show")){
+    el.classList.remove("show");
+  }
+  if(show)syncAiThinkRect();
+}
 function syncAiThinkRect(){
   var el=$("aiThink");
   if(!el||!canvas||!canvas.offsetWidth)return;
@@ -9292,7 +9313,7 @@ function syncAiThinkRect(){
   var w=el.offsetWidth,h=el.offsetHeight;
   if(!w||!h)return;
   var left=clamp(rect.right-w-8,8,Math.max(8,window.innerWidth-w-8));
-  var top=clamp(rect.top+8,8,Math.max(8,window.innerHeight-h-8));
+  var top=clamp(rect.top-h-8,8,Math.max(8,window.innerHeight-h-8));
   var key=left.toFixed(1)+"|"+top.toFixed(1)+"|"+w+"x"+h;
   if(key===lastAiThinkRectKey)return;
   lastAiThinkRectKey=key;
@@ -9379,8 +9400,8 @@ function fitBallBox(){
     if(compact){
       /* 두 공 쌍의 너비와 무대 높이(보이는 지름)가 칸 안에
          다 들어가는 가장 큰 공으로 맞춘다 */
-      ball=Math.min(((boxR.width-16)/2-15.2)/0.7,
-        (boxR.height-reserve-15.2)/0.7);
+      ball=Math.min(((boxR.width-16)/2-26.2)/0.7,
+        (boxR.height-reserve-29.2)/0.7);
       ball=clamp(ball,32,252);
     }else{
     /* 점수판이 빠진 높이만큼 당점 공을 키운다. 뒤 적구가 좌우로
@@ -9409,8 +9430,8 @@ function fitBallBox(){
   }else if(compact){
     /* 쌍이 중앙에 오므로 너비는 두 공이 가장 벌어졌을 때의
        반쪽 너비(보이는 지름)가 칸 안에 드는 만큼까지 키운다 */
-    ball=Math.min(((boxR.width-16)/2-15.2)/0.7,
-      (boxR.height-reserve-15.2)/0.7);
+    ball=Math.min(((boxR.width-16)/2-26.2)/0.7,
+      (boxR.height-reserve-29.2)/0.7);
     ball=clamp(ball,32,232);
   }else{
     ball=Math.min((boxR.width-20)/2,boxR.height-labelH-31); /* 칸 공간에 맞게 키운다 */
@@ -14021,8 +14042,7 @@ function aiFallbackChoice(){
 }
 function syncAiThinkText(){
   $("aiThink").textContent=G&&(G.devTest||G.basicAiDemo)?tr("devAiThink")
-    :G&&G.lag?tr("aiThinkLag")
-    :tr("aiThink",{suji:tr("suji",{n:diffParams().sujiNum})});
+    :tr("aiThink");
   var dots=document.createElement("span");dots.className="dots";
   $("aiThink").appendChild(dots);
 }
@@ -16733,6 +16753,7 @@ function loop(now){
   requestAnimationFrame(loop);
   var dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
   updateAIAnim(now);
+  syncAiThinkVisibility();
   if(charging&&canAim()){
     /* 큐 속도 게이지는 누르고 있는 동안 커졌다 작아졌다 왕복한다.
        오른쪽 끝에 닿으면 왼쪽으로 돌아오고, 제일 좌측에 닿으면 다시 차오른다.
