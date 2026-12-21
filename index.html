@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1534">
+<meta name="samgu-version" content="20261221-1551">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -153,15 +153,15 @@ button{min-height:40px;cursor:pointer}
   border:1px solid var(--line);color:var(--muted);white-space:nowrap;margin-top:2px}
 .benefitstate.done{border-color:rgba(120,220,160,.55);color:#8fe3b0;background:rgba(46,160,90,.14)}
 .benefitstate.ing{border-color:rgba(201,164,92,.7);color:#e8c87e;background:rgba(201,164,92,.14)}
-/* 인증 마크·칭호: 받으면 금색 메달과 칭호가 눈에 보이게 뜬다 */
+/* 인증 마크·칭호: 받으면 금색 메달과 칭호가 눈에 보이게 뜬다.
+   내 점수 우측 칭호·뱃지는 표시만 하고 클릭되지 않으며,
+   뱃지·칭호 팝업은 아래 뱃지 보기 버튼으로만 들어간다 */
 .profilecard .btitle{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
-  min-height:0;cursor:pointer;
+  min-height:0;cursor:default;
   font-size:12.5px;font-weight:900;color:#241a05;white-space:nowrap;
   background:linear-gradient(180deg,#f6dd9a,#e3bc67 55%,#c9a45c);border:1px solid #8a6d33;
   box-shadow:0 4px 14px rgba(201,164,92,.45),inset 0 1px 0 rgba(255,255,255,.7)}
 .profilecard .btitle svg{width:13px;height:13px;display:block;flex:none}
-.profilecard .btitle:hover,.profilecard .btitle:active{filter:brightness(1.07)}
-.profilecard .btitle:focus-visible,.profilecard .ptitle:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
 .badgerow{display:flex;flex-direction:column;gap:7px;margin:2px 0 14px}
 .profilecard .badgeopenbtn{display:inline-flex;align-items:center;gap:7px;margin-top:9px;min-height:36px;
   padding:6px 14px;border-radius:999px;font-weight:900;font-size:13px;color:#241a05;cursor:pointer;
@@ -584,7 +584,7 @@ body.ticker-on .wrap{padding-top:50px}
 .profilecard .prow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .profilecard .psuji{font-family:"Noto Serif KR",serif;font-size:21px;font-weight:900;color:#fdf6e3}
 .profilecard .ptitle{font-weight:900;color:var(--brass2);font-size:13.5px;
-  background:none;border:0;padding:0;min-height:0;cursor:pointer}
+  background:none;border:0;padding:0;min-height:0;cursor:default}
 .profilecard .psession{margin-left:auto;font-size:11px;color:var(--club-muted);font-weight:700}
 .profilecard .pstats{margin-top:4px;font-size:12.5px;color:#e6dcc4;line-height:1.55}
 .profilecard .pstats b{color:#fff}
@@ -5077,6 +5077,36 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
     #game .thickread{padding-top:calc(var(--infogap,8px) - 4px)}
 }
 
+/* 연습 다시 버튼을 다시 치기·다시 보기로 나눈다. 두 버튼 모두
+   종전 다시 버튼 자리·높이를 그대로 쓰고, 기본 연습에서는
+   AI모드·치기 뒤에 같은 너비로 나란히 선다 */
+.shootrow #retryBtn,.shootrow #reviewBtn{white-space:nowrap;
+  justify-content:center;flex-direction:column;gap:1px;
+  padding:6px 10px}
+.shootrow #retryBtn .retryicon,.shootrow #reviewBtn .retryicon{
+  font-size:15px}
+.shootrow #retryBtn .retrylabel,.shootrow #reviewBtn .retrylabel{
+  font-size:13.5px;line-height:1.15}
+.shootrow .shootbtn{white-space:nowrap}
+.shootrow #reviewBtn.hidden{display:none}
+body.basic-mode.in-game #game .shootrow #reviewBtn{order:4;
+  flex:1 1 0;width:auto;min-width:0;aspect-ratio:auto}
+@media (orientation:portrait) and (max-width:600px){
+  /* 폰 세로 정사각 버튼 안에는 아이콘과 글자를 위아래로 넣는다 */
+  body.in-game #game .shootrow .retrybtn{flex-direction:column;gap:1px;
+    flex:1 1 0;width:auto;min-width:0;aspect-ratio:auto;padding:4px 2px}
+  body.in-game #game .shootrow .shootbtn{flex:1.2 1 0;min-width:0}
+  body.in-game #game .shootrow .retrybtn .retryicon{font-size:14px}
+  body.in-game #game .shootrow .retrybtn .retrylabel{
+    display:inline;font-size:11px;line-height:1.15}
+}
+@media (orientation:landscape) and (max-height:560px){
+  /* 폰 가로 오른쪽 열: 치기 아래 다시 치기·다시 보기를 쌓으므로
+     두 버튼 높이를 나눠 치기 자리가 지나치게 줄지 않게 한다 */
+  body.in-game #game .retrybtn{height:clamp(48px,13dvh,60px);
+    flex-direction:column;gap:1px;font-size:12.5px;padding:4px 2px}
+  body.in-game #game .retrybtn .retryicon{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -5392,7 +5422,8 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
             <!-- 기본 연습만: AI모드·치기·다시 세 버튼 -->
             <button type="button" class="shootbtn basicaibtn hidden" id="basicAiBtn" data-i18n="basicAiBtn">AI모드</button>
             <button class="shootbtn" id="shootBtn" data-i18n="shootBtn">치기</button>
-            <button class="retrybtn hidden" id="retryBtn" aria-label="방금 친 포지션으로 돌아가 다시 치기" title="방금 친 포지션으로 돌아가 다시 치기" data-i18n-aria="retryAria" data-i18n-title="retryAria"><span class="retryicon" aria-hidden="true">↺</span><span class="retrylabel" data-i18n="retryBtn">다시</span></button>
+            <button class="retrybtn hidden" id="retryBtn" aria-label="방금 친 포지션으로 돌아가 다시 치기" title="방금 친 포지션으로 돌아가 다시 치기" data-i18n-aria="retryAria" data-i18n-title="retryAria"><span class="retryicon" aria-hidden="true">↺</span><span class="retrylabel" data-i18n="retryBtn">다시 치기</span></button>
+            <button class="retrybtn reviewbtn hidden" id="reviewBtn" aria-label="방금 친 샷의 길을 표시하면서 다시 재생" title="방금 친 샷의 길을 표시하면서 다시 재생" data-i18n-aria="reviewAria" data-i18n-title="reviewAria"><span class="retryicon" aria-hidden="true">▶</span><span class="retrylabel" data-i18n="reviewBtn">다시 보기</span></button>
             <!-- 칠 공 선택: 기본 연습은 당구대 아래 중간, 자유 연습은 다시 버튼 우측 -->
             <div class="cuepick hidden" id="cuePick" role="group" aria-label="칠 공 선택" data-i18n-aria="photoCuePick">
               <button type="button" class="cuepickbtn on" data-cue-pick="white" aria-pressed="true" aria-label="흰공으로 치기" title="흰공으로 치기" data-i18n-aria="cuePickWhiteAria" data-i18n-title="cuePickWhiteAria"><span class="mball w" aria-hidden="true"></span><span class="cuepicklabel" data-i18n="ballShort_white">흰공</span></button>
@@ -5893,7 +5924,7 @@ target15Btn:{en:"<b>15 pts</b><small>Long game</small>",zh:"<b>15 分</b><small>
 target20Btn:{en:"<b>20 pts</b><small>Tournament feel</small>",zh:"<b>20 分</b><small>比赛感觉</small>",ko:"<b>20점</b><small>대회 느낌</small>"},
 targetHintPractice:{en:"Reaching the <b>target score</b> celebrates the goal and asks whether to keep playing or stop.",zh:"达到<b>目标分数</b>时会庆祝达成，并询问继续还是结束。",ko:"<b>목표 점수</b>에 닿으면 달성을 축하하고 계속할지 그만할지 묻습니다."},
 targetHintMatch:{en:"Reaching the <b>target score</b> celebrates the goal and asks whether to keep playing or stop. Continuing gives the opponent an equalizing inning.",zh:"达到<b>目标分数</b>时会庆祝达成，并询问继续还是结束。继续则给对手一次追平局的机会。",ko:"<b>목표 점수</b>에 닿으면 달성을 축하하고 계속할지 그만할지 묻습니다. 계속하면 후구(동등 이닝) 기회가 상대에게 주어집니다."},
-targetHintAi:{en:"In AI matches the <b>target score</b> opens in order — 5, 10, 15, then 20 points in each stage. Win at 20 to open the next stage, again from 5 points.",zh:"AI 对战中<b>目标分数</b>按顺序开放：每档依次为5、10、15、20分。赢下20分后开放下一档，再从5分开始。",ko:"AI 대전에서는 <b>목표 점수</b>가 단계마다 5·10·15·20점 차례로 열립니다. 20점까지 이기면 다음 단계가 열리고, 다시 5점부터 차례로 열립니다."},
+targetHintAi:{en:"Pick the stage, then press a <b>target score</b> to start. Targets open in order — 5, 10, 15, then 20 points in each stage. Win at 20 to open the next stage, again from 5 points.",zh:"先选档位，再按<b>目标分数</b>开始。目标分数按顺序开放：每档依次为5、10、15、20分。赢下20分后开放下一档，再从5分开始。",ko:"단계를 고른 뒤 <b>목표 점수</b>를 누르면 바로 시작합니다. 목표 점수는 단계마다 5·10·15·20점 차례로 열리고, 20점까지 이기면 다음 단계가 열려 다시 5점부터 차례로 열립니다."},
 scoreboardAria:{en:"Scoreboard",zh:"记分牌",ko:"점수판"},
 aimStatus:{en:"Take aim",zh:"请瞄准",ko:"조준하세요"},
 objBall1:{en:"1st object",zh:"第一目标球",ko:"제1적구"},
@@ -5925,7 +5956,12 @@ spinPadAria:{en:"Tip position ball. On PC, WASD moves the tip position",zh:"击�
 thickDefault:{en:"Thickness — aim to see",zh:"厚薄 — 瞄准时显示",ko:"두께 — 조준하면 표시"},
 shootBtn:{en:"Shoot",zh:"击球",ko:"치기"},
 basicResetBtn:{en:"Reset",zh:"重置",ko:"리셋"},
-retryBtn:{en:"Again",zh:"重来",ko:"다시"},
+retryBtn:{en:"Shoot again",zh:"再打一次",ko:"다시 치기"},
+reviewBtn:{en:"Watch again",zh:"再看一次",ko:"다시 보기"},
+reviewAria:{en:"Replay the shot you just played with its path shown",zh:"显示刚才击球的路线并回放",ko:"방금 친 샷의 길을 표시하면서 다시 재생"},
+reviewStatus:{en:"Replaying your last shot — its path is shown on the table",zh:"正在回放刚才的击球 — 路线已显示在球台上",ko:"방금 친 샷을 다시 재생합니다 — 길이 테이블에 표시됩니다"},
+reviewDoneStatus:{en:"Replay finished",zh:"回放结束",ko:"다시 보기가 끝났습니다"},
+reviewNoShot:{en:"No shot to watch yet",zh:"还没有可回放的击球",ko:"아직 다시 볼 샷이 없습니다"},
 retryAria:{en:"Go back to the position you just shot and shoot again",zh:"回到刚才击球的球形再打",ko:"방금 친 포지션으로 돌아가 다시 치기"},
 retryStatus:{en:"Back to the position you just shot — tip restored to where you shot from",zh:"已回到刚才击球的球形 — 击球点已恢复到击球时的位置",ko:"방금 친 포지션으로 돌아왔습니다 — 당점도 칠 때 그대로입니다"},
 retryNoShot:{en:"No shot yet, so the layout stays — tip reset to center",zh:"还没有击球，球形不变 — 击球点已回到中心",ko:"아직 친 샷이 없어 포지션은 그대로입니다 — 당점은 중앙으로 맞췄습니다"},
@@ -6022,7 +6058,7 @@ howto2:{en:"<b>Fine aim</b> : ◀ ▶ buttons · mouse wheel · Q/E · left/righ
 howto3:{en:"<b>Tip</b> : WASD · drag the tip ball · quick-select buttons.",zh:"<b>击球点</b>：WASD · 拖动击球点球 · 快捷选择按钮。",ko:"<b>당점</b> : WASD · 당점 공 드래그 · 빠른 선택 버튼으로 고릅니다."},
 howto7:{en:"<b>Grip</b> : adjust with the slider. At the same cue speed, it changes how much power reaches the ball.",zh:"<b>握杆力度</b>：用滑杆调节。球杆速度相同时，它改变传递到母球的力量比例。",ko:"<b>그립(손힘)</b> : 슬라이더로 조절합니다. 같은 큐 속도라도 공에 전달되는 비율이 달라집니다."},
 howto5:{en:"<b>Shoot · Cue speed</b> : hold the Shoot button (or Space) and the cue-speed gauge fills, then comes back at the end. Releasing shoots at that speed.",zh:"<b>击球 · 球杆速度</b>：按住击球按钮（或空格），球杆速度计量条会填充，到头后返回。松开时以该速度击球。",ko:"<b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다."},
-howto6:{en:"<b>Again</b> : go back to the position just before your last shot and shoot it again. Available in practice only.",zh:"<b>重来</b>：回到上一杆之前的位置重新击球。仅可在练习中使用。",ko:"<b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. 연습에서만 쓸 수 있어요."},
+howto6:{en:"<b>Shoot again / Watch again</b> : Shoot again returns to the position just before your last shot; Watch again replays that shot with its path shown on the table. Available in practice only.",zh:"<b>再打一次 / 再看一次</b>：再打一次回到上一杆之前的位置；再看一次在球台上显示路线并回放刚才的击球。仅可在练习中使用。",ko:"<b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 그 샷의 길을 테이블에 표시하면서 재생합니다. 연습에서만 쓸 수 있어요."},
 howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
 howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 점 · 칭호"},
 howto8:{en:"<b>Guide</b> : in AI matches it shows the full path, exactly as in practice — on your turn and the AI's turn alike. Only online matches follow your own level: Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). In Two Players it always goes to the 3rd cushion, whatever your level. Free practice and 4-ball show the full path to the second ball and only a little after it. In practice and AI matches you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI 对战中与练习模式一样显示完整路线，自己的回合和 AI 回合都一样。只有在线对战才按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。双人对打中不论水平，始终显示到第三库。自由练习和四球显示到第二目标球的完整路线，之后只显示一小段。练习和 AI 对战时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
@@ -6902,9 +6938,9 @@ function syncProfileUI(){
   var bTitle=selectedBadgeTitle();
   card.innerHTML=
     '<div class="prow"><span class="psuji">'+tr("profileSuji",{n:profileSuji()})+
-    '</span><button type="button" class="ptitle" data-badge-open aria-haspopup="dialog">'+profileTitle()+'</button>'+
-    (bTitle?'<button type="button" class="btitle" data-badge-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'+
-      badgeEsc(bTitle)+"</button>":"")+
+    '</span><span class="ptitle">'+profileTitle()+'</span>'+
+    (bTitle?'<span class="btitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 14.35 8.2 20.4 8.75 15.85 12.75 17.25 18.65 12 15.5 6.75 18.65 8.15 12.75 3.6 8.75 9.65 8.2Z"/></svg>'+
+      badgeEsc(bTitle)+"</span>":"")+
     /* 구글 연결 표시는 아랫줄 아이콘·아이디로 옮겼으므로
        이 자리에는 연결 문구를 다시 내지 않는다 */
     '<span class="psession">'+(window.__samguLinked?"":tr("profileSession"))+'</span></div>'+
@@ -6920,7 +6956,7 @@ function syncProfileUI(){
         {rp:profile.rp,next:next})+'</div>'
       :'<div class="pnext">'+tr("profileMax")+'</div>');
 }
-/* 프로필의 칭호나 뱃지 보기 버튼을 누르면 뱃지·칭호 팝업이 열린다 */
+/* 뱃지 보기 버튼을 누를 때만 뱃지·칭호 팝업이 열린다(칭호·뱃지 표시는 클릭 불가) */
 var profileCardEl=$("profileCard");
 if(profileCardEl)profileCardEl.addEventListener("click",function(e){
   if(!(e.target.closest&&e.target.closest("[data-badge-open]")))return;
@@ -8410,7 +8446,7 @@ function finishPlacing(){
   b._rx=b.x;b._ry=b.y;
   var id=placing.id;
   placing=null;
-  G.lastLayout=null; // 새로 놓은 배치에서는 다시가 옛 포지션으로 돌아가지 않는다
+  G.lastLayout=null;G.lastReview=null; // 새로 놓은 배치에서는 다시가 옛 포지션으로 돌아가지 않는다
   G.devAiPosition=null;G.devAiCourses=null;
   G.photoPractice=false;G.photoPending=null; // 직접 옮긴 배치는 사진 연습이 아니다
   G.breakPending=false; // 공을 옮겨 놓으면 더 이상 초구 배치가 아니다
@@ -8955,7 +8991,7 @@ function applyPhotoSetup(){
     b.x=pos[id].x;b.y=pos[id].y;b.vx=0;b.vy=0;
     b._rx=b.x;b._ry=b.y;
   });
-  G.lastLayout=null;
+  G.lastLayout=null;G.lastReview=null;
   /* 칠 공은 바꾸지 않는다. 적용한 뒤 다시 버튼 우측에서
      흰공·노란공 중 칠 공을 고르면 그 공으로 친다 */
   var cueBall=cueIdOf(0);
@@ -9409,7 +9445,7 @@ function placeSoloBalls(kind){
   cancelPlacing();
   G.balls=kind==="random"?randomSoloBalls():(G.four?fourBalls():breakBallsFor(0));
   G.photoPractice=false;G.photoPending=null; // 새 배치를 깔면 사진 연습은 끝난다
-  G.lastLayout=null; // 새로 깐 배치에서는 다시가 옛 포지션으로 돌아가지 않는다
+  G.lastLayout=null;G.lastReview=null; // 새로 깐 배치에서는 다시가 옛 포지션으로 돌아가지 않는다
   G.devAiPosition=null;G.devAiCourses=null;
   G.turn=0;G.phase="aim";G.shot=null;G.run=0;
   /* 초구 배치에서는 가까운 상대 공이 아니라 멀리 있는 빨간 공이
@@ -9925,6 +9961,33 @@ function draw(){
       ctx.lineWidth=2.4/view.zoom;
       ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
       pts.forEach(function(p){ctx.lineTo(p.x,p.y);});
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+  /* 다시 보기 재생 중에는 방금 친 길 전체를 표시한다. 수구 길은
+     금색으로 굵게, 적구 길은 공 색으로 옅게 그어 구분한다 */
+  if(REPLAY&&REPLAY.review&&REPLAY.trails){
+    var reviewColors={white:"rgba(255,255,255,.55)",
+      yellow:"rgba(255,211,77,.55)",red:"rgba(255,107,107,.55)",
+      red2:"rgba(255,107,107,.55)"};
+    ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+    Object.keys(REPLAY.trails).forEach(function(id){
+      var pts=REPLAY.trails[id];
+      if(!pts||pts.length<2)return;
+      var isCue=id===REPLAY.cue;
+      if(isCue){
+        ctx.strokeStyle="rgba(0,0,0,.35)";
+        ctx.lineWidth=5.2/view.zoom;
+        ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+        pts.forEach(function(pt){ctx.lineTo(pt.x,pt.y);});
+        ctx.stroke();
+      }
+      ctx.strokeStyle=isCue?"rgba(255,214,90,.95)"
+        :(reviewColors[id]||"rgba(255,255,255,.55)");
+      ctx.lineWidth=(isCue?3.2:2)/view.zoom;
+      ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+      pts.forEach(function(pt){ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
     });
     ctx.restore();
@@ -13746,9 +13809,11 @@ function shoot(angle,pwr,sx,sy,presetMiscue){
     G.balls.forEach(function(b){G.devTrails[b.id]=[{x:b.x,y:b.y}];});
   }
   /* 굿샷 리플레이용 녹화: 패턴 실습·AI 대련·두 사람 대련에서만
-     궤적을 남긴다(자유 연습·기본 연습은 리플레이 없음).
-     기본은 스킵이라 평소에는 재생하지 않고, 굿샷일 때만 endShot에서 튼다 */
-  if(replayEligible()){
+     궤적을 남긴다(자유 연습·기본 연습은 자동 리플레이 없음).
+     기본은 스킵이라 평소에는 재생하지 않고, 굿샷일 때만 endShot에서 튼다.
+     연습모드 샷은 하이라이트 설정과 상관없이 함께 녹화해, 다시
+     보기 버튼으로 방금 친 길을 표시하며 재생할 수 있게 한다 */
+  if(replayEligible()||G.solo||G.practice){
     shot.replayT0=performance.now();shot.replayPwr=pwr;
     shot.replayFrames=[{t:0,balls:G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y};})}];
     shot.replayEvents=[];
@@ -13884,11 +13949,74 @@ function finishGoodShotReplay(){
   if(!G||G.token!==r.token)return; // 메뉴로 나갔거나 새 경기가 시작됐으면 버린다
   r.finalBalls.forEach(function(fb){
     var b=ballById(G.balls,fb.id);
-    if(b){b.x=fb.x;b.y=fb.y;b._rx=fb.x;b._ry=fb.y;b.vx=0;b.vy=0;}
+    if(b){b.x=fb.x;b.y=fb.y;b._rx=fb.x;b._ry=fb.y;b.vx=0;b.vy=0;
+      if(fb.hidden!==undefined)b.hidden=!!fb.hidden;}
   });
+  if(r.review){
+    /* 다시 보기: 재생 전 자리·차례로 돌아가 조준을 이어 간다.
+       점수·시도 횟수는 이미 판정된 값 그대로 건드리지 않는다 */
+    G.turn=r.restoreTurn;G.phase="aim";
+    resetChips();updateUI();
+    setStatus(tr("reviewDoneStatus"));
+    draw();
+    return;
+  }
   G.phase="judging";
   draw();
   r.proceed();
+}
+/* 연습 다시 보기용: 방금 친 샷의 프레임·소리·길(공별 궤적)을
+   판정이 끝나는 순간 보관한다. 다음 샷을 치면 새 샷으로 바뀐다 */
+function capturePracticeReview(shot){
+  if(!G||!(G.solo||G.practice))return;
+  if(!shot.replayFrames||shot.replayFrames.length<2)return;
+  var trails={};
+  shot.replayFrames.forEach(function(f){
+    f.balls.forEach(function(b){
+      var pts=trails[b.id]||(trails[b.id]=[]);
+      var last=pts[pts.length-1];
+      if(!last||Math.hypot(b.x-last.x,b.y-last.y)>2.5)
+        pts.push({x:b.x,y:b.y});
+    });
+  });
+  G.lastReview={frames:shot.replayFrames,
+    events:shot.replayEvents||[],pwr:shot.replayPwr||0.5,
+    trails:trails,cue:shot.cueId||cueIdOf(G.turn)};
+}
+/* 다시 보기: 방금 친 3쿠션의 길을 테이블에 표시하면서 재생한다.
+   공이 멈추고 판정까지 끝난 뒤(조준 단계)에만 시작하므로,
+   재생이 끝나면 재생 전 자리에서 그대로 이어서 칠 수 있다 */
+function startPracticeReview(){
+  if(!G||!(G.solo||G.practice))return;
+  if(!G.lastReview){setStatus(tr("reviewNoShot"));return;}
+  if(G.phase!=="aim"||placing||charging||aiAnim)return;
+  var rev=G.lastReview,frames=rev.frames;
+  var restore=G.balls.map(function(b){
+    return {id:b.id,x:b.x,y:b.y,hidden:!!b.hidden};});
+  var lastT=frames[frames.length-1].t;
+  REPLAY={token:G.token,frames:frames,events:rev.events,
+    finalBalls:restore,dur:clamp(lastT*1.15,1200,4500),
+    lastT:Math.max(lastT,1),proceed:null,done:false,
+    shooter:G.turn,human:false,review:true,trails:rev.trails,
+    cue:rev.cue,restoreTurn:G.turn,
+    waitUntil:performance.now()+350,playT0:0,evIdx:0,
+    struck:false,pwr:rev.pwr};
+  G.phase="replay";
+  hideBanner();
+  var bar=$("replayBar");
+  bar.classList.remove("no-skip");
+  var btn=bar.querySelector("button");
+  if(btn)btn.disabled=false;
+  var lab=bar.querySelector("span");
+  if(lab){lab.setAttribute("data-i18n","reviewBtn");
+    lab.textContent=tr("reviewBtn");}
+  if(humanTopReplay)humanTopReplay.classList.add("hidden");
+  syncReplayRect();
+  bar.classList.remove("hidden");
+  setStatus(tr("reviewStatus"));
+  updateUI();
+  draw();
+  requestAnimationFrame(replayFrame);
 }
 function replayFrame(now){
   var r=REPLAY;if(!r||r.done)return;
@@ -13946,6 +14074,7 @@ function endShot(){
   var bankShot=scored&&!G.solo&&!G.practice&&(shot.cushionBeforeFirst||0)>0;
   var points=scored?(bankShot?2:1):0;
   var token=G.token;
+  capturePracticeReview(shot); // 연습 다시 보기용으로 방금 샷을 보관한다
   if(scored){
     team.score+=points;G.run+=points;
     if(G.run>team.high)team.high=G.run;
@@ -14815,6 +14944,11 @@ function updateUI(){
   var isMatch=!isPractice&&(isAiMatch||isHumanMatch||cfg.mode==="online");
   $("retryBtn").classList.toggle("hidden",!isPractice);
   $("retryBtn").disabled=false;
+  /* 다시 보기는 방금 친 샷이 있고 판정이 끝나 조준 단계로
+     돌아온 뒤에만 누를 수 있다 */
+  $("reviewBtn").classList.toggle("hidden",!isPractice);
+  $("reviewBtn").disabled=!isPractice||!G.lastReview||
+    G.phase!=="aim";
   syncCuePick();
   document.body.classList.toggle("practice-mode",isPractice);
   /* 자유 연습·기본 연습·개발자 테스트는 점수판을 없애고 그
@@ -16108,9 +16242,19 @@ function applyModeSelection(b){
 /* START 버튼 없이 모드를 누르는 것 자체가 진입이다. 클릭·터치와
    패드 A 선택 모두 이 길을 타며, 현재 선택된 설정을 그대로 쓴다.
    온라인만 상대 연결이 먼저라 처음 누르면 연결 칸을 열고, 연결된
-   방장이 한 번 더 누르면 그때 경기를 시작한다 */
+   방장이 한 번 더 누르면 그때 경기를 시작한다.
+   AI와 대전만 예외로, 모드·단계 버튼에서는 진입하지 않고 난이도·
+   목표 점수 칸을 연 뒤 목표 점수를 눌러야 진입한다 */
 segWire("modeSeg",function(b){
   applyModeSelection(b);
+  if(cfg.mode==="ai"){
+    /* 진입 버튼인 목표 점수가 아래에 가려지지 않게 보이게 한다 */
+    var f=$("targetField"),box=f.closest(".menu-setup");
+    if(box){var fr=f.getBoundingClientRect(),br=box.getBoundingClientRect();
+      if(fr.bottom>br.bottom)box.scrollBy(
+        {top:fr.bottom-br.bottom+12,behavior:"smooth"});}
+    return;
+  }
   enterSelectedMode();
 });
 /* 개발자 테스트 모드는 기본으로 숨겨 둔다(기능은 그대로). 필요하면
@@ -16151,7 +16295,11 @@ segWire("subSeg",function(b){
 });
 segWire("targetSeg",function(b){cfg.target=+b.getAttribute("data-target");
   if(cfg.mode==="ai"){clampAiStage();syncProfileUI();}
-  if(typeof netSendLobby==="function")netSendLobby();});
+  if(typeof netSendLobby==="function")netSendLobby();
+  /* AI와 대전은 단계가 아니라 목표 점수에서 진입한다. 잠긴
+     목표 점수는 disabled라 눌리지 않으므로 열린 점수만 진입한다 */
+  if(cfg.mode==="ai"&&!$("menu").classList.contains("hidden"))
+    enterSelectedMode();});
 /* 목표 점수는 연습·대결 모두에서 고른다. 연습에서는 난이도·팀 단계가
    없어 세 번째 단계가 되고, 목표에 닿으면 달성으로 알려준다 */
 function syncTargetField(){
@@ -16289,6 +16437,10 @@ function practiceResetLayout(){
 $("retryBtn").addEventListener("click",function(){
   ensureAudio();
   retryLastLayout();
+});
+$("reviewBtn").addEventListener("click",function(){
+  ensureAudio();
+  startPracticeReview();
 });
 document.querySelectorAll("#cuePick [data-cue-pick]").forEach(function(b){
   b.addEventListener("click",function(){
@@ -20313,7 +20465,7 @@ function defaultFocus(ctx,els){
   }else if(ctx.type==="focus"){
     if(padFocusGrip){padFocusGrip=false;
       if(els.indexOf($("gripRange"))>=0)return $("gripRange");}
-    cands=[$("retryBtn"),$("basicAiBtn"),
+    cands=[$("retryBtn"),$("reviewBtn"),$("basicAiBtn"),
       document.querySelector(
         "#practiceActionBar button:not(.hidden)"),
       $("basicNextBtn"),$("howtoShootBtn")];
@@ -20373,9 +20525,10 @@ function activateFocus(ctx){
   ensureAudio();
   padKeepAwake=true; /* 팝업·목록이 열려도 포커스를 이어 간다 */
   /* 메인에서 패드 A로 AI와 대전을 고르면 바로 들어가지 않고
-     난이도 선택을 먼저 연다. 난이도(A) → 세부 단계(A) 순으로
-     고르면 그때 게임에 들어간다. 잠긴 단계는 disabled라
-     포커스 자체가 가지 않는다 */
+     난이도 선택을 먼저 연다. 난이도(A) → 세부 단계(A) →
+     목표 점수(A) 순으로 고르며, 진입은 단계가 아니라 목표
+     점수에서 한다. 잠긴 단계·점수는 disabled라 포커스 자체가
+     가지 않는다 */
   if(ctx.type==="menu"&&el.getAttribute("data-mode")==="ai"&&
       $("diffField").classList.contains("hidden")){
     document.querySelectorAll("#modeSeg button").forEach(function(x){
@@ -20401,8 +20554,13 @@ function activateFocus(ctx){
   }
   if(ctx.type==="menu"&&cfg.mode==="ai"&&
       el.closest&&el.closest("#subSeg")){
-    el.click(); /* 세부 단계까지 골랐으니 게임에 들어간다 */
-    enterSelectedMode();
+    el.click(); /* 단계 선택만 하고, 진입은 목표 점수에서 한다 */
+    var targetBtn=document.querySelector(
+      '#targetSeg button[data-target="'+cfg.target+'"]:not(:disabled)')||
+      document.querySelector("#targetSeg button:not(:disabled)");
+    if(targetBtn)setPadFocus(targetBtn);
+    var tf=$("targetField");
+    if(tf)try{tf.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
     return;
   }
   if(el.tagName==="SELECT"){
@@ -20418,7 +20576,7 @@ function activateFocus(ctx){
   if(ctx.type==="focus"){
     /* 보조 동작을 실행했으면 바로 조준으로 돌아간다.
        공 숨기기·당점 조절 버튼은 연달아 누를 수 있게 머문다 */
-    var exitIds={retryBtn:1,basicAiBtn:1,replaySkipBtn:1,devAiBtn:1,
+    var exitIds={retryBtn:1,reviewBtn:1,basicAiBtn:1,replaySkipBtn:1,devAiBtn:1,
       devAiAltBtn:1,devAiShootBtn:1,photoSetupBtn:1};
     if(placing||exitIds[el.id]||
         el.hasAttribute("data-place-ball")||
