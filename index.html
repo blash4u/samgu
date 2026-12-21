@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1933">
+<meta name="samgu-version" content="20261221-1949">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -16502,9 +16502,36 @@ function segWire(id,fn){
     });
   });
 }
+/* AI와 대전 설정은 차례로 간다: 메인에서 AI와 대전을 누르면
+   먼저 지금 난이도(내 점수에 맞춰 자동 세팅된 난이도)가 나오고,
+   난이도를 고르면 단계가, 단계를 고르면 마지막에 목표 점수가
+   나온다. 앞 단계는 그대로 보여 다시 고칠 수 있고, 앞 단계를
+   다시 고르면 그 다음 단계부터 다시 차례로 간다 */
+var aiSetupStep=0; /* 0 난이도 · 1 단계 · 2 목표 점수 */
+function syncAiSetupStep(){
+  var ai=cfg.mode==="ai";
+  $("subSeg").classList.toggle("hidden",ai&&aiSetupStep<1);
+  $("targetField").classList.toggle("hidden",ai&&aiSetupStep<2);
+}
+function scrollAiSetup(el){
+  var box=el.closest(".menu-setup");if(!box)return;
+  var r=el.getBoundingClientRect(),br=box.getBoundingClientRect();
+  if(r.bottom>br.bottom)box.scrollBy(
+    {top:r.bottom-br.bottom+12,behavior:"smooth"});
+  else if(r.top<br.top)box.scrollBy(
+    {top:r.top-br.top-12,behavior:"smooth"});
+}
+function goAiSetupStep(step,el){
+  aiSetupStep=step;syncAiSetupStep();
+  if(el)scrollAiSetup(el);
+}
 function applyModeSelection(b){
   cfg.mode=b.getAttribute("data-mode");
+  /* AI와 대전을 누를 때마다 처음인 난이도부터 다시 차례로 간다.
+     다른 모드에서는 목표 점수 칸을 종전대로 그대로 보인다 */
+  if(cfg.mode==="ai")aiSetupStep=0;
   $("diffField").classList.toggle("hidden",cfg.mode!=="ai");
+  syncAiSetupStep();
   if(typeof syncProfileUI==="function")syncProfileUI();
   if(cfg.mode==="human")cfg.size=1; /* 둘이 치기는 1:1 고정 */
   $("onlineField").classList.toggle("hidden",cfg.mode!=="online");
@@ -16523,16 +16550,14 @@ function applyModeSelection(b){
    패드 A 선택 모두 이 길을 타며, 현재 선택된 설정을 그대로 쓴다.
    온라인만 상대 연결이 먼저라 처음 누르면 연결 칸을 열고, 연결된
    방장이 한 번 더 누르면 그때 경기를 시작한다.
-   AI와 대전만 예외로, 모드·단계 버튼에서는 진입하지 않고 난이도·
-   목표 점수 칸을 연 뒤 목표 점수를 눌러야 진입한다 */
+   AI와 대전만 예외로, 모드·단계 버튼에서는 진입하지 않고
+   난이도 → 단계 → 목표 점수 순으로 차례로 고른 뒤 마지막
+   목표 점수를 눌러야 진입한다 */
 segWire("modeSeg",function(b){
   applyModeSelection(b);
   if(cfg.mode==="ai"){
-    /* 진입 버튼인 목표 점수가 아래에 가려지지 않게 보이게 한다 */
-    var f=$("targetField"),box=f.closest(".menu-setup");
-    if(box){var fr=f.getBoundingClientRect(),br=box.getBoundingClientRect();
-      if(fr.bottom>br.bottom)box.scrollBy(
-        {top:fr.bottom-br.bottom+12,behavior:"smooth"});}
+    /* 먼저 지금 난이도로 간다(단계·목표 점수는 아직 숨긴다) */
+    scrollAiSetup($("diffField"));
     return;
   }
   enterSelectedMode();
@@ -16568,10 +16593,14 @@ segWire("modeSeg",function(b){
 segWire("diffSeg",function(b){
   cfg.diff=+b.getAttribute("data-diff");
   clampAiStage();syncProfileUI();
+  /* 난이도를 고르면 다음은 단계로 간다 */
+  if(cfg.mode==="ai")goAiSetupStep(1,$("subSeg"));
 });
 segWire("subSeg",function(b){
   cfg.sub=+b.getAttribute("data-sub");
   clampAiStage();syncProfileUI();
+  /* 단계를 고르면 마지막으로 목표 점수로 간다 */
+  if(cfg.mode==="ai")goAiSetupStep(2,$("targetField"));
 });
 segWire("targetSeg",function(b){cfg.target=+b.getAttribute("data-target");
   if(cfg.mode==="ai"){clampAiStage();syncProfileUI();}
