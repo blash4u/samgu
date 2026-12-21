@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-2057">
+<meta name="samgu-version" content="20261221-2100">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4656,17 +4656,31 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
     height:auto !important;min-height:0;aspect-ratio:auto !important;
     padding:0;background:none;border:none;box-shadow:none;
     overflow:visible;cursor:default;touch-action:auto}
+  /* 큐 속도 상자 안쪽은 제목·초속 한 줄 아래 바가 상자 너비를
+     다 쓰는 세로 쌓기다. 태블릿 가로 일반 규칙이 큐 속도를
+     '큐 속도 · 바 · 초속' 한 줄로 만들며 제목 줄을 풀고
+     (display:contents) 가운데 정렬해 두므로, 여기서 그 규칙을
+     되돌리지 않으면 바 칸 너비가 내용만큼으로 쪼그라들어
+     게이지가 거의 보이지 않는다 */
   body.basic-mode.in-game #game .mediadock .cuectl{order:1;
     grid-column:auto;grid-row:auto;justify-self:auto;align-self:stretch;
     width:100%;height:auto;margin:0;min-width:0;
-    display:flex;flex-direction:column;gap:6px;padding:9px 11px;
+    display:flex;flex-direction:column;align-items:stretch;
+    gap:6px;padding:9px 11px;
     background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
     border:1px solid rgba(201,164,92,.45);border-radius:16px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  body.basic-mode.in-game #game .mediadock .cuectl .ctlhead{
+    display:flex;align-items:baseline;justify-content:space-between;
+    gap:8px;width:100%;min-width:0}
   body.basic-mode.in-game #game .mediadock .cuectl .ctlhead h3{
-    margin:0;font-size:12px;color:var(--muted)}
+    order:0;flex:none;margin:0;font-size:12px;color:var(--muted)}
+  body.basic-mode.in-game #game .mediadock .cuectl .ctlhead output{
+    order:0;flex:none;white-space:nowrap}
   body.basic-mode.in-game #game .mediadock .cuectl .powerrow{
-    flex:none;min-height:0}
+    order:0;flex:none;width:100%;min-width:0;min-height:0}
+  body.basic-mode.in-game #game .mediadock .cuectl .cuegauge{
+    flex:1 1 auto;width:100%;min-width:0;height:18px}
   body.basic-mode.in-game #game .mediadock .shootrow{order:2}
   body.basic-mode.in-game #game .mediadock .basicsetupwrap{order:3;
     display:flex;width:100%}
@@ -5173,12 +5187,14 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
 /* ===== 태블릿 세로모드: 기본 연습·자유 연습 조작부 =====
    폰 세로(600px 이하)·가로·PC 배치는 건드리지 않고, 태블릿
    세로(601~920px + 921px 이상 터치)에서만 바꾼다.
-   기본 연습: AI모드·치기·다시 치기·다시 보기 네 버튼을 조작부
-   제일 하단 한 줄로 내리고, 미세 조정은 우측에, 그 아래에
-   그립과 큐 속도를 쌓으며, 좌측 당점 공은 우측 열 너비를
-   뺀 남은 가로폭 안에서 최대한 크게 키운다. 유튜브가 없는
-   기본 연습은 조작부가 남은 세로 공간을 전부 차지해 버튼
-   줄이 화면 제일 아래에 붙고, 남는 높이는 미세 조정 버튼이
+   기본 연습: AI모드·치기·다시 치기·다시 보기 네 버튼은
+   조작부 박스 안에 넣지 않고 박스 아래 제일 하단 한 줄로
+   빼서(자리 이동은 syncCuePickPlacement), 박스 여백·테두리
+   없이 화면 너비를 다 쓰며 높이를 키워 채운다. 미세 조정은
+   우측에, 그 아래에 그립과 큐 속도를 쌓으며, 좌측 당점 공은
+   우측 열 너비를 뺀 남은 가로폭 안에서 최대한 크게 키운다.
+   유튜브가 없는 기본 연습은 조작부가 버튼 줄 위 남은 세로
+   공간을 전부 차지하고, 남는 높이는 미세 조정 버튼이
    가져간다. 전체화면에서는 버튼 줄이 미디어 공간으로 옮겨져
    조작부 아래 제일 하단에 그대로 선다.
    자유 연습: 미세 조정 버튼 높이를 반으로 줄이고, 그 아래
@@ -5222,9 +5238,9 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
       calc((100vw - clamp(220px,32vw,320px) - 62px)/1.62)),360px);
     flex:1 1 auto;min-height:0;width:100%;
     grid-template-columns:minmax(0,1fr) clamp(220px,32vw,320px);
-    grid-template-rows:minmax(96px,1fr) auto auto auto auto;
+    grid-template-rows:minmax(96px,1fr) auto auto auto;
     grid-template-areas:"ball fine" "ball grip" "ball cue"
-      "thick thick" "shoot shoot";
+      "thick thick";
     column-gap:14px;row-gap:8px;align-items:center}
   /* 미세 조정과 두께 인포를 한 묶음에서 풀어 각자 칸에 넣는다 */
   body.basic-mode.in-game #game .controls .side-left{
@@ -5266,11 +5282,13 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
   body.basic-mode.in-game #game .controls .thickread{
     grid-area:thick;width:100%;height:30px;min-height:30px;
     padding:2px 10px;font-size:13px}
-  /* 네 버튼은 제일 하단 한 줄, 같은 너비로 나란히 선다.
-     버튼 자체만 크게 키우고, 버튼 줄을 박스로 감싸지
-     않는다(배경·테두리·여백 없음) */
-  body.basic-mode.in-game #game .controls .shootrow{
-    grid-area:shoot;min-width:0;width:100%;align-self:stretch}
+  /* 네 버튼은 조작부 박스 아래 제일 하단 한 줄, 같은 너비로
+     나란히 선다. 박스 안에 넣지 않으므로 버튼 줄을 감싸는
+     배경·테두리·여백이 없고, 높이를 키워 하단을 채운다
+     (창모드는 조작부 다음 형제, 전체화면은 미디어 공간 안) */
+  body.basic-mode.in-game #game .layout>.shootrow,
+  body.basic-mode.in-game #game .mediadock .shootrow{
+    flex:none;min-width:0;width:100%;align-self:stretch}
   body.basic-mode.in-game #game .shootrow{gap:10px;
     background:none;border:none;box-shadow:none;padding:0}
   body.basic-mode.in-game #game .shootrow #basicAiBtn{order:1}
@@ -5282,8 +5300,8 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
   body.basic-mode.in-game #game .shootrow #retryBtn,
   body.basic-mode.in-game #game .shootrow #reviewBtn{
     flex:1 1 0;width:auto;min-width:0;aspect-ratio:auto;
-    height:clamp(78px,7.2dvh,96px);
-    min-height:clamp(78px,7.2dvh,96px);padding:6px 4px}
+    height:clamp(104px,10.5dvh,136px);
+    min-height:clamp(104px,10.5dvh,136px);padding:6px 4px}
   body.basic-mode.in-game #game .shootrow #shootBtn{font-size:30px}
   body.basic-mode.in-game #game .shootrow #basicAiBtn{font-size:24px}
   body.basic-mode.in-game #game .shootrow .retrybtn .retryicon{
@@ -8747,9 +8765,20 @@ function syncCuePickPlacement(){
       }else if(setup&&setup.parentNode!==box)box.appendChild(setup);
       var moveRow=document.body.classList
         .contains("is-fullscreen")&&!mobileLand;
-      if(moveRow&&row&&dock&&row.parentNode!==dock)
-        dock.appendChild(row);
-      if(!moveRow&&row&&side&&row.parentNode!==side)
+      if(moveRow){
+        if(row&&dock&&row.parentNode!==dock)
+          dock.appendChild(row);
+      }else if(tabletPortraitBasic&&row){
+        /* 태블릿 세로 기본 연습(창모드): 하단 네 버튼은 조작부
+           박스 안에 넣지 않고 박스 아래로 빼서, 박스 여백·
+           테두리 없이 화면 너비를 다 쓰며 높이를 키워 채운다.
+           전체화면에서는 위 moveRow로 미디어 공간(박스 없음)에
+           그대로 선다 */
+        var controlsEl=document.querySelector(
+          "#game .controls:not(.human-top)");
+        if(controlsEl&&row.previousElementSibling!==controlsEl)
+          controlsEl.after(row);
+      }else if(row&&side&&row.parentNode!==side)
         side.appendChild(row);
     }
   }else{
