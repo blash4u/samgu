@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-2109">
+<meta name="samgu-version" content="20261221-2113">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5535,10 +5535,10 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     display:inline;font-size:13.5px;font-weight:900;line-height:1.15}
 }
 /* 모바일 자유 연습: 흰공·노란공·빨간공·이미지 불러오기를
-   한 줄로 넣고, 줄어든 버튼 바 높이만큼 당구대를 키운다.
-   가로에서는 종전 두 줄(공 세 개 아래 이미지 불러오기)이
-   당구대 높이를 먹었고, 세로에서는 이미 한 줄이라 당구대를
-   화면 폭 끝까지 넓혀 키운다. 태블릿·PC·기본 연습·개발자
+   한 줄로 넣는다. 가로에서는 아래 규칙대로 버튼 바를 우측
+   상단으로 옮겨 좌측 당구대와 위·아래 인포를 기본 연습과
+   똑같이 맞추고, 세로에서는 이미 한 줄이라 당구대를 화면
+   폭 끝까지 넓혀 키운다. 태블릿·PC·기본 연습·개발자
    테스트 배치는 건드리지 않는다 */
 @media (orientation:landscape) and (max-height:460px),
   (orientation:landscape) and (max-height:560px)
@@ -5554,6 +5554,89 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
   body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
     #game .practiceactionbar:has(#photoSetupBtn:not(.hidden))
     #photoSetupBtn{grid-column:auto}
+}
+/* 모바일 자유 연습 가로(폰): 흰공·노란공·빨간공·이미지
+   불러오기 버튼 바를 당구대 아래에서 빼 우측 상단(당점 공
+   열과 치기 버튼 열에 걸친 한 줄)으로 옮긴다(자리 이동은
+   syncCuePickPlacement가 모바일 가로 자유 연습에서만 한다).
+   좌측 열은 기본 연습처럼 위 인포·당구대·아래 인포만 남아
+   당구대 크기와 위·아래 인포 위치가 기본 연습과 같아진다.
+   기본 연습은 당구대 아래 빈 칠 공 선택 줄의 간격(4px)이
+   하나 더 있어, 아래 인포 위에 같은 간격을 둬 높이를 맞춘다.
+   우측에 버튼 바 한 줄이 늘어난 만큼 미세 조정 행과
+   그립·큐 속도 행, 칠 공 선택 높이를 조금씩 줄여 치기·
+   다시 버튼이 지나치게 작아지지 않게 한다. 세로·태블릿·
+   PC·기본 연습·개발자 테스트 배치는 종전 그대로다 */
+@media (orientation:landscape) and (max-height:460px),
+  (orientation:landscape) and (max-height:560px)
+    and (max-width:760px){
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game:not(.hidden){
+    grid-template-rows:auto auto 40px calc(var(--midcol) - 50px)
+      minmax(0,1fr) 42px 36px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game>.practiceactionbar:has(#photoSetupBtn:not(.hidden)){
+    grid-column:2/span 2;grid-row:2;align-self:stretch;
+    justify-self:stretch;width:100%;max-width:100%;margin:0;
+    grid-template-columns:1fr 1fr 1fr 1.18fr;gap:4px;padding:4px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game>.practiceactionbar:has(#photoSetupBtn:not(.hidden)) button{
+    justify-content:center;min-width:0;min-height:34px;
+    padding:4px 2px;font-size:12.5px;gap:4px}
+  /* 우측 열 너비에서는 이미지 불러오기 글자가 한 줄로
+     들어가지 않아 두 줄로 감싸 버튼 높이는 그대로 둔다 */
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game>.practiceactionbar #photoSetupBtn{
+    white-space:normal;line-height:1.05;font-size:11.5px;
+    gap:4px;padding:3px 2px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game>.practiceactionbar #photoSetupBtn span{
+    word-break:keep-all;overflow-wrap:anywhere}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .practiceinfo{margin-top:4px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .finectl{padding:4px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .fineaim button{min-height:30px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .sliders{gap:5px;padding:5px 10px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .sliders input[type=range],
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .sliders .cuegauge{height:15px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow{gap:4px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow .cuepick{height:34px}
+}
+/* 높이가 더 낮은 모바일 가로 자유 연습: 우측 버튼 바와
+   미세 조정·그립/큐 속도·칠 공 선택을 한 단계 더 압축해
+   치기·다시 버튼과 하단 막대가 화면 밖으로 잘리지 않게 한다 */
+@media (orientation:landscape) and (max-height:370px){
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game:not(.hidden){
+    grid-template-rows:auto auto 36px calc(var(--midcol) - 50px)
+      minmax(0,1fr) 40px 34px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game>.practiceactionbar:has(#photoSetupBtn:not(.hidden)){
+    gap:3px;padding:3px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game>.practiceactionbar:has(#photoSetupBtn:not(.hidden)) button{
+    min-height:30px;padding:3px 2px;font-size:12px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game>.practiceactionbar #photoSetupBtn{font-size:11px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .finectl{padding:3px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .fineaim button{min-height:26px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .sliders{gap:4px;padding:4px 8px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .sliders input[type=range],
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .sliders .cuegauge{height:13px}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
+    #game .shootrow .cuepick{height:30px}
 }
 @media (orientation:portrait) and (max-width:600px){
   body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode).in-game
@@ -8847,6 +8930,26 @@ function syncCuePickPlacement(){
     }
     var bar=$("practiceActionBar");
     if(setup&&bar&&setup.parentNode!==bar)bar.appendChild(setup);
+    /* 모바일 가로 자유 연습만: 흰공·노란공·빨간공·이미지
+       불러오기 버튼 바를 당구대 아래에서 빼 우측 상단
+       격자 칸으로 옮겨, 좌측 당구대와 위·아래 인포를
+       기본 연습과 똑같이 맞춘다(배치는 스타일 끝 규칙).
+       세로·태블릿·PC와 다른 모드에서는 당구대 아래
+       원래 자리(연습 정보 위)로 되돌린다 */
+    var mobileLandFree=isFreePractice()&&!(G&&G.devTest)&&
+      window.matchMedia(
+        "(orientation: landscape) and (max-height: 460px), "+
+        "(orientation: landscape) and (max-height: 560px) "+
+        "and (max-width: 760px)").matches;
+    var gameEl3=$("game");
+    var tableCol=document.querySelector("#game .tablecol");
+    if(mobileLandFree&&bar&&gameEl3){
+      if(bar.parentNode!==gameEl3)gameEl3.appendChild(bar);
+    }else if(bar&&tableCol&&bar.parentNode!==tableCol){
+      var pracBar=$("practiceBar");
+      tableCol.insertBefore(bar,
+        pracBar&&pracBar.parentNode===tableCol?pracBar:null);
+    }
   }
   /* 큐 속도 자리(전체화면 버튼 위·그 밖 종전 자리)도 함께 맞춘다 */
   if(typeof placeCueCtl==="function")placeCueCtl();
