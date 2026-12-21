@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1212">
+<meta name="samgu-version" content="20261221-1221">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1450,7 +1450,8 @@ body.human-mode .cuepick{display:none !important}
 .practicecard p{margin:4px 0;font-size:13.5px;color:var(--muted);line-height:1.6}
 .practicecard button{margin-top:10px;width:100%;padding:11px;border:none;border-radius:10px;font-weight:900;
   background:linear-gradient(180deg,#f0d48a,#c9a45c 55%,#a98343);color:#241a05;border:1px solid #8a6d33}
-.aithink{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(11,15,20,.88);color:#f2ead9;border:1px solid rgba(201,164,92,.45);
+/* AI 길 읽는 중 표시는 당구대를 가리지 않게 화면 우측 상단에 띄운다 */
+.aithink{position:fixed;top:max(8px,env(safe-area-inset-top,0px));right:10px;z-index:70;background:rgba(11,15,20,.88);color:#f2ead9;border:1px solid rgba(201,164,92,.45);
   padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
 .aithink.show{opacity:1}
 .aithink .dots::after{content:"";animation:dots 1.2s steps(4) infinite}
@@ -4938,34 +4939,53 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
 @media (prefers-reduced-motion:reduce){
   body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytcentercontrols{transition:none}}
 
-/* 큰 가로 화면 당점공 패널: 공과 아래 글자를 패널 가운데에 두고,
-   공 크기는 fitBallBox가 칸 너비·높이에 맞춰 조절한다(라이브를
-   켜도 마찬가지). 공 아래 당점 글자와 두께 글자는 외곽선 있는
-   알약 모양으로 여백을 둬 패널 테두리·서로에게 붙어 보이지
-   않게 한다 */
+/* 큰 가로 화면 당점공 패널: 두께·삐짐은 별도 막대가 아니라
+   당점공 패널 외곽선 안에 함께 넣는다(공 칸이 위쪽, 두께 줄이
+   아래쪽을 맡아 한 외곽선으로 닫힌다). 패널 안 여백은 최대한
+   줄이고, 공 무대 높이를 보이는 공 지름과 같게 해 남는 높이를
+   전부 공 크기에 쓴다. 공 크기는 fitBallBox가 아래 글자가
+   잘리지 않는 범위에서 칸 너비·높이에 맞춰 최대로 조절한다 */
 @media (orientation:landscape) and (min-width:921px)
   and (min-height:561px){
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball{
     justify-content:center;align-items:center;
-    padding:12px 12px 10px;gap:8px;
-    border-bottom:1px solid rgba(201,164,92,.45);
-    border-radius:16px}
+    padding:6px 8px 4px;gap:4px;overflow:hidden;
+    border-bottom:none;border-radius:16px 16px 0 0}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
-    #game .centerball .ballwrap{margin-top:auto}
+    #game .centerball .ballwrap{margin:0 auto;flex:none}
+  body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
+    #game .centerball .ballstage{
+    height:calc(var(--ball)*.7 + 4mm) !important;
+    max-width:100%}
+  body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
+    #game .centerball .spinpad,
+  body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
+    #game .centerball .objbehind:not(.cushionbehind){top:0}
+  body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
+    #game .centerball .objbehind.cushionbehind{
+    top:calc(var(--balld)*.3984) !important}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .spinlabel{
-    width:auto;max-width:calc(100% - 8px);margin:0 auto auto;
-    padding:4px 12px;line-height:1.35;
+    flex:none;width:auto;max-width:calc(100% - 8px);margin:0 auto;
+    padding:2px 10px;line-height:1.25;
     border:1px solid rgba(201,164,92,.4);border-radius:999px;
     background:rgba(8,14,20,.55)}
+  /* 두께·삐짐: 공 칸과 같은 외곽선으로 이어받아 패널을 닫는다.
+     너비는 열 너비 그대로라 패널 밖으로 넘치지 않고, 아래
+     모서리 곡률은 다른 패널과 같은 16px이다 */
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .thickread{
-    height:auto;min-height:30px;margin:2px 10px;padding:5px 12px;
-    border:1px solid rgba(201,164,92,.5);border-radius:999px;
-    background:rgba(8,14,20,.78);color:#ffe9a8}
+    width:100%;max-width:100%;margin:0;justify-self:stretch;
+    height:auto;min-height:30px;padding:5px 8px 9px;
+    border:1px solid rgba(201,164,92,.45);border-top:none;
+    border-radius:0 0 16px 16px;
+    background:#10161f;color:var(--ink)}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
-    #game .thickread::before{display:none}
+    #game .thickread::before{content:"";position:absolute;top:-6px;
+    left:-1px;right:-1px;height:6px;background:#10161f;
+    border-left:1px solid rgba(201,164,92,.45);
+    border-right:1px solid rgba(201,164,92,.45)}
 }
 
 </style>
@@ -9176,13 +9196,31 @@ function fitBallBox(){
   var boxR=box.getBoundingClientRect();
   if(boxR.width<10||boxR.height<10)return;
   var label=box.querySelector(".spinlabel");
-  var labelH=label?label.offsetHeight:0;
+  /* 기본·개발자 모드를 뺀 큰 가로 화면은 공 무대 높이가 보이는
+     공 지름(.7배+4mm)과 같고 여백을 줄인 패널이라, 그만큼
+     공을 더 키울 수 있다. 아래 글자 높이는 재는 순간 숨겨져
+     0으로 나와도 최소 높이를 잡아 글자가 잘리지 않게 한다 */
+  var compact=!document.body.classList.contains("basic-mode")&&
+    !document.body.classList.contains("dev-mode");
+  var labelH=label?Math.max(label.offsetHeight,compact?22:0):0;
+  var boxCs=getComputedStyle(box);
+  var reserve=labelH+(parseFloat(boxCs.paddingTop)||0)+
+    (parseFloat(boxCs.paddingBottom)||0)+
+    (parseFloat(boxCs.rowGap)||0)+2;
   var ball;
   if(document.body.classList.contains("no-scoreboard")){
+    if(compact){
+      /* 두 공 쌍의 너비와 무대 높이(보이는 지름)가 칸 안에
+         다 들어가는 가장 큰 공으로 맞춘다 */
+      ball=Math.min(((boxR.width-16)/2-15.2)/0.7,
+        (boxR.height-reserve-15.2)/0.7);
+      ball=clamp(ball,32,252);
+    }else{
     /* 점수판이 빠진 높이만큼 당점 공을 키운다. 뒤 적구가 좌우로
        삐져나오는 무대 너비(공 지름의 1.62배)가 칸을 넘지 않게 한다 */
     ball=Math.min((boxR.width-20)/1.66,boxR.height-labelH-24)*0.98;
     ball=clamp(ball,32,232);
+    }
     /* 개발자 테스트는 넓어진 우측 열과 점수판 행까지 차지한
        공 칸을 꽉 채우게, 무대 너비(공 지름의 1.62배)와
        칸 높이가 허용하는 만큼 최대한 키운다. 공 아래 당점
@@ -9201,6 +9239,12 @@ function fitBallBox(){
        줄과 겹치지 않는다) */
     if(document.body.classList.contains("basic-mode"))
       ball=clamp(ball,32,252);
+  }else if(compact){
+    /* 쌍이 중앙에 오므로 너비는 두 공이 가장 벌어졌을 때의
+       반쪽 너비(보이는 지름)가 칸 안에 드는 만큼까지 키운다 */
+    ball=Math.min(((boxR.width-16)/2-15.2)/0.7,
+      (boxR.height-reserve-15.2)/0.7);
+    ball=clamp(ball,32,232);
   }else{
     ball=Math.min((boxR.width-20)/2,boxR.height-labelH-31); /* 칸 공간에 맞게 키운다 */
     ball=clamp(ball,32,189);
@@ -9716,8 +9760,10 @@ function aiGuideTrajectory(choice){
       if(hits.length===2)secondPt={x:cue.x,y:cue.y};
     });
     if(secondPt){
+      /* 두 번째 목적구를 맞힌 뒤에는 꺾이는 방향만 조금
+         이어서 보여 주고 길게 연장하지 않는다 */
       afterSecond+=Math.hypot(cue.x-prev.x,cue.y-prev.y);
-      if(afterSecond>=80)break;
+      if(afterSecond>=34)break;
     }
     if(allStopped(balls))break;
     if(pts.length>1200)break;
@@ -9769,7 +9815,7 @@ function drawAiGuideTrajectory(traj){
     ctx.beginPath();ctx.arc(h.gx,h.gy,BR,0,7);ctx.fill();
     var osp=Math.hypot(h.ovx,h.ovy);
     if(osp>1){
-      var len=h.order===0?74:52;
+      var len=h.order===0?74:34;
       ctx.strokeStyle="rgba(255,214,90,.95)";
       ctx.lineWidth=2.4/view.zoom;ctx.lineCap="round";
       ctx.beginPath();ctx.moveTo(h.ox,h.oy);
@@ -10006,7 +10052,7 @@ function drawGuide(cue){
         var ovx=ovn*nx+thrObj.x,ovy=ovn*ny+thrObj.y;
         var osp=Math.hypot(ovx,ovy)||1;
         ctx.strokeStyle="rgba(255,214,90,.95)";ctx.lineWidth=2.4/view.zoom;ctx.lineCap="round";
-        var objLen=ballHits===0?74:52;
+        var objLen=ballHits===0?74:34;
         ctx.beginPath();ctx.moveTo(hitBall.x,hitBall.y);
         ctx.lineTo(hitBall.x+ovx/osp*objLen,hitBall.y+ovy/osp*objLen);ctx.stroke();
       }
@@ -10044,8 +10090,7 @@ function drawGuide(cue){
         // 두 번째 공을 맞은 뒤 수구가 꺾이는 방향만 짧게 보여 준다.
         // 처음 조준할 때는 또렷이 길게, 게이지를 올리는 동안에는
         // 남은 힘에 따라 길어졌다 짧아진다
-        drawGuideStub(hx,hy,dirx,diry,cue,hitIds,guideBaseSpeed(cs),
-          Math.min(guideStubLen(guideReach(actualSpeed)),80));
+        drawGuideStub(hx,hy,dirx,diry,cue,hitIds,guideBaseSpeed(cs),34);
         break;
       }
       continue;
@@ -10238,6 +10283,7 @@ function updateThickRead(text){
 function updateObjGhost(hit,cushionFirst){
   var el=$("objGhost"),pad=$("spinPad");if(!el)return;
   var topGhost=document.querySelector(".controls.human-top .objbehind");
+  var topPad=document.querySelector(".controls.human-top .spinpad");
   if(!hit&&!cushionFirst){
     if(lastObjGhost!==""||el.style.opacity!=="0"){lastObjGhost="";lastGhostFadeKey="";el.style.opacity="0";
       if(topGhost)topGhost.style.opacity="0";
@@ -10247,7 +10293,8 @@ function updateObjGhost(hit,cushionFirst){
           g.parentElement.style.height="";
           g.parentElement.style.width="";}
       });
-      if(pad)pad.style.transform="";}
+      if(pad)pad.style.transform="";
+      if(topPad)topPad.style.transform="";}
     return;
   }
   if(cushionFirst){
@@ -10264,6 +10311,7 @@ function updateObjGhost(hit,cushionFirst){
     lastObjGhost=keyC;lastGhostFadeKey="";
     if(pad){pad.style.transform="";pad.style.opacity="1";
       pad.style.filter="none";}
+    if(topPad)topPad.style.transform="";
     [el,topGhost].forEach(function(g){
       if(g){g.classList.add("cushionbehind");
         if(g.parentElement){
@@ -10305,7 +10353,9 @@ function updateObjGhost(hit,cushionFirst){
      1/8 두께가 절반 넘게 겹쳐 보여 실제보다 두껍게 읽히므로,
      뒤 적구가 간격 전체만큼 옮겨 간다. 정면이면 뒤 공이 다
      가려지고, 1/2 두께면 지름의 50%가 삐져나온다.
-     뒤 적구 크기는 당점 공과 같게 둔다. */
+     뒤 적구 크기는 당점 공과 같게 둔다. 두 공의 간격은 그대로
+     두고 쌍 전체를 반씩 나눠 옮겨, 앞 공과 뒤 목적구의
+     한가운데가 패널 중앙에 오게 한다. */
   var off=clamp(hit.signed/(BR*2),-1,1)*100; // 뒤 적구가 옮겨 가는 양(지름의 %)
   /* 얇은 두께에서는 뒤 적구가 옆 메뉴(미세 조정·그립·치기 등)
      위까지 넘어가 메뉴를 가릴 수 있다. 메뉴를 실제로 가릴 때만
@@ -10320,7 +10370,7 @@ function updateObjGhost(hit,cushionFirst){
     var stage=el.parentElement,ballW=el.clientWidth;
     if(stage&&ballW){
       var sr=stage.getBoundingClientRect();
-      var cx=sr.left+sr.width/2+off/100*ballW,cy=sr.top+sr.height/2;
+      var cx=sr.left+sr.width/2+off/200*ballW,cy=sr.top+sr.height/2;
       var r=ballW*.5,overlap=0;
       document.querySelectorAll(
         "#game .controls .finectl,#game .controls .sliders,"+
@@ -10357,7 +10407,12 @@ function updateObjGhost(hit,cushionFirst){
   var dot=st.dot?("radial-gradient(circle at 68% 36%, "+st.dot+" 0 4.5%, transparent 5.5%),"):"";
   var bg=dot+
     "radial-gradient(circle at 36% 30%, rgba(255,255,255,.92) 0%, "+st.base+" 34%, "+st.edge+" 100%)";
-  if(pad)pad.style.transform=""; // 가운데 공은 고정, 뒤 적구만 움직인다
+  /* 앞 공과 뒤 적구가 패널 중앙을 기준으로 반씩 벌어진다 */
+  var activePad=human&&G.turn===1?topPad:pad;
+  var idlePad=human&&G.turn===1?pad:topPad;
+  if(activePad)activePad.style.transform=
+    "translateX("+(-off/2).toFixed(2)+"%)";
+  if(idlePad)idlePad.style.transform="";
   /* 둘이 치기: 뒤 적구는 지금 차례인 공의 패널에만 낸다.
      위 패널은 180도 돌아간 상태라 같은 방향으로 밀면
      마주 앉은 사람 기준 좌우가 맞는다 */
@@ -10367,7 +10422,8 @@ function updateObjGhost(hit,cushionFirst){
     activeGhost.style.marginLeft="";activeGhost.style.borderRadius="";
     activeGhost.style.background=bg;
     activeGhost.style.backgroundColor="";
-    activeGhost.style.transform="translateX("+off.toFixed(2)+"%)";
+    activeGhost.style.transform=
+      "translateX("+(off/2).toFixed(2)+"%)";
     activeGhost.style.opacity=fadeStr;
   }
   if(idleGhost)idleGhost.style.opacity="0";
