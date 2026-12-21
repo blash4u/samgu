@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1511">
+<meta name="samgu-version" content="20261221-1513">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -659,8 +659,6 @@ body.ticker-on .wrap{padding-top:50px}
 .ranktable .rno{font-family:"Share Tech Mono",monospace;font-weight:700;color:var(--brass2)}
 .rankempty{margin:9px 2px 2px;font-size:12.5px;line-height:1.55;color:var(--club-muted)}
 .seg button:disabled{opacity:.42;cursor:not-allowed}
-/* 잠긴 AI 단계는 작은 화면에서도 잠금 이유가 보이게 한다 */
-#diffSeg button.locked small,#subSeg button.locked small{display:block}
 .seg button:disabled:hover{border-color:rgba(255,255,255,.14)}
 .winreward{margin:12px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.75;
   background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
@@ -700,9 +698,18 @@ body.ticker-on .wrap{padding-top:50px}
 #modeSeg button:active:not(:disabled) small{color:#ffe9a8}
 @media (prefers-reduced-motion:reduce){
   #modeSeg button:active:not(:disabled){transform:none}}
-/* AI 단계 안 1·2·3단계: 난이도 버튼 아래 한 줄로 둔다 */
-.subseg{margin-top:8px}
-#subSeg button{flex:1 1 0;min-width:0}
+/* AI 난이도는 초보·중수 한 줄, 고수·마스터 한 줄로 2줄 배치한다 */
+#diffSeg button{flex:1 1 40%;min-width:0}
+/* 잠금 안내는 각 버튼 안이 아니라 AI 난이도 라벨 우측에 한 번만 둔다 */
+#diffField .flabel>span:not(.diffunlockhint){flex:none}
+.diffunlockhint{margin-left:auto;min-width:0;text-align:right;
+  font-size:12px;font-weight:700;line-height:1.35;color:var(--club-muted)}
+/* AI 단계 안 1·2·3단계: 난이도 버튼 아래 한 줄로 두되, 설명을
+   같은 줄에 붙여 버튼 높이를 줄인다(메인이 한 화면에 들어가게) */
+.subseg{margin-top:6px}
+#subSeg button{flex:1 1 0;min-width:0;min-height:36px;padding:4px 8px;
+  font-size:14px;line-height:1.3}
+#subSeg button small{display:inline;margin:0 0 0 6px;font-size:11px}
 /* 목표 점수: 다른 선택지와 같은 글자 크기로 맞춘다 (연습·대결 공통) */
 #targetSeg{gap:8px}
 #targetSeg button{flex:1 1 0;min-width:0;padding:8px 4px 7px}
@@ -1458,16 +1465,26 @@ body.human-mode .cuepick{display:none !important}
 /* 난이도 칸이 열리면 메뉴 여백을 줄여 대전 방식·난이도·목표 점수가
    스크롤 없이 한 화면에 다 나오게 한다 */
 .menu-setup:has(#diffField:not(.hidden)){
-  padding-top:clamp(10px,2dvh,18px);padding-bottom:clamp(8px,1.6dvh,14px)}
-.menu-setup:has(#diffField:not(.hidden)) .field{margin:6px 0}
-.menu-setup:has(#diffField:not(.hidden)) .flabel{margin-bottom:5px}
-.menu-setup:has(#diffField:not(.hidden)) .seg{gap:6px}
-.menu-setup:has(#diffField:not(.hidden)) .seg button{padding:6px 10px}
+  padding-top:clamp(8px,1.6dvh,14px);padding-bottom:clamp(6px,1.2dvh,10px)}
+.menu-setup:has(#diffField:not(.hidden)) .setup-head{padding-bottom:6px}
+.menu-setup:has(#diffField:not(.hidden)) .field{margin:4px 0}
+.menu-setup:has(#diffField:not(.hidden)) .flabel{margin-bottom:3px}
+.menu-setup:has(#diffField:not(.hidden)) .seg{gap:5px}
+.menu-setup:has(#diffField:not(.hidden)) .seg button{padding:5px 10px}
 .menu-setup:has(#diffField:not(.hidden)) .seg button small{
   font-size:11px;margin-top:1px}
-.menu-setup:has(#diffField:not(.hidden)) .subseg{margin-top:6px}
-.menu-setup:has(#diffField:not(.hidden)) .targethint{margin-top:5px}
-.menu-setup:has(#diffField:not(.hidden)) .accountbar{margin-top:6px}
+.menu-setup:has(#diffField:not(.hidden)) .subseg{margin-top:5px}
+.menu-setup:has(#diffField:not(.hidden)) #subSeg button{
+  min-height:34px;padding:3px 8px}
+.menu-setup:has(#diffField:not(.hidden)) .targethint{margin-top:4px}
+.menu-setup:has(#diffField:not(.hidden)) .accountbar{
+  margin-top:5px;padding:5px 10px}
+.menu-setup:has(#diffField:not(.hidden)) .googlebtn{
+  min-height:34px;padding:4px 12px}
+@media (orientation:landscape){
+  .menu-setup:has(#diffField:not(.hidden)) .profilecard{
+    margin-top:6px;padding:6px 12px}
+}
 /* 짧은 화면에서는 AI 길 읽는 중 창과 난이도 표시를 조금 줄여
    당구대 위 공간 안에 다 들어가게 한다 */
 @media (max-height:560px){
@@ -1758,7 +1775,8 @@ body.human-mode .cuepick{display:none !important}
   .seg{gap:6px}
   .seg button{padding:8px 6px;font-size:14px;min-height:42px}
   .seg button small{display:none}
-  #diffSeg button small,#subSeg button small{display:block;font-size:11px;margin-top:1px}
+  #diffSeg button small{display:block;font-size:11px;margin-top:1px}
+  #subSeg button small{display:inline;font-size:11px}
 }
 /* 가로모드(낮은 화면): 조작부는 오른쪽에 두되 그 안에서도 중앙 공을
    중심으로 왼쪽 미세 조정, 오른쪽 샷 관련으로 나눈다. 미디어 공간은
@@ -1876,7 +1894,8 @@ body.human-mode .cuepick{display:none !important}
   .hero-feats{display:none}
   .field{margin:8px 0}
   .seg button small{display:none}
-  #diffSeg button small,#subSeg button small{display:block}
+  #diffSeg button small{display:block}
+  #subSeg button small{display:inline}
 }
 /* 가로모드 메인: 좌측 상단 THREE-CUSHION CAROM 배지는 없애고,
    그 자리에 순위표·LIVE·설정·BGM·전체화면 아이콘을 맨 위에
@@ -5147,7 +5166,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
       <!-- 내 수구 선택은 삭제: 선공이 흰공, 후공이 노란공으로 고정 -->
 
       <div class="field hidden" id="diffField">
-        <span class="flabel"><span class="step">02</span><span data-i18n="diffLabel">AI 난이도</span></span>
+        <span class="flabel"><span class="step">02</span><span data-i18n="diffLabel">AI 난이도</span><span class="diffunlockhint" id="diffUnlockHint"><span aria-hidden="true">🔒 </span><span data-i18n="unlockStage">잠김 · 이전 단계 20점을 이기면 열립니다</span></span></span>
         <div class="seg" id="diffSeg">
           <button data-diff="0" class="on" data-i18n-html="diff0Btn">초보 · 8~12점<small>가끔 득점</small></button>
           <button data-diff="1" class="locked" disabled data-i18n-html="diff1Btn">중수 · 15~21점<small>자주 득점</small></button>
@@ -6840,13 +6859,16 @@ function syncProfileUI(){
   syncAutoAiDiff();
   clampAiStage();
   var maxStage=unlockedStage(),max=unlockedDiff();
+  /* 잠금 안내는 버튼마다 넣지 않고 AI 난이도 라벨 우측에 한 번만
+     보인다. 전부 열리면 안내도 숨긴다 */
+  var unlockHint=$("diffUnlockHint");
+  if(unlockHint)unlockHint.classList.toggle("hidden",maxStage>=11);
   document.querySelectorAll("#diffSeg button").forEach(function(b){
     var d=+b.getAttribute("data-diff"),locked=aiStageOf(d,0)>maxStage;
     b.disabled=locked;
     b.classList.toggle("locked",locked);
     b.classList.toggle("on",d===cfg.diff);
-    b.innerHTML=tr("diff"+d+"Btn")+(locked?
-      "<small>🔒 "+tr("unlockStage")+"</small>":"");
+    b.innerHTML=(locked?"🔒 ":"")+tr("diff"+d+"Btn");
   });
   document.querySelectorAll("#subSeg button").forEach(function(b){
     var sub=+b.getAttribute("data-sub"),
@@ -6854,8 +6876,7 @@ function syncProfileUI(){
     b.disabled=locked;
     b.classList.toggle("locked",locked);
     b.classList.toggle("on",sub===cfg.sub);
-    b.innerHTML=tr("sub"+sub+"Btn")+(locked?
-      "<small>🔒 "+tr("unlockStage")+"</small>":"");
+    b.innerHTML=(locked?"🔒 ":"")+tr("sub"+sub+"Btn");
   });
   /* 목표점수는 고른 단계 안에서 5·10·15·20점이 차례로 열린다.
      AI 대전이 아닐 때는 전부 열어 둔다 */
