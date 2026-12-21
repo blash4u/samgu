@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1255">
+<meta name="samgu-version" content="20261221-1302">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1475,12 +1475,13 @@ body.human-mode .cuepick{display:none !important}
   .aithink::before{left:11px}
   .midinfo .aidiff{font-size:10.5px}
 }
-/* AI 길 읽는 중 표시는 당구대 안에 넣지 않고 별도 창으로 띄운다.
-   자리는 당구대 바로 우측 위다: syncAiThinkRect가 캔버스 화면
-   좌표로 우측 끝선과 위쪽을 맞춰 left·top을 넣는다. 테이블
-   래퍼 안 absolute로 두면 래퍼의 쌓임 맥락(z-index 0)에 갇혀
-   위쪽 상태줄·점수판(z-index 2)이 창을 덮어 버리므로, 화면
-   고정(fixed)으로 빼서 그 위에 실제로 보이게 한다 */
+/* AI 길 읽는 중 표시는 별도 팝업 창으로 당구대 우측 상단
+   모서리에 띄운다: syncAiThinkRect가 캔버스 화면 좌표로
+   우측·상단 모서리에서 8px 안쪽에 left·top을 넣는다.
+   요소 자체는 테이블 래퍼가 아니라 body 바로 아래에 둔다.
+   래퍼 안에 두면 래퍼의 쌓임 맥락(z-index 0)에 갇혀, fixed로
+   빼도 위쪽 상태줄·점수판(z-index 2)이 창을 덮어 버려
+   실제로 보이지 않았다 */
 .aithink{position:fixed;top:8px;right:8px;z-index:48;background:rgba(11,15,20,.94);color:#f2ead9;
   border:1px solid rgba(201,164,92,.6);border-radius:12px;
   box-shadow:0 12px 32px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
@@ -4984,8 +4985,9 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
    아래쪽을 맡아 한 외곽선으로 닫힌다). 당점공·당점 인포·두께
    인포는 패널 가운데에 중앙 정렬하고, 공 너비가 크기를 제한해
    남는 높이는 공 위·공과 당점 인포 사이·당점 인포와 두께
-   사이·두께 글자 아래 네 곳에 고르게 나눈다(space-evenly와
-   두께 줄 아래 여백). 공 무대 높이를 보이는 공 지름과 같게
+   사이 세 곳에 고르게 나누되(space-evenly), 두께 글자 아래
+   여백은 줄이고 그만큼을 공 위 여백(칸 위쪽 padding)으로
+   옮긴다. 공 무대 높이를 보이는 공 지름과 같게
    하고, 공 크기는 fitBallBox가 아래 글자가 잘리지 않는
    범위에서 칸 너비·높이에 맞춰 최대로 조절한다 */
 @media (orientation:landscape) and (min-width:921px)
@@ -4993,7 +4995,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball{
     justify-content:space-evenly;align-items:center;text-align:center;
-    padding:0 8px;gap:0;overflow:hidden;
+    padding:clamp(10px,2.4dvh,26px) 8px 0;gap:0;overflow:hidden;
     border-bottom:none;border-radius:16px 16px 0 0}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .ballwrap{margin:0 auto;flex:none}
@@ -5021,7 +5023,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
     #game .thickread{
     width:100%;max-width:100%;margin:0;justify-self:stretch;
     height:auto;min-height:25px;
-    padding:0 8px clamp(8px,3.7dvh,40px);
+    padding:0 8px clamp(4px,1.4dvh,14px);
     align-items:center;justify-content:center;text-align:center;
     border:1px solid rgba(201,164,92,.45);border-top:none;
     border-radius:0 0 16px 16px;
@@ -5239,7 +5241,6 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
         <div class="tablenotice" id="tableNotice" aria-live="polite"><b class="notice-mode" id="noticeMode"></b><span id="tableNoticeText"></span></div>
         <div class="tablewrap" id="tableWrap">
           <canvas id="table" width="1092" height="592" role="img" aria-label="당구대, 드래그해 조준하고 마우스 휠로 미세 조정하며 오른쪽 버튼을 누른 채 끌면 확대·축소됩니다" data-i18n-aria="tableAria"></canvas>
-          <div class="aithink" id="aiThink">AI가 길을 읽는 중<span class="dots"></span></div>
           <div class="banner" id="banner"><div class="msg" id="bannerMsg"></div></div>
           <div class="replaybar hidden" id="replayBar"><span data-i18n="replayLabel">굿샷 리플레이</span><button id="replaySkipBtn" data-i18n="replaySkip">스킵</button></div>
           <div class="luckyaction" id="luckyAction" aria-hidden="true"><span class="firework fw1" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ffd166"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ff7a9e"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#7ee0c2"/><circle cx="72.0" cy="88.1" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ffd166"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ff7a9e"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#7ee0c2"/><circle cx="11.9" cy="72.0" r="3.2" fill="#7ee0c2"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ffd166"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ff7a9e"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#7ee0c2"/><circle cx="28.0" cy="11.9" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ffd166"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ff7a9e"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#7ee0c2"/><circle cx="88.1" cy="28.0" r="3.2" fill="#7ee0c2"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span data-i18n="luckyAction">럭키!</span><span class="firework fw2" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ff7a9e"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#8ecbff"/><circle cx="72.0" cy="88.1" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ff7a9e"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#8ecbff"/><circle cx="11.9" cy="72.0" r="3.2" fill="#8ecbff"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ff7a9e"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#8ecbff"/><circle cx="28.0" cy="11.9" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ff7a9e"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#8ecbff"/><circle cx="88.1" cy="28.0" r="3.2" fill="#8ecbff"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span class="firework fw3" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#7ee0c2"/><circle cx="94.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#ff9f6e"/><circle cx="72.0" cy="88.1" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#7ee0c2"/><circle cx="50.0" cy="94.0" r="3.2" fill="#7ee0c2"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#ff9f6e"/><circle cx="11.9" cy="72.0" r="3.2" fill="#ff9f6e"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#7ee0c2"/><circle cx="6.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#ff9f6e"/><circle cx="28.0" cy="11.9" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#7ee0c2"/><circle cx="50.0" cy="6.0" r="3.2" fill="#7ee0c2"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#ff9f6e"/><circle cx="88.1" cy="28.0" r="3.2" fill="#ff9f6e"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span></div>
@@ -5703,6 +5704,11 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
     </div>
   </div>
 </div>
+
+<!-- AI 길 읽는 중 팝업: 당구대 우측 상단 모서리에 띄운다.
+     테이블 래퍼의 쌓임 맥락에 갇혀 상태줄·점수판에 덮이지
+     않도록 body 바로 아래에 둔다(자리는 syncAiThinkRect) -->
+<div class="aithink" id="aiThink">AI가 길을 읽는 중<span class="dots"></span></div>
 
 <script>
 "use strict";
@@ -9274,11 +9280,10 @@ function syncBannerRect(){
   syncReplayRect();
   syncAiThinkRect();
 }
-/* AI 길 읽는 중 별도 창 자리: 당구대(캔버스) 바로 우측 위.
-   창 우측 끝선을 캔버스 우측 끝선에 맞추고, 창 아래쪽이 캔버스
-   위쪽보다 8px 위에 끝나게 둬 당구대를 가리지 않는다. 화면
-   고정 좌표라 위쪽 상태줄·점수판에 덮이지 않고, 캔버스 위
-   공간이 모자란 화면에서도 화면 밖으로 잘리지 않게 붙잡는다 */
+/* AI 길 읽는 중 팝업 자리: 당구대(캔버스) 우측 상단 모서리
+   안쪽 8px. 요소가 body 바로 아래에 있어 화면 고정 좌표
+   그대로 상태줄·점수판 위에 실제로 보이고, 화면 밖으로
+   잘리지 않게 붙잡는다 */
 var lastAiThinkRectKey="";
 function syncAiThinkRect(){
   var el=$("aiThink");
@@ -9286,8 +9291,8 @@ function syncAiThinkRect(){
   var rect=canvas.getBoundingClientRect();
   var w=el.offsetWidth,h=el.offsetHeight;
   if(!w||!h)return;
-  var left=clamp(rect.right-w,8,Math.max(8,window.innerWidth-w-8));
-  var top=Math.max(8,rect.top-h-8);
+  var left=clamp(rect.right-w-8,8,Math.max(8,window.innerWidth-w-8));
+  var top=clamp(rect.top+8,8,Math.max(8,window.innerHeight-h-8));
   var key=left.toFixed(1)+"|"+top.toFixed(1)+"|"+w+"x"+h;
   if(key===lastAiThinkRectKey)return;
   lastAiThinkRectKey=key;
@@ -14033,8 +14038,8 @@ function scheduleAI(avoidCourses,fixedShot){
        궤적을 그려 최종 가이드와 치는 길이 정확히 같다.
      stroke: 멈춘 길 그대로 큐를 당겨 친다. */
   syncAiThinkText();
-  syncAiThinkRect();
   $("aiThink").classList.add("show");
+  syncAiThinkRect();
   aiAnim={token:token,stage:"think",t0:performance.now(),from:aimAngle};
   if(G.devTest){setStatus(tr("devAiStatus"));syncPracticeActionBar();}
   /* 개발자 「AI가 치기」는 새 길을 찾지 않는다. 누른 순간의
@@ -14200,8 +14205,9 @@ function updateAIAnim(now){
   if(!aiAnim||!G||G.token!==aiAnim.token||G.phase!=="aim")return;
   var el=now-aiAnim.t0;
   pullMode=true;
-  /* 길 읽는 중 창은 연출 내내 당구대 바로 우측 위에 붙어 있게
-     매 프레임 자리를 다시 맞춘다(값이 같으면 건드리지 않는다) */
+  /* 길 읽는 중 팝업은 연출 내내 당구대 우측 상단 모서리에
+     붙어 있게 매 프레임 자리를 다시 맞춘다(값이 같으면
+     건드리지 않는다) */
   syncAiThinkRect();
   if(aiAnim.stage==="think"){
     /* 길을 고르는 동안 큐를 이리저리 옮겨 보며 살핀다. 가이드는
