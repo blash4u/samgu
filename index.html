@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1426">
+<meta name="samgu-version" content="20261221-1455">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5811,7 +5811,7 @@ benefitBadgeCount:{en:"{n} earned",zh:"已获得 {n} 个",ko:"{n}개 획득"},
 rankEmpty:{en:"No opponent records yet. Play an online match (random or room code) and your opponent's ID, average, and high run will be added here.",zh:"尚无对手记录。进行在线对战（随机或房间代码）后，对手的 ID、平均和最高连得会记录在这里。",ko:"아직 상대 기록이 없어요. 온라인 대결(랜덤 매칭·방 코드)을 하면 상대 아이디와 에버리지·하이런이 여기에 쌓여요."},
 onlineNickAria:{en:"Online nickname",zh:"在线昵称",ko:"온라인 닉네임"},
 onlineNickPh:{en:"Nickname",zh:"昵称",ko:"닉네임"},
-onlineDefaultName:{en:"Player {code}",zh:"选手 {code}",ko:"선수 {code}"},
+onlineDefaultName:{en:"Player {code}",zh:"Player {code}",ko:"Player {code}"},
 onlineCreate:{en:"Create Room",zh:"创建房间",ko:"방 만들기"},
 onlineJoin:{en:"Join",zh:"加入",ko:"참가"},
 onlineCodeAria:{en:"Enter room code",zh:"输入房间代码",ko:"방 코드 입력"},
@@ -5949,6 +5949,8 @@ idChecking:{en:"Checking…",zh:"检查中…",ko:"확인 중…"},
 idDuplicateMsg:{en:"That ID is already in use. Try a different one — your one change is not used up.",zh:"该 ID 已被使用。请换一个，你的一次更改机会不会被消耗。",ko:"이미 쓰는 아이디예요. 다른 아이디로 해 보세요. 변경 기회는 그대로 남아요."},
 idNeedLoginMsg:{en:"Sign in with Google first — the ID can be changed only once, and duplicates are checked on your account.",zh:"请先用 Google 登录 — ID 只能更改一次，重复检查在账号上进行。",ko:"구글로 먼저 로그인해 주세요. 아이디는 1번만 바꿀 수 있고, 중복 확인은 계정으로 합니다."},
 idAlreadyMsg:{en:"Your ID has already been changed once, so it cannot be changed again.",zh:"你的 ID 已经更改过一次，不能再次更改。",ko:"아이디는 이미 1번 변경해서 더 바꿀 수 없어요."},
+idEnglishStart:{en:"Start with a letter",zh:"须以英文字母开头",ko:"영문으로 시작"},
+idEnglishStartMsg:{en:"Your ID must start with an English letter. Your one change is not used up.",zh:"ID 必须以英文字母开头，你的一次更改机会不会被消耗。",ko:"아이디는 영문으로 시작해야 해요. 변경 기회는 그대로 남아요."},
 idErrorMsg:{en:"Could not check for duplicates. Please try again in a moment — your one change is not used up.",zh:"无法检查重复。请稍后再试，你的一次更改机会不会被消耗。",ko:"중복 확인을 못 했어요. 잠시 뒤 다시 해 보세요. 변경 기회는 그대로 남아요."},
 shootHowBtn:{en:"How to Shoot",zh:"击球方法",ko:"치는 방법"},
 soundOn:{en:"Sound On",zh:"声音开",ko:"소리 켜짐"},
@@ -6525,7 +6527,9 @@ function playerLabel(code){
   if(kind==="opp")return tr("oppN",{n:v});
   if(kind==="ai")return tr("aiName",{diff:diffName(+v)});
   if(kind==="net"){var bar=v.lastIndexOf("|");
-    return bar>0?v.slice(0,bar)+"#"+v.slice(bar+1):v;}
+    var nm=bar>0?v.slice(0,bar):v;
+    nm=nm.replace(/^(?:선수|选手) ([A-Z0-9]{4})$/,"Player $1");
+    return bar>0?nm+"#"+v.slice(bar+1):nm;}
   if(kind==="pat")return patName(v);
   return code;
 }
@@ -18304,6 +18308,13 @@ function netSanitizeName(name){
   name=String(name||"").replace(/[<>&"'`\\#|]/g,"").replace(/\s+/g," ").trim().slice(0,12);
   return name;
 }
+/* 기본 아이디는 언어와 무관하게 영문(Player)으로 시작한다.
+   예전에 한국어·중국어로 만들어져 저장된 기본 이름(선수/选手 XXXX)도
+   불러올 때 Player XXXX로 바꿔 영어 점수판에 한글이 남지 않게 한다.
+   직접 바꾼 닉네임은 건드리지 않는다 */
+function netNormalizeDefaultName(name){
+  return String(name||"").replace(/^(?:선수|选手) ([A-Z0-9]{4})(#.*)?$/,"Player $1$2");
+}
 function netUidSuffix(uid){
   return String(uid||"").replace(/[^a-z0-9]/gi,"").slice(-4).toUpperCase()||"0000";
 }
@@ -18315,7 +18326,7 @@ function netLoadAccount(){
   try{
     var raw=localStorage.getItem(NET_ACCOUNT_KEY);
     if(raw){var a=JSON.parse(raw);
-      if(a&&a.uid){a.name=netSanitizeName(a.name)||
+      if(a&&a.uid){a.name=netNormalizeDefaultName(netSanitizeName(a.name))||
         tr("onlineDefaultName",{code:netUidSuffix(a.uid)});
         a.nameChanged=!!a.nameChanged;return a;}}
   }catch(e){}
@@ -18326,7 +18337,7 @@ function netLoadAccount(){
   NET.account=acc;netSaveAccount();
   return acc;
 }
-NET.account=netLoadAccount();
+NET.account=netLoadAccount();netSaveAccount(); /* 기본 이름 영문화 반영 */
 function netMyName(){return NET.account.name;}
 /* 아이디 표기: 닉네임#기기ID뒤4자리. 같은 닉네임끼리도 구분된다 */
 function netDisplayId(name,uid){return name+"#"+netUidSuffix(uid);}
@@ -18361,7 +18372,7 @@ function rankLoad(){
         Object.keys(d.opps).slice(0,200).forEach(function(k){
           var e=d.opps[k];
           if(e&&typeof e.id==="string"&&e.id){
-            var c=rankClean(e);c.id=e.id.slice(0,24);
+            var c=rankClean(e);c.id=netNormalizeDefaultName(e.id.slice(0,24));
             c.lastAt=+e.lastAt||0;opps[k]=c;
           }
         });
@@ -19227,7 +19238,7 @@ function netGuestFrame(now){
 function netOnData(data){
   if(!data||typeof data!=="object")return;
   if(data.t==="hello"){
-    var name=netSanitizeName(data.name)||
+    var name=netNormalizeDefaultName(netSanitizeName(data.name))||
       tr("onlineDefaultName",{code:netUidSuffix(data.uid)});
     if(String(data.uid||"")===NET.account.uid)name=name+" 2"; /* 같은 기기 다른 탭 구분 */
     NET.opp={uid:String(data.uid||""),name:name};
@@ -19358,6 +19369,7 @@ function netChangeName(raw,done){
   done=done||function(){};
   var name=netSanitizeName(raw);
   if(!name||name===NET.account.name){netSyncUI();done("same");return;}
+  if(!/^[A-Za-z]/.test(name)){netSyncUI();done("englishStart");return;}
   if(NET.account.nameChanged){netSyncUI();done("already");return;}
   if(!window.__samguLinked||typeof firebase==="undefined"||
      !firebase.database){netSyncUI();done("needLogin");return;}
@@ -19385,7 +19397,8 @@ function netChangeName(raw,done){
   });
 }
 function netIdStatusMsg(st){
-  return st==="duplicate"?tr("idDuplicateMsg"):
+  return st==="englishStart"?tr("idEnglishStartMsg"):
+    st==="duplicate"?tr("idDuplicateMsg"):
     st==="needLogin"?tr("idNeedLoginMsg"):
     st==="already"?tr("idAlreadyMsg"):
     st==="error"?tr("idErrorMsg"):"";
@@ -19405,6 +19418,7 @@ $("settingsNickBtn").addEventListener("click",function(){
     if(st==="checking"){btn.textContent=tr("idChecking");return;}
     if(st==="same")return;
     btn.textContent=st==="ok"?tr("idChanged"):
+      st==="englishStart"?tr("idEnglishStart"):
       st==="already"?tr("idAlreadyChanged"):
       st==="duplicate"?tr("idDuplicate"):
       st==="needLogin"?tr("idNeedLogin"):tr("idCheckError");
@@ -19674,7 +19688,7 @@ function acctLink(user){
     if(done)return;done=true;clearTimeout(timer);
     if(acctUid!==user.uid)return;
     var cloud=snap.val();
-    var cloudName=netSanitizeName(cloud&&cloud.name);
+    var cloudName=netNormalizeDefaultName(netSanitizeName(cloud&&cloud.name));
     var name=cloudName||NET.account.name;
     NET.account={uid:user.uid,name:name,
       nameChanged:cloudName?!!cloud.nameChanged:!!NET.account.nameChanged};
