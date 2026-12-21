@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-2125">
+<meta name="samgu-version" content="20261221-2132">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5738,19 +5738,34 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw)}
 }
 /* 모바일 기본 연습 세로(폰, 최대창 포함): 유튜브가 없어
-   남는 세로 공간을 당구대와 조작부 사이 간격으로 벌리지
-   않고, 조작부를 당구대 아래 설명 바로 밑에 붙인다.
-   남는 높이는 조작부 아래로 간다. 전체화면에서도 묶음을
-   세로 중앙에 두지 않고 위부터 붙이며, 버튼 줄이 든
-   미디어 공간도 조작부 바로 아래에 선다. 다른 모드·
-   태블릿·가로 배치는 종전 그대로다 */
+   남는 세로 공간을 당구대와 조작부 사이 간격으로 벌리거나
+   묶음을 위쪽에 붙이지 않고, 상단 줄·당구대·조작부 묶음
+   전체를 화면 세로 중앙에 둔다. 조작부는 당구대 아래
+   설명 바로 밑에 붙은 채로 함께 중앙에 서고, 남는 높이는
+   묶음 위·아래로 반씩 나눈다. 전체화면에서도 버튼 줄이
+   든 미디어 공간까지 포함해 같은 중앙 배치를 쓴다.
+   하단 버튼 구성도 창모드·전체화면 모두 전체화면과
+   똑같이 둔다: AI가 치기·치기·다시 치기·다시 보기 줄은
+   조작부 박스 안 우측 열이 아니라 박스 아래에 전체
+   너비로 서고(자리 이동은 syncCuePickPlacement), 버튼
+   줄이 든 미디어 공간은 창모드에서도 전체화면처럼
+   상자 없이 버튼 높이만큼만 차지한다.
+   다른 모드·태블릿·가로 배치는 종전 그대로다 */
 @media (orientation:portrait) and (max-width:600px){
+  body.basic-mode.in-game #game{
+    justify-content:safe center}
   body.basic-mode.in-game #game .layout{
-    justify-content:flex-start}
+    flex:0 1 auto;min-height:0;justify-content:safe center}
   body.basic-mode.in-game #game .controls{
     flex:none;margin-top:0}
   body.basic-mode.is-fullscreen.in-game #game{
-    justify-content:flex-start}
+    justify-content:safe center}
+  body.basic-mode.in-game #game .mediadock{
+    display:flex !important;flex:0 0 auto;
+    height:auto !important;min-height:0;
+    aspect-ratio:auto !important;padding:0;background:none;
+    border:none;box-shadow:none;overflow:visible;
+    cursor:default;touch-action:auto}
 }
 </style>
 </head>
@@ -8907,8 +8922,13 @@ function syncCuePickPlacement(){
         if(setup&&setup.parentNode!==centerBall)
           centerBall.insertBefore(setup,centerBall.firstChild);
       }else if(setup&&setup.parentNode!==box)box.appendChild(setup);
-      var moveRow=document.body.classList
-        .contains("is-fullscreen")&&!mobileLand;
+      /* 모바일 세로 기본 연습은 창모드에서도 전체화면과
+         똑같이 버튼 줄을 조작부 박스 아래 미디어 공간에
+         전체 너비로 둔다(미디어 공간 표시·모양은 스타일
+         끝 규칙이 창모드에도 전체화면과 같게 맞춘다) */
+      var moveRow=(document.body.classList
+        .contains("is-fullscreen")||mobilePortraitBasic)
+        &&!mobileLand;
       if(moveRow){
         if(row&&dock&&row.parentNode!==dock)
           dock.appendChild(row);
