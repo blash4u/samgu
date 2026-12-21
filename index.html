@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1413">
+<meta name="samgu-version" content="20261221-1426">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4991,9 +4991,9 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
    --infogap이다. --infogap은 fitBallBox가 칸 높이에서 인포·
    공 높이를 뺀 남는 높이를 네 여백에 똑같이 나눠 정한다
    (최소 8px). 당점공·당점 인포·두께 인포는 패널 가운데에
-   중앙 정렬한다. 뒤 목적구는 당점공보다 지름 14px 크게 그려
-   정면 두께에서도 양옆으로 7px씩 삐져나와 보이게 하고, 공
-   무대 높이는 뒤 목적구 지름과 같게 한다. 공 크기는
+   중앙 정렬한다. 뒤 목적구는 당점공과 지름을 같게 그려
+   당점공이 뒷공보다 작아 보이지 않게 하고, 공 무대 높이는
+   그 지름과 같게 한다. 공 크기는
    fitBallBox가 글자가 잘리지 않는 범위에서 칸 너비·높이에
    맞춰 조절한다 */
 @media (orientation:landscape) and (min-width:921px)
@@ -5008,18 +5008,18 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
     #game .centerball .ballwrap{margin:0 auto;flex:none}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .ballstage{
-    height:calc(var(--ball)*.7 + 4mm + 14px) !important;
+    height:calc(var(--ball)*.7 + 4mm) !important;
     max-width:100%}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
-    #game .centerball .spinpad{top:7px}
+    #game .centerball .spinpad{top:0}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .objbehind:not(.cushionbehind){
-    top:0;width:calc(var(--ball)*.7 + 4mm + 14px);
-    height:calc(var(--ball)*.7 + 4mm + 14px);
-    margin-left:calc(var(--ball)*-.35 - 2mm - 7px)}
+    top:0;width:calc(var(--ball)*.7 + 4mm);
+    height:calc(var(--ball)*.7 + 4mm);
+    margin-left:calc(var(--ball)*-.35 - 2mm)}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .objbehind.cushionbehind{
-    top:calc(7px + var(--balld)*.3984) !important}
+    top:calc(var(--balld)*.3984) !important}
   /* 당점 인포: 공 위에 둔다(order로 공 무대보다 먼저) */
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .spinlabel{
@@ -9448,7 +9448,7 @@ function fitBallBox(){
       /* 두 공 쌍의 너비와 무대 높이(보이는 지름)가 칸 안에
          다 들어가는 가장 큰 공으로 맞춘다 */
       ball=Math.min(((boxR.width-16)/2-26.2)/0.7,
-        (stageMax-29.2)/0.7);
+        (stageMax-15.2)/0.7);
       ball=clamp(ball,32,252);
     }else{
     /* 점수판이 빠진 높이만큼 당점 공을 키운다. 뒤 적구가 좌우로
@@ -9478,7 +9478,7 @@ function fitBallBox(){
     /* 쌍이 중앙에 오므로 너비는 두 공이 가장 벌어졌을 때의
        반쪽 너비(보이는 지름)가 칸 안에 드는 만큼까지 키운다 */
     ball=Math.min(((boxR.width-16)/2-26.2)/0.7,
-      (stageMax-29.2)/0.7);
+      (stageMax-15.2)/0.7);
     ball=clamp(ball,32,232);
   }else{
     ball=Math.min((boxR.width-20)/2,boxR.height-labelH-31); /* 칸 공간에 맞게 키운다 */
@@ -9491,7 +9491,7 @@ function fitBallBox(){
   var gapChanged=false;
   if(compact&&panelH>0){
     var infoGap=Math.max(8,
-      (panelH-labelH-(ball*0.7+29.1)-thickTextH)/4);
+      (panelH-labelH-(ball*0.7+15.1)-thickTextH)/4);
     var curGap=parseFloat(
       gameEl.style.getPropertyValue("--infogap"))||0;
     if(Math.abs(infoGap-curGap)>=0.1){
@@ -14116,11 +14116,10 @@ function syncAiThinkText(){
 function scheduleAI(avoidCourses,fixedShot){
   var token=G.token;
   /* 생각하는 연출은 세 단계다.
-     think: 길을 고르는 동안 큐를 이리저리 옮겨 보며 살핀다.
-       아직 정한 길이 없으므로 가이드는 그리지 않고 큐만 움직여,
-       탐색 중인 방향을 정한 길로 읽지 않게 한다.
-     aim: 정한 길 주변을 조금 더 옮겨 보다가 정확히 그 길에
-       멈춘다. 옮겨 보는 동안 가이드는 지금 조준 그대로 따라가고,
+     think: 길을 고르는 동안 큐는 처음 자리에 가만히 둔다.
+       아직 정한 길이 없으므로 가이드도 그리지 않는다.
+     aim: 정한 길로 한 번에 부드럽게 옮겨 가 정확히 그 길에
+       멈춘다. 옮겨 가는 동안 가이드는 지금 조준 그대로 따라가고,
        멈춘 뒤에는 실제 발사값(난이도 오차·미스큐 포함)의 실제
        궤적을 그려 최종 가이드와 치는 길이 정확히 같다.
      stroke: 멈춘 길 그대로 큐를 당겨 친다. */
@@ -14185,7 +14184,7 @@ function scheduleAI(avoidCourses,fixedShot){
        (choice.power)다(유저 차례도 같은 식이라 같은
        게이지면 같은 속도다).
        AI 대전에서는 당점·세기를 실제 발사값으로 두고, 조준은
-       탐색하던 자리에서 정한 길 주변을 옮겨 보다가 그 길에
+       멈춰 있던 자리에서 정한 길로 옮겨 가 그 길에
        정확히 멈춘다. 멈춘 뒤 가이드 선은 실제 궤적
        (aiGuideTrajectory)으로 그려 최종 가이드와 공이 가는
        길이 정확히 같다.
@@ -14197,7 +14196,7 @@ function scheduleAI(avoidCourses,fixedShot){
     power=riseGauge?CUE_DEFAULT_POWER:choice.power;
     if(choice.grip!==undefined)grip=choice.grip;
     var shotGrip=grip;
-    /* 탐색 모션이 끝나던 자리에서 이어지게 지금 조준을 출발점으로
+    /* 생각 중 멈춰 있던 자리에서 이어지게 지금 조준을 출발점으로
        잡는다. 정한 길로 갑자기 튀지 않는다 */
     var scanFrom=aimAngle;
     setSpin(choice.spinX,choice.spinY);
@@ -14282,12 +14281,6 @@ function startBasicAiDemo(){
   return true;
 }
 function smoothStep(t){t=clamp(t,0,1);return t*t*(3-2*t);}
-/* AI가 조준 위치를 이리저리 옮겨 보는 모션: 두 주기를 겹쳐
-   한쪽으로 갔다가 되돌아오고, 반대쪽도 살피는 움직임이 된다.
-   el=0에서 0이라 시작 자리에서 튀지 않는다 */
-function aiScanOffset(el){
-  return 0.34*Math.sin(el/480)+0.18*Math.sin(el/230);
-}
 function updateAIAnim(now){
   if(!aiAnim||!G||G.token!==aiAnim.token||G.phase!=="aim")return;
   var el=now-aiAnim.t0;
@@ -14297,28 +14290,26 @@ function updateAIAnim(now){
      건드리지 않는다) */
   syncAiThinkRect();
   if(aiAnim.stage==="think"){
-    /* 길을 고르는 동안 큐를 이리저리 옮겨 보며 살핀다. 가이드는
-       그리지 않으므로 탐색 중인 방향을 정한 길로 읽지 않는다.
-       큐도 살짝 들락거리며 위치를 재는 느낌을 낸다 */
-    aimAngle=aiAnim.from+aiScanOffset(el);
-    pullPx=7+4*Math.sin(el/360);
+    /* 길을 고르는 동안 큐는 처음 각도 그대로 가만히 둔다.
+       이리저리 움직이면 정신사납다는 지적대로 탐색 모션은
+       없애고, 가이드도 그리지 않는다 */
+    aimAngle=aiAnim.from;
+    pullPx=0;
   }else if(aiAnim.stage==="aim"){
-    /* 탐색하던 자리에서 정한 길로 옮겨 가며 그 주변을 조금 더
-       옮겨 보다가, 1.6초부터는 정확히 그 길에 멈춘다. 멈춘 뒤
+    /* 처음 자리에서 정한 길로 한 번에 부드럽게 옮겨 가고,
+       1.6초부터는 정확히 그 길에 멈춘다. 멈춘 뒤
        최종 가이드(실제 궤적)와 실제 샷이 일치하고, 스트로크까지
        그 길 그대로 유지된다 */
     var diff=aiAnim.to-aiAnim.from;
     while(diff>Math.PI)diff-=Math.PI*2;
     while(diff<-Math.PI)diff+=Math.PI*2;
-    var wander=(0.20*Math.sin(el/340)+0.10*Math.sin(el/190))*
-      (1-smoothStep((el-950)/650));
     aiAnim.settled=el>=1600;
     aimAngle=aiAnim.settled?aiAnim.to
-      :aiAnim.from+diff*smoothStep(el/900)+wander;
+      :aiAnim.from+diff*smoothStep(el/900);
     if(aiAnim.exact&&aiAnim.choice){
       /* 당점·세기·그립은 실제 발사값 그대로 둔다. 연출 중에
          슬라이더·당점을 건드려도 표시가 발사값과 어긋나지 않게
-         되돌린다(조준만 탐색 모션을 따른다) */
+         되돌린다(조준만 정한 길로 옮겨 간다) */
       var ch=aiAnim.choice;
       if(power!==ch.power||spinX!==ch.spinX||spinY!==ch.spinY||
           (aiAnim.shotGrip!==undefined&&grip!==aiAnim.shotGrip)){
