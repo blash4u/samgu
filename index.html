@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1455">
+<meta name="samgu-version" content="20261221-1505">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -6923,7 +6923,7 @@ function chargePowerAt(now){
 }
 var charging=false, pullMode=false, pullPx=0, aiAnim=null;
 var audioCtx=null;
-var TABLE_COND={cushion:1,cloth:1}; // 테이블 컨디션: 전 모드 연습·자유 연습과 같은 표준
+var TABLE_COND={cushion:1,cloth:1}; /* 테이블 컨디션: 시작할 때마다 랜덤 출현(rollCondition). 쿠션 탄성·천 마찰 배율로 물리·가이드·AI 계산이 모두 이 값을 쓴다 */
 
 function breakBalls(){
   return [
@@ -8125,9 +8125,16 @@ function syncCuePickPlacement(){
    종전 우상단 당점 길은 빨간 공이 상대 공 바로 옆을 지나가
    세기·각도가 조금만 달라도 무조건 쫑이 났다 */
 function applyFreeBreakAim(){
-  aimAngle=-6*Math.PI/180;
-  setSpin(0,0);
-  power=0.75;syncPowerUI();
+  /* 랜덤 컨디션에서도 가이드 길대로 치면 득점되게 각도·세기만
+     지금 테이블 기준으로 보정한다(당점 중앙은 그대로) */
+  var balls=G.balls.map(function(b){
+    return {id:b.id,x:b.x,y:b.y,vx:0,vy:0,hidden:!!b.hidden};});
+  var aim=refinePresetAim(balls,cueIdOf(0),
+    {angle:-6*Math.PI/180,power:0.75,spinX:0,spinY:0},
+    {mustFirst:"red",directFirst:true});
+  aimAngle=aim.angle;
+  setSpin(aim.spinX,aim.spinY);
+  power=aim.power;syncPowerUI();
 }
 function setCuePick(ball){
   if(G&&G.basic)return; /* 기본 연습은 칠 공 선택 없이 흰공으로 친다 */
@@ -8962,6 +8969,88 @@ document.addEventListener("keydown",function(e){
   cv.addEventListener("pointercancel",endDrag);
 })();
 
+/* 프리셋 조준(기본 연습 교본값·자유 연습 초구값)은 표준 컨디션
+   기준이라, 랜덤 컨디션에서는 그대로 치면 가이드 길이 적구2를
+   빗나갈 수 있다. 당점은 그대로 두고 각도(필요하면 세기)만
+   지금 컨디션에서 득점되는 가장 가까운 값으로 보정한다.
+   가이드 선 자체는 보정된 조준에서 실제 물리로 다시 그려지므로
+   쿠션 포인트·길이 컨디션 따라 달라지는 것이 그대로 보인다 */
+function refinePresetAim(balls,cueId,preset,pat){
+  function ok(angle,power,spinX,spinY){
+    var sim=simulate(balls,cueId,angle,power,spinX,spinY,
+      false,undefined,(pat&&pat.mustFirst)||null);
+    return sim.scored&&(!(pat&&pat.bankFirst)||sim.bank)&&
+      (!(pat&&pat.directFirst)||sim.cushionBeforeFirst===0);
+  }
+  /* 각도 오프셋 -range~+range도를 step 간격으로 훑어, 득점
+     구간(run) 중 프리셋 각도에 가장 가까운 구간의 가운데를 낸다.
+     득점 구간이 좁거나 키스로 끊기면 가운데 각도가 빗나갈 수
+     있어, 실제로 득점되는지 확인하고 안 되면 구간 안 표본
+     각도 중 프리셋에 가까운 것부터 다시 확인한다 */
+  function scan(power,spinX,spinY,range,step){
+    var n=Math.round(range/step),flags=[],i;
+    for(i=-n;i<=n;i++)
+      flags.push(ok(preset.angle+i*step*Math.PI/180,power,spinX,spinY));
+    var runs=[],start=-1;
+    for(i=0;i<=flags.length;i++){
+      if(i<flags.length&&flags[i]){if(start<0)start=i;}
+      else if(start>=0){runs.push([start-n,i-1-n]);start=-1;}
+    }
+    runs.sort(function(a,b){
+      return Math.abs(a[0]+a[1])-Math.abs(b[0]+b[1]);});
+    for(var r=0;r<runs.length;r++){
+      var cands=[(runs[r][0]+runs[r][1])/2*step],k;
+      for(k=runs[r][0];k<=runs[r][1];k++)cands.push(k*step);
+      cands.sort(function(a,b){return Math.abs(a)-Math.abs(b);});
+      /* 가운데를 먼저 본다 */
+      cands.unshift(cands.splice(
+        cands.indexOf((runs[r][0]+runs[r][1])/2*step),1)[0]);
+      for(k=0;k<cands.length;k++){
+        var angle=preset.angle+cands[k]*Math.PI/180;
+        if(ok(angle,power,spinX,spinY))
+          return {angle:angle,power:power,spinX:spinX,spinY:spinY};
+      }
+    }
+    return null;
+  }
+  if(ok(preset.angle,preset.power,preset.spinX,preset.spinY))
+    return preset;
+  var powers=[preset.power,preset.power+0.08,preset.power-0.08,
+    preset.power+0.16,preset.power-0.16],pi,aim;
+  for(pi=0;pi<powers.length;pi++){
+    aim=scan(clamp(powers[pi],0.35,1),preset.spinX,preset.spinY,6,0.1);
+    if(aim)return aim;
+  }
+  /* 극단 컨디션(죽은 쿠션+느린 천, 살아 있는 쿠션+빠른 천)에서는
+     각도·세기만으로 길이 안 열릴 수 있어 당점까지 조금씩 바꿔
+     넓게 다시 찾는다. 프리셋에 가까운 조합부터 본다 */
+  var spins=[[preset.spinX,preset.spinY],
+    [clamp(preset.spinX*1.6,-0.85,0.85),preset.spinY],
+    [preset.spinX*0.5,preset.spinY],
+    [preset.spinX,clamp(preset.spinY*1.5,-0.85,0.85)],
+    [preset.spinX,preset.spinY*0.4],
+    [clamp(preset.spinX*1.6,-0.85,0.85),
+     clamp(preset.spinY*1.5,-0.85,0.85)]];
+  powers=[preset.power,preset.power+0.12,preset.power-0.12,
+    preset.power+0.24,preset.power-0.24];
+  for(var si=0;si<spins.length;si++)
+    for(pi=0;pi<powers.length;pi++){
+      aim=scan(clamp(powers[pi],0.35,1),spins[si][0],spins[si][1],
+        10,0.2);
+      if(aim)return aim;
+    }
+  return preset;
+}
+function condBasicAim(pat,preset){
+  var key=TABLE_COND.cushion+"/"+TABLE_COND.cloth;
+  if(pat._condAim&&pat._condAim.key===key)return pat._condAim.aim;
+  var balls=Object.keys(pat.balls).map(function(id){
+    return {id:id,x:pat.balls[id][0],y:pat.balls[id][1],vx:0,vy:0};
+  });
+  var aim=refinePresetAim(balls,"white",preset,pat);
+  pat._condAim={key:key,aim:aim};
+  return aim;
+}
 function findPracticeAim(pat){
   if(pat._aim!==undefined)return pat._aim;
   var balls=Object.keys(pat.balls).map(function(id){
@@ -9025,7 +9114,7 @@ function markBasicCleared(key){
 function startBasic(){startPractice(BASIC_ORDER[0],true);}
 function startPractice(key,basic){
   var pat=PRACTICE[key];if(!pat)return;
-  rollCondition(true);
+  rollCondition(); // 세팅을 시작할 때마다 쿠션·천 컨디션 랜덤 출현
   cancelPlacing();
   /* 연습 안에서 다음 세팅으로 넘어가도 다시 버튼 옆에서 고른
      칠 공은 그대로 이어진다(처음 들어올 때는 흰공).
@@ -9078,14 +9167,15 @@ function resetPractice(showGuide){
   /* 기본 연습은 세팅에 넣어 둔 검증된 각도·당점·세기를 쓴다
      (가이드가 적구1·적구2를 모두 맞힌다). 튜토리얼 패턴과
      겹치는 세팅은 기본 연습 전용 basic* 값을 따로 두고,
-     패턴 실습은 종전 탐색 그대로다 */
+     패턴 실습은 종전 탐색 그대로다. 랜덤 컨디션에서는 교본
+     각도·세기만 지금 테이블에서 득점되게 보정한다(condBasicAim) */
   var basicAimDeg=pat.basicAimDeg!==undefined
     ?pat.basicAimDeg:pat.aimDeg;
   var aim=(G.basic&&basicAimDeg!==undefined)
-    ?{angle:basicAimDeg*Math.PI/180,
+    ?condBasicAim(pat,{angle:basicAimDeg*Math.PI/180,
       power:pat.basicPower!==undefined?pat.basicPower:pat.power,
       spinX:pat.basicSpinX!==undefined?pat.basicSpinX:pat.spinX,
-      spinY:pat.basicSpinY!==undefined?pat.basicSpinY:pat.spinY}
+      spinY:pat.basicSpinY!==undefined?pat.basicSpinY:pat.spinY})
     :findPracticeAim(pat);
   var presetPower;
   if(aim){aimAngle=aim.angle;presetPower=aim.power;}
@@ -9132,7 +9222,7 @@ function startFour(){startSolo(true);}
 function startSolo(four){
   cfg.myBall="white"; // 수구 선택 없이 흰공으로 시작한다(선공 흰공·후공 노란공)
   cancelPlacing();
-  rollCondition(true); // 연습은 일정한 테이블 컨디션으로
+  rollCondition(); // 시작할 때마다 쿠션·천 컨디션 랜덤 출현
   var otherBall=cfg.myBall==="white"?"yellow":"white";
   /* 4구는 흰 공·노란 공이 각자 수구를 맡아 번갈아 친다.
      득점하면 같은 공이 계속 치고, 실패·파울이면 상대 공으로 차례가 넘어간다 */
@@ -13245,13 +13335,32 @@ function turnStatusText(){
   return team.players[team.playerIdx]==="@me"?tr("myTurnStatus"):
     tr("turnStatus",{name:currentPlayerName()});
 }
-function rollCondition(standard){
-  /* AI 대결·둘이 치기·온라인도 연습·자유 연습과 같은 표준
-     컨디션으로 친다. 경기마다 쿠션 탄성·천 마찰이 무작위로
-     달라지면 연습에서 맞춘 두께·당점·세기로 쳐도 각이
-     전혀 맞지 않으므로, 모드와 상관없이 항상 표준이다 */
-  TABLE_COND={cushion:1,cloth:1};
+function applyCondition(cond){
+  if(!cond||!isFinite(cond.cushion)||!isFinite(cond.cloth))return false;
+  TABLE_COND={cushion:clamp(+cond.cushion,0.85,1.15),
+    cloth:clamp(+cond.cloth,0.8,1.2)};
+  /* 컨디션이 바뀌면 패턴 실습 정답 각도 캐시는 무효다. 다음
+     탐색이 지금 컨디션의 물리로 다시 찾는다 */
+  for(var k in PRACTICE)delete PRACTICE[k]._aim;
   syncCondChip();
+  return true;
+}
+function rollCondition(cond){
+  /* 경기·연습을 시작할 때마다 그 테이블의 쿠션·천 상태가
+     랜덤하게 출현한다. 쿠션 탄성 90~110%(죽은 쿠션~살아 있는
+     쿠션), 천 마찰 84~116%(빠른 새 천~느린 헌 천)이며 표준
+     근처가 자주 나오고 극단은 드물게 나온다(삼각분포).
+     실제 물리(stepPhysicsOnce·cushionReflect)와 가이드
+     (traceCurveSegment·cushionReflect·guideReach), AI 탐색
+     (simulate)이 모두 같은 TABLE_COND를 쓰므로, 칩에 표시된
+     상태 그대로 반사각·구르는 거리·가이드 길이 달라진다.
+     온라인 게스트는 호스트가 보낸 컨디션을 그대로 받아
+     두 기기의 물리·가이드가 어긋나지 않게 한다 */
+  if(applyCondition(cond))return;
+  applyCondition({
+    cushion:Math.round((1+(Math.random()+Math.random()-1)*0.10)*100)/100,
+    cloth:Math.round((1+(Math.random()+Math.random()-1)*0.16)*100)/100
+  });
 }
 function syncCondChip(){
   var clothLabel=TABLE_COND.cloth<0.93?tr("clothFast"):(TABLE_COND.cloth>1.07?tr("clothSlow"):tr("clothNormal"));
@@ -13261,7 +13370,7 @@ function syncCondChip(){
     cloth:clothLabel,pct:Math.round(TABLE_COND.cloth*100)});
 }
 function startGame(onlineOpts){
-  rollCondition(true); // 온라인 상대가 보낸 컨디션으로 덮지 않는다(전 모드 표준)
+  rollCondition(onlineOpts?onlineOpts.cond:null); // 온라인은 호스트 컨디션을 게스트도 그대로 쓴다
   /* 이름 입력은 없앴다 — 추후 로그인 계정명을 불러오기 전까지 기본 표기만 쓴다.
      온라인에서는 기기별 익명 계정 닉네임(@net:이름)을 쓴다 */
   var playersA=onlineOpts?[onlineOpts.names[0]]:
@@ -19175,7 +19284,11 @@ function netApplyState(st){
   G.target=st.target;G.breakPending=st.breakPending;G.teamBall=st.teamBall;
   G.lag=st.lag;G.winner=st.winner;
   G.shot=st.shot?Object.assign({events:[]},st.shot):null;
-  /* 컨디션은 전 모드 표준이라 호스트가 보낸 값으로 바꾸지 않는다 */
+  /* 온라인 컨디션은 호스트가 정한 값을 게스트도 그대로 쓴다.
+     값이 달라졌을 때만 반영해 상태 패킷마다 칩을 다시 쓰지 않는다 */
+  if(st.cond&&(Math.abs(st.cond.cushion-TABLE_COND.cushion)>0.001||
+      Math.abs(st.cond.cloth-TABLE_COND.cloth)>0.001))
+    applyCondition(st.cond);
   /* 상대 조준을 그대로 보여 준다(큐 방향·당점) */
   if(st.aim&&G.turn!==NET.myTeam&&G.phase==="aim"){
     aimAngle=st.aim.angle;
