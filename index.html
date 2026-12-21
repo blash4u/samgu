@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1221">
+<meta name="samgu-version" content="20261221-1236">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -659,6 +659,8 @@ body.ticker-on .wrap{padding-top:50px}
 .ranktable .rno{font-family:"Share Tech Mono",monospace;font-weight:700;color:var(--brass2)}
 .rankempty{margin:9px 2px 2px;font-size:12.5px;line-height:1.55;color:var(--club-muted)}
 .seg button:disabled{opacity:.42;cursor:not-allowed}
+/* 잠긴 AI 단계는 작은 화면에서도 잠금 이유가 보이게 한다 */
+#diffSeg button.locked small,#subSeg button.locked small{display:block}
 .seg button:disabled:hover{border-color:rgba(255,255,255,.14)}
 .winreward{margin:12px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.75;
   background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
@@ -789,6 +791,9 @@ body.ticker-on .wrap{padding-top:50px}
   text-shadow:0 0 6px rgba(232,200,126,.85),0 0 16px rgba(201,164,92,.55)}
 .midinfo .target{font-size:14.5px;font-weight:900;margin:0;line-height:1.25}
 .midinfo .mode{font-size:11.5px;color:#b7ab94;line-height:1.25;white-space:nowrap}
+/* AI 난이도는 어느 화면에서도 숨기지 않고 점수판 가운데에 상시 보인다 */
+.midinfo .aidiff{font-size:11.5px;font-weight:900;color:#e8c87e;line-height:1.25;
+  white-space:nowrap}
 .statusbar{position:relative;z-index:1;display:flex;align-items:center;gap:6px;
   margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.11);
   font-size:13px;font-weight:700;min-height:27px}
@@ -1450,13 +1455,45 @@ body.human-mode .cuepick{display:none !important}
 .practicecard p{margin:4px 0;font-size:13.5px;color:var(--muted);line-height:1.6}
 .practicecard button{margin-top:10px;width:100%;padding:11px;border:none;border-radius:10px;font-weight:900;
   background:linear-gradient(180deg,#f0d48a,#c9a45c 55%,#a98343);color:#241a05;border:1px solid #8a6d33}
-/* AI 길 읽는 중 표시는 당구대를 가리지 않게 화면 우측 상단에 띄운다 */
-.aithink{position:fixed;top:max(8px,env(safe-area-inset-top,0px));right:10px;z-index:70;background:rgba(11,15,20,.88);color:#f2ead9;border:1px solid rgba(201,164,92,.45);
-  padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
-.aithink.show{opacity:1}
+/* 난이도 칸이 열리면 메뉴 여백을 줄여 대전 방식·난이도·목표 점수가
+   스크롤 없이 한 화면에 다 나오게 한다 */
+.menu-setup:has(#diffField:not(.hidden)){
+  padding-top:clamp(10px,2dvh,18px);padding-bottom:clamp(8px,1.6dvh,14px)}
+.menu-setup:has(#diffField:not(.hidden)) .field{margin:6px 0}
+.menu-setup:has(#diffField:not(.hidden)) .flabel{margin-bottom:5px}
+.menu-setup:has(#diffField:not(.hidden)) .seg{gap:6px}
+.menu-setup:has(#diffField:not(.hidden)) .seg button{padding:6px 10px}
+.menu-setup:has(#diffField:not(.hidden)) .seg button small{
+  font-size:11px;margin-top:1px}
+.menu-setup:has(#diffField:not(.hidden)) .subseg{margin-top:6px}
+.menu-setup:has(#diffField:not(.hidden)) .targethint{margin-top:5px}
+.menu-setup:has(#diffField:not(.hidden)) .accountbar{margin-top:6px}
+/* 짧은 화면에서는 AI 길 읽는 중 창과 난이도 표시를 조금 줄여
+   당구대 위 공간 안에 다 들어가게 한다 */
+@media (max-height:560px){
+  .aithink{padding:7px 12px 7px 27px;font-size:13px}
+  .aithink::before{left:11px}
+  .midinfo .aidiff{font-size:10.5px}
+}
+/* AI 길 읽는 중 표시는 당구대 안에 넣지 않고 별도 창으로 띄운다.
+   자리는 당구대 바로 우측 위다: syncAiThinkRect가 캔버스 우측
+   끝선에 맞춰 right를, 캔버스 위쪽에 닿지 않게 top을 넣는다.
+   아래 top·right는 그 계산 전 기본값이다 */
+.aithink{position:absolute;top:-48px;right:0;z-index:70;background:rgba(11,15,20,.94);color:#f2ead9;
+  border:1px solid rgba(201,164,92,.6);border-radius:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+  padding:10px 16px 10px 30px;font-weight:800;font-size:14px;line-height:1.3;
+  pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);
+  transition:opacity .25s,transform .25s,visibility .25s;white-space:nowrap}
+.aithink::before{content:"";position:absolute;left:13px;top:50%;width:8px;height:8px;
+  margin-top:-4px;border-radius:50%;background:#e8c87e;
+  box-shadow:0 0 0 3px rgba(232,200,126,.22);animation:aithinkpulse 1.1s ease-in-out infinite}
+@keyframes aithinkpulse{0%,100%{opacity:.45}50%{opacity:1}}
+.aithink.show{opacity:1;visibility:visible;transform:none}
 .aithink .dots::after{content:"";animation:dots 1.2s steps(4) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-@media (prefers-reduced-motion:reduce){.aithink .dots::after{animation:none;content:"…"}}
+@media (prefers-reduced-motion:reduce){.aithink .dots::after{animation:none;content:"…"}
+  .aithink::before{animation:none}.aithink{transition:none;transform:none}}
 .winbox{text-align:center;padding:10px 6px}
 .winbox .big{font-size:clamp(26px,6vw,40px);font-weight:900;margin:8px 0}
 .winbox .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
@@ -1939,8 +1976,9 @@ body.human-mode .cuepick{display:none !important}
   #game .tablenotice{display:none}
   /* 당구대는 버튼 줄(마지막 행) 위 공간 가운데에 둔다. 화면 비율이
      달라 남는 높이가 생겨도 위아래로 나뉘어 하단에만 몰리지 않는다 */
+  /* 아래 치기·다시 버튼 높이만큼 비워 버튼이 당구대를 가리지 않는다 */
   #game .tablewrap{grid-column:1;grid-row:3/span 6;min-height:0;min-width:0;
-    align-items:center;padding-bottom:60px}
+    align-items:center;padding-bottom:calc(var(--shoot-h,64px)*2 + 8px)}
   #game .centerball,
   #game .sliders,#game .spinquickctl{
     background:linear-gradient(180deg,#161e28 0%,#10161f 100%);border:1px solid rgba(201,164,92,.45);border-radius:16px;
@@ -5080,14 +5118,14 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
         <span class="flabel"><span class="step">02</span><span data-i18n="diffLabel">AI 난이도</span></span>
         <div class="seg" id="diffSeg">
           <button data-diff="0" class="on" data-i18n-html="diff0Btn">초보 · 8~12점<small>가끔 득점</small></button>
-          <button data-diff="1" data-i18n-html="diff1Btn">중수 · 15~21점<small>자주 득점</small></button>
-          <button data-diff="2" data-i18n-html="diff2Btn">고수 · 22~27점<small>수비까지</small></button>
-          <button data-diff="3" data-i18n-html="diff3Btn">마스터 · 28~33+점<small>포지션 계산</small></button>
+          <button data-diff="1" class="locked" disabled data-i18n-html="diff1Btn">중수 · 15~21점<small>자주 득점</small></button>
+          <button data-diff="2" class="locked" disabled data-i18n-html="diff2Btn">고수 · 22~27점<small>수비까지</small></button>
+          <button data-diff="3" class="locked" disabled data-i18n-html="diff3Btn">마스터 · 28~33+점<small>포지션 계산</small></button>
         </div>
         <div class="seg subseg" id="subSeg" aria-label="단계 안 세부 단계">
           <button data-sub="0" class="on" data-i18n-html="sub0Btn">1단계<small>조금 쉽게</small></button>
-          <button data-sub="1" data-i18n-html="sub1Btn">2단계<small>기본</small></button>
-          <button data-sub="2" data-i18n-html="sub2Btn">3단계<small>조금 어렵게</small></button>
+          <button data-sub="1" class="locked" disabled data-i18n-html="sub1Btn">2단계<small>기본</small></button>
+          <button data-sub="2" class="locked" disabled data-i18n-html="sub2Btn">3단계<small>조금 어렵게</small></button>
         </div>
       </div>
 
@@ -5166,6 +5204,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
           <div class="inning" id="inningLabel">1이닝</div>
           <div class="target" id="targetLabel">목표 10점</div>
           <div class="mode" id="modeLabel"></div>
+          <div class="aidiff hidden" id="aiDiffLabel"></div>
         </div>
         <div class="teamcard b" id="cardB">
           <div class="sb-who">
@@ -5530,8 +5569,8 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
         <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), 방향키 좌우·LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 상하 그립 조절, 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI모드 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
         <li data-i18n-html="howto8"><b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
-        <li data-i18n-html="howto9"><b>생초보(3 · 7점)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(12점)까지 빠르게 올라갑니다.</li>
-        <li data-i18n-html="howto10"><b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 20점이 되면 고수 AI, 고수를 이기거나 25점이 되면 마스터 AI가 열립니다.</li>
+        <li data-i18n-html="howto9"><b>내 점수</b> : 1점에서 시작하고, 기본연습을 마치면 3점이 바닥이 됩니다. AI 대전 승패·에버리지·하이런·전적이 엄격하게 반영돼 한 번 이겨서는 승급하지 못합니다.</li>
+        <li data-i18n-html="howto10"><b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. AI 단계는 이전 단계를 이겨야 다음 단계가 하나씩 열립니다.</li>
         <li data-i18n-html="howto11"><b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 프로필에서 뱃지 보기를 누르면 뱃지 팝업이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다.</li>
         <li class="howhead" data-i18n="howHead3">대전 · 계정</li>
         <li data-i18n-html="howto12"><b>대전 방식</b> : 자유 연습 · 기본 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다.</li>
@@ -5722,9 +5761,9 @@ benefitNowSubFast:{en:"Win once to jump straight to level {next} · Career AVG {
 benefitNowSub:{en:"{rp}/100 RP to level {next} · Career AVG {avg} · High run {high}",zh:"距水平 {next} 还差 {rp}/100 RP · 总平均 {avg} · 最高连得 {high}",ko:"{next}점까지 {rp}/100 RP · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitNowMax:{en:"Top level reached · Career AVG {avg} · High run {high}",zh:"已达最高水平 · 总平均 {avg} · 最高连得 {high}",ko:"최고 점 달성 · 통산 에버리지 {avg} · 하이런 {high}"},
 benefitSujiT:{en:"Level up & titles",zh:"水平晋升与称号",ko:"점 승급과 칭호"},
-benefitSujiD:{en:"Win matches to earn RP and climb from level 3 to 40 — stronger opponents and better averages pay more, higher levels gain RP more slowly, and a loss drops you one level, so promotion takes steady wins. At levels 3 and 7 (absolute beginner) you control direction and power yourself from the start, and each win promotes you one level right away, so you reach Beginner (12) quickly. Your title rises from Absolute beginner to Pro class.",zh:"赢下比赛获得 RP，水平从 3 升至 40——对手越强、平均分越高 RP 越多，水平越高 RP 涨得越慢，输球降一级，需要持续获胜才能晋升。水平 3 和 7（纯新手）从一开始就自己控制方向和力度，赢一场立即升一级，很快就能到初级（12）。称号从纯新手升至职业级。",ko:"대결에서 이기면 RP를 받아 3점에서 40점까지 오릅니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 RP가 천천히 오르며, 지면 한 단계 강등돼 꾸준히 이겨야 승급합니다. 생초보 3·7점에서도 처음부터 방향과 세기를 직접 조절하고, 이기면 한 단계씩 바로 승급해 초보 12점까지 빠르게 올라갑니다. 칭호도 생초보에서 프로급까지 올라갑니다."},
+benefitSujiD:{en:"Your level starts at 1 and climbs in fine steps to 40. Finishing Basic Practice makes level 3 your floor. AI match wins and losses, opponent strength, your average, high run, margin and career record all feed the RP calculation, and it is strict: one win never promotes you, beating a much weaker AI pays little, and losses take RP away and can demote you. Your title rises from Absolute beginner to Pro class.",zh:"水平从 1 开始，细分为多级升至 40。完成基础练习后，水平 3 成为下限。AI 对战胜负、对手强度、平均分、最高连得、分差和总战绩都会计入 RP，且计算严格：一场胜利不会直接升级，赢弱得多的 AI 收益很少，输球会扣 RP 并可能降级。称号从纯新手升至职业级。",ko:"내 점수는 1점에서 시작해 촘촘한 단계를 거쳐 40점까지 오릅니다. 기본연습을 마치면 3점이 바닥이 됩니다. AI 대전 승패·상대 단계·에버리지·하이런·점수 차·통산 전적이 모두 RP 계산에 들어가고, 계산은 엄격합니다. 한 번 이겨서는 승급하지 못하고, 훨씬 약한 AI를 이겨도 RP가 조금만 오르며, 지면 RP가 깎이고 강등될 수도 있습니다. 칭호도 생초보에서 프로급까지 올라갑니다."},
 benefitAiT:{en:"Stronger AI unlocked",zh:"解锁更强的 AI",ko:"강한 AI 해금"},
-benefitAiD:{en:"Beat Intermediate (or reach level 20) to unlock Advanced; beat Advanced (or reach level 25) to unlock Master.",zh:"战胜中级（或水平 20）解锁高级；战胜高级（或水平 25）解锁大师。",ko:"중수를 이기거나 20점이 되면 고수, 고수를 이기거나 25점이 되면 마스터 AI가 열립니다."},
+benefitAiD:{en:"Only Beginner step 1 is open at first. Beat a stage to unlock the next one, one at a time, up to Master step 3.",zh:"最初只开放初级1档。战胜一档，下一档逐个解锁，直到大师3档。",ko:"처음에는 초보 1단계만 열립니다. 이전 단계를 이기면 다음 단계가 하나씩, 마스터 3단계까지 열립니다."},
 benefitBadgeT:{en:"Badges",zh:"认证徽章",ko:"인증 마크"},
 benefitBadgeD:{en:"Earn a badge and a title for AVG 0.500 / 0.800 / 1.000, high runs of 5 / 7 / 10, a bank shot, a bank-shot 2-point score, and a lucky shot.",zh:"平均 0.500 / 0.800 / 1.000、最高连得 5 / 7 / 10、先库球得分、先库球两分、幸运球均可获得徽章和称号。",ko:"에버리지 0.500·0.800·1.000, 하이런 5·7·10, 빈 쿠션치기 득점, 빈 쿠션치기 2점, 럭키샷 득점으로 인증 마크와 칭호를 받습니다."},
 benefitRankT:{en:"Ranking record",zh:"排行榜记录",ko:"순위표 기록"},
@@ -5921,8 +5960,8 @@ howto6:{en:"<b>Again</b> : go back to the position just before your last shot an
 howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
 howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 점 · 칭호"},
 howto8:{en:"<b>Guide</b> : in AI matches it shows the full path, exactly as in practice — on your turn and the AI's turn alike. Only online matches follow your own level: Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). In Two Players it always goes to the 3rd cushion, whatever your level. Free practice and 4-ball show the full path to the second ball and only a little after it. In practice and AI matches you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI 对战中与练习模式一样显示完整路线，自己的回合和 AI 回合都一样。只有在线对战才按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。双人对打中不论水平，始终显示到第三库。自由练习和四球显示到第二目标球的完整路线，之后只显示一小段。练习和 AI 对战时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
-howto9:{en:"<b>Absolute beginner (level 3 · 7)</b> : you control direction and power yourself from the start. Each win promotes you one level right away, so you reach Beginner (12) quickly.",zh:"<b>纯新手（水平 3 · 7）</b>：从一开始就自己控制方向和力度。赢一场立即升一级，很快就能到初级（12）。",ko:"<b>생초보(3 · 7점)</b> : 처음부터 방향과 세기를 직접 조절합니다. 이기면 한 단계씩 바로 승급해 초보(12점)까지 빠르게 올라갑니다."},
-howto10:{en:"<b>Level up</b> : wins earn RP; 100 RP promotes you. Stronger opponents and better averages pay more, and higher levels gain RP more slowly. A loss drops you one level. Beat Intermediate or reach level 20 to unlock Advanced AI; beat Advanced or reach level 25 for Master AI.",zh:"<b>水平晋升</b>：获胜获得 RP，积满 100 RP 晋升。对手越强、平均分越高 RP 越多，水平越高涨得越慢。输球降一级。战胜中级或水平 20 解锁高级 AI，战胜高级或水平 25 解锁大师 AI。",ko:"<b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. 중수를 이기거나 20점이 되면 고수 AI, 고수를 이기거나 25점이 되면 마스터 AI가 열립니다."},
+howto9:{en:"<b>Your level</b> : starts at 1; finishing Basic Practice makes level 3 your floor. AI wins/losses, average, high run and record all count, strictly — one win never promotes you.",zh:"<b>我的水平</b>：从 1 开始；完成基础练习后水平 3 为下限。AI 胜负、平均分、最高连得和战绩都会严格计入，赢一场不会直接升级。",ko:"<b>내 점수</b> : 1점에서 시작하고, 기본연습을 마치면 3점이 바닥이 됩니다. AI 대전 승패·에버리지·하이런·전적이 엄격하게 반영돼 한 번 이겨서는 승급하지 못합니다."},
+howto10:{en:"<b>Level up</b> : wins earn RP; 100 RP promotes you. Stronger opponents and better averages pay more, and higher levels gain RP more slowly. A loss drops you one level. AI stages open one at a time: beat the previous stage to unlock the next.",zh:"<b>水平晋升</b>：获胜获得 RP，积满 100 RP 晋升。对手越强、平均分越高 RP 越多，水平越高涨得越慢。输球降一级。AI 档位逐个解锁：战胜上一档才能打开下一档。",ko:"<b>점 승급</b> : 대결에서 이기면 RP를 받아 100 RP가 모이면 승급합니다. 강한 상대와 높은 에버리지가 RP를 더 주고, 점이 높을수록 천천히 오릅니다. 지면 한 단계 강등됩니다. AI 단계는 처음 초보 1단계만 열리고, 이전 단계를 이기면 다음 단계가 하나씩 열립니다."},
 howto11:{en:"<b>Titles · Badges · Rankings</b> : earn badges for average, high run, bank shots, and lucky shots to gain titles; tap View badges in your profile to open the badge popup. The ranking table compares your ID, average, and high run with online opponents.",zh:"<b>称号 · 认证标记 · 排行榜</b>：获得平均分、最高连得、翻袋、幸运球认证标记即可得到称号；在个人资料中点“查看徽章”可打开徽章弹窗。排行榜将你的 ID、平均分和最高连得与在线对手比较。",ko:"<b>칭호 · 인증 마크 · 순위표</b> : 에버리지 · 하이런 · 뱅킹샷 · 럭키샷 인증 마크를 받으면 칭호를 얻고, 프로필에서 뱃지 보기를 누르면 뱃지 팝업이 열립니다. 순위표에서는 내 아이디 · 에버리지 · 하이런을 온라인 상대와 비교합니다."},
 howHead3:{en:"Matches · Account",zh:"对战 · 账号",ko:"대전 · 계정"},
 howto12:{en:"<b>Match types</b> : free practice · basic practice · 4-ball practice · AI match (Beginner to Master, 3 steps each) · two players on the same device · online match. You also pick the target score.",zh:"<b>对战方式</b>：自由练习 · 基本练习 · 四球练习 · AI 对战（初级到大师，每档 3 级）· 同一设备双人对打 · 在线对战。还可以选择目标分数。",ko:"<b>대전 방식</b> : 자유 연습 · 기본 연습 · 4구 연습 · AI와 대전(초보~마스터, 단계마다 3단계) · 같은 기기에서 둘이 치기 · 온라인 대결 중에서 고르고, 목표 점수도 정합니다."},
@@ -5941,7 +5980,7 @@ manualStart4:{en:"<b>Scoring (three-cushion)</b> : your cue ball must hit both o
 manualHead2:{en:"Game Types",zh:"游戏种类",ko:"게임 종류"},
 manualMode1:{en:"<b>Free Practice</b> : no opponent — keep shooting from where the balls stop, scored or not. The info line under the table counts points, attempts, success rate, and high run. Use the Tutorial button on screen, or Settings for the opening layout and a random layout. Tap the White/Yellow/Red buttons to place a ball wherever you want. The guide shows the full path to the second ball and can be turned off in Settings.",zh:"<b>自由练习</b>：没有对手，无论得分与否都从球停下的位置继续击球。球台下方的信息行显示得分、尝试次数、成功率和最高连得。可用画面上的教程按钮，或在设置中恢复初始摆球、随机摆球。点白球/黄球/红球按钮，可把球摆在任意位置。引导显示到第二目标球的完整路线，可在设置中关闭。",ko:"<b>자유 연습</b> : 상대 없이, 득점하든 실패하든 공이 멈춘 자리에서 계속 칩니다. 당구대 아래 인포에 득점·시도·성공률·하이런이 나옵니다. 화면의 튜토리얼 버튼을 쓰거나, 설정에서 초기 배치·랜덤 배치로 바꿀 수 있습니다. 흰공·노란공·빨간공 버튼을 눌러 공을 원하는 위치에 놓고 칠 수도 있습니다. 가이드는 제2적구까지 길 전체가 보이고 설정에서 끌 수 있어요."},
 manualMode2:{en:"<b>4-Ball Practice</b> : white and yellow take turns as the cue ball, with two red balls. Hit both reds to score, whatever the cushions; hitting the other cue ball is a foul and costs 1 point (never below 0). Score and the same ball shoots again; miss or foul and the turn passes to the other ball.",zh:"<b>四球练习</b>：白球和黄球轮流做母球，另有两个红球。击中两个红球即得分，与碰库次数无关；击中对方母球是犯规，扣 1 分（不低于 0 分）。得分后同一球继续，未得分或犯规则换另一球。",ko:"<b>4구 연습</b> : 흰 공과 노란 공이 번갈아 수구를 맡고 빨간 공이 2개 있습니다. 쿠션 수와 상관없이 빨간 공 2개를 모두 맞히면 득점하고, 상대 공을 맞히면 파울로 1점이 깎입니다(0점 아래로는 안 내려갑니다). 득점하면 같은 공이 계속 치고, 실패·파울이면 상대 공으로 차례가 넘어갑니다."},
-manualMode3:{en:"<b>AI Match</b> : Beginner (level 8–12) · Intermediate (15–21) · Advanced (22–27) · Master (28–33+), each with 3 steps, 12 levels in all. It starts at Beginner step 1 and auto-sets to the AI level closest to your own level as you climb (you can also change it yourself). Beat Intermediate or reach level 20 to unlock Advanced; beat Advanced or reach level 25 for Master.",zh:"<b>AI 对战</b>：初级（水平 8~12）· 中级（15~21）· 高级（22~27）· 大师（28~33+），每档 3 级，共 12 档。初始为初级 1 档，随着你的水平上升，会自动设置为与你的水平最接近的 AI 档位（也可手动更改）。战胜中级或水平达到 20 解锁高级，战胜高级或水平 25 解锁大师。",ko:"<b>AI와 대전</b> : 초보(8~12점) · 중수(15~21점) · 고수(22~27점) · 마스터(28~33+점)에 단계마다 3단계씩, 모두 12단계입니다. 난이도는 처음에 초보 1단계로 세팅되고, 내 점수 단계가 오르면 내 점수와 가장 가까운 AI 단계로 자동 세팅됩니다(직접 바꿀 수도 있습니다). 중수를 이기거나 20점이 되면 고수가, 고수를 이기거나 25점이 되면 마스터가 열립니다."},
+manualMode3:{en:"<b>AI Match</b> : Beginner (level 8–12) · Intermediate (15–21) · Advanced (22–27) · Master (28–33+), each with 3 steps, 12 levels in all. It starts at Beginner step 1 and auto-sets to the AI level closest to your own level as you climb (you can also change it yourself). Only Beginner step 1 is open at first; beat a stage to unlock the next one.",zh:"<b>AI 对战</b>：初级（水平 8~12）· 中级（15~21）· 高级（22~27）· 大师（28~33+），每档 3 级，共 12 档。初始为初级 1 档，随着你的水平上升，会自动设置为与你的水平最接近的 AI 档位（也可手动更改）。最初只开放初级1档，战胜一档解锁下一档。",ko:"<b>AI와 대전</b> : 초보(8~12점) · 중수(15~21점) · 고수(22~27점) · 마스터(28~33+점)에 단계마다 3단계씩, 모두 12단계입니다. 난이도는 처음에 초보 1단계만 열리고, 열린 단계 안에서는 내 점수와 가장 가까운 AI 단계로 자동 세팅됩니다(직접 바꿀 수도 있습니다). 처음에는 초보 1단계만 열리고, 이전 단계를 이기면 다음 단계가 하나씩 열립니다."},
 manualMode4:{en:"<b>Two Players</b> : two people face each other across the table on the same device and take turns, each with their own scoreboard and controls above and below the table. The screen stays in portrait.",zh:"<b>双人对打</b>：两人在同一台设备上隔着球台面对面轮流击球，球台上下各有自己的记分牌和操作面板。画面固定为竖屏。",ko:"<b>둘이 치기</b> : 같은 기기에서 테이블을 사이에 두고 마주 앉은 두 사람이 번갈아 칩니다. 테이블 위아래에 각자 점수판과 제어판이 있고, 화면은 세로모드로 고정됩니다."},
 manualMode5:{en:"<b>Online match</b> : 1:1 against someone on another device, by random match or a room code. See “How to Play Online” below for the steps.",zh:"<b>在线对战</b>：通过随机匹配或房间代码，与另一台设备的人 1:1 对战。步骤见下方“在线对战方法”。",ko:"<b>온라인 대결</b> : 랜덤 매칭이나 방 코드로 다른 기기 사람과 1:1로 칩니다. 자세한 순서는 아래 ‘온라인 대적하는 방법’을 보세요."},
 manualHead3:{en:"Shooting (Controls)",zh:"击球方法（操作）",ko:"치는 방법 (조작)"},
@@ -6372,8 +6411,8 @@ accountErrDomain:{en:"Google sign-in can't be used at this address. Please sign 
 accountErrGeneric:{en:"Sign-in failed. Check your network and try again.",zh:"登录失败，请检查网络后重试。",ko:"로그인에 실패했어요. 네트워크를 확인하고 다시 시도해 주세요."},
 profileStats:{en:"Career AVG <b>{avg}</b> · Best AVG <b>{best}</b><br>High run <b>{high}</b> · Record <b>{wins}</b>W <b>{losses}</b>L (Win rate <b>{rate}</b>%)",zh:"总平均 <b>{avg}</b> · 最高平均 <b>{best}</b><br>最高连得 <b>{high}</b> · 战绩 <b>{wins}</b>胜 <b>{losses}</b>负 (胜率 <b>{rate}</b>%)",ko:"통산 에버리지 <b>{avg}</b> · 최고 에버리지 <b>{best}</b><br>하이런 <b>{high}</b> · 전적 <b>{wins}</b>승 <b>{losses}</b>패 (승률 <b>{rate}</b>%)"},
 profileNextFast:{en:"Win once to jump straight to level {next}",zh:"赢一场立即升到水平 {next}",ko:"이기면 바로 {next}점으로 승급"},
-profileNext:{en:"{rp}/100 RP to level {next} · beat Intermediate to unlock Advanced",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜中级解锁高级",ko:"{next}점까지 {rp}/100 RP · 중수를 이기면 고수 해금"},
-profileNextMaster:{en:"{rp}/100 RP to level {next} · beat Advanced to unlock Master",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜高级解锁大师",ko:"{next}점까지 {rp}/100 RP · 고수를 이기면 마스터 해금"},
+profileNext:{en:"{rp}/100 RP to level {next} · beat a stage to unlock the next AI stage",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜一档解锁下一档 AI",ko:"{next}점까지 {rp}/100 RP · 이전 단계를 이기면 다음 AI 단계 해금"},
+profileNextMaster:{en:"{rp}/100 RP to level {next} · beat a stage to unlock the next AI stage",zh:"距水平 {next} 还差 {rp}/100 RP · 战胜一档解锁下一档 AI",ko:"{next}점까지 {rp}/100 RP · 이전 단계를 이기면 다음 AI 단계 해금"},
 profileMax:{en:"Top level reached",zh:"已达最高水平",ko:"최고 점에 도달했어요"},
 profileBadges:{en:"Badges: {list}",zh:"徽章：{list}",ko:"인증 마크: {list}"},
 titleNew:{en:"Absolute beginner",zh:"纯新手",ko:"생초보"},
@@ -6411,12 +6450,14 @@ tagSpin:{en:"Strong english",zh:"强侧旋",ko:"강한 회전"},
 highRunAlert:{en:"High run {run} in progress!",zh:"连得 {run} 进行中！",ko:"하이런 {run} 진행 중!"},
 highRunRecord:{en:"New personal high run {run}!",zh:"个人连得新纪录 {run}！",ko:"개인 하이런 신기록 {run}!"},
 badgeEarned:{en:"★ Badge earned: {name} · Title \u201C{title}\u201D",zh:"★ 获得徽章：{name} · 称号「{title}」",ko:"★ 인증 마크 획득: {name} · 칭호 「{title}」 획득"},
-unlockAdvanced:{en:"Locked · beat Intermediate or reach level 20",zh:"未解锁 · 战胜中级或水平 20",ko:"잠김 · 중수 승리 또는 20점"},
-unlockMaster:{en:"Locked · beat Advanced or reach level 25",zh:"未解锁 · 战胜高级或水平 25",ko:"잠김 · 고수 승리 또는 25점"},
+unlockStage:{en:"Locked · beat the previous stage",zh:"未解锁 · 先战胜上一档",ko:"잠김 · 이전 단계를 이기면 열립니다"},
 rewardReport:{en:"Match report: {score} pts / {inning} innings / AVG {avg} / high run {high}",zh:"比赛报告：{score} 分 / {inning} 轮 / 平均 {avg} / 最高连得 {high}",ko:"경기 리포트: {score}점 / {inning}이닝 / 에버리지 {avg} / 하이런 {high}"},
 rewardRp:{en:"Level {suji} · +{rp} RP",zh:"水平 {suji} · +{rp} RP",ko:"현재 {suji}점 · +{rp} RP"},
 rewardDemote:{en:"Demoted to level {suji} · {rp}/100 RP",zh:"降至水平 {suji} · {rp}/100 RP",ko:"{suji}점으로 강등 · {rp}/100 RP"},
 rewardGradeFloor:{en:"Lowest level {suji} · 0/100 RP",zh:"最低水平 {suji} · 0/100 RP",ko:"최저 {suji}점 · 0/100 RP"},
+rewardRpLoss:{en:"Level {suji} · -{rp} RP ({total}/100)",zh:"水平 {suji} · -{rp} RP（{total}/100）",ko:"현재 {suji}점 · -{rp} RP ({total}/100)"},
+basicDoneStatus:{en:"Basic Practice complete! Your level floor is now 3",zh:"基础练习完成！水平下限变为 3",ko:"기본연습 완료! 이제 내 점수는 3점 아래로 떨어지지 않습니다"},
+basicProgress:{en:"Basic Practice cleared {n}/{total}",zh:"基础练习已完成 {n}/{total}",ko:"기본연습 성공 세팅 {n}/{total}"},
 rewardAvgDrop:{en:"Career AVG {before} → {after}",zh:"总平均 {before} → {after}",ko:"통산 에버리지 {before} → {after}"},
 rewardPromote:{en:"Promoted to level {suji}!",zh:"升至水平 {suji}！",ko:"{suji}점으로 승급!"},
 rewardUnlock:{en:"{name} AI unlocked!",zh:"{name} AI 已解锁！",ko:"{name} AI 해금!"},
@@ -6477,10 +6518,16 @@ var CUSH_W=13.4, WOOD_W=RAIL-CUSH_W, DIA_OFF=WOOD_W/2;
 var DT=1/180;
 /* AI 난이도는 초보·중수·고수·마스터 네 단계로 나누고, 각 단계 안을
    다시 1·2·3단계로 나눈다(모두 12단계). err은 조준 각도 오차(도,
-   삼각분포 최대폭), perr은 세기 오차(비율, 균등분포 최대폭),
-   blunder는 오차가 2.2~3.2배로 커지는 큰 실수 확률이다.
-   12단계 전체에서 단계가 오를수록 세 값이 모두 단조롭게 줄어,
+   삼각분포 최대폭), cueErr은 큐속도 오차(비율, 균등분포 최대폭),
+   gripErr은 샷에 맞는 그립에서 벗어나는 폭(삼각분포 최대폭),
+   blunder는 오차가 2.2~3.2배로 커지는 큰 실수(미스샷) 확률이다.
+   cand·budget은 길을 찾는 탐색량, defW는 득점이 없을 때 수비
+   가중치, posW는 득점 후 다음 배치 가중치, miscue는 가장자리
+   당점 미스큐 확률 배율, lag·lagAng는 뱅킹샷 세기·각도 오차다.
+   12단계 전체에서 단계가 오를수록 오차·미스샷·미스큐·뱅킹샷
+   오차는 단조롭게 줄고 탐색·수비·포지션 판단은 단계적으로 는다.
    낮은 난이도일수록 자주 틀리고 마스터도 가끔은 틀린다.
+   해금된 단계까지는 어느 단계든 언제든 다시 골라 칠 수 있다.
    중수 구간은 득점과 연속 득점이 과하게 이어지지 않도록 세 오차를
    모두 넓혔되, 초보 3단계보다 정확하고 고수 1단계보다 부정확한
    순서와 1·2·3단계 사이의 간격은 그대로 유지한다.
@@ -6488,23 +6535,47 @@ var DT=1/180;
    물리·가이드 세팅은 연습모드 기준 그대로고, 난이도는 이 오차로만 갈린다 */
 var DIFFS=[
   [ /* 초보 */
-    {sujiNum:"8",  err:1.00,perr:0.115,blunder:0.190,defense:false, position:false},
-    {sujiNum:"10", err:0.85,perr:0.100,blunder:0.150,defense:false, position:false},
-    {sujiNum:"12", err:0.70,perr:0.085,blunder:0.110,defense:false, position:false}],
+    {sujiNum:"8",  err:1.00,cueErr:0.115,blunder:0.190,cand:5, budget:60, defW:0,   posW:0,   miscue:1.00,lag:0.090,lagAng:1.6,gripErr:0.22},
+    {sujiNum:"10", err:0.85,cueErr:0.100,blunder:0.150,cand:6, budget:70, defW:0,   posW:0,   miscue:0.92,lag:0.082,lagAng:1.5,gripErr:0.2},
+    {sujiNum:"12", err:0.70,cueErr:0.085,blunder:0.110,cand:7, budget:80, defW:0,   posW:0,   miscue:0.84,lag:0.074,lagAng:1.4,gripErr:0.17}],
   [ /* 중수 */
-    {sujiNum:"15", err:0.68,perr:0.082,blunder:0.105,defense:false, position:false},
-    {sujiNum:"18", err:0.60,perr:0.072,blunder:0.086,defense:false, position:false},
-    {sujiNum:"21", err:0.52,perr:0.062,blunder:0.068,defense:false, position:false}],
+    {sujiNum:"15", err:0.68,cueErr:0.082,blunder:0.105,cand:8, budget:90, defW:0,   posW:0,   miscue:0.76,lag:0.066,lagAng:1.3,gripErr:0.15},
+    {sujiNum:"18", err:0.60,cueErr:0.072,blunder:0.086,cand:9, budget:100,defW:0,   posW:0,   miscue:0.68,lag:0.058,lagAng:1.2,gripErr:0.13},
+    {sujiNum:"21", err:0.52,cueErr:0.062,blunder:0.068,cand:10,budget:110,defW:0.25,posW:0,   miscue:0.60,lag:0.050,lagAng:1.1,gripErr:0.11}],
   [ /* 고수 */
-    {sujiNum:"22", err:0.36,perr:0.042,blunder:0.026,defense:true,  position:false},
-    {sujiNum:"24", err:0.30,perr:0.035,blunder:0.018,defense:true,  position:false},
-    {sujiNum:"27", err:0.25,perr:0.029,blunder:0.012,defense:true,  position:false}],
+    {sujiNum:"22", err:0.36,cueErr:0.042,blunder:0.026,cand:11,budget:120,defW:0.5, posW:0,   miscue:0.50,lag:0.042,lagAng:1.0,gripErr:0.09},
+    {sujiNum:"24", err:0.30,cueErr:0.035,blunder:0.018,cand:12,budget:130,defW:0.7, posW:0,   miscue:0.42,lag:0.035,lagAng:0.9,gripErr:0.075},
+    {sujiNum:"27", err:0.25,cueErr:0.029,blunder:0.012,cand:13,budget:140,defW:0.9, posW:0.3, miscue:0.34,lag:0.028,lagAng:0.8,gripErr:0.06}],
   [ /* 마스터: 가장 정확하지만 오차와 큰 실수가 남아 100%는 아니다 */
-    {sujiNum:"28", err:0.19,perr:0.022,blunder:0.009,defense:true,  position:false},
-    {sujiNum:"30+",err:0.16,perr:0.018,blunder:0.006,defense:true,  position:true},
-    {sujiNum:"33+",err:0.13,perr:0.014,blunder:0.003,defense:true,  position:true}]
+    {sujiNum:"28", err:0.19,cueErr:0.022,blunder:0.009,cand:14,budget:150,defW:1,   posW:0.6, miscue:0.26,lag:0.022,lagAng:0.7,gripErr:0.045},
+    {sujiNum:"30+",err:0.16,cueErr:0.018,blunder:0.006,cand:15,budget:160,defW:1,   posW:0.85,miscue:0.18,lag:0.016,lagAng:0.6,gripErr:0.03},
+    {sujiNum:"33+",err:0.13,cueErr:0.014,blunder:0.003,cand:16,budget:175,defW:1,   posW:1,   miscue:0.10,lag:0.011,lagAng:0.5,gripErr:0.018}]
 ];
 function diffParams(){return DIFFS[cfg.diff][cfg.sub==null?1:cfg.sub];}
+/* AI 그립·큐속도 정확도: 샷 세기에 맞는 그립(약한 샷은 부드럽게,
+   강한·끌어치기 샷은 단단하게)을 이상값으로 두고, 실제 그립은
+   단계별 gripErr만큼, 실제 큐속도는 단계별 cueErr만큼 벗어난다.
+   난이도가 오를수록 두 오차 모두 줄어 그립 선택과 큐속도가 정확해진다.
+   벗어난 그립·큐속도는 전달 비율을 거쳐 실제 공 속도에 반영되고,
+   그 최종 power·grip 그대로 가이드와 샷에 쓰인다 */
+function aiIdealGrip(power,spinY){
+  return clamp(0.40+0.70*power+(spinY<-0.3?0.06:spinY>0.4?-0.03:0),
+    0.35,1.12);
+}
+function aiGripAndPower(power,spinY,diff,errScale,cueErrOverride){
+  var ideal=aiIdealGrip(power,spinY);
+  var grip=clamp(ideal+(Math.random()+Math.random()-1)*
+    (diff.gripErr||0)*(errScale||1),0.3,1.2);
+  var vcIdeal=(shotSpeedOf(power)*2.84/1000)/(1.16+0.14*ideal);
+  var cueErr=cueErrOverride==null?(diff.cueErr||0):cueErrOverride;
+  var vc=vcIdeal*(1+(Math.random()*2-1)*cueErr*(errScale||1));
+  var ballTarget=vc*(1.16+0.14*grip),lo=0,hi=1,mid=power;
+  for(var i=0;i<32;i++){
+    mid=(lo+hi)/2;
+    if(shotSpeedOf(mid)*2.84/1000<ballTarget)lo=mid;else hi=mid;
+  }
+  return {grip:grip,power:clamp((lo+hi)/2,0.12,1)};
+}
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist2(a,b){var dx=a.x-b.x,dy=a.y-b.y;return dx*dx+dy*dy;}
@@ -6526,25 +6597,43 @@ var G=null; // game
    게임머니 대신 에버리지·하이런·수지 승급으로 보상한다.
    기록은 이번 접속 안에서 쌓이고, 고수·마스터 AI는 수지 승급이나
    아래 단계 승리로 해금된다. 게임비 면제는 다음 단계에서 넣는다. */
-/* 수지 단계: 생초보 3·7에서 시작해 초보 12, 중수 18·20,
-   고수 22·25, 마스터 28·30·35·40으로 오른다 */
-var SUJI_LADDER=[3,7,12,18,20,22,25,28,30,35,40];
-var profile={sujiIdx:0,sujiVer:2,rp:0,matches:0,wins:0,points:0,innings:0,
-  bestAvg:0,bestHigh:0,beatDiff:-1,badges:{},titleKey:"",photoRoutes:[]};
-function profileSuji(){return SUJI_LADDER[profile.sujiIdx];}
+/* 내 점수 단계: 1점에서 시작해 촘촘히 나눈 단계로 오른다.
+   기본연습을 마치면 3점이 바닥이 된다(그 아래로 떨어지지 않는다) */
+var SUJI_LADDER=[1,2,3,5,7,9,12,15,18,20,22,25,28,30,35,40];
+var profile={sujiIdx:0,sujiVer:3,rp:0,matches:0,wins:0,points:0,innings:0,
+  bestAvg:0,bestHigh:0,beatDiff:-1,beatStage:-1,basicDone:false,
+  basicCleared:[],badges:{},titleKey:"",photoRoutes:[]};
+function sujiFloorIdx(){return profile.basicDone?2:0;}
+function clampSujiFloor(){
+  profile.sujiIdx=clamp(profile.sujiIdx,sujiFloorIdx(),
+    SUJI_LADDER.length-1);
+}
+function profileSuji(){clampSujiFloor();return SUJI_LADDER[profile.sujiIdx];}
 function profileTitle(){
   var s=profileSuji();
   return tr(s>=30?"titlePro":s>=25?"titleHigh":s>=20?"titleMid":
-    s<=7?"titleNew":"titleClub");
+    s<12?"titleNew":"titleClub");
 }
-/* 생초보(수지 3·7)부터 세기도 직접 조절한다(자동 힘 없음) */
+/* 생초보(1점)부터 세기도 직접 조절한다(자동 힘 없음) */
 function careerAvg(){return profile.innings?profile.points/profile.innings:0;}
-function unlockedDiff(){
-  var can2=profileSuji()>=20||profile.beatDiff>=1;
-  var can3=can2&&(profileSuji()>=25||profile.beatDiff>=2);
-  return can3?3:can2?2:1;
+/* AI 난이도 해금: 처음에는 초보 1단계(0번 단계)만 열리고,
+   이전 단계를 이기면 다음 단계가 하나씩 열린다.
+   단계 번호는 diff*3+sub(초보1=0 … 마스터3=11)이고,
+   beatStage는 이긴 가장 높은 단계다 */
+function aiStageOf(diff,sub){return diff*3+sub;}
+function unlockedStage(){
+  var beat=(profile.beatStage==null?-1:profile.beatStage);
+  return clamp(beat+1,0,11);
 }
-/* AI 난이도 자동 세팅: 처음(생초보 3점)에는 초보 1단계로 두고,
+function unlockedDiff(){return Math.floor(unlockedStage()/3);}
+/* 선택된 난이도가 열린 단계를 넘지 않게 맞춘다 */
+function clampAiStage(){
+  var u=unlockedStage();
+  if(aiStageOf(cfg.diff,cfg.sub)>u){
+    cfg.diff=Math.floor(u/3);cfg.sub=u%3;
+  }
+}
+/* AI 난이도 자동 세팅: 처음(생초보 1점)에는 초보 1단계로 두고,
    내 점수 단계가 오르거나 내리면 내 점수와 가장 가까운 AI
    단계(초보 8·10·12 / 중수 15·18·21 / 고수 22·24·27 /
    마스터 28·30·33+)로 자동으로 맞춘다. 직접 고른 난이도는
@@ -6560,7 +6649,7 @@ function syncAutoAiDiff(){
       if(gap<bestGap){bestGap=gap;best={diff:d,sub:sub};}
     });
   });
-  if(best){cfg.diff=best.diff;cfg.sub=best.sub;}
+  if(best){cfg.diff=best.diff;cfg.sub=best.sub;clampAiStage();}
 }
 function earnBadge(key){
   if(profile.badges[key])return false;
@@ -6670,17 +6759,24 @@ function profileAccountHtml(){
 function syncProfileUI(){
   var card=$("profileCard");if(!card)return;
   syncAutoAiDiff();
-  var max=unlockedDiff();
-  if(cfg.diff>max)cfg.diff=max;
+  clampAiStage();
+  var maxStage=unlockedStage(),max=unlockedDiff();
   document.querySelectorAll("#diffSeg button").forEach(function(b){
-    var d=+b.getAttribute("data-diff"),locked=d>max;
+    var d=+b.getAttribute("data-diff"),locked=aiStageOf(d,0)>maxStage;
     b.disabled=locked;
+    b.classList.toggle("locked",locked);
     b.classList.toggle("on",d===cfg.diff);
     b.innerHTML=tr("diff"+d+"Btn")+(locked?
-      "<small>🔒 "+tr(d===2?"unlockAdvanced":"unlockMaster")+"</small>":"");
+      "<small>🔒 "+tr("unlockStage")+"</small>":"");
   });
   document.querySelectorAll("#subSeg button").forEach(function(b){
-    b.classList.toggle("on",+b.getAttribute("data-sub")===cfg.sub);
+    var sub=+b.getAttribute("data-sub"),
+      locked=aiStageOf(cfg.diff,sub)>maxStage;
+    b.disabled=locked;
+    b.classList.toggle("locked",locked);
+    b.classList.toggle("on",sub===cfg.sub);
+    b.innerHTML=tr("sub"+sub+"Btn")+(locked?
+      "<small>🔒 "+tr("unlockStage")+"</small>":"");
   });
   var next=SUJI_LADDER[profile.sujiIdx+1];
   var bTitle=selectedBadgeTitle();
@@ -6699,12 +6795,9 @@ function syncProfileUI(){
       losses:profile.matches-profile.wins,
       rate:profile.matches?(profile.wins/profile.matches*100).toFixed(1):"0.0"})+
     '</div>'+badgeOpenBtnHtml()+
-    (next?(profile.sujiIdx<=1
-      /* 생초보는 이기면 바로 승급하므로 RP 진행도 대신 그렇게 안내한다 */
-      ?'<div class="pnext">'+tr("profileNextFast",{next:next})+'</div>'
-      :'<div class="pbar"><i style="width:'+profile.rp+'%"></i></div>'+
+    (next?'<div class="pbar"><i style="width:'+profile.rp+'%"></i></div>'+
       '<div class="pnext">'+tr(max<2?"profileNext":"profileNextMaster",
-        {rp:profile.rp,next:next})+'</div>')
+        {rp:profile.rp,next:next})+'</div>'
       :'<div class="pnext">'+tr("profileMax")+'</div>');
 }
 /* 프로필의 칭호나 뱃지 보기 버튼을 누르면 뱃지·칭호 팝업이 열린다 */
@@ -7447,7 +7540,7 @@ function* aiChooseShotGen(avoidCourses){
   var avoid=avoidCourses||[]; // 다른 코스 계산: 이미 친 코스는 빼고 찾는다
   function avoided(r){return avoid.some(function(a){return aiSameCourse(r,a);});}
   /* 개발자 테스트에서도 득점 후 포지션(다음 배치)까지 넣어 고른다 */
-  var diff=devExact?{err:0,perr:0,blunder:0,defense:false,position:true}
+  var diff=devExact?{err:0,cueErr:0,gripErr:0,blunder:0,cand:16,budget:175,defW:1,posW:1,miscue:0,lag:0,lagAng:0}
     :diffParams();
   var diffLevel=devExact?2:cfg.diff,subLevel=devExact?1:cfg.sub;
   // 1) coarse scan: every degree, four stroke families (follow / side spin both
@@ -7538,8 +7631,8 @@ function* aiChooseShotGen(avoidCourses){
   // 2) refine the most promising, mutually distinct lines at full rate
   /* 단계 안 1·2·3단계는 탐색 폭으로도 갈린다: 3단계일수록 후보를
      더 모아 더 오래 찾는다 */
-  var maxCand=[7,14,16,18][diffLevel]+(subLevel-1)*2,
-      budget=[80,110,130,150][diffLevel]+(subLevel-1)*15;
+  var maxCand=diff.cand||12,
+      budget=diff.budget||120;
   var picked=[];
   function tryPick(cand){
     if(avoided(cand))return;
@@ -7584,14 +7677,14 @@ function* aiChooseShotGen(avoidCourses){
      다르게 친다 */
   var best=null;
   if(scored.length){
-    if(diff.position&&scored.length>1){
-      // 마스터: 득점 후 다음 배치가 가장 좋은 길을 고른다 (각도 여유도 함께)
+    if(diff.posW>0&&scored.length>1){
+      // 고수 후반부터: 득점 후 다음 배치가 좋은 길을 단계 가중치만큼 더 고른다
       for(var si=0;si<scored.length;si++){
         scored[si].position=aiEval(scored[si].angle,scored[si].power,scored[si].spinX,scored[si].spinY,DT,true).position;
         yield;
       }
       scored.sort(function(a,b){
-        return (aiAdjWidth(b)*1000+b.position*0.3)-(aiAdjWidth(a)*1000+a.position*0.3);
+        return (aiAdjWidth(b)*1000+b.position*0.3*diff.posW)-(aiAdjWidth(a)*1000+a.position*0.3*diff.posW);
       });
     }else{
       /* 직접 득점을 먼저 고른다. 빈 쿠션치기는 코스가 훨씬 넓을 때만 이긴다 */
@@ -7637,8 +7730,8 @@ function* aiChooseShotGen(avoidCourses){
             firstHitId:"red",cushionBeforeFirst:0,scored:false}};
       return {noAltCourse:true};
     }
-    if(diff.defense){
-      /* 고수 이상 수비: 득점이 없어도 이상한 길로 흩어 놓지 않는다.
+    if(diff.defW>0){
+      /* 중수 후반부터 단계 가중치만큼 수비한다: 득점이 없어도 이상한 길로 흩어 놓지 않는다.
          적구를 맞히는 올바른 길 후보 안에서, 다음 배치가 상대에게
          조금 더 어려운 쪽을 고른다 */
       var pool=refined.concat(picked).filter(function(r){
@@ -7651,7 +7744,7 @@ function* aiChooseShotGen(avoidCourses){
       }
       for(var pi=0;pi<pool.length;pi++){var r0=pool[pi];
         var full=aiEval(r0.angle,r0.power,r0.spinX,r0.spinY,DT,true);
-        var defScore=aiRouteValue(r0)*0.35-full.position*0.45+full.hits*70;
+        var defScore=aiRouteValue(r0)*0.35-full.position*0.45*diff.defW+full.hits*70;
         if(!defBest||defScore>defBest.defScore){full.defScore=defScore;defBest=full;}
         yield;
       }
@@ -7663,14 +7756,15 @@ function* aiChooseShotGen(avoidCourses){
   var blundered=Math.random()<diff.blunder;
   var errScale=blundered?2.2+Math.random():1;
   var err=(Math.random()+Math.random()-1)*diff.err*errScale*Math.PI/180;
-  var pwrErr=(Math.random()*2-1)*diff.perr*errScale;
+  /* 그립 선택과 큐속도도 단계별 정확도로 흔들려 최종 세기가 된다 */
+  var gp=aiGripAndPower(best.power,best.spinY||0,diff,errScale);
   var courseSig={angle:best.angle,power:best.power,spinX:best.spinX||0,
     spinY:best.spinY||0,bank:!!best.bank,firstHitId:best.firstHitId||null,
     cushionBeforeFirst:best.cushionBeforeFirst||0,scored:aiScored(best),
     points:best.points||[]};
   var result={
     angle:best.angle+err,
-    power:clamp(best.power*(1+pwrErr),0.12,1),
+    power:gp.power,grip:gp.grip,
     spinX:best.spinX||0, spinY:best.spinY||0, course:courseSig
   };
   /* 난이도 오차는 그대로 적용한다. 종전에는 오차로 길이 바뀌면
@@ -8089,7 +8183,7 @@ function syncPracticeActionBar(){
 var basicSetupListSig="";
 function syncBasicSetupList(){
   var list=$("basicSetupList");if(!list||!G||!G.basic)return;
-  var sig=LANG+"|"+G.practice;
+  var sig=LANG+"|"+G.practice+"|"+(profile.basicCleared||[]).join(",");
   if(sig===basicSetupListSig)return;
   basicSetupListSig=sig;
   list.innerHTML="";
@@ -8098,7 +8192,8 @@ function syncBasicSetupList(){
     b.type="button";b.setAttribute("role","option");
     b.setAttribute("aria-selected",key===G.practice?"true":"false");
     if(key===G.practice)b.classList.add("on");
-    b.textContent=(i+1)+". "+patName(key);
+    b.textContent=(i+1)+". "+patName(key)+
+      ((profile.basicCleared||[]).indexOf(key)>=0?" ✓":"");
     b.addEventListener("click",function(){
       closeBasicSetupList();ensureAudio();startPractice(key,true);
     });
@@ -8849,6 +8944,19 @@ function findPracticeAim(pat){
   }
   pat._aim=null;return null;
 }
+/* 기본연습 세팅 성공 기록: 전부 성공하면 기본연습 완료가 되고
+   내 점수 바닥이 3점으로 올라간다 */
+function markBasicCleared(key){
+  if(!Array.isArray(profile.basicCleared))profile.basicCleared=[];
+  if(profile.basicCleared.indexOf(key)<0)profile.basicCleared.push(key);
+  var done=BASIC_ORDER.every(function(k){
+    return profile.basicCleared.indexOf(k)>=0;});
+  var completedNow=done&&!profile.basicDone;
+  if(done){profile.basicDone=true;clampSujiFloor();}
+  if(typeof acctSaveSoon==="function")acctSaveSoon();
+  syncProfileUI();
+  return completedNow;
+}
 function startBasic(){startPractice(BASIC_ORDER[0],true);}
 function startPractice(key,basic){
   var pat=PRACTICE[key];if(!pat)return;
@@ -9132,6 +9240,17 @@ function syncBannerRect(){
   b.style.width=canvas.offsetWidth+"px";
   b.style.height=canvas.offsetHeight+"px";
   syncReplayRect();
+  syncAiThinkRect();
+}
+/* AI 길 읽는 중 별도 창 자리: 당구대(캔버스) 바로 우측 위.
+   우측 끝선을 캔버스 우측 끝선에 맞추고, 창 아래쪽이 캔버스
+   위쪽보다 8px 위에 끝나게 둬 당구대를 가리지 않는다 */
+function syncAiThinkRect(){
+  var el=$("aiThink"),wrap=$("tableWrap");
+  if(!el||!wrap||!canvas||!canvas.offsetWidth)return;
+  var right=wrap.clientWidth-(canvas.offsetLeft+canvas.offsetWidth);
+  el.style.right=Math.max(0,right)+"px";
+  el.style.top=(canvas.offsetTop-el.offsetHeight-8)+"px";
 }
 /* 작은 '리플레이' 글자 위치: 테이블 논리 좌표 (14,15), 즉 좌측
    상단에서 쿠션(30부터)과 최외곽선(0) 사이 여백의 가운데에
@@ -9323,10 +9442,15 @@ function fitCanvas(){
   var aiBtn=$("basicAiBtn");
   var shootRow=aiBtn?aiBtn.parentNode:null;
   var cueCtl=document.querySelector("#game .controls:not(.human-top) .cuectl");
+  var shootBtnEl=$("shootBtn");
   var reserve=tabletLand&&document.body.classList.contains("basic-mode")
     ?0 /* 기본 연습은 큐 속도·치기가 우측 열에, 치는 방법 버튼이 우측 상단에 있어 아래를 비우지 않는다 */
     :tabletLand&&shootRow&&shootRow.offsetHeight>0
-    ?shootRow.offsetHeight+(cueCtl&&cueCtl.offsetHeight>0?cueCtl.offsetHeight+7:0)+8:64;
+    ?shootRow.offsetHeight+(cueCtl&&cueCtl.offsetHeight>0?cueCtl.offsetHeight+7:0)+8
+    :pcLand&&!document.body.classList.contains("basic-mode")&&
+      shootBtnEl&&shootBtnEl.offsetHeight>0
+    ?Math.max(64,shootBtnEl.offsetHeight+16) /* 치기 버튼이 당구대를 가리지 않게 그 높이만큼 비운다 */
+    :64;
   var availH=pcLand?Math.max(120,ah-reserve):ah;
   var scale=Math.min(aw/CW,availH/CH);
   var w=Math.max(50,Math.floor(CW*scale)),h=Math.max(27,Math.floor(CH*scale));
@@ -9491,11 +9615,11 @@ function draw(){
     });
     ctx.restore();
   }
-  /* AI가 길을 고르는 동안에는 큐를 그리지 않는다. 옛 조준 방향을
-     가리키는 큐가 보이면 그 길로 치는 것처럼 읽힌다 */
-  var aiThinkingCue=isAITurn()&&!!aiAnim&&aiAnim.stage==="think";
-  if(G.phase==="aim"&&!placing&&!cue.hidden&&!G.basicResetReady&&
-     !aiThinkingCue)drawCueStick(cue);
+  /* AI가 길을 고르는 동안에도 큐는 보인다. 조준 위치를 이리저리
+     옮겨 보는 모션이 그 단계의 연출이고, 가이드는 그리지 않아
+     탐색 중인 방향을 정한 길로 읽지 않게 한다 */
+  if(G.phase==="aim"&&!placing&&!cue.hidden&&!G.basicResetReady)
+    drawCueStick(cue);
   G.balls.forEach(function(b){
     if(b.hidden)return; // 개발자 테스트에서 숨긴 공은 그리지 않는다
     if(placing&&b.id===placing.id)return; // 옮기는 공은 떠 있는 공으로만 보인다
@@ -9829,19 +9953,20 @@ function drawGuide(cue){
   guidePoints=[];guideSegs=[];
   guidePathOnly=fiveHalfPathOnly();
   var aiGuide=isAITurn()||!!(G.devTest&&aiAnim)||!!(G.basic&&aiAnim); // 개발자 테스트·기본 연습 AI 샷도 정한 길만 보여 준다
-  /* AI가 칠 때도 정한 길을 보여 준다. 다만 길을 고르는 동안(think)에는
-     아직 정한 길이 없으므로 가이드를 그리지 않는다. 예전에는 옛 조준
-     방향을 중심으로 흔들리는 가이드를 보여 줘서, 읽은 길과 실제로
-     치는 길이 전혀 달라 보였다. 길이 정해진 뒤(aim·stroke)에만
-     실제로 칠 길 그대로를 두 번째 공을 맞은 뒤 방향까지 그린다 */
+  /* AI가 칠 때도 길을 보여 준다. 다만 길을 고르는 동안(think)에는
+     아직 정한 길이 없으므로 가이드를 그리지 않고 큐만 이리저리
+     옮겨 본다. 길이 정해진 뒤(aim)에는 정한 길 주변을 옮겨 보는
+     동안 지금 조준 그대로의 가이드를 따라 그리고, 그 길에 멈춘
+     뒤부터는 실제로 칠 길 그대로를 그린다 */
   /* 기본 연습 시범은 길을 고르는 동안에도 표시해 둔 길을 그대로
      보여 준다. 길이 정해지면 조준이 그 길로 옮겨 간다 */
   var aiThinking=aiGuide&&!!aiAnim&&aiAnim.stage==="think"&&!G.basicAiDemo;
   if(aiThinking)return;
   if(!aiGuide&&!guideAllowed())return;
-  /* AI 대전 AI 차례: 정한 샷의 실제 궤적을 그대로 그린다.
-     분석 가이드 근사와 실제 공이 어긋날 여지를 없앤다 */
-  if(isAITurn()&&aiAnim&&aiAnim.guideTraj){
+  /* AI 대전 AI 차례: 조준이 정한 길에 멈춘 뒤에는 정한 샷의
+     실제 궤적을 그대로 그린다. 분석 가이드 근사와 실제 공이
+     어긋날 여지를 없애 최종 가이드와 실제 샷을 일치시킨다 */
+  if(isAITurn()&&aiAnim&&aiAnim.guideTraj&&aiAnim.settled){
     drawAiGuideTrajectory(aiAnim.guideTraj);return;
   }
   // 기본 가이드: 큐 속도가 제일 좌측 기본값이어도 첫 번째 공을 맞힌 뒤
@@ -12989,11 +13114,17 @@ function* aiLagChoiceGen(){
     if(!best||end.x<best.x)best={power:pw,x:end.x};
   }
   var base=best?best.power:0.46;
-  // 뱅킹샷은 플레이어가 이기기 쉽게 AI 오차를 넉넉히 준다 (난이도 순서는 유지)
-  var errP=[0.075,0.050,0.035,0.022][cfg.diff]*(1.15-cfg.sub*0.15);
+  /* 뱅킹샷 세기·각도 오차는 12단계마다 단계표 값으로 줄어,
+     난이도가 오를수록 쿠션에 더 가깝게 붙인다 */
+  var dp=diffParams();
+  var errP=dp.lag==null?0.05:dp.lag;
   var tri=(Math.random()+Math.random()-1);
-  var angle=(Math.random()+Math.random()-1)*diffParams().err*1.5*Math.PI/180;
-  return {angle:angle,power:clamp(base+tri*errP,0.2,0.85),spinX:0,spinY:0};
+  var angle=(Math.random()+Math.random()-1)*dp.err*
+    (dp.lagAng==null?1.5:dp.lagAng)*Math.PI/180;
+  /* 뱅킹샷도 그립·큐속도 정확도가 단계별로 다르다 */
+  var gp=aiGripAndPower(base,0,dp,1,errP);
+  return {angle:angle,power:clamp(gp.power,0.2,0.85),grip:gp.grip,
+    spinX:0,spinY:0};
 }
 function defaultPlayerCodes(prefix,count){
   var out=[];for(var i=0;i<count;i++)out.push(prefix+(i+1));return out;
@@ -13436,6 +13567,8 @@ function endShot(){
       }
       G.practiceStats.tries++;
       if(scored)G.practiceStats.success++;
+      var basicCompletedNow=!!(G.basic&&scored&&
+        markBasicCleared(G.practice));
       G.teams[0].score=G.practiceStats.success;
       G.teams[1].score=G.practiceStats.tries;
       if(G.basic){
@@ -13446,9 +13579,12 @@ function endShot(){
           {tip:tr("patTip_"+G.practice),
           power:Math.round(PRACTICE[G.practice].power*100),
           tries:G.practiceStats.tries,
-          success:G.practiceStats.success}));
+          success:G.practiceStats.success})+" · "+
+          tr("basicProgress",{n:(profile.basicCleared||[]).length,
+            total:BASIC_ORDER.length}));
         resetChips();updateUI();
-        setStatus(tr("basicResetStatus"));
+        setStatus(basicCompletedNow?tr("basicDoneStatus")
+          :tr("basicResetStatus"));
         return;
       }
       resetPractice();
@@ -13534,7 +13670,7 @@ function settleProfile(winner){
   G.rewardCounted=true;
   var me=G.teams[myIdx],opp=G.teams[1-myIdx];
   var myAvg=avg(me),won=winner===myIdx;
-  var prevUnlocked=unlockedDiff(),prevSuji=profileSuji();
+  var prevUnlocked=unlockedStage(),prevSuji=profileSuji();
   var prevAvg=careerAvg();
   profile.matches++;if(won)profile.wins++;
   profile.points+=me.score;
@@ -13543,31 +13679,41 @@ function settleProfile(winner){
         me.score,Math.max(1,me.innings));
   if(myAvg>profile.bestAvg)profile.bestAvg=myAvg;
   if(me.high>profile.bestHigh)profile.bestHigh=me.high;
-  if(won&&cfg.mode==="ai"&&cfg.diff>profile.beatDiff)
-    profile.beatDiff=cfg.diff;
+  if(won&&cfg.mode==="ai"){
+    if(cfg.diff>profile.beatDiff)profile.beatDiff=cfg.diff;
+    /* 이긴 단계의 다음 단계가 하나 열린다 */
+    var wonStage=aiStageOf(cfg.diff,cfg.sub);
+    if(profile.beatStage==null||wonStage>profile.beatStage)
+      profile.beatStage=wonStage;
+  }
   var newBadges=[];
   if(me.innings>=5){
     if(myAvg>=0.5&&earnBadge("badgeAvg050"))newBadges.push("badgeAvg050");
     if(myAvg>=0.8&&earnBadge("badgeAvg080"))newBadges.push("badgeAvg080");
     if(myAvg>=1.0&&earnBadge("badgeAvg100"))newBadges.push("badgeAvg100");
   }
-  /* 수지 올리기는 어렵게: 한 번 이겨서는 승급하지 못하고, 단계마다
-     100 RP를 꾸준히 쌓아야 한다. 승리 RP는 상대가 강할수록 크고
-     (초보 상대 farming으로는 조금만 오른다) 에버리지·하이런 보너스가
-     붙지만, 수지가 높을수록 같은 승리로 받는 RP가 줄어든다.
-     패배하면 종전대로 한 단계 강등되고, 강등된 단계의 중간
-     (50 RP)에서 다시 시작한다. 최저 수지(생초보 3)에서는 더
-     떨어질 단계가 없어 RP만 일부 깎인다 */
-  var rp;
+  /* 내 점수는 엄격하게 계산한다: 단계마다 100 RP를 쌓아야 하고
+     한 번 이겨서는 승급하지 못한다. 승리 RP는 상대 단계(강할수록
+     큼)·에버리지·하이런·점수 차·통산 전적을 반영하고, 훨씬 약한
+     단계를 반복해서 이기면 조금만 오른다. 점수가 높을수록 같은
+     승리로 받는 RP가 줄고, 지면 RP가 깎여 강등될 수 있다.
+     기본연습을 마쳤으면 3점 아래로는 떨어지지 않는다 */
+  var rp=0,prevMatches=profile.matches-1;
+  var prevWinRate=prevMatches>0?(profile.wins-(won?1:0))/prevMatches:0.5;
+  var oppStage=cfg.mode==="ai"?aiStageOf(cfg.diff,cfg.sub):6;
   if(won){
-    var oppBase=cfg.mode==="ai"?[14,26,40,54][cfg.diff]:32;
-    var perf=Math.min(18,Math.round(myAvg*18))+Math.min(10,me.high*2);
-    var levelScale=[1.25,1.15,1.05,1,.92,.84,.76,.68,.6,.5,.42][profile.sujiIdx];
-    rp=Math.max(6,Math.round((oppBase+perf)*levelScale));
-    /* 생초보(수지 3·7)에서는 한 번 이기면 한 단계씩 바로 승급해
-       초보(수지 12)까지 빠르게 올라간다. 초보부터는 종전대로
-       100 RP를 꾸준히 쌓아야 승급한다 */
-    if(profile.sujiIdx<=1)rp=Math.max(rp,100-profile.rp);
+    var oppBase=cfg.mode==="ai"?8+oppStage*3:24;
+    var avgTarget=0.25+prevSuji*0.02;
+    var avgPart=Math.min(14,Math.round(10*myAvg/avgTarget));
+    var highPart=Math.min(8,Math.max(0,me.high-2)*2);
+    var marginPart=Math.min(6,Math.max(0,
+      Math.round((me.score-opp.score)/Math.max(1,G.target)*10)));
+    var recordFactor=prevMatches>=5
+      ?(prevWinRate<0.4?0.85:prevWinRate>0.65?1.1:1):1;
+    var farmFactor=(cfg.mode==="ai"&&oppStage<unlockedStage()-2)?0.6:1;
+    var levelScale=clamp(1.15-prevSuji*0.018,0.45,1.15);
+    rp=clamp(Math.round((oppBase+avgPart+highPart+marginPart)*
+      recordFactor*farmFactor*levelScale),4,48);
     profile.rp+=rp;
     while(profile.rp>=100&&profile.sujiIdx<SUJI_LADDER.length-1){
       profile.rp-=100;profile.sujiIdx++;
@@ -13575,9 +13721,18 @@ function settleProfile(winner){
     if(profile.sujiIdx>=SUJI_LADDER.length-1)
       profile.rp=Math.min(profile.rp,100);
   }else{
-    rp=0;
-    if(profile.sujiIdx>0){profile.sujiIdx--;profile.rp=50;}
-    else profile.rp=Math.max(0,profile.rp-30);
+    var penalty=Math.round(34-oppStage*1.2
+      +(myAvg<0.3?6:myAvg>=0.8?-6:0)
+      -Math.min(4,Math.max(0,me.high-2)));
+    rp=clamp(penalty,12,42);
+    profile.rp-=rp;
+    if(profile.rp<0){
+      if(profile.sujiIdx>sujiFloorIdx()){
+        profile.sujiIdx--;profile.rp+=100;
+      }
+      if(profile.rp<0)profile.rp=0;
+    }
+    clampSujiFloor();
   }
   var lines=[
     tr("rewardReport",{score:me.score,inning:G.inning,
@@ -13585,12 +13740,15 @@ function settleProfile(winner){
     "<b>"+(won?tr("rewardRp",{suji:profileSuji(),rp:rp})
       :profileSuji()<prevSuji
         ?tr("rewardDemote",{suji:profileSuji(),rp:profile.rp})
-        :tr("rewardGradeFloor",{suji:profileSuji()}))+"</b>"
+        :tr("rewardRpLoss",{suji:profileSuji(),rp:rp,
+            total:profile.rp}))+"</b>"
   ];
   if(profileSuji()>prevSuji)
     lines.push("<b>"+tr("rewardPromote",{suji:profileSuji()})+"</b>");
-  if(unlockedDiff()>prevUnlocked)
-    lines.push("<b>"+tr("rewardUnlock",{name:diffName(unlockedDiff())})+"</b>");
+  if(unlockedStage()>prevUnlocked)
+    lines.push("<b>"+tr("rewardUnlock",{name:
+      diffName(Math.floor(unlockedStage()/3))+" "+
+      tr("subStep",{n:unlockedStage()%3+1})})+"</b>");
   if(newBadges.length)
     lines.push(tr("rewardBadges",{list:newBadges.map(function(k){return tr(k)+" 「"+tr(badgeTitleKey(k))+"」";}).join(" · ")}));
   if(!won&&prevAvg>0)
@@ -13659,15 +13817,16 @@ function syncAiThinkText(){
 function scheduleAI(avoidCourses,fixedShot){
   var token=G.token;
   /* 생각하는 연출은 세 단계다.
-     think: 길을 고르는 동안. 아직 정한 길이 없으므로 가이드·큐·
-       각도를 그리지 않는다. 예전에는 옛 조준 방향 주변을 흔들며
-       가이드를 보여 줘서, 읽은 길과 치는 길이 전혀 달라 보였다.
-     aim: AI 대전에서는 처음부터 정한 길 그대로다. 조준 각도·
-       당점·세기를 실제 발사값(난이도 오차·미스큐 포함)으로
-       고정하고 가이드도 실제 궤적으로 그려, 보여 준 길과
-       치는 길이 정확히 같다. 큐 당김 연출만 이어진다.
+     think: 길을 고르는 동안 큐를 이리저리 옮겨 보며 살핀다.
+       아직 정한 길이 없으므로 가이드는 그리지 않고 큐만 움직여,
+       탐색 중인 방향을 정한 길로 읽지 않게 한다.
+     aim: 정한 길 주변을 조금 더 옮겨 보다가 정확히 그 길에
+       멈춘다. 옮겨 보는 동안 가이드는 지금 조준 그대로 따라가고,
+       멈춘 뒤에는 실제 발사값(난이도 오차·미스큐 포함)의 실제
+       궤적을 그려 최종 가이드와 치는 길이 정확히 같다.
      stroke: 멈춘 길 그대로 큐를 당겨 친다. */
   syncAiThinkText();
+  syncAiThinkRect();
   $("aiThink").classList.add("show");
   aiAnim={token:token,stage:"think",t0:performance.now(),from:aimAngle};
   if(G.devTest){setStatus(tr("devAiStatus"));syncPracticeActionBar();}
@@ -13716,7 +13875,8 @@ function scheduleAI(avoidCourses,fixedShot){
     var aiExact=isAITurn();
     if(aiExact&&!choice.miscueDecided){
       choice.miscueDecided=true;
-      if(Math.random()<miscueProb(choice.power,choice.spinX,choice.spinY)){
+      if(Math.random()<miscueProb(choice.power,choice.spinX,choice.spinY)*
+          (diffParams().miscue==null?1:diffParams().miscue)){
         choice.miscue=true;
         choice.angle+=(Math.random()<0.5?-1:1)*(0.24+Math.random()*0.3);
         choice.power*=0.32;choice.spinX=0;choice.spinY=0;
@@ -13725,13 +13885,11 @@ function scheduleAI(avoidCourses,fixedShot){
     /* AI 발사 속도는 연습모드와 같은 shotSpeedOf
        (choice.power)다(유저 차례도 같은 식이라 같은
        게이지면 같은 속도다).
-       AI 대전에서는 조준 연출 내내 조준 각도·당점·세기를
-       실제 발사값으로 고정한다. 종전에는 옛 조준에서 정한
-       길로 각도를 훑고 게이지가 차오르는 동안 가이드가 중간
-       길을 보여 줘서, 엉뚱한 길을 보여 주고 다른 길로 치는
-       것처럼 보였다(초구에서 특히). 가이드 선도 실제 궤적
-       (aiGuideTrajectory)으로 그려 보여 준 길과 공이 가는
-       길이 정확히 같다. 큐 당김 연출만 천천히 이어진다.
+       AI 대전에서는 당점·세기를 실제 발사값으로 두고, 조준은
+       탐색하던 자리에서 정한 길 주변을 옮겨 보다가 그 길에
+       정확히 멈춘다. 멈춘 뒤 가이드 선은 실제 궤적
+       (aiGuideTrajectory)으로 그려 최종 가이드와 공이 가는
+       길이 정확히 같다.
        개발자 테스트는 종전대로 게이지가 차오르고, 기본 연습
        시범과 개발자 가이드 스냅샷은 이미 화면에 표시된 세기
        그대로라 게이지를 되돌리지 않는다 */
@@ -13740,22 +13898,24 @@ function scheduleAI(avoidCourses,fixedShot){
     power=riseGauge?CUE_DEFAULT_POWER:choice.power;
     if(choice.grip!==undefined)grip=choice.grip;
     var shotGrip=grip;
-    if(aiExact)aimAngle=choice.angle;
+    /* 탐색 모션이 끝나던 자리에서 이어지게 지금 조준을 출발점으로
+       잡는다. 정한 길로 갑자기 튀지 않는다 */
+    var scanFrom=aimAngle;
     setSpin(choice.spinX,choice.spinY);
     pullMode=true; // 충전 중 유저 게이지처럼 전환 없이 실제 값 그대로 보인다
     syncPowerUI();
     var maxPull=cuePullOf(choice.power);
     var guideTraj=null;
     if(aiExact){try{guideTraj=aiGuideTrajectory(choice);}catch(e){}}
-    aiAnim={token:token,stage:"aim",t0:performance.now(),from:aimAngle,
+    aiAnim={token:token,stage:"aim",t0:performance.now(),from:scanFrom,
       to:choice.angle,choice:choice,maxPull:maxPull,riseGauge:riseGauge,
-      exact:aiExact,guideTraj:guideTraj,shotGrip:shotGrip};
+      exact:aiExact,guideTraj:guideTraj,shotGrip:shotGrip,settled:false};
     setTimeout(function(){
       if(!alive()){bail();return;}
       power=choice.power;syncPowerUI(); // 스트로크부터는 정한 세기 그대로다
       aiAnim={token:token,stage:"stroke",t0:performance.now(),from:choice.angle,
         to:choice.angle,choice:choice,maxPull:maxPull,riseGauge:riseGauge,
-        exact:aiExact,guideTraj:guideTraj,shotGrip:shotGrip};
+        exact:aiExact,guideTraj:guideTraj,shotGrip:shotGrip,settled:true};
       setTimeout(function(){
         aiAnim=null;pullMode=false;pullPx=0;
         $("aiThink").classList.remove("show");
@@ -13823,40 +13983,48 @@ function startBasicAiDemo(){
   return true;
 }
 function smoothStep(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+/* AI가 조준 위치를 이리저리 옮겨 보는 모션: 두 주기를 겹쳐
+   한쪽으로 갔다가 되돌아오고, 반대쪽도 살피는 움직임이 된다.
+   el=0에서 0이라 시작 자리에서 튀지 않는다 */
+function aiScanOffset(el){
+  return 0.34*Math.sin(el/480)+0.18*Math.sin(el/230);
+}
 function updateAIAnim(now){
   if(!aiAnim||!G||G.token!==aiAnim.token||G.phase!=="aim")return;
   var el=now-aiAnim.t0;
   pullMode=true;
   if(aiAnim.stage==="think"){
-    /* 길을 고르는 동안에는 조준을 흔들지 않는다. 가이드도 그리지
-       않으므로 엉뚱한 길을 읽는 것처럼 보이지 않고, 큐만 살짝 들썩인다 */
-    aimAngle=aiAnim.from;
-    pullPx=cuePullOf(power); // 큐 당김도 유저 조준 때와 같은 기준이다
+    /* 길을 고르는 동안 큐를 이리저리 옮겨 보며 살핀다. 가이드는
+       그리지 않으므로 탐색 중인 방향을 정한 길로 읽지 않는다.
+       큐도 살짝 들락거리며 위치를 재는 느낌을 낸다 */
+    aimAngle=aiAnim.from+aiScanOffset(el);
+    pullPx=7+4*Math.sin(el/360);
   }else if(aiAnim.stage==="aim"){
+    /* 탐색하던 자리에서 정한 길로 옮겨 가며 그 주변을 조금 더
+       옮겨 보다가, 1.6초부터는 정확히 그 길에 멈춘다. 멈춘 뒤
+       최종 가이드(실제 궤적)와 실제 샷이 일치하고, 스트로크까지
+       그 길 그대로 유지된다 */
+    var diff=aiAnim.to-aiAnim.from;
+    while(diff>Math.PI)diff-=Math.PI*2;
+    while(diff<-Math.PI)diff+=Math.PI*2;
+    var wander=(0.20*Math.sin(el/340)+0.10*Math.sin(el/190))*
+      (1-smoothStep((el-950)/650));
+    aiAnim.settled=el>=1600;
+    aimAngle=aiAnim.settled?aiAnim.to
+      :aiAnim.from+diff*smoothStep(el/900)+wander;
     if(aiAnim.exact&&aiAnim.choice){
-      /* AI 대전: 처음부터 실제 발사값 그대로 보여 준다.
-         각도를 훑거나 게이지가 차오르는 동안 가이드가 중간
-         길을 보여 주면 엉뚱한 길을 읽는 것처럼 보인다.
-         연출 중에 슬라이더·당점을 건드려도 표시가 발사값과
-         어긋나지 않게 되돌리고, 큐 당김만 천천히 이어진다 */
+      /* 당점·세기·그립은 실제 발사값 그대로 둔다. 연출 중에
+         슬라이더·당점을 건드려도 표시가 발사값과 어긋나지 않게
+         되돌린다(조준만 탐색 모션을 따른다) */
       var ch=aiAnim.choice;
-      if(aimAngle!==ch.angle||power!==ch.power||
-          spinX!==ch.spinX||spinY!==ch.spinY||
+      if(power!==ch.power||spinX!==ch.spinX||spinY!==ch.spinY||
           (aiAnim.shotGrip!==undefined&&grip!==aiAnim.shotGrip)){
-        aimAngle=ch.angle;power=ch.power;
+        power=ch.power;
         if(aiAnim.shotGrip!==undefined)grip=aiAnim.shotGrip;
         setSpin(ch.spinX,ch.spinY);syncPowerUI();
       }
-      pullPx=aiAnim.maxPull*smoothStep(el/1300);
+      pullPx=aiAnim.maxPull*smoothStep(el/1600);
     }else{
-      /* 정한 길로 조준을 천천히 옮긴 뒤, 그 길 주변을 조금 살피다
-         정확히 그 길에 멈춘다. 가이드에 보이는 길이 곧 칠 길이다 */
-      var diff=aiAnim.to-aiAnim.from;
-      while(diff>Math.PI)diff-=Math.PI*2;
-      while(diff<-Math.PI)diff+=Math.PI*2;
-      /* 정한 길로 곧장 옮겨 멈춘다. 가이드가 길 주변을 흔들면
-         연습모드 가이드와 표시가 달라지므로 흔들림은 두지 않는다 */
-      aimAngle=aiAnim.from+diff*smoothStep(el/1300);
       /* 게이지는 유저가 치기를 누르고 있을 때와 같은 속도로 차오르고,
          큐 당김도 그 세기에 비례한 같은 기준으로 커진다 */
       if(aiAnim.riseGauge&&aiAnim.choice){
@@ -14042,13 +14210,21 @@ function updateUI(){
     $("inningLabel").textContent=tr("tryN",{n:G.practiceStats.tries+1});
     $("targetLabel").textContent=tr("successCount",{s:G.practiceStats.success,t:G.practiceStats.tries});
   }else if(G.lag){
-    $("modeLabel").textContent=modeText;
+    $("modeLabel").textContent=cfg.mode==="ai"?"":modeText;
     $("inningLabel").textContent=G.lag.round>1?tr("lagRound",{n:G.lag.round}):tr("lagLabel");
     $("targetLabel").textContent=tr("lagDecide");
   }else{
-    $("modeLabel").textContent=modeText;
+    $("modeLabel").textContent=cfg.mode==="ai"?"":modeText;
     $("inningLabel").textContent=tr("inningN",{n:G.inning})+(G.equalizing?tr("equalShort"):"");
     $("targetLabel").textContent=tr("targetScore",{n:G.target});
+  }
+  /* AI 대전에서는 현재 난이도를 점수판에 상시 표시한다 */
+  var aiDiffEl=$("aiDiffLabel");
+  if(aiDiffEl){
+    var showAiDiff=cfg.mode==="ai"&&!G.solo&&!G.practice;
+    aiDiffEl.classList.toggle("hidden",!showAiDiff);
+    if(showAiDiff)aiDiffEl.textContent=tr("aiName",{diff:
+      diffName(cfg.diff)+" "+tr("subStep",{n:cfg.sub+1})});
   }
   [0,1].forEach(function(ti){
     var team=G.teams[ti],sfx=ti===0?"A":"B";
@@ -15378,6 +15554,7 @@ function segWire(id,fn){
 function applyModeSelection(b){
   cfg.mode=b.getAttribute("data-mode");
   $("diffField").classList.toggle("hidden",cfg.mode!=="ai");
+  if(cfg.mode==="ai"&&typeof syncProfileUI==="function")syncProfileUI();
   if(cfg.mode==="human")cfg.size=1; /* 둘이 치기는 1:1 고정 */
   $("onlineField").classList.toggle("hidden",cfg.mode!=="online");
   if(cfg.mode!=="online"&&typeof netDisconnect==="function"&&(NET.peer||NET.connected))
@@ -15427,8 +15604,14 @@ segWire("modeSeg",function(b){
     if(show)btn.scrollIntoView({block:"nearest",behavior:"smooth"});
   });
 })();
-segWire("diffSeg",function(b){cfg.diff=+b.getAttribute("data-diff");});
-segWire("subSeg",function(b){cfg.sub=+b.getAttribute("data-sub");});
+segWire("diffSeg",function(b){
+  cfg.diff=+b.getAttribute("data-diff");
+  clampAiStage();syncProfileUI();
+});
+segWire("subSeg",function(b){
+  cfg.sub=+b.getAttribute("data-sub");
+  clampAiStage();syncProfileUI();
+});
 segWire("targetSeg",function(b){cfg.target=+b.getAttribute("data-target");
   if(typeof netSendLobby==="function")netSendLobby();});
 /* 목표 점수는 연습·대결 모두에서 고른다. 연습에서는 난이도·팀 단계가
@@ -15440,6 +15623,7 @@ function syncTargetField(){
 }
 function enterSelectedMode(){
   ensureAudio();
+  if(cfg.mode==="ai"){clampAiStage();syncProfileUI();}
   if(cfg.mode==="online"){
     /* 연결 전에는 온라인 연결 칸에 머물고, 연결된 방장이
        온라인 대결을 한 번 더 눌렀을 때만 경기를 시작한다 */
@@ -15777,7 +15961,7 @@ function syncBenefitUI(){
   var avgVal=rec?(rec.innings?rec.points/rec.innings:0):careerAvg();
   var highVal=rec?Math.max(rec.high,profile.bestHigh):profile.bestHigh;
   var nowSub=next
-    ?tr(profile.sujiIdx<=1?"benefitNowSubFast":"benefitNowSub",
+    ?tr("benefitNowSub",
         {rp:profile.rp,next:next,
         avg:avgVal.toFixed(3),high:highVal})
     :tr("benefitNowMax",{avg:avgVal.toFixed(3),high:highVal});
@@ -18973,13 +19157,28 @@ function acctNum(v,max){
   return isFinite(v)&&v>0?Math.min(v,max):0;
 }
 function acctCleanProfile(p){
-  var o={sujiIdx:0,sujiVer:2,rp:0,matches:0,wins:0,points:0,innings:0,
-    bestAvg:0,bestHigh:0,beatDiff:-1,badges:{},titleKey:"",photoRoutes:[]};
+  var o={sujiIdx:0,sujiVer:3,rp:0,matches:0,wins:0,points:0,innings:0,
+    bestAvg:0,bestHigh:0,beatDiff:-1,beatStage:-1,basicDone:false,
+    basicCleared:[],badges:{},titleKey:"",photoRoutes:[]};
   if(!p||typeof p!=="object")return o;
-  /* 생초보 3·7·초보 12 단계가 앞에 붙기 전 기록(sujiVer 없음)은
-     옛 단계표가 18부터였으므로 새 단계표의 같은 수지 위치로 옮긴다 */
-  o.sujiIdx=Math.min(acctNum(p.sujiIdx,99)+(+p.sujiVer>=2?0:3),
-    SUJI_LADDER.length-1);
+  /* 옛 단계표 기록은 같은 점수 값의 새 단계 위치로 옮긴다.
+     sujiVer 2 단계표는 3·7·12·18…이었고, 그 전은 18부터였다 */
+  if(+p.sujiVer>=3){
+    o.sujiIdx=Math.min(acctNum(p.sujiIdx,99),SUJI_LADDER.length-1);
+  }else{
+    var oldLadder=[3,7,12,18,20,22,25,28,30,35,40];
+    var oldIdx=acctNum(p.sujiIdx,99)+(+p.sujiVer>=2?0:3);
+    var oldSuji=oldLadder[Math.min(oldIdx,oldLadder.length-1)]||3;
+    o.sujiIdx=0;
+    SUJI_LADDER.forEach(function(v,i){if(v<=oldSuji)o.sujiIdx=i;});
+  }
+  o.basicDone=!!p.basicDone;
+  if(Array.isArray(p.basicCleared))
+    o.basicCleared=p.basicCleared.filter(function(k){
+      return BASIC_ORDER.indexOf(k)>=0;}).slice(0,BASIC_ORDER.length);
+  if(BASIC_ORDER.every(function(k){
+      return o.basicCleared.indexOf(k)>=0;}))o.basicDone=true;
+  if(o.basicDone&&o.sujiIdx<2)o.sujiIdx=2;
   o.rp=Math.min(acctNum(p.rp,99),99);
   o.matches=acctNum(p.matches,1000000);
   o.wins=Math.min(acctNum(p.wins,1000000),o.matches);
@@ -18990,6 +19189,18 @@ function acctCleanProfile(p){
   o.bestHigh=acctNum(p.bestHigh,1000);
   var bd=Math.floor(+p.beatDiff);
   o.beatDiff=isFinite(bd)?Math.max(-1,Math.min(bd,3)):-1;
+  if(p.beatStage==null){
+    /* 단계별 해금이 없던 옛 기록: 종전 해금(중수 승리·20점으로
+       고수, 고수 승리·25점으로 마스터)으로 열려 있던 난이도의
+       1단계까지는 이어서 열어 둔다 */
+    var legacySuji=SUJI_LADDER[o.sujiIdx]||1;
+    o.beatStage=Math.max(
+      o.beatDiff>=0?o.beatDiff*3+2:-1,
+      legacySuji>=25?8:legacySuji>=20?5:-1);
+  }else{
+    var bs=Math.floor(+p.beatStage);
+    o.beatStage=isFinite(bs)?Math.max(-1,Math.min(bs,11)):-1;
+  }
   if(p.badges&&typeof p.badges==="object")
     BADGE_DEFS.forEach(function(d){
       if(p.badges[d.key])o.badges[d.key]=true;
@@ -19026,6 +19237,13 @@ function acctMergeProfile(local,cloud){
   });
   o.bestAvg=Math.max(a.bestAvg,b.bestAvg);
   o.beatDiff=Math.max(a.beatDiff,b.beatDiff);
+  o.beatStage=Math.max(a.beatStage,b.beatStage);
+  o.sujiVer=3;
+  o.basicDone=a.basicDone||b.basicDone;
+  o.basicCleared=BASIC_ORDER.filter(function(k){
+    return a.basicCleared.indexOf(k)>=0||
+      b.basicCleared.indexOf(k)>=0;});
+  if(o.basicDone&&o.sujiIdx<2)o.sujiIdx=2;
   o.badges={};
   BADGE_DEFS.forEach(function(d){
     if(a.badges[d.key]||b.badges[d.key])o.badges[d.key]=true;
@@ -19489,6 +19707,39 @@ function activateFocus(ctx){
   if(!el)return;
   ensureAudio();
   padKeepAwake=true; /* 팝업·목록이 열려도 포커스를 이어 간다 */
+  /* 메인에서 패드 A로 AI와 대전을 고르면 바로 들어가지 않고
+     난이도 선택을 먼저 연다. 난이도(A) → 세부 단계(A) 순으로
+     고르면 그때 게임에 들어간다. 잠긴 단계는 disabled라
+     포커스 자체가 가지 않는다 */
+  if(ctx.type==="menu"&&el.getAttribute("data-mode")==="ai"&&
+      $("diffField").classList.contains("hidden")){
+    document.querySelectorAll("#modeSeg button").forEach(function(x){
+      x.classList.remove("on");});
+    el.classList.add("on");
+    applyModeSelection(el); /* 난이도 칸을 열고 잠금 표시를 맞춘다 */
+    var diffBtn=document.querySelector(
+      '#diffSeg button[data-diff="'+cfg.diff+'"]:not(:disabled)')||
+      document.querySelector("#diffSeg button:not(:disabled)");
+    if(diffBtn)setPadFocus(diffBtn);
+    var df=$("diffField");
+    if(df)try{df.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+    return;
+  }
+  if(ctx.type==="menu"&&cfg.mode==="ai"&&
+      el.closest&&el.closest("#diffSeg")){
+    el.click(); /* 난이도 선택(잠긴 세부 단계는 자동으로 맞춘다) */
+    var subBtn=document.querySelector(
+      '#subSeg button[data-sub="'+cfg.sub+'"]:not(:disabled)')||
+      document.querySelector("#subSeg button:not(:disabled)");
+    if(subBtn)setPadFocus(subBtn);
+    return;
+  }
+  if(ctx.type==="menu"&&cfg.mode==="ai"&&
+      el.closest&&el.closest("#subSeg")){
+    el.click(); /* 세부 단계까지 골랐으니 게임에 들어간다 */
+    enterSelectedMode();
+    return;
+  }
   if(el.tagName==="SELECT"){
     el.dispatchEvent(new Event("change",{bubbles:true}));
     return;
