@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1633">
+<meta name="samgu-version" content="20261221-1637">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5140,6 +5140,29 @@ body.basic-mode.in-game #game .shootrow #reviewBtn{order:4;
      (목록도 드롭박스 우측 기준으로 펼쳐져 화면 안에 든다) */
   body.basic-mode.in-game #game .tablecol>.cuepick{
     align-self:flex-end}
+  /* 시스템 드롭박스: 높이와 좌우 폭을 넓히고 금색 테두리·
+     어두운 바탕·금색 글자로 눈에 잘 들어오게 하며, 펼쳐지는
+     목록도 박스 폭에 맞춰 넓힌다 */
+  body.basic-mode.in-game #game #basicNextBtn{
+    min-width:clamp(250px,40vw,350px);min-height:54px;
+    padding:10px 14px 10px 20px;font-size:17.5px;font-weight:900;
+    letter-spacing:-.01em;justify-content:space-between;gap:12px;
+    color:#ffe9a8;border:2px solid rgba(232,200,126,.9);
+    border-radius:16px;
+    background:linear-gradient(180deg,#2c3648,#151d29);
+    box-shadow:0 8px 22px rgba(0,0,0,.4),
+      0 0 0 1px rgba(232,200,126,.18),
+      inset 0 1px 0 rgba(255,255,255,.16)}
+  body.basic-mode.in-game #game #basicNextBtn>span[aria-hidden]{
+    flex:none;display:inline-flex;align-items:center;
+    justify-content:center;width:28px;height:28px;border-radius:50%;
+    font-size:15px;color:#1a1408;
+    background:linear-gradient(180deg,#f4d98f,#c9a45c);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),
+      0 2px 6px rgba(0,0,0,.35)}
+  body.basic-mode.in-game #game .basicsetuplist{min-width:100%}
+  body.basic-mode.in-game #game .basicsetuplist button{
+    min-height:44px;padding:9px 14px;font-size:14.5px}
   body.basic-mode.in-game #game .controls{
     --ball:clamp(150px,min(28dvh,
       calc((100vw - clamp(220px,32vw,320px) - 62px)/1.62)),360px);
@@ -5193,8 +5216,8 @@ body.basic-mode.in-game #game .shootrow #reviewBtn{order:4;
   body.basic-mode.in-game #game .shootrow #retryBtn,
   body.basic-mode.in-game #game .shootrow #reviewBtn{
     flex:1 1 0;width:auto;min-width:0;aspect-ratio:auto;
-    height:clamp(68px,6.5dvh,88px);
-    min-height:clamp(68px,6.5dvh,88px);padding:6px 4px}
+    height:clamp(50px,4.6dvh,60px);
+    min-height:clamp(50px,4.6dvh,60px);padding:4px}
   body.basic-mode.in-game #game .shootrow #shootBtn{font-size:23px}
   body.basic-mode.in-game #game .shootrow #basicAiBtn{font-size:19px}
   body.basic-mode.in-game #game .shootrow .retrybtn .retryicon{
@@ -5590,7 +5613,7 @@ body.basic-mode.in-game #game .shootrow #reviewBtn{order:4;
           </div>
           <div class="shootrow">
             <!-- 기본 연습만: AI모드·치기·다시 세 버튼 -->
-            <button type="button" class="shootbtn basicaibtn hidden" id="basicAiBtn" data-i18n="basicAiBtn">AI모드</button>
+            <button type="button" class="shootbtn basicaibtn hidden" id="basicAiBtn" data-i18n="basicAiBtn">AI가 치기</button>
             <button class="shootbtn" id="shootBtn" data-i18n="shootBtn">치기</button>
             <button class="retrybtn hidden" id="retryBtn" aria-label="방금 친 포지션으로 돌아가 다시 치기" title="방금 친 포지션으로 돌아가 다시 치기" data-i18n-aria="retryAria" data-i18n-title="retryAria"><span class="retryicon" aria-hidden="true">↺</span><span class="retrylabel" data-i18n="retryBtn">다시 치기</span></button>
             <button class="retrybtn reviewbtn hidden" id="reviewBtn" aria-label="방금 친 샷의 길을 표시하면서 다시 재생" title="방금 친 샷의 길을 표시하면서 다시 재생" data-i18n-aria="reviewAria" data-i18n-title="reviewAria"><span class="retryicon" aria-hidden="true">▶</span><span class="retrylabel" data-i18n="reviewBtn">다시 보기</span></button>
@@ -5819,7 +5842,7 @@ body.basic-mode.in-game #game .shootrow #reviewBtn{order:4;
         <li data-i18n-html="howto5"><b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다.</li>
         <li data-i18n-html="howto6"><b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. 연습에서만 쓸 수 있어요.</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
-        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), 방향키 좌우·LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 상하 그립 조절, 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI모드 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다.</li>
+        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), 방향키 좌우·LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 상하 그립 조절, 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
         <li data-i18n-html="howto8"><b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
         <li data-i18n-html="howto9"><b>내 점수</b> : 1점에서 시작하고, 기본연습을 마치면 3점이 바닥이 됩니다. AI 대전 승패·에버리지·하이런·전적이 엄격하게 반영돼 한 번 이겨서는 승급하지 못합니다.</li>
@@ -5971,7 +5994,7 @@ feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리
 padHint:{en:"Xbox pad connected · Left stick aim · D-pad/LB/RB fine aim/grip · Right stick spin · L3 switch aim target (other object ball) · R3 grip · LT precision · Hold A to shoot · B back (skip during replay) · X retry · Y AI · Menu settings · View how to shoot",zh:"Xbox 手柄已连接 · 左摇杆瞄准 · 十字键/LB/RB 微调/握力 · 右摇杆击点 · L3 切换瞄准目标（另一颗目标球）· R3 握力 · LT 精密 · 长按 A 击球 · B 返回（回放时跳过） · X 重打 · Y AI · 菜单键设置 · 视图键击球方法",ko:"Xbox 패드 연결됨 · 왼쪽 스틱 조준 · 방향키·LB/RB 초미세 조준/그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기 · B 뒤로(리플레이 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법"},
 padConnected:{en:"Xbox pad connected — D-pad / left stick to move, A select, B back",zh:"Xbox 手柄已连接 — 十字键/左摇杆移动，A 选择，B 返回",ko:"Xbox 패드 연결됨 — 방향키·왼쪽 스틱 이동, A 선택, B 뒤로"},
 padDisconnected:{en:"Pad disconnected",zh:"手柄已断开",ko:"패드 연결이 끊겼습니다"},
-howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), D-pad left/right and LB/RB are ultra-fine aim (tap / hold to accelerate; LB left, RB right), D-pad up/down adjusts grip, right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT is precision mode. Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI mode · Dev AI Shoot), B cancel/back/close (skips during a good-shot replay), Menu settings, View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or LT/RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it (LT slow), A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn. The pad rumbles when a kiss occurs or on a lucky shot.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），十字键左右与 LB/RB 超微瞄准（点按/长按加速，LB 左、RB 右），十字键上下调握力，右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 精密模式。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 模式 · 开发者 AI 击球），B 取消/返回/关闭（好球回放时跳过），菜单键设置，视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 LT/RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动（LT 慢速），A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。发生吻球或幸运球时手柄会震动。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), 방향키 좌우·LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 상하 그립 조절, 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI모드 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다."},
+howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), D-pad left/right and LB/RB are ultra-fine aim (tap / hold to accelerate; LB left, RB right), D-pad up/down adjusts grip, right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT is precision mode. Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI Shoot · Dev AI Shoot), B cancel/back/close (skips during a good-shot replay), Menu settings, View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or LT/RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it (LT slow), A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn. The pad rumbles when a kiss occurs or on a lucky shot.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），十字键左右与 LB/RB 超微瞄准（点按/长按加速，LB 左、RB 右），十字键上下调握力，右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 精密模式。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 击球 · 开发者 AI 击球），B 取消/返回/关闭（好球回放时跳过），菜单键设置，视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 LT/RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动（LT 慢速），A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。发生吻球或幸运球时手柄会震动。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), 방향키 좌우·LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 상하 그립 조절, 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다."},
 devGuideThink:{en:"Shooting the guide as-is",zh:"按当前引导线击球",ko:"가이드 그대로 치는 중"},
 devGuideStatus:{en:"Shooting the current guide exactly — angle, spin, grip and cue speed locked as shown",zh:"按当前引导线原样击球 — 角度、击点、握力与球杆速度固定",ko:"현재 가이드 그대로 칩니다 — 조준 각도·당점·그립·큐 속도를 화면 값으로 고정"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
@@ -6447,12 +6470,12 @@ devAiMismatch:{en:"differs from the calculation",zh:"与计算不同",ko:"계산
 devAiResult:{en:"Course {course} · AI calculation: {pred} → actual: {actual} · {verdict} (cushions {cushion} · balls hit {hits} · position {position})",zh:"路线 {course} · AI 计算：{pred} → 实际：{actual} · {verdict}（库边 {cushion} · 击中 {hits} 球 · 走位 {position}）",ko:"{course}번째 코스 · AI 계산 {pred} → 실제 {actual} · {verdict} (쿠션 {cushion}·적구 {hits}·포지션 {position})"},
 basicTitle:{en:"Basic Practice",zh:"基本练习",ko:"기본 연습"},
 basicMode:{en:"Basic",zh:"基本练习",ko:"기본 연습"},
-basicAiBtn:{en:"AI Mode",zh:"AI 模式",ko:"AI모드"},
+basicAiBtn:{en:"AI Shoot",zh:"AI 击球",ko:"AI가 치기"},
 nextSetup:{en:"Next Setup",zh:"下一个摆球",ko:"다음 세팅"},
-basicGuideStatus:{en:"This is the answer line. Press AI Mode and the AI will play it for you; press Shoot and the answer line disappears so you can adjust and shoot it yourself",zh:"这是正解路线。点“AI 模式”AI 会按这条路线打给你看；点“击球”正解路线会消失，由你自己调整击球",ko:"정답길입니다. 「AI모드」를 누르면 AI가 이 길로 쳐서 보여 주고, 「치기」를 누르면 정답길이 사라져 직접 조정해서 칠 수 있습니다"},
+basicGuideStatus:{en:"This is the answer line. Press AI Shoot and the AI will play it for you; press Shoot and the answer line disappears so you can adjust and shoot it yourself",zh:"这是正解路线。点“AI 击球”AI 会按这条路线打给你看；点“击球”正解路线会消失，由你自己调整击球",ko:"정답길입니다. 「AI가 치기」를 누르면 AI가 이 길로 쳐서 보여 주고, 「치기」를 누르면 정답길이 사라져 직접 조정해서 칠 수 있습니다"},
 basicShootStatus:{en:"The answer line is hidden. Adjust aim, tip and grip, then hold Shoot to charge the cue speed gauge and release to shoot at that power",zh:"正解路线已隐藏。调整方向、击球点和握力后，长按击球蓄力、松开按该力度击球",ko:"정답길은 숨겼습니다. 방향·당점·그립을 조정하고, 치기를 누르고 있으면 큐 속도 게이지가 차오르고 놓으면 그 세기로 발사됩니다"},
 basicAiDemoStatus:{en:"The AI is playing this line; watch how the ball follows the guide",zh:"AI 正在打这条路线，看球如何沿引导线走",ko:"AI가 이 길을 쳐서 보여 줍니다. 공이 가이드 길을 따라가는지 보세요"},
-basicAiDemoDone:{en:"AI demo done — press AI Mode to watch again, or Shoot to hide the answer line and adjust it yourself",zh:"AI 示范结束 — 点“AI 模式”再看一次，或点“击球”隐藏正解路线自己调整",ko:"AI 시범이 끝났어요 — 「AI모드」로 다시 보거나, 「치기」를 눌러 정답길을 숨기고 직접 조정해서 치세요"},
+basicAiDemoDone:{en:"AI demo done — press AI Shoot to watch again, or Shoot to hide the answer line and adjust it yourself",zh:"AI 示范结束 — 点“AI 击球”再看一次，或点“击球”隐藏正解路线自己调整",ko:"AI 시범이 끝났어요 — 「AI가 치기」로 다시 보거나, 「치기」를 눌러 정답길을 숨기고 직접 조정해서 치세요"},
 basicResetStatus:{en:"Check the ball trails — press Reset to put the balls back at the start",zh:"看看球的轨迹 — 点“重置”回到最初摆球",ko:"공 궤적을 확인하세요 — 「리셋」을 누르면 처음 위치로 돌아갑니다"},
 placeBallPrompt:{en:"{ball} — place it where you want",zh:"{ball} — 把它放到想要的位置",ko:"{ball} — 원하는 위치에 놓으세요"},
 placeBallOverlap:{en:"It overlaps another ball — move it a little",zh:"与另一颗球重叠了 — 稍微挪开一点",ko:"다른 공과 겹칩니다 — 조금 옮겨 놓으세요"},
