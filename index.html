@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-2100">
+<meta name="samgu-version" content="20261221-2107">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5561,10 +5561,11 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     width:calc(100% + 12px);max-width:100vw;margin-left:-6px}
 }
 /* 모바일 기본 연습 가로(폰): 세팅 드롭다운은 당점볼 외곽선
-   안에 넣지 않고, 당점볼 구역 높이를 드롭다운 높이(38px)와
-   간격(5px)만큼 줄인 뒤 그 위에 둔다. 드롭다운 너비는
-   당점볼 상자와 같은 열 너비로 맞추고, 줄어든 만큼만
-   차지하므로 두께 인포·그립/큐 속도·당구대 위치는 그대로다
+   안에 넣지 않고, 드롭다운 높이(38px)와 간격(5px)만큼
+   당점볼 상자를 아래로 내린 뒤 그 위에 둔다. 드롭다운 너비는
+   당점볼 상자와 같은 열 너비로 맞추고, 당점볼 상자는 아래
+   두께 인포 바로 위까지 늘려 그 사이 여백을 상자로 채운다.
+   두께 인포·그립/큐 속도·당구대 위치는 그대로다
    (자리 이동은 syncCuePickPlacement가 모바일 가로에서만
    당점볼 상자 앞 형제로 옮긴다). 세로·태블릿 배치는 그대로다 */
 @media (orientation:landscape) and (max-height:460px),
@@ -5601,11 +5602,13 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     border:1.5px solid rgba(255,255,255,.18);background:var(--panel2);
     color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;
     cursor:pointer;white-space:nowrap}
-  /* 당점볼 구역: 정사각형 높이를 드롭다운+간격만큼 줄이고
-     그만큼 아래로 내려, 드롭다운이 외곽선 위에 선다 */
+  /* 당점볼 구역: 드롭다운+간격(43px)만큼 아래로 내려
+     드롭다운이 외곽선 위에 서고, 높이는 격자 칸(3~5행)에서
+     드롭다운 자리와 하단 두께 인포(20px+간격 4px)를 뺀
+     나머지를 전부 차지해 아래 여백까지 상자로 채운다 */
   body.basic-mode.in-game #game .centerball{
     grid-column:2;grid-row:3/span 3;align-self:start;
-    height:calc(var(--midcol) - 43px);aspect-ratio:auto;
+    height:calc(100% - 67px);aspect-ratio:auto;
     margin-top:43px;padding:4px;gap:2px;justify-content:center}
 }
 </style>
