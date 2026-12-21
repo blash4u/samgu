@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-2113">
+<meta name="samgu-version" content="20261221-2117">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5736,6 +5736,21 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     left:50%;right:auto;top:50%;bottom:auto;
     transform:translate(-50%,-50%);
     width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw)}
+}
+/* 모바일 기본 연습 세로(폰, 최대창 포함): 유튜브가 없어
+   남는 세로 공간을 당구대와 조작부 사이 간격으로 벌리지
+   않고, 조작부를 당구대 아래 설명 바로 밑에 붙인다.
+   남는 높이는 조작부 아래로 간다. 전체화면에서도 묶음을
+   세로 중앙에 두지 않고 위부터 붙이며, 버튼 줄이 든
+   미디어 공간도 조작부 바로 아래에 선다. 다른 모드·
+   태블릿·가로 배치는 종전 그대로다 */
+@media (orientation:portrait) and (max-width:600px){
+  body.basic-mode.in-game #game .layout{
+    justify-content:flex-start}
+  body.basic-mode.in-game #game .controls{
+    flex:none;margin-top:0}
+  body.basic-mode.is-fullscreen.in-game #game{
+    justify-content:flex-start}
 }
 </style>
 </head>
