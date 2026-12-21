@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-2107">
+<meta name="samgu-version" content="20261221-2109">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5610,6 +5610,49 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     grid-column:2;grid-row:3/span 3;align-self:start;
     height:calc(100% - 67px);aspect-ratio:auto;
     margin-top:43px;padding:4px;gap:2px;justify-content:center}
+}
+/* 모바일 자유 연습 가로(폰): 하단 유튜브 창 높이를 더 키워
+   유튜브 화면이 창을 꽉 채우게 한다. 영상 비율(16:9)을 그대로
+   유지해 너비도 함께 키우므로 위아래·좌우 여백 없이 영상이
+   창 전체를 채운다(종전 너비 clamp(204px,29vw,252px)에서
+   clamp(272px,38vw,344px)로, 크기 버튼으로 줄인 상태도
+   clamp(168px,23vw,204px)에서 clamp(216px,30vw,272px)로
+   같은 비율로 키운다). 검색 중·검색창만 남은 상태와 라이브
+   창, 다른 모드·세로·태블릿·PC 배치는 종전 그대로다 */
+@media (orientation:landscape) and (max-height:460px),
+  (orientation:landscape) and (max-height:560px)
+    and (max-width:760px){
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode)
+    :not(.live-dock):not(.yt-search-only).in-game
+    #game .mediadock:not(:has(.mediaempty.search-mode)){
+    width:min(clamp(272px,38vw,344px),calc(100vw - 16px));
+    height:auto;aspect-ratio:16/9}
+  body.practice-mode.no-scoreboard:not(.basic-mode):not(.dev-mode)
+    :not(.live-dock):not(.yt-search-only).in-game.yt-dock
+    :not(.yt-large)
+    #game .mediadock:not(:has(.mediaempty.search-mode)){
+    width:min(clamp(216px,30vw,272px),calc(100vw - 16px));
+    height:auto;aspect-ratio:16/9}
+}
+/* 모바일 4구 연습 세로(폰): 유튜브 창 높이를 마찬가지로 더
+   키워 유튜브 화면이 창을 꽉 채우게 한다. 4구는 점수판이 있어
+   자유·기본 연습(no-scoreboard)과 구분된다. 전체화면에서
+   너비 기준 16:9로 고정되던 높이를 풀어 남는 세로 공간을
+   조작부와 나눠 갖고 최소 높이를 보장하며, 영상은 생중계처럼
+   창을 빈틈없이 채우는 크기로 가운데 둔다. 라이브 창과 다른
+   모드·가로·태블릿·PC 배치는 종전 그대로다 */
+@media (orientation:portrait) and (max-width:600px){
+  body.practice-mode:not(.no-scoreboard):not(.basic-mode)
+    :not(.dev-mode):not(.live-dock).in-game.yt-dock
+    #game .mediadock{
+    flex:1 1 auto;width:100%;height:auto;aspect-ratio:auto;
+    min-height:clamp(224px,33dvh,312px);max-height:none;margin-top:0}
+  body.practice-mode:not(.no-scoreboard):not(.basic-mode)
+    :not(.dev-mode):not(.live-dock).in-game.yt-dock
+    :not(.yt-in-settings) .ytplayer .ytframe{
+    left:50%;right:auto;top:50%;bottom:auto;
+    transform:translate(-50%,-50%);
+    width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw)}
 }
 </style>
 </head>
