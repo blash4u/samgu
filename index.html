@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1551">
+<meta name="samgu-version" content="20261221-1555">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -872,7 +872,7 @@ body.no-scoreboard.in-game #game .scoreboard{display:none}
   .sb-actions .exitbtn{padding:4px 7px}
   .sb-actions .livebtn{padding:3px 6px}
 }
-/* 나가기: 연습·AI 대결 어디서든 설정창을 열지 않고 메뉴로 바로 나간다.
+/* 나가기: 연습·AI 대결 어디서든 설정창을 열지 않고 계속 치기·메뉴로 나가기 확인을 띄운다.
    제일 상단 버튼 묶음 맨 앞에, 밝은 화면에서도 확실히 보이게
    진한 배경에 밝은 글씨로 크게 둔다 */
 .exitbtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 13px;border-radius:999px;
@@ -16615,7 +16615,7 @@ $("practiceTutorial").addEventListener("click",function(){
 $("practiceTutorialBtn").addEventListener("click",function(){
   openEdu(); /* 연습모드 화면에서 바로 튜토리얼을 불러온다 */
 });
-$("practiceExit").addEventListener("click",backToMenu);
+$("practiceExit").addEventListener("click",requestLeave);
 function openSettings(fromMenu){
   /* 메인 화면 설정창에는 조작법·튜토리얼만 보이고,
      가이드·소리·처음부터·메뉴로는 경기 중에만 보인다 */
@@ -16780,8 +16780,8 @@ $("settingsOverlay").addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&!$("settingsOverlay").classList.contains("hidden"))closeSettings();
 });
-/* 메뉴로 나가기: 상단 나가기 버튼과 설정창 메뉴로 버튼이 같은 길을 쓴다.
-   연습은 바로 나가고, 대결 중에는 오터치 한 번으로 경기가 사라지지 않게 확인을 거친다.
+/* 메뉴로 나가기: 상단 나가기 버튼과 설정창 메뉴로·연습 종료 버튼이 같은 길을 쓴다.
+   연습모드도 AI 대전처럼 오터치 한 번으로 바로 나가지 않게 계속 치기·메뉴로 나가기 확인을 거친다.
    온라인 대전 중 나가면 기권패이므로, 확인창에 그 사실을 분명히 알리고
    버튼도 기권하고 나가기로 바꾼다 */
 function onlineForfeitActive(){
@@ -16790,7 +16790,7 @@ function onlineForfeitActive(){
 }
 function requestLeave(){
   closeSettings();
-  if(G&&G.phase!=="over"&&!G.practice&&!G.solo){
+  if(G&&G.phase!=="over"){
     var forfeit=onlineForfeitActive(),sub=$("confirmSub"),btn=$("confirmLeave");
     sub.textContent=tr(forfeit?"leaveForfeitSub":"leaveSub");
     sub.classList.toggle("forfeitwarn",forfeit);
