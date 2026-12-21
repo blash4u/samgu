@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1513">
+<meta name="samgu-version" content="20261221-1534">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5531,7 +5531,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
   </div>
 </div>
 
-<!-- ======= 설정: 메인에서는 조작법·튜토리얼만, 경기 중에는 가이드·소리·처음부터·메뉴로까지 ======= -->
+<!-- ======= 설정: 메인에서는 튜토리얼·도움말·진동·하이라이트, 경기 중에는 가이드·소리·메뉴로까지 ======= -->
 <div class="overlay hidden" id="settingsOverlay">
   <div class="sheet" style="max-width:420px" role="dialog" aria-label="설정" data-i18n-aria="settings">
     <header><h2 data-i18n="settings">설정</h2><button class="close" id="settingsClose" data-i18n="close">닫기</button></header>
@@ -5575,6 +5575,8 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
       <button id="eduBtnGame" data-i18n="eduTitle">튜토리얼</button>
       <button id="howtoBtn" data-i18n="howto">도움말</button>
       <button id="soundBtnGame" data-game-only>소리 켜짐</button>
+      <button id="vibrationBtn" class="on" aria-pressed="true">진동 켜짐</button>
+      <button id="highlightBtn" class="on" aria-pressed="true">하이라이트 켜짐</button>
       <button id="menuBtn" class="wide" data-game-only data-i18n="toMenu">메뉴로</button>
     </div>
   </div>
@@ -5616,7 +5618,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
         <li data-i18n-html="howto5"><b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다.</li>
         <li data-i18n-html="howto6"><b>다시</b> : 방금 친 샷 직전 포지션으로 되돌려 다시 칩니다. 연습에서만 쓸 수 있어요.</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
-        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), 방향키 좌우·LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 상하 그립 조절, 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI모드 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다.</li>
+        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), 방향키 좌우·LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 상하 그립 조절, 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI모드 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
         <li data-i18n-html="howto8"><b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
         <li data-i18n-html="howto9"><b>내 점수</b> : 1점에서 시작하고, 기본연습을 마치면 3점이 바닥이 됩니다. AI 대전 승패·에버리지·하이런·전적이 엄격하게 반영돼 한 번 이겨서는 승급하지 못합니다.</li>
@@ -5629,7 +5631,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
         <li data-i18n-html="howto15"><b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요.</li>
         <li class="howhead" data-i18n="howHead4">설정 · 음악</li>
         <li data-i18n-html="howto16"><b>음악</b> : 재즈 BGM · 최신가요 · 유튜브 링크를 설정에서 고릅니다. 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다.</li>
-        <li data-i18n-html="howto17"><b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다.</li>
+        <li data-i18n-html="howto17"><b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 메뉴 설정에서 진동(쫑·럭키샷 패드 진동)과 하이라이트(굿샷 리플레이)도 켜고 끌 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다.</li>
       </ul>
     </div>
   </div>
@@ -5768,7 +5770,7 @@ feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리
 padHint:{en:"Xbox pad connected · Left stick aim · D-pad/LB/RB fine aim/grip · Right stick spin · L3 switch aim target (other object ball) · R3 grip · LT precision · Hold A to shoot · B back (skip during replay) · X retry · Y AI · Menu settings · View how to shoot",zh:"Xbox 手柄已连接 · 左摇杆瞄准 · 十字键/LB/RB 微调/握力 · 右摇杆击点 · L3 切换瞄准目标（另一颗目标球）· R3 握力 · LT 精密 · 长按 A 击球 · B 返回（回放时跳过） · X 重打 · Y AI · 菜单键设置 · 视图键击球方法",ko:"Xbox 패드 연결됨 · 왼쪽 스틱 조준 · 방향키·LB/RB 초미세 조준/그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기 · B 뒤로(리플레이 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법"},
 padConnected:{en:"Xbox pad connected — D-pad / left stick to move, A select, B back",zh:"Xbox 手柄已连接 — 十字键/左摇杆移动，A 选择，B 返回",ko:"Xbox 패드 연결됨 — 방향키·왼쪽 스틱 이동, A 선택, B 뒤로"},
 padDisconnected:{en:"Pad disconnected",zh:"手柄已断开",ko:"패드 연결이 끊겼습니다"},
-howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), D-pad left/right and LB/RB are ultra-fine aim (tap / hold to accelerate; LB left, RB right), D-pad up/down adjusts grip, right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT is precision mode. Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI mode · Dev AI Shoot), B cancel/back/close (skips during a good-shot replay), Menu settings, View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or LT/RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it (LT slow), A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），十字键左右与 LB/RB 超微瞄准（点按/长按加速，LB 左、RB 右），十字键上下调握力，右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 精密模式。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 模式 · 开发者 AI 击球），B 取消/返回/关闭（好球回放时跳过），菜单键设置，视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 LT/RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动（LT 慢速），A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), 방향키 좌우·LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 상하 그립 조절, 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI모드 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다."},
+howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), D-pad left/right and LB/RB are ultra-fine aim (tap / hold to accelerate; LB left, RB right), D-pad up/down adjusts grip, right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT is precision mode. Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI mode · Dev AI Shoot), B cancel/back/close (skips during a good-shot replay), Menu settings, View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or LT/RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it (LT slow), A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn. The pad rumbles when a kiss occurs or on a lucky shot.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），十字键左右与 LB/RB 超微瞄准（点按/长按加速，LB 左、RB 右），十字键上下调握力，右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 精密模式。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 模式 · 开发者 AI 击球），B 取消/返回/关闭（好球回放时跳过），菜单键设置，视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 LT/RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动（LT 慢速），A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。发生吻球或幸运球时手柄会震动。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), 방향키 좌우·LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 상하 그립 조절, 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI모드 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다."},
 devGuideThink:{en:"Shooting the guide as-is",zh:"按当前引导线击球",ko:"가이드 그대로 치는 중"},
 devGuideStatus:{en:"Shooting the current guide exactly — angle, spin, grip and cue speed locked as shown",zh:"按当前引导线原样击球 — 角度、击点、握力与球杆速度固定",ko:"현재 가이드 그대로 칩니다 — 조준 각도·당점·그립·큐 속도를 화면 값으로 고정"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
@@ -5975,6 +5977,12 @@ idErrorMsg:{en:"Could not check for duplicates. Please try again in a moment —
 shootHowBtn:{en:"How to Shoot",zh:"击球方法",ko:"치는 방법"},
 soundOn:{en:"Sound On",zh:"声音开",ko:"소리 켜짐"},
 soundOff:{en:"Sound Off",zh:"声音关",ko:"소리 꺼짐"},
+vibrationOn:{en:"Vibration On",zh:"震动开",ko:"진동 켜짐"},
+vibrationOff:{en:"Vibration Off",zh:"震动关",ko:"진동 꺼짐"},
+vibrationTitle:{en:"Pad rumble on a kiss or lucky shot, and phone alert vibration",zh:"吻球·幸运球时手柄震动与手机提醒震动",ko:"쫑·럭키샷 패드 진동과 휴대폰 알림 진동 켜기/끄기"},
+highlightOn:{en:"Highlights On",zh:"精彩回放开",ko:"하이라이트 켜짐"},
+highlightOff:{en:"Highlights Off",zh:"精彩回放关",ko:"하이라이트 꺼짐"},
+highlightTitle:{en:"Good-shot highlight replay after a great shot",zh:"好球后的精彩回放",ko:"굿샷 뒤 하이라이트 리플레이 켜기/끄기"},
 restart:{en:"Restart",zh:"重新开始",ko:"처음부터"},
 toMenu:{en:"Menu",zh:"返回菜单",ko:"메뉴로"},
 exitBtn:{en:"Exit",zh:"退出",ko:"나가기"},
@@ -6028,7 +6036,7 @@ howto14:{en:"<b>ID · Google sign-in</b> : your ID looks like Nickname#XXXX. Aft
 howto15:{en:"<b>Tutorial</b> : open it from Settings — key patterns come first, and tapping a pattern places the balls for an easy drill. Systems and terms are there too, and in practice mode you can open it right from Settings.",zh:"<b>教程</b>：在设置中打开 — 核心球路排在最前面，点击球路就会摆好球形轻松练习。里面也有系统计算法和术语，练习模式中可直接从设置打开。",ko:"<b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요."},
 howHead4:{en:"Settings · Music",zh:"设置 · 音乐",ko:"설정 · 음악"},
 howto16:{en:"<b>Music</b> : choose jazz BGM, latest hits, or a YouTube link in Settings. Only one plays at a time, and it keeps playing after you close Settings.",zh:"<b>音乐</b>：在设置中选择爵士 BGM、最新歌曲或 YouTube 链接。一次只播放一种，关闭设置后音乐继续播放。",ko:"<b>음악</b> : 재즈 BGM · 최신가요 · 유튜브 링크를 설정에서 고릅니다. 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다."},
-howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. During a match, Settings also has Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。比赛中设置里还有返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
+howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. In the menu Settings you can also toggle Vibration (pad rumble on a kiss or lucky shot) and Highlights (the good-shot replay). During a match, Settings also has Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。在菜单设置中还可以开关震动（吻球·幸运球时手柄震动）和精彩回放（好球回放）。比赛中设置里还有返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 메뉴 설정에서 진동(쫑·럭키샷 패드 진동)과 하이라이트(굿샷 리플레이)도 켜고 끌 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
 manual:{en:"How to Play",zh:"使用方法",ko:"사용법"},
 manualHead1:{en:"How to Start a Game",zh:"如何开始游戏",ko:"게임 시작 방법"},
 manualStart1:{en:"<b>Order</b> : choose the target score (5 · 10 · 15 · 20) first, then press a match type to enter it right away with the current settings. For Online, press Online to open the connection options; once connected, the host presses Online again to start.",zh:"<b>顺序</b>：先选择目标分数（5 · 10 · 15 · 20），再按对战方式即可用当前设置立即进入。在线对决先按在线对决打开连接选项，连接后由房主再按一次在线对决开始。",ko:"<b>순서</b> : 목표 점수(5·10·15·20)를 먼저 고른 뒤 대전 방식을 누르면 현재 설정 그대로 바로 들어갑니다. 온라인 대결은 눌러 연결 칸을 열고, 연결된 뒤 방장이 온라인 대결을 한 번 더 누르면 시작됩니다."},
@@ -6956,6 +6964,20 @@ function shotTags(shot){
   return tags;
 }
 var aimAngle=0, power=0.02, /* 큐 속도 기본값은 게이지 제일 좌측 */ spinX=0, spinY=0, guideOn=true, cushionLabelOn=true, soundOn=true, aimLocked=true;
+/* 진동(쫑·럭키샷 패드 진동과 휴대폰 알림 진동)과 하이라이트
+   (굿샷 리플레이) 켬/끔: 메뉴 설정에서 바꾸고 이 기기에 저장해
+   다음에 열어도 그대로 유지된다. 기본값은 둘 다 켜짐 */
+var vibrationOn=true,highlightOn=true;
+var VIBRATION_ON_KEY="samgu-vibration-on-v1",HIGHLIGHT_ON_KEY="samgu-highlight-on-v1";
+try{
+  var vibSaved=localStorage.getItem(VIBRATION_ON_KEY);
+  if(vibSaved!==null)vibrationOn=vibSaved==="1";
+  var hlSaved=localStorage.getItem(HIGHLIGHT_ON_KEY);
+  if(hlSaved!==null)highlightOn=hlSaved==="1";
+}catch(e){}
+function saveToggleSetting(key,v){
+  try{localStorage.setItem(key,v?"1":"0");}catch(e){}
+}
 /* 큐 속도 게이지가 차오르는 속도(세기/초). 유저가 치기를 누르고
    있을 때와 AI 게이지가 정한 세기까지 차오를 때 같은 값을 쓴다.
    둘 다 프레임 간격이 아니라 실제 경과 시간으로 계산한다. 종전
@@ -7101,8 +7123,15 @@ function resolveBallHit(balls,shot,a,c,nx,ny,rvn){
   var preCue=null,other=null;
   if(shot&&a.id===shot.cueId){preCue={vx:a.vx,vy:a.vy};other=c;}
   if(shot&&c.id===shot.cueId){preCue={vx:c.vx,vy:c.vy};other=a;}
-  /* 적구끼리 부딪히는 키스는 판정 전에 일어났을 때만 기록한다(행운샷 판정용) */
-  if(shot&&a.id!==shot.cueId&&c.id!==shot.cueId&&!shot.judged)shot.kiss=true;
+  /* 적구끼리 부딪히는 키스(쫑)는 판정 전에 일어났을 때만 기록한다
+     (행운샷 판정용). 실제 경기 샷(G.shot)에서 처음 쫑이 나는
+     순간에만 패드 진동을 준다 — AI·가이드 시뮬레이션 샷은
+     G.shot이 아니라서 울리지 않는다 */
+  if(shot&&a.id!==shot.cueId&&c.id!==shot.cueId&&!shot.judged){
+    if(!shot.kiss&&G&&shot===G.shot&&window.samguPadVibrate)
+      window.samguPadVibrate("kiss");
+    shot.kiss=true;
+  }
   var imp=-(1+0.94)*rvn/2; // 페놀릭 공끼리 반발계수
   a.vx-=imp*nx;a.vy-=imp*ny;c.vx+=imp*nx;c.vy+=imp*ny;
   if(shot&&shot.events)shot.events.push({type:"ball",speed:-rvn,x:(a.x+c.x)/2,y:(a.y+c.y)/2});
@@ -9994,6 +10023,20 @@ function syncCushionLabelBtn(){
   btn.classList.toggle("on",allowed&&cushionLabelOn);
   btn.textContent=!allowed?tr("cushionLabelNone"):(cushionLabelOn?tr("cushionLabelOn"):tr("cushionLabelOff"));
   btn.title=allowed?tr("cushionLabelTitle"):tr("cushionLabelTitleOff");
+}
+function syncVibrationBtn(){
+  var btn=$("vibrationBtn");if(!btn)return;
+  btn.classList.toggle("on",vibrationOn);
+  btn.setAttribute("aria-pressed",vibrationOn?"true":"false");
+  btn.textContent=tr(vibrationOn?"vibrationOn":"vibrationOff");
+  btn.title=tr("vibrationTitle");
+}
+function syncHighlightBtn(){
+  var btn=$("highlightBtn");if(!btn)return;
+  btn.classList.toggle("on",highlightOn);
+  btn.setAttribute("aria-pressed",highlightOn?"true":"false");
+  btn.textContent=tr(highlightOn?"highlightOn":"highlightOff");
+  btn.title=tr("highlightTitle");
 }
 function guideLabel(text,x,y){
   if(!cushionLabelOn)return;
@@ -13262,7 +13305,7 @@ function showLiveAlert(key,title){
   box.style.animation="none";void box.offsetWidth;box.style.animation="";
   $("liveTicker").classList.add("hidden");
   liveAlertChime();
-  if(navigator.vibrate)try{navigator.vibrate([70,40,70]);}catch(e){}
+  if(vibrationOn&&navigator.vibrate)try{navigator.vibrate([70,40,70]);}catch(e){}
   if(liveAlertTimer)clearTimeout(liveAlertTimer);
   /* 25초 뒤에는 팝업을 접고 흐르는 티커로만 남긴다 */
   liveAlertTimer=setTimeout(function(){hideLiveAlert();updateLiveTicker();},25000);
@@ -13736,6 +13779,7 @@ function shoot(angle,pwr,sx,sy,presetMiscue){
    재생 중 스킵 버튼을 누르면 최종 배치로 바로 돌아가 이어서 진행한다 */
 var REPLAY=null;
 function replayEligible(){
+  if(!highlightOn)return false; // 설정에서 하이라이트를 끄면 녹화·재생 모두 없다
   if(!G||G.four||G.lag)return false;
   if(G.basic||(G.solo&&!G.devTest))return false; // 기본 연습·자유 연습
   return !!(G.practice||cfg.mode==="devtest"||cfg.mode==="ai"||cfg.mode==="human");
@@ -13758,6 +13802,9 @@ var luckyTimer=null;
 var humanTopLucky=null;
 function showLuckyAction(){
   if(G&&((G.solo&&!G.four&&!G.devTest)||G.basic))return;
+  /* 럭키샷이 되면 패드 진동으로도 축하한다(온라인 게스트도
+     배너를 받을 때 이 길을 타서 같이 울린다) */
+  if(window.samguPadVibrate)window.samguPadVibrate("lucky");
   var el=$("luckyAction");if(!el)return;
   /* 둘이 치기에서는 공격자 쪽에서만 터진다(아래=0번 팀 원래 것,
      위=1번 팀 복제본). 다른 모드는 종전대로다 */
@@ -16740,6 +16787,19 @@ $("cushionLabelBtn").addEventListener("click",function(){
   cushionLabelOn=!cushionLabelOn;
   syncCushionLabelBtn();
 });
+$("vibrationBtn").addEventListener("click",function(){
+  vibrationOn=!vibrationOn;
+  saveToggleSetting(VIBRATION_ON_KEY,vibrationOn);
+  syncVibrationBtn();
+});
+$("highlightBtn").addEventListener("click",function(){
+  highlightOn=!highlightOn;
+  saveToggleSetting(HIGHLIGHT_ON_KEY,highlightOn);
+  syncHighlightBtn();
+  /* 재생 중인 하이라이트를 끄면 바로 다음 진행으로 넘어간다 */
+  if(!highlightOn&&typeof REPLAY!=="undefined"&&REPLAY)
+    finishGoodShotReplay();
+});
 function toggleSound(){
   soundOn=!soundOn;
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
@@ -17919,7 +17979,7 @@ function applyLanguage(lang){
     b.classList.toggle("on",on);
     b.setAttribute("aria-pressed",on?"true":"false");
   });
-  syncTargetField();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();updateLiveTicker();syncFsBtns();syncLiveReplayBtn();
+  syncTargetField();syncBgmUI();syncGuideBtn();syncCushionLabelBtn();syncVibrationBtn();syncHighlightBtn();updateLiveTicker();syncFsBtns();syncLiveReplayBtn();
   syncLiveDockClass(); /* 팝업 닫기 버튼 설명도 언어·화면 방향에 맞춘다 */
   syncProfileUI(); // 내 수지·칭호·AI 해금 표시도 언어를 따라간다
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
@@ -19352,7 +19412,8 @@ function netSnapshot(){
     breakPending:G.breakPending,teamBall:G.teamBall,lag:G.lag,
     winner:(G.winner===undefined?null:G.winner),
     shot:G.shot?{cueId:G.shot.cueId,cushion:G.shot.cushion,hits:G.shot.hits,
-      judged:G.shot.judged,scored:G.shot.scored,spinX:G.shot.spinX}:null,
+      judged:G.shot.judged,scored:G.shot.scored,spinX:G.shot.spinX,
+      kiss:!!G.shot.kiss}:null,
     cond:TABLE_COND,
     aim:{angle:aimAngle,spinX:spinX,spinY:spinY,power:power}
   };
@@ -19390,6 +19451,10 @@ function netApplyState(st){
   G.inning=st.inning;G.equalizing=st.equalizing;G.phase=st.phase;
   G.target=st.target;G.breakPending=st.breakPending;G.teamBall=st.teamBall;
   G.lag=st.lag;G.winner=st.winner;
+  /* 호스트에서 쫑(키스)이 새로 나면 게스트 패드도 울린다 */
+  if(!(G.shot&&G.shot.kiss)&&st.shot&&st.shot.kiss&&
+     window.samguPadVibrate)
+    window.samguPadVibrate("kiss");
   G.shot=st.shot?Object.assign({events:[]},st.shot):null;
   /* 온라인 컨디션은 호스트가 정한 값을 게스트도 그대로 쓴다.
      값이 달라졌을 때만 반영해 상태 패킷마다 칩을 다시 쓰지 않는다 */
@@ -20132,6 +20197,47 @@ function cancelPadCharge(){
   var team=padCharge.team;padCharge=null;
   releaseShoot(true,team); /* 발사 취소 + 게이지 초기화 */
 }
+
+/* ---------- 쫑(키스)·럭키샷 패드 진동 ----------
+   쫑은 짧고 세게 한 번, 럭키샷은 축하하듯 세 번 울린다.
+   둘이 치기에서 패드가 2개면 친 사람 패드만, 그 밖에는
+   연결된 패드가 모두 울린다. 진동을 지원하지 않는
+   브라우저·패드에서는 조용히 넘어간다 */
+function rumblePad(pad,duration,strong,weak){
+  try{
+    var act=pad.vibrationActuator;
+    if(act&&act.playEffect){
+      var p=act.playEffect("dual-rumble",{duration:duration,
+        strongMagnitude:strong,weakMagnitude:weak});
+      if(p&&p.catch)p.catch(function(){});
+      return;
+    }
+    var h=pad.hapticActuators&&pad.hapticActuators[0];
+    if(h&&h.pulse)h.pulse(Math.max(strong,weak),duration);
+  }catch(e){}
+}
+function vibrateTargets(turn){
+  var pads=livePads();
+  if(!pads.length)return[];
+  if(typeof isHumanCtl==="function"&&isHumanCtl()&&pads.length>=2)
+    return[pads[turn===1?1:0]];
+  return pads;
+}
+window.samguPadVibrate=function(kind){
+  if(!vibrationOn)return; /* 설정에서 진동을 끄면 쫑·럭키샷 모두 울리지 않는다 */
+  var turn=G?G.turn:0;
+  if(kind==="kiss"){
+    vibrateTargets(turn).forEach(function(pad){
+      rumblePad(pad,220,0.95,0.65);});
+  }else if(kind==="lucky"){
+    [0,190,380].forEach(function(delay,i){
+      setTimeout(function(){
+        vibrateTargets(turn).forEach(function(pad){
+          rumblePad(pad,i===2?260:130,0.65,0.9);});
+      },delay);
+    });
+  }
+};
 
 /* ---------- 화면 맥락: 팝업 > 세팅 목록 > 메뉴 > 경기 ---------- */
 function topOverlay(){
