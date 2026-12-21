@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1236">
+<meta name="samgu-version" content="20261221-1255">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -1476,10 +1476,12 @@ body.human-mode .cuepick{display:none !important}
   .midinfo .aidiff{font-size:10.5px}
 }
 /* AI 길 읽는 중 표시는 당구대 안에 넣지 않고 별도 창으로 띄운다.
-   자리는 당구대 바로 우측 위다: syncAiThinkRect가 캔버스 우측
-   끝선에 맞춰 right를, 캔버스 위쪽에 닿지 않게 top을 넣는다.
-   아래 top·right는 그 계산 전 기본값이다 */
-.aithink{position:absolute;top:-48px;right:0;z-index:70;background:rgba(11,15,20,.94);color:#f2ead9;
+   자리는 당구대 바로 우측 위다: syncAiThinkRect가 캔버스 화면
+   좌표로 우측 끝선과 위쪽을 맞춰 left·top을 넣는다. 테이블
+   래퍼 안 absolute로 두면 래퍼의 쌓임 맥락(z-index 0)에 갇혀
+   위쪽 상태줄·점수판(z-index 2)이 창을 덮어 버리므로, 화면
+   고정(fixed)으로 빼서 그 위에 실제로 보이게 한다 */
+.aithink{position:fixed;top:8px;right:8px;z-index:48;background:rgba(11,15,20,.94);color:#f2ead9;
   border:1px solid rgba(201,164,92,.6);border-radius:12px;
   box-shadow:0 12px 32px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
   padding:10px 16px 10px 30px;font-weight:800;font-size:14px;line-height:1.3;
@@ -4979,16 +4981,19 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
 
 /* 큰 가로 화면 당점공 패널: 두께·삐짐은 별도 막대가 아니라
    당점공 패널 외곽선 안에 함께 넣는다(공 칸이 위쪽, 두께 줄이
-   아래쪽을 맡아 한 외곽선으로 닫힌다). 패널 안 여백은 최대한
-   줄이고, 공 무대 높이를 보이는 공 지름과 같게 해 남는 높이를
-   전부 공 크기에 쓴다. 공 크기는 fitBallBox가 아래 글자가
-   잘리지 않는 범위에서 칸 너비·높이에 맞춰 최대로 조절한다 */
+   아래쪽을 맡아 한 외곽선으로 닫힌다). 당점공·당점 인포·두께
+   인포는 패널 가운데에 중앙 정렬하고, 공 너비가 크기를 제한해
+   남는 높이는 공 위·공과 당점 인포 사이·당점 인포와 두께
+   사이·두께 글자 아래 네 곳에 고르게 나눈다(space-evenly와
+   두께 줄 아래 여백). 공 무대 높이를 보이는 공 지름과 같게
+   하고, 공 크기는 fitBallBox가 아래 글자가 잘리지 않는
+   범위에서 칸 너비·높이에 맞춰 최대로 조절한다 */
 @media (orientation:landscape) and (min-width:921px)
   and (min-height:561px){
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball{
-    justify-content:center;align-items:center;
-    padding:6px 8px 4px;gap:4px;overflow:hidden;
+    justify-content:space-evenly;align-items:center;text-align:center;
+    padding:0 8px;gap:0;overflow:hidden;
     border-bottom:none;border-radius:16px 16px 0 0}
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .ballwrap{margin:0 auto;flex:none}
@@ -5006,7 +5011,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .centerball .spinlabel{
     flex:none;width:auto;max-width:calc(100% - 8px);margin:0 auto;
-    padding:2px 10px;line-height:1.25;
+    padding:2px 10px;line-height:1.25;text-align:center;
     border:1px solid rgba(201,164,92,.4);border-radius:999px;
     background:rgba(8,14,20,.55)}
   /* 두께·삐짐: 공 칸과 같은 외곽선으로 이어받아 패널을 닫는다.
@@ -5015,7 +5020,9 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
     #game .thickread{
     width:100%;max-width:100%;margin:0;justify-self:stretch;
-    height:auto;min-height:30px;padding:5px 8px 9px;
+    height:auto;min-height:25px;
+    padding:0 8px clamp(8px,3.7dvh,40px);
+    align-items:center;justify-content:center;text-align:center;
     border:1px solid rgba(201,164,92,.45);border-top:none;
     border-radius:0 0 16px 16px;
     background:#10161f;color:var(--ink)}
@@ -6609,6 +6616,23 @@ function clampSujiFloor(){
     SUJI_LADDER.length-1);
 }
 function profileSuji(){clampSujiFloor();return SUJI_LADDER[profile.sujiIdx];}
+/* 초보 유저 보정: AI 대전에서 유저도 초보일 때는 회전이 덜 먹고,
+   가장자리 당점 미스큐가 잦고, 힘 조절이 안 돼 같은 게이지에서도
+   대략 세게 나간다. 보정량은 내 점수 1점에서 가장 크고 점수가
+   오를수록 줄어 12점부터는 정상값과 같아진다(1점: 회전 55%·
+   속도 +22%, 3점: 회전 63%·속도 +18%, 7점: 회전 80%·속도 +10%,
+   9점: 회전 88%·속도 +6%). 연습모드 표준 물리와 AI 차례에는
+   적용하지 않는다. 가이드·두께·표시 속도·실제 발사·미스큐
+   확률이 모두 이 한 보정을 공유해 보여 준 길과 친 길이 같다 */
+function beginnerUserAmount(){
+  if(!G||cfg.mode!=="ai"||G.practice||G.solo||G.devTest||G.basic||
+     G.turn!==0)return 0;
+  return clamp((12-profileSuji())/11,0,1);
+}
+function beginnerShotMods(){
+  var a=beginnerUserAmount();
+  return {amount:a,spin:1-0.45*a,speed:1+0.22*a};
+}
 function profileTitle(){
   var s=profileSuji();
   return tr(s>=30?"titlePro":s>=25?"titleHigh":s>=20?"titleMid":
@@ -6892,14 +6916,22 @@ function lagBalls(){
   });
 }
 function cueIdOf(team){if(G&&G.teamBall)return G.teamBall[team];return team===0?"white":"yellow";}
-function miscueProb(pwr,sx,sy){
+function miscueProb(pwr,sx,sy,beginner){
   var r=Math.sqrt(sx*sx+sy*sy);
-  if(r<=0.48)return 0;
   /* 당점이 중심에서 멀어질수록 실수(미스큐) 확률이 단계적으로
      높아진다. 꼭대기(반지름 0.98)까지 칠 수는 있지만, 그만큼
      세게 칠수록 빗맞을 확률도 크게 오른다 */
   var edge=(r-0.48)/0.50;                 // 0 at safe edge -> 1 at the rim
-  return Math.min(0.55,Math.pow(edge,2.1)*(0.05+0.45*pwr));
+  var base=r<=0.48?0:
+    Math.min(0.55,Math.pow(edge,2.1)*(0.05+0.45*pwr));
+  var a=beginner||0;
+  if(!a)return base;
+  /* 초보 유저는 같은 당점에서도 미스큐가 더 잦고, 안전 구간을
+     조금만 벗어나도(반지름 0.35부터) 확률이 붙기 시작한다.
+     점수가 오를수록 이 가산은 사라져 정상 확률로 돌아온다 */
+  var mod=clamp((r-0.35)/0.63,0,1);
+  var extra=a*mod*mod*0.10*(0.35+0.65*pwr);
+  return Math.min(0.70,base*(1+1.2*a)+extra);
 }
 function ballById(balls,id){for(var i=0;i<balls.length;i++)if(balls[i].id===id)return balls[i];return null;}
 
@@ -6943,15 +6975,15 @@ function shotSpeedOf(pwr){
   return (2*u3-3*u2+1)*v0+(u3-2*u2+u)*h*m0+(-2*u3+3*u2)*v1+(u3-u2)*h*m1;
 }
 /* 발사 속도는 전 모드·전 차례가 연습모드 속도 단계표
-   (SPEED_TABLE) 하나만 쓴다. AI 대전 전용 배율이나 AI 세기
-   변환은 없다: 같은 게이지 세기·같은 당점이면 유저 공과
-   AI 공의 발사 속도·주행 거리·최대 게이지에서 최대 거리가
-   완전히 같고, 연습모드에서 친 공과도 같다. 실제 발사
-   (newShot)·AI 탐색 시뮬레이션(simulate)·가이드·두께·
-   표시 속도가 모두 shotSpeedOf 한 식을 공유한다. AI
-   난이도는 조준·세기 선택 오차로만 갈리고 물리 계산은
-   다르지 않다. 게이지 충전 속도(CHARGE_RATE)도 양쪽이
-   같은 값을 쓴다 */
+   (SPEED_TABLE) 하나를 기준으로 쓴다. AI 세기 변환은 없고,
+   같은 게이지 세기·같은 당점이면 AI 공과 연습모드 공의 발사
+   속도·주행 거리가 완전히 같다. 유일한 예외는 AI 대전 초보
+   유저 보정(beginnerShotMods)으로, 유저 점수가 초보 단계일
+   때만 회전이 덜 먹고 같은 게이지에서 대략 세게 나가며 점수가
+   오를수록 정상값으로 돌아온다. 실제 발사·가이드·두께·표시
+   속도가 그 보정까지 똑같이 공유한다. AI 난이도는 조준·세기
+   선택 오차로만 갈리고 물리 계산은 다르지 않다. 게이지 충전
+   속도(CHARGE_RATE)도 양쪽이 같은 값을 쓴다 */
 /* 큐를 당기는 거리도 유저·AI 같은 기준이다: 세기 pwr에 비례한다.
    유저 충전 중 큐 위치와 AI 연출의 최대 당김이 이 값을 공유한다 */
 function cuePullOf(pwr){return clamp(pwr,0,1)*34;}
@@ -9243,14 +9275,25 @@ function syncBannerRect(){
   syncAiThinkRect();
 }
 /* AI 길 읽는 중 별도 창 자리: 당구대(캔버스) 바로 우측 위.
-   우측 끝선을 캔버스 우측 끝선에 맞추고, 창 아래쪽이 캔버스
-   위쪽보다 8px 위에 끝나게 둬 당구대를 가리지 않는다 */
+   창 우측 끝선을 캔버스 우측 끝선에 맞추고, 창 아래쪽이 캔버스
+   위쪽보다 8px 위에 끝나게 둬 당구대를 가리지 않는다. 화면
+   고정 좌표라 위쪽 상태줄·점수판에 덮이지 않고, 캔버스 위
+   공간이 모자란 화면에서도 화면 밖으로 잘리지 않게 붙잡는다 */
+var lastAiThinkRectKey="";
 function syncAiThinkRect(){
-  var el=$("aiThink"),wrap=$("tableWrap");
-  if(!el||!wrap||!canvas||!canvas.offsetWidth)return;
-  var right=wrap.clientWidth-(canvas.offsetLeft+canvas.offsetWidth);
-  el.style.right=Math.max(0,right)+"px";
-  el.style.top=(canvas.offsetTop-el.offsetHeight-8)+"px";
+  var el=$("aiThink");
+  if(!el||!canvas||!canvas.offsetWidth)return;
+  var rect=canvas.getBoundingClientRect();
+  var w=el.offsetWidth,h=el.offsetHeight;
+  if(!w||!h)return;
+  var left=clamp(rect.right-w,8,Math.max(8,window.innerWidth-w-8));
+  var top=Math.max(8,rect.top-h-8);
+  var key=left.toFixed(1)+"|"+top.toFixed(1)+"|"+w+"x"+h;
+  if(key===lastAiThinkRectKey)return;
+  lastAiThinkRectKey=key;
+  el.style.left=left+"px";
+  el.style.top=top+"px";
+  el.style.right="auto";
 }
 /* 작은 '리플레이' 글자 위치: 테이블 논리 좌표 (14,15), 즉 좌측
    상단에서 쿠션(30부터)과 최외곽선(0) 사이 여백의 가운데에
@@ -9780,40 +9823,178 @@ function guideHalfToNextCushion(x,y,dirx,diry){
   var ty=diry>0.0001?(PH-BR-y)/diry:(diry<-0.0001?(BR-y)/diry:1e9);
   return Math.min(tx,ty)/2;
 }
-function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen,forceLen){
+/* 곡선 구간 추적: 가이드 한 구간(다음 적구·쿠션까지)을 직선으로
+   겨냥해 접촉을 판정하면, 회전으로 휘어 실제로는 목적구를 빗나가는
+   길도 직선이 닿는다는 이유로 맞은 것처럼 꺾여 보인다. 그래서
+   구간을 실제 물리(stepPhysicsOnce)와 같은 순서·같은 식으로
+   적분한다: 천 마찰로 속도를 줄이고, 남은 곡선 힘(curveAmp)을
+   진행 방향 옆으로 걸어 휘게 하며, 옆·상하 회전과 곡선 힘은
+   물리와 같은 식으로 구간 내내 죽인다. 각 걸음 안에서는
+   물리의 연속 충돌 판정과 같은 식으로 두 공이 처음 닿는 순간을
+   역산하고, 쿠션 경계를 넘는 순간도 같은 걸음 안에서 찾는다.
+   곡선이 목적구에 실제로 닿을 때만 ball 이벤트가 나오고, 닿지
+   않으면 그대로 지나가 다음 쿠션·멈춤까지의 길이 나온다.
+   이벤트 순간의 속도·회전·곡선 힘은 물리가 충돌·쿠션을 등록하는
+   시점(그 걸음의 회전 감소까지 적용된 뒤)의 값이라, 뒤 구간
+   계산(반사·밀어/끌어·스로우·회전 소모)도 실제 샷과 이어진다 */
+function traceCurveSegment(x,y,dirx,diry,speed,amp,targets,spinX0,spinY0,maxArc){
+  var px=x,py=y,vx=dirx*speed,vy=diry*speed;
+  var curAmp=amp||0,spinXv=spinX0||0,spinYv=spinY0||0;
+  var arc=0,time=0,pts=[{x:px,y:py,arc:0}],lastPtArc=0;
+  function result(type,ex,ey,earc,ball,side){
+    pts.push({x:ex,y:ey,arc:earc});
+    var sp=Math.hypot(vx,vy);
+    return {type:type,x:ex,y:ey,arc:earc,time:time,pts:pts,
+      ball:ball||null,side:side||null,vx:vx,vy:vy,speed:sp,
+      dirx:sp?vx/sp:dirx,diry:sp?vy/sp:diry,
+      amp:curAmp,spinX:spinXv,spinY:spinYv};
+  }
+  if(!(speed>0))return result("stop",px,py,0);
+  var guard=0;
+  while(guard++<20000){
+      var sp=Math.hypot(vx,vy);
+      if(sp<=0)break;
+      /* 적분 간격은 곡률이 클수록 잘게, 직선에 가까울수록 넓게
+         잡는다. 한 걸음에서 진행 방향이 0.025rad 넘게 꺾이지
+         않게 해 곡선과 현의 차이가 접촉 판정을 바꿀 만큼 커지지
+         않으면서, 매 프레임 가이드 전체를 다시 그려도 프레임이
+         밀리지 않는다. 접촉·쿠션은 걸음 안에서 연속 판정으로
+         역산하므로 걸음이 넓어도 공을 통과해 버리지 않는다 */
+      var maAbs=curAmp?Math.abs(curveAccelAmp(curAmp,sp)):0;
+      var ds=16;
+      if(maAbs>0)ds=Math.min(ds,Math.max(2,0.025*sp*sp/maAbs));
+      ds=Math.min(ds,Math.max(1.6,sp/30));
+      var sdt=ds/sp;
+      var ns=sp-(FRIC_A+FRIC_B*sp)*TABLE_COND.cloth*sdt;
+      if(ns<2.6){ // 물리와 같은 멈춤 문턱
+        vx=0;vy=0;
+        spinXv*=Math.exp(-0.04*sdt);curAmp*=Math.exp(-sdt);
+        spinYv=NAT_ROLL+(spinYv-NAT_ROLL)*Math.exp(-0.16*sdt);
+        time+=sdt;
+        return result("stop",px,py,arc);
+      }
+      /* 한 걸음을 원호로 적분한다: 걸음 중간 속도와 중간 곡선
+         힘으로 방향이 꺾이는 양을 구하고, 이동은 그 원호의 현
+         방향·길이로 옮긴다. 걸음을 넓게 잡아도 실제 물리의
+         잘게 나눈 적분과 궤적이 어긋나지 않는다 */
+      var vAvg=(sp+ns)/2;
+      var maMid=curAmp?
+        curveAccelAmp(curAmp*Math.exp(-sdt/2),vAvg):0;
+      var dTheta=maMid/Math.max(1,vAvg)*sdt;
+      var theta0=Math.atan2(vy,vx),thetaMid=theta0+dTheta/2;
+      var chord=vAvg*sdt*(dTheta?
+        Math.sin(dTheta/2)/(dTheta/2):1);
+      var newx=px+Math.cos(thetaMid)*chord;
+      var newy=py+Math.sin(thetaMid)*chord;
+      vx=Math.cos(theta0+dTheta)*ns;
+      vy=Math.sin(theta0+dTheta)*ns;
+      var dx=newx-px,dy=newy-py,stepLen=Math.hypot(dx,dy);
+      /* 회전 감소는 물리처럼 적분 뒤·충돌 등록 전에 적용한다.
+         거리 비례 감소는 이번 걸음의 호 길이로 계산한다 */
+      spinXv*=Math.exp(-(0.04*sdt+stepLen/20000));
+      curAmp*=Math.exp(-sdt);
+      spinYv=NAT_ROLL+(spinYv-NAT_ROLL)*
+        Math.exp(-(0.16*sdt+stepLen/1800));
+      time+=sdt;
+      /* 이 서브스텝 안에서 가장 먼저 일어나는 이벤트를 찾는다.
+         쿠션과 적구가 같은 서브스텝이면 물리처럼 쿠션을 먼저 본다 */
+      var evT=Infinity,evBall=null,evSide=null,t;
+      if(newx<BR&&dx<0){t=(BR-px)/dx;if(t<evT){evT=t;evSide="l";}}
+      if(newx>PW-BR&&dx>0){t=(PW-BR-px)/dx;if(t<evT){evT=t;evSide="r";}}
+      if(newy<BR&&dy<0){t=(BR-py)/dy;if(t<evT){evT=t;evSide="t";}}
+      if(newy>PH-BR&&dy>0){t=(PH-BR-py)/dy;if(t<evT){evT=t;evSide="b";}}
+      if(targets)for(var bi=0;bi<targets.length;bi++){
+        var b=targets[bi];
+        var ox=px-b.x,oy=py-b.y;
+        var A=dx*dx+dy*dy;
+        if(A<=0)continue;
+        var B=2*(ox*dx+oy*dy),C=ox*ox+oy*oy-(BR*2)*(BR*2),bt=null;
+        if(C<=0){
+          /* 서브스텝 시작부터 닿아 있으면 파고드는 방향일 때만 접촉 */
+          if((b.x-px)*vx+(b.y-py)*vy>0)bt=0;
+        }else{
+          var disc=B*B-4*A*C;
+          if(disc>=0){
+            var tt=(-B-Math.sqrt(disc))/(2*A);
+            if(tt>=0&&tt<=1)bt=tt;
+          }
+        }
+        if(bt!==null&&bt<evT-1e-9){
+          var cxp=px+dx*bt,cyp=py+dy*bt;
+          /* 스치기만 하고 파고들지 않으면(접선) 맞은 게 아니다 */
+          if((b.x-cxp)*vx+(b.y-cyp)*vy>0){
+            evT=bt;evBall=b;evSide=null;
+          }
+        }
+      }
+      var limitT=(maxArc!=null&&arc+stepLen>maxArc)
+        ?(maxArc-arc)/stepLen:Infinity;
+      if(evT!==Infinity&&evT<=limitT){
+        var ex=px+dx*evT,ey=py+dy*evT,earc=arc+stepLen*evT;
+        if(evBall)return result("ball",ex,ey,earc,evBall);
+        return result("cushion",
+          clamp(ex,BR,PW-BR),clamp(ey,BR,PH-BR),earc,null,evSide);
+      }
+      if(limitT!==Infinity)
+        return result("limit",px+dx*limitT,py+dy*limitT,maxArc);
+      px=newx;py=newy;arc+=stepLen;
+      if(arc-lastPtArc>=6){
+        pts.push({x:px,y:py,arc:arc});lastPtArc=arc;
+      }
+      if(arc>6000||time>20)return result("stop",px,py,arc);
+  }
+  return result("stop",px,py,arc);
+}
+/* 추적한 곡선을 호 길이 uptoArc까지 그린다. 선은 접촉 판정에 쓴
+   바로 그 곡선이라, 빗나가는 길은 목적구 옆을 그대로 지나간다 */
+function guideCurvePath(seg,uptoArc){
+  var pts=seg.pts,prevx=pts[0].x,prevy=pts[0].y;
+  ctx.beginPath();ctx.moveTo(prevx,prevy);
+  for(var i=1;i<pts.length;i++){
+    var p=pts[i];
+    if(p.arc>=uptoArc){
+      var q=pts[i-1],span=p.arc-q.arc;
+      var f=span>0?(uptoArc-q.arc)/span:0;
+      var ex=q.x+(p.x-q.x)*f,ey=q.y+(p.y-q.y)*f;
+      if(Math.hypot(ex-prevx,ey-prevy)>0.01){
+        ctx.lineTo(ex,ey);guideSegs.push([prevx,prevy,ex,ey]);
+      }
+      return {x:ex,y:ey};
+    }
+    ctx.lineTo(p.x,p.y);
+    guideSegs.push([prevx,prevy,p.x,p.y]);
+    prevx=p.x;prevy=p.y;
+  }
+  return {x:prevx,y:prevy};
+}
+function drawGuideStub(x,y,dirx,diry,cue,hitIds,speed,maxLen,forceLen,amp,traceSpeed,spinXv,spinYv){
   // 쿠션을 맞은 뒤의 길은 끝으로 갈수록 옅어지게 보여 준다.
-  // forceLen이면 힘이 모자라도 정한 길이(다음 쿠션까지의 중간)까지는 그린다
+  // forceLen이면 힘이 모자라도 정한 길이(다음 쿠션까지의 중간)까지는 그린다.
+  // 방향 구간도 곡선으로 추적해, 실제로 닿을 때만 고스트 볼을 찍고
+  // 닿지 않으면 목적구 옆을 그대로 지나가는 길로 보여 준다
   var len=forceLen?(maxLen==null?118:maxLen)
     :Math.min(maxLen==null?118:maxLen,guideReach(speed));
-  var tx=dirx>0.0001?(PW-BR-x)/dirx:(dirx<-0.0001?(BR-x)/dirx:1e9);
-  var ty=diry>0.0001?(PH-BR-y)/diry:(diry<-0.0001?(BR-y)/diry:1e9);
-  len=Math.min(len,tx,ty);
-  var ghost=null;
-  G.balls.forEach(function(b){
-    if(b.id===cue.id||b.hidden||hitIds[b.id])return;
-    var ox=b.x-x,oy=b.y-y,proj=ox*dirx+oy*diry;
-    if(proj<=0)return;
-    var perp2=ox*ox+oy*oy-proj*proj,rr=BR*2;
-    if(perp2>=rr*rr)return;
-    var t=proj-Math.sqrt(rr*rr-perp2);
-    if(t>1&&t<len){len=t;ghost={x:x+dirx*t,y:y+diry*t};}
-  });
   if(len<10)return 0;
-  var ex=x+dirx*len,ey=y+diry*len;
-  guideSegs.push([x,y,ex,ey]);
-  var grad=ctx.createLinearGradient(x,y,ex,ey);
+  var targets=G.balls.filter(function(b){
+    return b.id!==cue.id&&!b.hidden&&!hitIds[b.id];});
+  var seg=traceCurveSegment(x,y,dirx,diry,traceSpeed||speed,amp||0,
+    targets,spinXv||0,spinYv||0,len);
+  var ghost=(seg.type==="ball"&&seg.arc>1&&seg.arc<len-0.01)
+    ?{x:seg.x,y:seg.y}:null;
+  if(seg.arc<10)return 0;
+  var grad=ctx.createLinearGradient(x,y,seg.x,seg.y);
   grad.addColorStop(0,"rgba(255,214,90,.95)");
   grad.addColorStop(1,"rgba(255,214,90,0)");
   ctx.save();
   ctx.setLineDash([6/view.zoom,5/view.zoom]);ctx.strokeStyle=grad;ctx.lineWidth=2.6/view.zoom;ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
+  guideCurvePath(seg,seg.arc);ctx.stroke();
   ctx.setLineDash([]);
   if(ghost&&!guidePathOnly){
     ctx.strokeStyle="rgba(255,214,90,.8)";ctx.lineWidth=1.8/view.zoom;
     ctx.beginPath();ctx.arc(ghost.x,ghost.y,BR,0,7);ctx.stroke();
   }
   ctx.restore();
-  return len;
+  return seg.arc;
 }
 /* 가이드가 테이블 위에 찍는 쿠션 포인트를 모아 상단 인포란 칩에도 낸다 */
 var guidePoints=[];
@@ -9982,9 +10163,11 @@ function drawGuide(cue){
   // 두 번째 공 뒤 방향까지)를 먼저 보여 주고, 게이지를 올리는
   // 동안에만 선이 힘에 따라 길어졌다 짧아진다.
   /* 가이드 단계는 guideTier 하나가 정한다. AI 대전은 연습모드와
-     같은 full이라 초구든 그 뒤 차례든, 유저 차례든 AI 차례든
-     각도·길이·표시 속도가 연습모드와 완전히 같다. AI 대전
-     전용 가이드 분기는 없다 */
+     같은 full이라 초구든 그 뒤 차례든 각도·길이·표시 속도
+     기준이 같다. 다만 AI 대전 초보 유저 차례에는 회전이 덜
+     먹고 같은 게이지에서 세게 나가는 보정(beginnerShotMods)을
+     가이드에도 똑같이 걸어, 보여 준 길과 실제로 치는 길이
+     어긋나지 않는다 */
   var tier=guideTier();
   var limitedGuide=tier==="c3"||tier==="c2"||tier==="c1";
   var beginnerGuide=tier==="full2";
@@ -9992,11 +10175,13 @@ function drawGuide(cue){
   var fullRouteGuide=practiceGuide||beginnerGuide;
   var dirx=Math.cos(aimAngle),diry=Math.sin(aimAngle);
   var px=cue.x,py=cue.y;
+  var mods=beginnerShotMods();
+  var effSpinX=spinX*mods.spin,effSpinY=spinY*mods.spin;
   /* speed는 길의 방향 계산용(기본 구간은 최소 속도로, 연습·초보·AI 차례는
      기준 속도로 받쳐 준다), actualSpeed는 실제 큐 속도라 선의
      길이를 정한다. baseStubLeft는 기본 쿠션을 튕긴 뒤 방향을
      보여 주는 구간으로, 처음 닿을 때 힘에 따라 길이를 정한다 */
-  var actualSpeed=shotSpeedOf(power); // 가이드도 실제 발사 속도와 같은 값
+  var actualSpeed=shotSpeedOf(power)*mods.speed; // 가이드도 실제 발사 속도와 같은 값
   /* 게이지를 올리는 동안(치기 버튼을 누르고 있는 동안)과 AI가
      정한 힘으로 당기는 동안에는 방향도 실제 세기로 계산한다.
      기준 속도로 받쳐 주면 약한 힘에서 놓아도 가이드 길은
@@ -10009,7 +10194,7 @@ function drawGuide(cue){
      세기라도 AI 가이드와 유저 가이드의 방향 기준이 달랐다 */
   var speed=(charging||pullMode)?actualSpeed
     :(fullRouteGuide?Math.max(actualSpeed,guideFullSpeed())
-      :guideBaseSpeed(actualSpeed)),spin=spinX,follow=spinY;
+      :guideBaseSpeed(actualSpeed)),spin=effSpinX,follow=effSpinY;
   /* 처음 조준할 때(게이지를 올리기 전)는 큐 속도가 제일 좌측
      기본값이어도 연습·초보는 길 전체를, AI 차례는 두 번째 공을 맞은 뒤
      방향까지 먼저 보여 준다. 선 길이를 정하는 실제 속도도 길
@@ -10018,43 +10203,12 @@ function drawGuide(cue){
      동안에는 실제 큐 속도로 돌아가 선이 길어졌다 짧아진다 */
   if(fullRouteGuide&&!G.lag&&!charging&&!pullMode)actualSpeed=speed;
   /* 포물선 가이드: 찍어치기·강한 회전에서는 모든 구간이 실제
-     공처럼 옆으로 휘어 그려진다. 휘는 양은 물리와 같은 곡선
-     힘으로 계산하고, 구간 끝점과 진행 방향도 그만큼 옮겨
-     적구·쿠션 뒤 구간까지 포물선이 이어진다 */
-  var segAmp=curveAmpOf(spinX,spinY);
-  var masseA=0,masseV0=actualSpeed;
-  function masseOff(len){
-    if(!masseA)return 0;
-    var t=len/Math.max(1,masseV0); // 곡선 힘 감쇠(초당 e^-1)까지 반영
-    return masseA*(t-(1-Math.exp(-t)));
-  }
-  function masseTheta(len){
-    if(!masseA)return 0;
-    var t=len/Math.max(1,masseV0);
-    return Math.atan(masseA*(1-Math.exp(-t))/Math.max(1,masseV0));
-  }
-  function rotateDir(theta){
-    var c=Math.cos(theta),s=Math.sin(theta),ndx=dirx*c-diry*s;
-    diry=dirx*s+diry*c;dirx=ndx;
-  }
-  function guidePath(x,y,ex,ey,step){
-    ctx.beginPath();
-    if(!masseA){
-      ctx.moveTo(x,y);ctx.lineTo(ex,ey);
-      guideSegs.push([x,y,ex,ey]);return;
-    }
-    var len=Math.hypot(ex-x,ey-y);
-    var ux=len?(ex-x)/len:dirx,uy=len?(ey-y)/len:diry;
-    var n=14,prevx=x,prevy=y;
-    ctx.moveTo(x,y);
-    for(var i=1;i<=n;i++){
-      var d=len*i/n,off=masseOff(d);
-      var qx=x+ux*d-uy*off,qy=y+uy*d+ux*off;
-      ctx.lineTo(qx,qy);
-      guideSegs.push([prevx,prevy,qx,qy]);
-      prevx=qx;prevy=qy;
-    }
-  }
+     공처럼 옆으로 휘어 그려진다. 구간마다 traceCurveSegment로
+     실제 물리와 같은 적분을 돌려 곡선 궤적 위에서 적구 접촉·
+     쿠션 도달을 판정하므로, 휘어 빗나가는 길은 맞은 것처럼
+     꺾이지 않고 목적구 옆을 그대로 지나간다. 적구·쿠션 뒤
+     구간은 남은 회전으로 곡선 힘을 다시 실어 포물선이 이어진다 */
+  var segAmp=curveAmpOf(effSpinX,effSpinY);
   var hitIds={},cushions=0,ballHits=0,baseStubLeft=-1,stubFresh=true;
   /* 기본 가이드가 끝나는 쿠션 번호: 첫 공 앞 쿠션 수 + 다음 쿠션.
      빈 쿠션치기 3번까지는 기본 구간에 넣고, 그보다 먼 공이나 닿는 공이
@@ -10074,24 +10228,18 @@ function drawGuide(cue){
   // 연습·초보는 끝까지, AI 차례는 두 번째 공 맞은 뒤 방향까지 가므로 쿠션·공
   // 이벤트를 넉넉히 따라간다. 실제 종료는 선 길이·두 번째 공·모드별 끝 쿠션이 정한다
   for(var step=0;step<40;step++){
-    masseV0=Math.max(1,actualSpeed);
-    masseA=curveAccelAmp(segAmp,actualSpeed);
-    var tx=dirx>0.0001?(PW-BR-px)/dirx:(dirx<-0.0001?(BR-px)/dirx:1e9);
-    var ty=diry>0.0001?(PH-BR-py)/diry:(diry<-0.0001?(BR-py)/diry:1e9);
-    var tC=Math.min(tx,ty);
-    var hitBall=null,tB=1e9;
-    G.balls.forEach(function(b){
-      if(b.id===cue.id||b.hidden||hitIds[b.id])return;
-      var ox=b.x-px,oy=b.y-py;
-      var proj=ox*dirx+oy*diry;
-      if(proj<=0)return;
-      var perp2=ox*ox+oy*oy-proj*proj,rr=BR*2;
-      if(perp2>=rr*rr)return;
-      var t=proj-Math.sqrt(rr*rr-perp2);
-      if(t>1&&t<tB){tB=t;hitBall=b;}
-    });
+    /* 이번 구간을 곡선 궤적 그대로 추적한다. tB·tC는 직선 거리가
+       아니라 곡선을 따라간 호 길이이고, 닿지 않는 목적구는
+       이벤트로 나오지 않아 길이 그대로 지나간다 */
+    var targets=G.balls.filter(function(b){
+      return b.id!==cue.id&&!b.hidden&&!hitIds[b.id];});
+    var seg=traceCurveSegment(px,py,dirx,diry,speed,segAmp,
+      targets,spin,follow);
+    var tC=seg.type==="cushion"?seg.arc:1e9;
+    var tB=seg.type==="ball"?seg.arc:1e9;
+    var hitBall=seg.ball;
     var reach=guideReach(actualSpeed);
-    var segEnd=Math.min(tC,tB);
+    var segEnd=seg.arc;
     /* 연습·초보·AI 차례: 기본 구간을 지난 뒤에는 선을 실제 큐 속도로 갈 수
        있는 만큼만 그린다. 힘이 세지면 선이 길어지고 약해지면
        짧아지며, 따로 오가는 점은 찍지 않는다. 기본 쿠션을 막
@@ -10102,10 +10250,11 @@ function drawGuide(cue){
       var allowed=Math.max(reach,Math.min(baseStubLeft,guideReach(speed)));
       if(segEnd>allowed){
         if(reach<baseStubLeft&&stubFresh)
-          drawGuideStub(px,py,dirx,diry,cue,hitIds,speed,allowed);
+          drawGuideStub(px,py,dirx,diry,cue,hitIds,speed,allowed,
+            false,segAmp,speed,spin,follow);
         else{
           ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2/view.zoom;
-          guidePath(px,py,px+dirx*allowed,py+diry*allowed,step);ctx.stroke();
+          guideCurvePath(seg,allowed);ctx.stroke();
           ctx.setLineDash([]);
         }
         break;
@@ -10115,9 +10264,8 @@ function drawGuide(cue){
     if(fullRouteGuide&&segEnd>guideReach(speed)){
       // 길 계산용 속도로도 다음 공·쿠션에 닿지 못하고 멈추는 곳이 길의 끝이다
       var routeReach=guideReach(speed);
-      var rx=px+dirx*routeReach,ry=py+diry*routeReach;
       ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2/view.zoom;
-      guidePath(px,py,rx,ry,step);ctx.stroke();
+      guideCurvePath(seg,routeReach);ctx.stroke();
       ctx.setLineDash([]);
       break;
     }
@@ -10128,20 +10276,27 @@ function drawGuide(cue){
        있는 만큼 그린다 */
     if(!fullRouteGuide&&cushions>=endCushion&&Math.min(tC,tB)>reach){
       // 힘이 모자라거나 정면 충돌 뒤라, 다음 쿠션까지 가지 못하고 멈춘다
-      var sx2=px+dirx*reach,sy2=py+diry*reach;
       ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2/view.zoom;
-      guidePath(px,py,sx2,sy2,step);ctx.stroke();
+      guideCurvePath(seg,reach);ctx.stroke();
+      ctx.setLineDash([]);
+      break;
+    }
+    if(seg.type==="stop"){
+      // 곡선을 따라가다 다음 공·쿠션에 닿지 못하고 멈추는 곳이 길의 끝이다
+      ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2/view.zoom;
+      guideCurvePath(seg,seg.arc);ctx.stroke();
       ctx.setLineDash([]);
       break;
     }
     if(hitBall&&tB<tC){
-      // 적구를 먼저 맞히면, 꺾인 수구가 닿을 다음 쿠션까지 이어서 계산한다
-      var hx=px+dirx*tB,hy=py+diry*tB;
+      // 곡선이 적구에 실제로 닿은 경우에만 여기 온다. 고스트 볼은
+      // 닿는 순간의 수구 자리라 목적구와 정확히 맞닿아 있고,
+      // 진행 방향도 그 순간 곡선의 방향이다
+      var hx=seg.x,hy=seg.y;
       ctx.setLineDash([7/view.zoom,7/view.zoom]);ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2/view.zoom;
-      guidePath(px,py,hx,hy,step);ctx.stroke();
+      guideCurvePath(seg,seg.arc);ctx.stroke();
       ctx.setLineDash([]);
-      if(masseA){var moff=masseOff(tB);hx+=-diry*moff;hy+=dirx*moff;
-        rotateDir(masseTheta(tB));segAmp*=Math.exp(-tB/masseV0);}
+      dirx=seg.dirx;diry=seg.diry;
       if(!guidePathOnly){
         ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.8/view.zoom;
         ctx.beginPath();ctx.arc(hx,hy,BR,0,7);ctx.stroke();
@@ -10158,13 +10313,12 @@ function drawGuide(cue){
       /* 연습·초보·AI 차례는 길의 끝이 자연스럽게 정해지도록 속도 바닥을 두지 않는다.
          게이지를 올리는 중(유저 충전·AI 당김)에도 실제 속도로
          계산해, 약한 세기에서 가이드 방향이 실제 샷과 어긋나지 않는다 */
-      var hitSpeed=(fullRouteGuide||charging||pullMode)?decayedSpeed(speed,tB)
-        :Math.max(decayedSpeed(speed,tB),160);
-      var hitTime=decayTime(speed,hitSpeed);
-      /* 물리처럼 닿을 때까지 줄어든 밀어/끌어·옆회전.
-         상하 회전은 시간과 굴러간 거리만큼 함께 죽는다 */
-      var followAt=NAT_ROLL+(follow-NAT_ROLL)*Math.exp(-0.16*hitTime-tB/1800);
-      spin*=Math.exp(-(0.04*hitTime+tB/20000)); // 물리와 같은 시간+거리 감소
+      var hitSpeed=(fullRouteGuide||charging||pullMode)?seg.speed
+        :Math.max(seg.speed,160);
+      /* 닿을 때까지 줄어든 밀어/끌어·옆회전은 추적 적분이 물리와
+         같은 식으로 이미 줄여 둔 값이다 */
+      var followAt=seg.spinY;
+      spin=seg.spinX;
       if(!guidePathOnly){
         /* 목적구가 밀리는 방향도 실제 충돌과 같은 계산이다:
            법선 충격량(0.97·법선 속도)에 스로우를 더한 방향으로
@@ -10205,7 +10359,7 @@ function drawGuide(cue){
       var thickGuide=Math.abs(dirx*nx+diry*ny);
       if(firstHit){spin*=1-0.10*thickGuide;follow=followAt*0.35;}
       else{spin*=0.92;follow=followAt*0.6;} // 닿을 때까지 줄어든 회전에서 소모
-      segAmp=rearmCurveAmp(segAmp,spin,follow);
+      segAmp=rearmCurveAmp(seg.amp,spin,follow);
       hitIds[hitBall.id]=true;ballHits++;
       var cvx=after.vx,cvy=after.vy;
       var cs=Math.hypot(cvx,cvy);
@@ -10215,28 +10369,26 @@ function drawGuide(cue){
         // 두 번째 공을 맞은 뒤 수구가 꺾이는 방향만 짧게 보여 준다.
         // 처음 조준할 때는 또렷이 길게, 게이지를 올리는 동안에는
         // 남은 힘에 따라 길어졌다 짧아진다
-        drawGuideStub(hx,hy,dirx,diry,cue,hitIds,guideBaseSpeed(cs),34);
+        drawGuideStub(hx,hy,dirx,diry,cue,hitIds,guideBaseSpeed(cs),34,
+          false,segAmp,cs,spin,follow);
         break;
       }
       continue;
     }
-    // 다음 쿠션 지점
-    var ex=px+dirx*tC,ey=py+diry*tC;
+    // 다음 쿠션 지점: 곡선이 쿠션 경계에 실제로 닿는 자리와
+    // 그 순간의 진행 방향으로 반사를 계산한다
+    var ex=seg.x,ey=seg.y;
     ctx.setLineDash([7/view.zoom,7/view.zoom]);
     ctx.strokeStyle=cushions===0?"rgba(255,255,255,.85)":"rgba(255,255,255,.5)";
     ctx.lineWidth=2/view.zoom;
-    guidePath(px,py,ex,ey,step);ctx.stroke();
+    guideCurvePath(seg,seg.arc);ctx.stroke();
     ctx.setLineDash([]);
-    if(masseA){
-      var coff=masseOff(tC);
-      ex=clamp(ex-diry*coff,BR,PW-BR);ey=clamp(ey+dirx*coff,BR,PH-BR);
-      rotateDir(masseTheta(tC));segAmp*=Math.exp(-tC/masseV0);
-    }
+    dirx=seg.dirx;diry=seg.diry;
     cushions++;
     // 다이아몬드 숫자: 쿠션 한 칸 = 10
-    var side,pointVal;
-    if(tx<ty){side=dirx>0?"r":"l";pointVal=Math.round(ey/PH*40/5)*5;}
-    else{side=diry>0?"b":"t";pointVal=Math.round(ex/PW*80/5)*5;}
+    var side=seg.side,pointVal;
+    if(side==="l"||side==="r")pointVal=Math.round(ey/PH*40/5)*5;
+    else pointVal=Math.round(ex/PW*80/5)*5;
     // 맞힐 쿠션 위치를 링으로 찍어 준다. ex·ey는 쿠션에 닿는 순간의
     // 공 중심이라 쿠션 안쪽 경계에서 공 반지름(BR)만큼 떨어져 있다.
     // 가이드선·반사 계산은 공 중심 그대로 두고, 포인트 마커(링·점·숫자)만
@@ -10259,11 +10411,12 @@ function drawGuide(cue){
     // 닿기 직전 회전으로 하며 회전 소모는 그 뒤에 적용한다.
     // 연습·초보·AI 차례는 길의 끝이 자연스럽게 정해지도록 속도 바닥을 두지 않는다.
     // 게이지를 올리는 중에도 실제 속도로 반사해 가이드와 실제 샷을 맞춘다
-    var cushSpeed=(fullRouteGuide||charging||pullMode)?decayedSpeed(speed,tC)
-      :Math.max(decayedSpeed(speed,tC),160);
-    var cushTime=Math.max(0,decayTime(speed,cushSpeed));
-    spin*=Math.exp(-(0.04*cushTime+tC/20000)); // 물리와 같은 시간+거리 감소
-    follow=NAT_ROLL+(follow-NAT_ROLL)*Math.exp(-0.16*cushTime-tC/1800);
+    var cushSpeed=(fullRouteGuide||charging||pullMode)?seg.speed
+      :Math.max(seg.speed,160);
+    /* 쿠션까지 굴러오는 동안 줄어든 회전은 추적 적분이 물리와
+       같은 식으로 이미 줄여 둔 값이다. 반사는 닿기 직전 회전으로,
+       회전 소모는 그 뒤에 적용한다 */
+    spin=seg.spinX;follow=seg.spinY;
     var incx=dirx,incy=diry;
     var gv={vx:incx*cushSpeed,vy:incy*cushSpeed};
     cushionReflect(gv,side,spin,follow);
@@ -10281,7 +10434,7 @@ function drawGuide(cue){
     var spinAfterG=cushionSpinAfter(spin,follow,side,
       incx*cushSpeed,incy*cushSpeed);
     spin=spinAfterG.spinX;follow=spinAfterG.spinY;
-    segAmp=rearmCurveAmp(segAmp,spin,follow);
+    segAmp=rearmCurveAmp(seg.amp,spin,follow);
     var isBaseCushion=cushions===baseCushion;
     var actualReach=guideReach(actualSpeed);
     /* 끝 쿠션에서만 끊는다. 기본 쿠션(공 맞은 뒤 첫 쿠션)에서 실제
@@ -10298,7 +10451,7 @@ function drawGuide(cue){
         if(limitedGuide)
           stubLen=Math.max(stubLen,guideHalfToNextCushion(ex,ey,dirx,diry));
         drawGuideStub(ex,ey,dirx,diry,cue,hitIds,guideBaseSpeed(speed),
-          stubLen,limitedGuide);
+          stubLen,limitedGuide,segAmp,speed,spin,follow);
       }
       break;
     }
@@ -10307,52 +10460,68 @@ function drawGuide(cue){
   ctx.restore();
 }
 /* ================= 두께 표시 =================
-   조준선(쿠션을 거치면 반사까지 따라가며)이 처음 닿는 적구를 찾고,
-   닿는 순간의 수구 위치(고스트 볼)와 적구의 겹침으로 두께를 잰다.
-   두께 = 1 - (조준선과 적구 중심의 거리)/(공 지름).
+   가이드 궤적(쿠션을 거치면 반사까지 따라가며)이 처음 닿는 적구를
+   찾고, 닿는 순간의 수구 위치(고스트 볼)와 적구의 겹침으로 두께를
+   잰다. 접촉은 직선 조준선이 아니라 회전으로 휘는 곡선 궤적
+   기준으로 판정하므로, 휘어 빗나가는 길에서는 두께가 나오지 않고
+   고스트 볼도 목적구에 정확히 맞닿은 자리만 찍힌다.
+   두께 = 1 - (닿는 순간 진행 방향과 적구 중심의 거리)/(공 지름).
    정면이면 1(8/8), 중심이 공 가장자리를 지나면 1/2, 스치면 0에 가깝다. */
+var firstContactCache={key:"",value:null};
 function firstContact(cue){
   if(!G||G.lag)return null; // 뱅킹샷에서는 상대 공을 맞히면 파울이라 두께를 보이지 않는다
   var dirx=Math.cos(aimAngle),diry=Math.sin(aimAngle);
-  var px=cue.x,py=cue.y,spin=spinX,follow=spinY,travel=0;
-  /* 기본 가이드와 같은 최소 속도로 방향을 계산한다. 큐 속도가
-     제일 좌측 기본값이어도 쿠션을 거친 첫 공 두께가 무너지지 않는다.
-     게이지를 올리는 중에는 실제 발사 속도로 계산해, 표시 두께가
-     실제로 맞는 두께와 같아진다 */
-  var speed=(charging||pullMode)?shotSpeedOf(power)
-    :guideBaseSpeed(shotSpeedOf(power));
+  /* 초보 유저 보정(회전 덜 먹고 세게 나감)도 가이드·실제 발사와
+     똑같이 걸어 표시 두께가 실제로 맞는 두께와 같아진다 */
+  var mods=beginnerShotMods();
+  var effSpinX=spinX*mods.spin,effSpinY=spinY*mods.spin;
+  var px=cue.x,py=cue.y,spin=effSpinX,follow=effSpinY,travel=0;
+  /* 가이드와 같은 속도 기준으로 방향을 계산한다. 처음 조준할 때는
+     연습·AI 대전(full)은 길 전체를 보여 주는 기준 속도로, 단계별
+     가이드는 최소 속도로 받쳐 주고, 게이지를 올리는 중에는 실제
+     발사 속도로 계산해 표시 두께가 실제로 맞는 두께와 같아진다 */
+  var fullGuide=guideTier()==="full";
+  var actualSpeed=shotSpeedOf(power)*mods.speed;
+  var speed=(charging||pullMode)?actualSpeed
+    :(fullGuide?Math.max(actualSpeed,guideFullSpeed())
+      :guideBaseSpeed(actualSpeed));
+  /* 같은 조준 상태에서는 한 프레임에 두께·가이드·드래그 속도가
+     같은 계산을 여러 번 부르므로 결과를 재사용한다. 조준·당점·
+     세기·공 자리가 바뀌면 키가 달라져 다시 계산한다 */
+  var cacheKey=cue.id+"|"+aimAngle.toFixed(6)+"|"+
+    effSpinX.toFixed(4)+"|"+effSpinY.toFixed(4)+"|"+
+    speed.toFixed(2)+"|"+(charging||pullMode?1:0)+"|"+fullGuide+"|"+
+    G.balls.map(function(b){
+      return b.id+":"+b.x.toFixed(2)+","+b.y.toFixed(2)+
+        (b.hidden?"h":"");}).join(";");
+  if(cacheKey===firstContactCache.key)return firstContactCache.value;
+  function done(v){
+    firstContactCache={key:cacheKey,value:v};return v;
+  }
+  var segAmp=curveAmpOf(effSpinX,effSpinY);
   for(var step=0;step<7;step++){
-    var tx=dirx>0.0001?(PW-BR-px)/dirx:(dirx<-0.0001?(BR-px)/dirx:1e9);
-    var ty=diry>0.0001?(PH-BR-py)/diry:(diry<-0.0001?(BR-py)/diry:1e9);
-    var tC=Math.min(tx,ty);
-    var hitBall=null,tB=1e9,hitPerp=0,hitSigned=0;
-    G.balls.forEach(function(b){
-      if(b.id===cue.id||b.hidden)return;
-      var ox=b.x-px,oy=b.y-py;
-      var proj=ox*dirx+oy*diry;
-      if(proj<=0)return;
-      var perp2=ox*ox+oy*oy-proj*proj,rr=BR*2;
-      if(perp2>=rr*rr)return;
-      var t=proj-Math.sqrt(rr*rr-perp2);
-      if(t>1&&t<tB){tB=t;hitBall=b;hitPerp=Math.sqrt(Math.max(0,perp2));
-        hitSigned=-ox*diry+oy*dirx;} // 조준선 기준 오른쪽이면 +
-    });
-    if(hitBall&&tB<tC){
-      return {ball:hitBall,gx:px+dirx*tB,gy:py+diry*tB,signed:hitSigned,
-        thick:clamp(1-hitPerp/(BR*2),0,1),cushions:step,
-        travel:travel+tB,reach:guideReach(speed)};
+    var targets=G.balls.filter(function(b){
+      return b.id!==cue.id&&!b.hidden;});
+    var seg=traceCurveSegment(px,py,dirx,diry,speed,segAmp,
+      targets,spin,follow);
+    if(seg.type==="ball"){
+      var b=seg.ball;
+      var nx=(b.x-seg.x)/(BR*2),ny=(b.y-seg.y)/(BR*2);
+      /* 닿는 순간 진행 방향 기준 옆 어긋남. 오른쪽이면 + */
+      var signed=(BR*2)*(seg.dirx*ny-seg.diry*nx);
+      return done({ball:b,gx:seg.x,gy:seg.y,signed:signed,
+        thick:clamp(1-Math.abs(signed)/(BR*2),0,1),cushions:step,
+        travel:travel+seg.arc,reach:guideReach(speed)});
     }
-    if(tC>=1e8)return null;
-    var ex=px+dirx*tC,ey=py+diry*tC;
-    var side=tx<ty?(dirx>0?"r":"l"):(diry>0?"b":"t");
+    if(seg.type!=="cushion")return done(null); // 닿지 못하고 멈춘다
+    var ex=seg.x,ey=seg.y,side=seg.side;
+    dirx=seg.dirx;diry=seg.diry;
     // 쿠션까지 굴러가는 동안 줄어든 속도·회전으로 반사해야
     // 쿠션 뒤에 표시되는 두께가 실제로 맞는 두께와 같다.
     // 반사는 닿기 직전 회전으로, 회전 소모는 그 뒤에 적용한다
-    var cushSpeed=(charging||pullMode)?decayedSpeed(speed,tC)
-      :Math.max(decayedSpeed(speed,tC),160);
-    var cushTime=Math.max(0,decayTime(speed,cushSpeed));
-    spin*=Math.exp(-(0.04*cushTime+tC/20000)); // 물리와 같은 시간+거리 감소
-    follow=NAT_ROLL+(follow-NAT_ROLL)*Math.exp(-0.16*cushTime-tC/1800);
+    var cushSpeed=(fullGuide||charging||pullMode)?seg.speed
+      :Math.max(seg.speed,160);
+    spin=seg.spinX;follow=seg.spinY;
     var gv={vx:dirx*cushSpeed,vy:diry*cushSpeed};
     cushionReflect(gv,side,spin,follow);
     var ns=Math.hypot(gv.vx,gv.vy)||1;
@@ -10360,10 +10529,11 @@ function firstContact(cue){
     var spinAfterF=cushionSpinAfter(spin,follow,side,
       dirx*cushSpeed,diry*cushSpeed);
     spin=spinAfterF.spinX;follow=spinAfterF.spinY;
+    segAmp=rearmCurveAmp(seg.amp,spin,follow);
     dirx=gv.vx/ns;diry=gv.vy/ns;speed=ns;
-    travel+=tC;px=ex;py=ey;
+    travel+=seg.arc;px=ex;py=ey;
   }
-  return null;
+  return done(null);
 }
 /* 두께 %는 얇을수록 소수점까지 보여 준다: 50% · 12.5% · 4.2% · 0.83% */
 function thickPct(thick){
@@ -10759,12 +10929,19 @@ function drawBall(b,isCue){
 }
 
 /* ================= sound ================= */
-var noiseBuf=null,lastSoundT=0,sfxBus=null;
+var noiseBuf=null,lastSoundAt=-1,sfxBus=null;
+/* 효과음 전용 컨텍스트: BGM용 audioCtx는 지지직거림을 줄이려 버퍼가
+   큰 balanced라 출력 지연이 커서, 공이 닿는 화면보다 소리가 늦게
+   들릴 수 있다. 충돌음은 interactive(최소 버퍼)로 따로 내보내
+   닿는 순간과 맞춘다 */
+var sfxCtx=null,sfxNoiseBuf=null;
+function sfxContext(){return sfxCtx||audioCtx;}
 /* 공 충돌음 실음원: 1번(당구 충돌)은 보통 충돌, 2번(브레이크샷 첫 타격)은
    강한 충돌에 쓴다. 각 파일에서 단일 충돌 구간만 잘라 assets에 두었다 */
 var ballHitBuf=null,ballHitHardBuf=null,ballHitLoading=false;
 function loadBallHitSounds(){
-  if(ballHitLoading||!audioCtx||!window.fetch)return;
+  var ctx=sfxContext();
+  if(ballHitLoading||!ctx||!window.fetch)return;
   ballHitLoading=true;
   [["assets/ball-hit.wav",function(b){ballHitBuf=b;}],
    ["assets/ball-hit-hard.wav",function(b){ballHitHardBuf=b;}]].forEach(function(pair){
@@ -10772,7 +10949,7 @@ function loadBallHitSounds(){
       if(!r.ok)throw new Error(r.status);
       return r.arrayBuffer();
     }).then(function(ab){
-      return audioCtx.decodeAudioData(ab);
+      return ctx.decodeAudioData(ab);
     }).then(pair[1]).catch(function(){/* 실패하면 합성음으로 대체 */});
   });
 }
@@ -10785,13 +10962,19 @@ function ensureAudio(){
     try{audioCtx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"balanced"});}
     catch(e){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e2){}}
   }
+  if(!sfxCtx){
+    try{sfxCtx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});}
+    catch(e){try{sfxCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e2){}}
+  }
   if(audioCtx&&!audioCtx.onstatechange)
     audioCtx.onstatechange=function(){syncBgmUI();};
-  if(audioCtx&&audioCtx.state==="suspended"&&!document.hidden&&!pageAudioHidden){
-    /* 자동재생이 막힌 상태면 resume 약속이 거절될 수 있다 — 첫 터치에서 다시 시도한다 */
-    var p=audioCtx.resume();
-    if(p&&p.catch)p.catch(function(){});
-  }
+  [audioCtx,sfxCtx].forEach(function(ctx){
+    if(ctx&&ctx.state==="suspended"&&!document.hidden&&!pageAudioHidden){
+      /* 자동재생이 막힌 상태면 resume 약속이 거절될 수 있다 — 첫 터치에서 다시 시도한다 */
+      var p=ctx.resume();
+      if(p&&p.catch)p.catch(function(){});
+    }
+  });
   if(audioCtx&&!noiseBuf){
     /* 브러시 소리가 버퍼를 루프하며 이음새에서 딸깍거리지 않도록
        넉넉히 길게 만들어 루프 없이 임의 구간을 재생한다 */
@@ -10799,16 +10982,22 @@ function ensureAudio(){
     var d=noiseBuf.getChannelData(0);
     for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   }
-  if(audioCtx&&!sfxBus){
+  var sctx=sfxContext();
+  if(sctx&&!sfxNoiseBuf){
+    sfxNoiseBuf=sctx.createBuffer(1,Math.floor(sctx.sampleRate*2.5),sctx.sampleRate);
+    var sd=sfxNoiseBuf.getChannelData(0);
+    for(var si=0;si<sd.length;si++)sd[si]=Math.random()*2-1;
+  }
+  if(sctx&&!sfxBus){
     // 강한 타격이 찢어지지 않게 효과음만 살짝 눌러 주는 버스
-    var comp=audioCtx.createDynamicsCompressor();
+    var comp=sctx.createDynamicsCompressor();
     comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=5;
     comp.attack.value=0.002;comp.release.value=0.09;
-    comp.connect(audioCtx.destination);
-    sfxBus=audioCtx.createGain();sfxBus.gain.value=0.95;
+    comp.connect(sctx.destination);
+    sfxBus=sctx.createGain();sfxBus.gain.value=0.95;
     sfxBus.connect(comp);
   }
-  if(audioCtx)loadBallHitSounds();
+  if(sctx)loadBallHitSounds();
 }
 /* 실제 당구 소리 합성 (에코·리버브·반사음 없이 건조하게):
    - 공끼리: 실음원 효과음(보통 충돌·강한 충돌 두 가지)을 세기에 맞춰
@@ -10818,34 +11007,36 @@ function ensureAudio(){
    - 쿠션: 고무 쿠션의 둔한 "퉁" — 저역만 짧게 남긴다.
    모든 소리는 세기에 따라 크기와 밝기(필터 주파수)가 함께 변하고,
    뒤따라 울리는 꼬리나 지연 반사음은 넣지 않는다. */
-function sfxNoise(dur,freq,type,vol,q,attack){
-  var t=audioCtx.currentTime;
-  var src=audioCtx.createBufferSource();src.buffer=noiseBuf;
+function sfxNoise(dur,freq,type,vol,q,attack,when){
+  var ctx=sfxContext();if(!ctx)return;
+  var t=when||ctx.currentTime;
+  var src=ctx.createBufferSource();src.buffer=sfxNoiseBuf||noiseBuf;
   src.playbackRate.value=0.94+Math.random()*0.12;
-  var flt=audioCtx.createBiquadFilter();flt.type=type;flt.frequency.value=freq;
+  var flt=ctx.createBiquadFilter();flt.type=type;flt.frequency.value=freq;
   if(q)flt.Q.value=q;
-  var gain=audioCtx.createGain();
+  var gain=ctx.createGain();
   var a=attack||0.0015;
   gain.gain.setValueAtTime(0.0001,t);
   gain.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+a);
   gain.gain.exponentialRampToValueAtTime(0.0004,t+dur);
-  src.connect(flt);flt.connect(gain);gain.connect(sfxBus||audioCtx.destination);
+  src.connect(flt);flt.connect(gain);gain.connect(sfxBus||ctx.destination);
   src.start(t,Math.random()*0.12);src.stop(t+dur+0.03);
 }
-function sfxPartial(freq,vol,dur,type,slideTo){
-  var t=audioCtx.currentTime;
-  var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+function sfxPartial(freq,vol,dur,type,slideTo,when){
+  var ctx=sfxContext();if(!ctx)return;
+  var t=when||ctx.currentTime;
+  var osc=ctx.createOscillator(),gain=ctx.createGain();
   osc.type=type||"sine";
   osc.frequency.setValueAtTime(freq,t);
   if(slideTo)osc.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),t+dur);
   gain.gain.setValueAtTime(0.0001,t);
   gain.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+0.0018);
   gain.gain.exponentialRampToValueAtTime(0.0004,t+dur);
-  osc.connect(gain);gain.connect(sfxBus||audioCtx.destination);
+  osc.connect(gain);gain.connect(sfxBus||ctx.destination);
   osc.start(t);osc.stop(t+dur+0.03);
 }
 function strikeSound(pwr,miscue){
-  if(!soundOn||!audioCtx||document.hidden||pageAudioHidden)return;
+  if(!soundOn||!sfxContext()||document.hidden||pageAudioHidden)return;
   var p=clamp(pwr,0,1);
   if(miscue){
     // 큐가 빗맞아 공 표면을 긁는 소리 (짧게 끊는다)
@@ -10861,17 +11052,23 @@ function strikeSound(pwr,miscue){
   sfxPartial(680+110*p,vol*0.24,0.034+0.018*p,"sine",520);        // 몸통 위 배음
   if(p>0.35)sfxPartial(112,vol*0.26,0.060,"sine",66);             // 강한 타격의 저음
 }
-function clickSound(speed,isCushion){
-  if(!soundOn||!audioCtx||document.hidden||pageAudioHidden)return;
-  var now=performance.now();
-  if(now-lastSoundT<24)return;
-  lastSoundT=now;
+/* delaySec: 지금부터 몇 초 뒤에 "들려야" 하는지(음수면 이미 지난 충돌).
+   출력 지연만큼 앞당겨 예약해 공이 닿는 화면과 소리가 겹치게 한다.
+   간격 제한도 실제 재생 예약 시각 기준이라, 한 프레임 안에서 일어난
+   충돌들이 한꺼번에 뭉치거나 24ms 제한에 걸려 빠지지 않는다 */
+function clickSound(speed,isCushion,delaySec){
+  var ctx=sfxContext();
+  if(!soundOn||!ctx||document.hidden||pageAudioHidden)return;
+  var latency=ctx.outputLatency||ctx.baseLatency||0;
+  var when=Math.max(ctx.currentTime,ctx.currentTime+(delaySec||0)-latency);
+  if(when-lastSoundAt<0.014)return;
+  lastSoundAt=when;
   if(isCushion){
     var c=clamp(speed/1050,0,1);
     var cvol=0.025+0.42*Math.pow(c,1.25);
-    sfxNoise(0.048+0.038*c,340+520*c,"lowpass",cvol,0.8,0.004);   // 고무 쿠션의 둔한 퉁
-    sfxPartial(128+34*c,cvol*0.55,0.052+0.038*c,"sine",72);
-    if(c>0.55)sfxNoise(0.030,1500+900*c,"bandpass",cvol*0.16,1.4); // 세게 맞을 때의 마찰음
+    sfxNoise(0.048+0.038*c,340+520*c,"lowpass",cvol,0.8,0.004,when);   // 고무 쿠션의 둔한 퉁
+    sfxPartial(128+34*c,cvol*0.55,0.052+0.038*c,"sine",72,when);
+    if(c>0.55)sfxNoise(0.030,1500+900*c,"bandpass",cvol*0.16,1.4,null,when); // 세게 맞을 때의 마찰음
     return;
   }
   var v=clamp(speed/1150,0,1);
@@ -10879,25 +11076,25 @@ function clickSound(speed,isCushion){
      부딪히는 세기에 따라 음량이 작고 크게, 재생 속도도 살짝 달라진다 */
   var buf=v>=0.52?ballHitHardBuf:ballHitBuf;
   if(buf){
-    var src=audioCtx.createBufferSource();src.buffer=buf;
+    var src=ctx.createBufferSource();src.buffer=buf;
     src.playbackRate.value=(0.94+0.10*v)*(0.99+Math.random()*0.02);
-    var gain=audioCtx.createGain();
+    var gain=ctx.createGain();
     gain.gain.value=0.05+0.95*Math.pow(v,1.25);
-    src.connect(gain);gain.connect(sfxBus||audioCtx.destination);
-    src.start();
-    if(v>0.35)sfxPartial(150,0.16*Math.pow(v,1.4),0.070,"sine",88); // 몸통 울림 보강
+    src.connect(gain);gain.connect(sfxBus||ctx.destination);
+    src.start(when);
+    if(v>0.35)sfxPartial(150,0.16*Math.pow(v,1.4),0.070,"sine",88,when); // 몸통 울림 보강
     return;
   }
   /* 음원이 아직 안 실렸을 때의 합성 대체음: 고음 틱을 줄이고
      중역 몸통 울림 중심의 묵직하고 짧은 딱 소리 */
   var vol=0.03+0.62*Math.pow(v,1.3);
   var detune=0.97+Math.random()*0.06;
-  sfxNoise(0.024+0.016*v,2400+1400*v,"lowpass",vol*0.90,0.7);
-  sfxNoise(0.038+0.026*v,1350*detune,"bandpass",vol*0.50,2.4);
-  sfxPartial(2180*detune,vol*0.18,0.020+0.012*v,"sine");
-  sfxPartial(720*detune,vol*0.34,0.050+0.030*v,"sine",560);
-  sfxPartial(340*detune,vol*0.30,0.055+0.035*v,"sine",240);
-  sfxPartial(150,vol*0.20,0.060+0.030*v,"sine",92);
+  sfxNoise(0.024+0.016*v,2400+1400*v,"lowpass",vol*0.90,0.7,null,when);
+  sfxNoise(0.038+0.026*v,1350*detune,"bandpass",vol*0.50,2.4,null,when);
+  sfxPartial(2180*detune,vol*0.18,0.020+0.012*v,"sine",null,when);
+  sfxPartial(720*detune,vol*0.34,0.050+0.030*v,"sine",560,when);
+  sfxPartial(340*detune,vol*0.30,0.055+0.035*v,"sine",240,when);
+  sfxPartial(150,vol*0.20,0.060+0.030*v,"sine",92,when);
 }
 /* ================= 재즈카페 BGM =================
    피아노 컴핑 + 워킹 베이스 + 브러시 드럼을 웹오디오로 직접 연주한다.
@@ -13203,25 +13400,31 @@ function shoot(angle,pwr,sx,sy,presetMiscue){
   if(G.photoPractice&&G.solo&&!G.four&&!G.devTest)
     G.photoPending={layout:photoLayoutOf(G.balls),cue:cueId,
       angle:angle,pwr:pwr,sx:sx,sy:sy};
-  /* 가장자리 당점 미스큐 확률도 유저·AI 같은 식이다. AI 탐색이
-     miscueProb을 길 값에서 깎아 가장자리 당점을 피하는 것도
-     같은 기준이다. 개발자 테스트·기본 연습 시범은 가이드 길을
-     그대로 확인하는 모드라 유저 직접 샷·AI 시범 모두 제외한다.
-     AI 대전 샷은 가이드 표시 전에 미리 굴려 실수한 길 그대로
-     보여 주므로(presetMiscue), 여기서 다시 굴리지 않는다 */
+  /* 초보 유저 보정: AI 대전 유저 차례에만 점수에 따라 회전이
+     덜 먹고 같은 게이지에서 세게 나가며 미스큐가 잦다. 가이드·
+     두께·표시 속도에 이미 같은 보정이 걸려 있어 보여 준 길과
+     실제로 치는 길이 같다. AI 차례·연습모드는 보정량이 0이다 */
+  var mods=beginnerShotMods();
+  /* 가장자리 당점 미스큐 확률은 miscueProb 한 식이고, 초보
+     유저만 보정량만큼 확률이 오른다. AI 탐색이 miscueProb을
+     길 값에서 깎아 가장자리 당점을 피하는 것도 같은 기준이다.
+     개발자 테스트·기본 연습 시범은 가이드 길을 그대로 확인하는
+     모드라 유저 직접 샷·AI 시범 모두 제외한다. AI 대전 샷은
+     가이드 표시 전에 미리 굴려 실수한 길 그대로 보여 주므로
+     (presetMiscue), 여기서 다시 굴리지 않는다 */
   var miscue=presetMiscue?true:
-    !(G&&G.devTest)&&!(G&&G.basicAiDemo)&&Math.random()<miscueProb(pwr,sx,sy);
+    !(G&&G.devTest)&&!(G&&G.basicAiDemo)&&
+    Math.random()<miscueProb(pwr,sx,sy,mods.amount);
   if(miscue&&!presetMiscue){
     // 가장자리 당점에서 큐가 빗맞아 수구가 옆으로 튀어 나간다
     angle+=(Math.random()<0.5?-1:1)*(0.24+Math.random()*0.3);
     pwr*=0.32;sx=0;sy=0;
   }
-  /* 게이지 세기 그대로 발사한다. newShot이 연습모드와 같은
-     속도 단계표로 초기 속도를 정하므로, 같은 게이지·같은
-     당점이면 유저·AI·연습모드 모두 같은 속도와 거리로 간다.
-     이후 주행·감속·회전·쿠션·충돌은 stepPhysics 한 엔진이
-     계산한다 */
-  var shot=newShot(cueId,angle,pwr,sx,sy);
+  /* 게이지 세기를 연습모드와 같은 속도 단계표로 바꾸고, 초보
+     유저 보정만큼만 회전을 줄이고 속도를 올린다. 이후 주행·
+     감속·회전·쿠션·충돌은 stepPhysics 한 엔진이 계산한다 */
+  var shot=newShot(cueId,angle,pwr,sx*mods.spin,sy*mods.spin);
+  shot.speed*=mods.speed;
   shot.events=[];shot.miscue=miscue;
   if(G.four){shot.four=true;shot.oppId=cueIdOf(1-G.turn);}
   if(G.breakPending){shot.mustFirst="red";G.breakPending=false;}
@@ -13399,9 +13602,13 @@ function replayFrame(now){
       ball._rx=ball.x;ball._ry=ball.y;
     }
   });
-  while(r.evIdx<r.events.length&&r.events[r.evIdx].t<=t){
+  /* 출력 지연만큼 먼저 예약해야 닿는 화면과 소리가 겹친다 */
+  var sctx=sfxContext();
+  var latencyMs=sctx?((sctx.outputLatency||sctx.baseLatency||0)*1000):0;
+  var scale=r.dur/r.lastT;
+  while(r.evIdx<r.events.length&&r.events[r.evIdx].t<=t+latencyMs/scale){
     var ev=r.events[r.evIdx++];
-    clickSound(ev.speed,ev.type==="cushion");
+    clickSound(ev.speed,ev.type==="cushion",(ev.t-t)*scale/1000);
   }
   draw();
   requestAnimationFrame(replayFrame);
@@ -13993,6 +14200,9 @@ function updateAIAnim(now){
   if(!aiAnim||!G||G.token!==aiAnim.token||G.phase!=="aim")return;
   var el=now-aiAnim.t0;
   pullMode=true;
+  /* 길 읽는 중 창은 연출 내내 당구대 바로 우측 위에 붙어 있게
+     매 프레임 자리를 다시 맞춘다(값이 같으면 건드리지 않는다) */
+  syncAiThinkRect();
   if(aiAnim.stage==="think"){
     /* 길을 고르는 동안 큐를 이리저리 옮겨 보며 살핀다. 가이드는
        그리지 않으므로 탐색 중인 방향을 정한 길로 읽지 않는다.
@@ -14376,7 +14586,10 @@ function syncPowerUI(){
     var st=humanState(G.turn);
     st.power=power;st.grip=grip;st.spinX=spinX;st.spinY=spinY;
   }
-  var vc=cueSpeedOf(power),vb=ballSpeedOf(power);
+  /* 초보 유저는 같은 게이지에서도 대략 세게 나가므로 표시
+     속도도 실제 발사 속도와 같은 보정을 걸어 낸다 */
+  var speedMod=beginnerShotMods().speed;
+  var vc=cueSpeedOf(power)*speedMod,vb=ballSpeedOf(power)*speedMod;
   $("gripRange").value=grip.toFixed(2);
   /* 게이지 채움은 제일 좌측(기본값)에서 오른쪽 끝(최대 세기)까지 간다.
      그라데이션은 채움 너비에 맞춰 늘어나지 않고 전체 구간에 고정된다 */
@@ -14421,7 +14634,7 @@ function spinLabelText(sx,sy,pwr){
   if(sx>0.18)parts.push(tr("spinRightLabel"));
   if(sx<-0.18)parts.push(tr("spinLeftLabel"));
   var label=parts.length?parts.join(" + "):tr("spinCenterLabel");
-  var risk=miscueProb(pwr,sx,sy);
+  var risk=miscueProb(pwr,sx,sy,beginnerUserAmount());
   if(risk>=0.03)label+=tr("miscueRisk",{pct:Math.round(risk*100)});
   return {text:label,warn:risk>=0.03};
 }
@@ -16453,10 +16666,12 @@ function pauseAllAudioForHidden(){
   if(ytVideoId){ytPauseProgrammatic();ytMutedForHidden=true;ytCommand("mute");}
   if(liveOpen){liveMutedForHidden=true;liveCommand("mute");liveCommand("pauseVideo");}
   stopBuiltInBgm();
-  if(audioCtx&&audioCtx.state==="running"){
-    var p=audioCtx.suspend();
-    if(p&&p.catch)p.catch(function(){});
-  }
+  [audioCtx,sfxCtx].forEach(function(ctx){
+    if(ctx&&ctx.state==="running"){
+      var p=ctx.suspend();
+      if(p&&p.catch)p.catch(function(){});
+    }
+  });
   /* 플레이어가 늦게 뜨거나 정지 명령을 놓친 경우를 대비해, 벗어나 있는
      동안에만 몇 번 더 멈춘다. 돌아온 뒤에는 잠금이 풀려 있어 실행되지 않는다 */
   [250,800,2000].forEach(function(ms){
@@ -16465,10 +16680,12 @@ function pauseAllAudioForHidden(){
       if(ytVideoId){ytPauseProgrammatic();ytMutedForHidden=true;ytCommand("mute");}
       if(liveOpen){liveMutedForHidden=true;liveCommand("mute");liveCommand("pauseVideo");}
       stopBuiltInBgm();
-      if(audioCtx&&audioCtx.state==="running"){
-        var p2=audioCtx.suspend();
-        if(p2&&p2.catch)p2.catch(function(){});
-      }
+      [audioCtx,sfxCtx].forEach(function(ctx){
+        if(ctx&&ctx.state==="running"){
+          var p2=ctx.suspend();
+          if(p2&&p2.catch)p2.catch(function(){});
+        }
+      });
     },ms);
   });
 }
@@ -16479,6 +16696,7 @@ function resumeAudioOnVisible(){
   if(ytMutedForHidden){ytMutedForHidden=false;if(ytVideoId)ytCommand("unMute");}
   if(liveMutedForHidden){liveMutedForHidden=false;if(liveOpen)liveCommand("unMute");}
   if(liveOpen&&!liveUserPaused)liveCommand("playVideo");
+  if(sfxCtx)ensureAudio(); // 멈춰 둔 효과음 컨텍스트도 다시 깨운다
   startBgm(); // 처음 메뉴·꺼짐·정지·라이브 중이면 startBgm 안에서 그대로 반환된다
 }
 window.addEventListener("pageshow",resumeAudioOnVisible);
@@ -16526,16 +16744,17 @@ function loop(now){
     G.balls.forEach(function(b){
       if(!prevBallPos[b.id])prevBallPos[b.id]={x:b.x,y:b.y};
     });
-    var guard=0;
+    var guard=0,frameEvents=[];
     while(acc>=DT&&guard<40){
       G.balls.forEach(function(b){prevBallPos[b.id]={x:b.x,y:b.y};});
       stepPhysics(G.balls,G.shot,DT);
       acc-=DT;guard++;
       if(G.shot.events.length){
+        /* 소리는 바로 내지 않고, 충돌이 일어난 물리 스텝 번호를 적어
+           둔다. 프레임 끝에서 그 스텝의 실제 시각으로 환산해 예약해야
+           한 프레임 안의 여러 충돌이 한꺼번에 뭉치지 않는다 */
         G.shot.events.forEach(function(ev){
-          clickSound(ev.speed,ev.type==="cushion");
-          if(G.shot.replayEvents)
-            G.shot.replayEvents.push({t:now-G.shot.replayT0,speed:ev.speed,type:ev.type});
+          frameEvents.push({step:guard,speed:ev.speed,type:ev.type});
           if(ev.type==="ball"&&ev.speed>680)
             spawnParticles(ev.x,ev.y,ev.speed,"#f5eeda");
         });
@@ -16547,6 +16766,18 @@ function loop(now){
        90·120Hz 화면에서 프레임마다 물리 스텝 수가 달라져도
        공이 덜컹거리지 않고 일정하게 굴러간다 */
     var alpha=clamp(acc/DT,0,1);
+    if(frameEvents.length){
+      /* 물리 끝 시각은 now-acc, 화면에 그리는 공은 보간 때문에
+         (1-alpha)*DT만큼 뒤처져 있다. 충돌 스텝이 화면에 닿은 모습으로
+         나타나는 순간에 소리가 들리도록 그만큼 더해 예약한다 */
+      var renderLagMs=(1-alpha)*DT*1000;
+      frameEvents.forEach(function(ev){
+        var relMs=-acc*1000-(guard-ev.step)*DT*1000+renderLagMs;
+        clickSound(ev.speed,ev.type==="cushion",relMs/1000);
+        if(G.shot.replayEvents)
+          G.shot.replayEvents.push({t:now-G.shot.replayT0+relMs,speed:ev.speed,type:ev.type});
+      });
+    }
     G.balls.forEach(function(b){
       var p=prevBallPos[b.id];
       b._rx=p.x+(b.x-p.x)*alpha;
