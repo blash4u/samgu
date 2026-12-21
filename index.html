@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261221-1949">
+<meta name="samgu-version" content="20261221-2029">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4463,7 +4463,7 @@ body:not(.human-mode) #game .controls.human-top{display:none !important}
 /* 기본 연습만: AI모드·치기·다시 세 버튼을 나란히 두고, 칠 공
    선택(흰공·노란공)은 다시 버튼 옆이 아니라 당구대 아래
    중간에 나란히 둔다. 다른 모드 배치는 종전 그대로다 */
-.shootrow .basicaibtn{font-size:16px;padding:6px 2px;
+.shootrow .basicaibtn{font-size:16px;line-height:1.05;padding:6px 2px;
   background:linear-gradient(180deg,#263242,#141c26);
   color:#f4d98f;border:1.5px solid rgba(232,200,126,.75);
   box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
@@ -5118,8 +5118,31 @@ body.basic-mode.in-game #game .shootrow #reviewBtn{order:4;
   body.in-game #game .retrybtn .retryicon{font-size:15px}
 }
 /* AI 대전 다시 보기 버튼은 태블릿 세로에서만 치기 옆에 둔다.
-   그 밖의 화면에서는 종전처럼 치기만 한 줄을 다 쓴다 */
+   그 밖의 화면에서는 종전처럼 치기만 한 줄을 다 쓴다.
+   태블릿이라도 표시 배율·창 크기에 따라 세로 폭이 600px 이하로
+   잡히거나, 큰 태블릿에서 포인터가 coarse로 잡히지 않으면 아래
+   태블릿 세로 배치(601~920px + 921px 이상 터치)에 걸리지 않아
+   버튼이 사라질 수 있었다. 그래서 폰 세로(480px 이하)를 제외한 세로
+   화면에서는 다시 보기 버튼이 숨김 해제된 AI 대전일 때 치기
+   우측에 같은 높이로 항상 나오게 한다. 601px 이상 태블릿
+   세로의 높이·너비는 아래 태블릿 규칙이 종전대로 정한다 */
 body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
+@media (orientation:portrait) and (min-width:481px){
+  body.ai-mode.in-game #game .shootrow{gap:7px}
+  body.ai-mode.in-game #game .shootrow #shootBtn{
+    order:1;flex:1 1 0;width:auto;min-width:0;
+    height:calc(var(--shoot-h)*1.3);
+    min-height:calc(var(--shoot-h)*1.3);font-size:22px}
+  body.ai-mode.in-game #game .shootrow #reviewBtn:not(.hidden){
+    order:2;display:inline-flex;flex:0 0 clamp(80px,11vw,96px);
+    width:auto;min-width:0;height:calc(var(--shoot-h)*1.3);
+    min-height:calc(var(--shoot-h)*1.3);padding:4px 2px;
+    flex-direction:column;gap:1px}
+  body.ai-mode.in-game #game .shootrow #reviewBtn .retryicon{
+    font-size:17px}
+  body.ai-mode.in-game #game .shootrow #reviewBtn .retrylabel{
+    display:inline;font-size:14px}
+}
 /* ===== 태블릿 세로모드: 기본 연습·자유 연습 조작부 =====
    폰 세로(600px 이하)·가로·PC 배치는 건드리지 않고, 태블릿
    세로(601~920px + 921px 이상 터치)에서만 바꾼다.
@@ -5634,7 +5657,7 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
           </div>
           <div class="shootrow">
             <!-- 기본 연습만: AI모드·치기·다시 세 버튼 -->
-            <button type="button" class="shootbtn basicaibtn hidden" id="basicAiBtn" data-i18n="basicAiBtn">AI가 치기</button>
+            <button type="button" class="shootbtn basicaibtn hidden" id="basicAiBtn" data-i18n-html="basicAiBtn">AI가<br>치기</button>
             <button class="shootbtn" id="shootBtn" data-i18n="shootBtn">치기</button>
             <button class="retrybtn hidden" id="retryBtn" aria-label="방금 친 포지션으로 돌아가 다시 치기" title="방금 친 포지션으로 돌아가 다시 치기" data-i18n-aria="retryAria" data-i18n-title="retryAria"><span class="retryicon" aria-hidden="true">↺</span><span class="retrylabel" data-i18n="retryBtn">다시 치기</span></button>
             <button class="retrybtn reviewbtn hidden" id="reviewBtn" aria-label="방금 친 샷의 길을 표시하면서 다시 재생" title="방금 친 샷의 길을 표시하면서 다시 재생" data-i18n-aria="reviewAria" data-i18n-title="reviewAria"><span class="retryicon" aria-hidden="true">▶</span><span class="retrylabel" data-i18n="reviewBtn">다시 보기</span></button>
@@ -6491,7 +6514,7 @@ devAiMismatch:{en:"differs from the calculation",zh:"与计算不同",ko:"계산
 devAiResult:{en:"Course {course} · AI calculation: {pred} → actual: {actual} · {verdict} (cushions {cushion} · balls hit {hits} · position {position})",zh:"路线 {course} · AI 计算：{pred} → 实际：{actual} · {verdict}（库边 {cushion} · 击中 {hits} 球 · 走位 {position}）",ko:"{course}번째 코스 · AI 계산 {pred} → 실제 {actual} · {verdict} (쿠션 {cushion}·적구 {hits}·포지션 {position})"},
 basicTitle:{en:"Basic Practice",zh:"基本练习",ko:"기본 연습"},
 basicMode:{en:"Basic",zh:"基本练习",ko:"기본 연습"},
-basicAiBtn:{en:"AI Shoot",zh:"AI 击球",ko:"AI가 치기"},
+basicAiBtn:{en:"AI<br>Shoot",zh:"AI<br>击球",ko:"AI가<br>치기"},
 nextSetup:{en:"Next Setup",zh:"下一个摆球",ko:"다음 세팅"},
 basicGuideStatus:{en:"This is the answer line. Press AI Shoot and the AI will play it for you; press Shoot and the answer line disappears so you can adjust and shoot it yourself",zh:"这是正解路线。点“AI 击球”AI 会按这条路线打给你看；点“击球”正解路线会消失，由你自己调整击球",ko:"정답길입니다. 「AI가 치기」를 누르면 AI가 이 길로 쳐서 보여 주고, 「치기」를 누르면 정답길이 사라져 직접 조정해서 칠 수 있습니다"},
 basicShootStatus:{en:"The answer line is hidden. Adjust aim, tip and grip, then hold Shoot to charge the cue speed gauge and release to shoot at that power",zh:"正解路线已隐藏。调整方向、击球点和握力后，长按击球蓄力、松开按该力度击球",ko:"정답길은 숨겼습니다. 방향·당점·그립을 조정하고, 치기를 누르고 있으면 큐 속도 게이지가 차오르고 놓으면 그 세기로 발사됩니다"},
