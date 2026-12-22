@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261222-2023">
+<meta name="samgu-version" content="20261222-2335">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -4991,7 +4991,7 @@ body.pad-on #retryBtn::after{content:"X";font-weight:900;opacity:.85}
 body.pad-on #basicAiBtn::after,body.pad-on #devAiBtn::after,
 body.pad-on #devAiShootBtn::after{content:" · Y";font-weight:900;opacity:.85}
 body.pad-on #exitBtn::after{content:" · B";font-weight:900;opacity:.85}
-body.pad-on .replaybar button::after{content:" · B";font-weight:900;opacity:.85}
+body.pad-on .replaybar button::after{content:" · A/B";font-weight:900;opacity:.85}
 /* ===== 기본 연습: 큐 속도 게이지도 다른 연습모드와 같다 =====
    치기를 누르고 있는 동안 게이지가 차오르고 놓으면 그 세기로
    발사되며, 가이드도 충전 중인 게이지 세기를 따라간다. 게이지
@@ -6447,6 +6447,58 @@ body.pad-screen.human-mode.in-game #game .retrybtn{
   body.pad-screen.in-game #game .controls
     .reviewbtn .retrylabel{font-size:12px}
 }
+
+/* 다시 보기 조절바: 당구대 아래에 두는 재생 위치 바. 재생 중
+   천천히 보여 주며, 끌어서 앞뒤로 옮기고 일시정지할 수 있다.
+   당구대를 가리지 않게 흐름 안에 넣어 그만큼 당구대가 줄어든다 */
+.reviewseek{flex:none;align-self:stretch;position:relative;z-index:5;
+  display:flex;align-items:center;gap:8px;height:38px;margin-top:2px;
+  padding:4px 12px 4px 6px;border-radius:999px;
+  background:rgba(10,15,22,.86);border:1px solid rgba(201,164,92,.55);
+  box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.reviewseek button{flex:none;width:36px;height:30px;min-height:30px;
+  padding:0;border-radius:999px;border:1px solid #8a6d33;cursor:pointer;
+  background:linear-gradient(180deg,#f0d48a,#c9a45c);color:#241a05;
+  font-weight:900;font-size:12px;line-height:1}
+.reviewseek input[type="range"]{flex:1 1 auto;min-width:0;width:100%;
+  height:30px;margin:0;padding:0;appearance:none;-webkit-appearance:none;
+  background:transparent;cursor:pointer;touch-action:none}
+.reviewseek input[type="range"]:focus{outline:none}
+.reviewseek input[type="range"]::-webkit-slider-runnable-track{height:4px;
+  border-radius:999px;background:linear-gradient(90deg,#e8c87e var(--seekpct,0%),
+  rgba(255,255,255,.28) var(--seekpct,0%))}
+.reviewseek input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;
+  width:16px;height:16px;margin-top:-6px;border-radius:50%;
+  border:1px solid rgba(0,0,0,.45);background:#f4d98f;
+  box-shadow:0 1px 5px rgba(0,0,0,.65)}
+.reviewseek input[type="range"]::-moz-range-track{height:4px;
+  border-radius:999px;background:rgba(255,255,255,.28)}
+.reviewseek input[type="range"]::-moz-range-progress{height:4px;
+  border-radius:999px;background:#e8c87e}
+.reviewseek input[type="range"]::-moz-range-thumb{width:15px;height:15px;
+  border-radius:50%;border:1px solid rgba(0,0,0,.45);background:#f4d98f;
+  box-shadow:0 1px 5px rgba(0,0,0,.65)}
+.reviewseek .reviewtime{flex:none;min-width:76px;text-align:center;
+  font-family:"Share Tech Mono","Noto Sans KR",monospace;
+  font-size:11.5px;font-weight:700;color:#e6dcc4;white-space:nowrap}
+@media (max-width:560px){
+  .reviewseek{gap:6px;padding-right:9px}
+  .reviewseek .reviewtime{min-width:64px;font-size:10.5px}}
+/* PC·태블릿 가로 격자에서는 당구대 칸이 풀려(display:contents)
+   조절바가 격자 칸이 되므로, 다시 보기 동안만 아래 행을 하나
+   열어 당구대 아래 한 줄로 둔다(버튼 줄·유튜브와 겹치지 않게) */
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px){
+  body.review-on.in-game:not(.pad-screen):not(.human-mode) #game{
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto auto}
+  body.review-on.in-game:not(.pad-screen):not(.human-mode)
+    #game .reviewseek{grid-column:1;grid-row:9;align-self:center;
+    justify-self:center;width:min(720px,100%);margin-top:0}
+  body.review-on.in-game:not(.pad-screen):not(.human-mode)
+    #game:has(.practiceactionbar:not(.hidden)){
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto auto auto}
+  body.review-on.in-game:not(.pad-screen):not(.human-mode)
+    #game:has(.practiceactionbar:not(.hidden)) .reviewseek{grid-row:10}
+}
 </style>
 </head>
 <body>
@@ -6499,7 +6551,7 @@ body.pad-screen.human-mode.in-game #game .retrybtn{
           <span data-i18n="feat3">자유 연습 · 공 배치</span>
           <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
         </div>
-        <p class="padhint" id="padHint" data-i18n="padHint">Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기 · B 뒤로(리플레이 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(가로모드 전용·하단 한 줄 그립/당점공/큐 속도/다시 보기·오른쪽 스틱 조절 시 큰 당점공 표시, 전체화면 우측 버튼으로 켜고 끄기)</p>
+        <p class="padhint" id="padHint" data-i18n="padHint">Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기(리플레이·다시 보기 중 A 스킵) · B 뒤로(리플레이·다시 보기 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(가로모드 전용·하단 한 줄 그립/당점공/큐 속도/다시 보기·오른쪽 스틱 조절 시 큰 당점공 표시, 전체화면 우측 버튼으로 켜고 끄기)</p>
         <div class="hero-subactions">
           <button class="livebtn" id="liveBtnMenu" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
           <button class="bgmbtn" id="ytBtnMenu" aria-pressed="false" aria-label="최신가요" title="최신가요" data-i18n="ytMenuLabel" data-i18n-aria="ytMenuLabel" data-i18n-title="ytMenuLabel">최신가요</button>
@@ -6661,6 +6713,9 @@ body.pad-screen.human-mode.in-game #game .retrybtn{
           <div class="replaybar hidden" id="replayBar"><span data-i18n="replayLabel">굿샷 리플레이</span><button id="replaySkipBtn" data-i18n="replaySkip">스킵</button></div>
           <div class="luckyaction" id="luckyAction" aria-hidden="true"><span class="firework fw1" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ffd166"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ff7a9e"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#7ee0c2"/><circle cx="72.0" cy="88.1" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ffd166"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ff7a9e"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#7ee0c2"/><circle cx="11.9" cy="72.0" r="3.2" fill="#7ee0c2"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ffd166"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ffd166"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ff7a9e"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#7ee0c2"/><circle cx="28.0" cy="11.9" r="3.2" fill="#7ee0c2"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ffd166"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ff7a9e"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#7ee0c2"/><circle cx="88.1" cy="28.0" r="3.2" fill="#7ee0c2"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span data-i18n="luckyAction">럭키!</span><span class="firework fw2" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#ff7a9e"/><circle cx="94.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#8ecbff"/><circle cx="72.0" cy="88.1" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#ff7a9e"/><circle cx="50.0" cy="94.0" r="3.2" fill="#ff7a9e"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#8ecbff"/><circle cx="11.9" cy="72.0" r="3.2" fill="#8ecbff"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#ff7a9e"/><circle cx="6.0" cy="50.0" r="3.2" fill="#ff7a9e"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#8ecbff"/><circle cx="28.0" cy="11.9" r="3.2" fill="#8ecbff"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#ff7a9e"/><circle cx="50.0" cy="6.0" r="3.2" fill="#ff7a9e"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#8ecbff"/><circle cx="88.1" cy="28.0" r="3.2" fill="#8ecbff"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span><span class="firework fw3" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="4.5" stroke-linecap="round"><line x1="67.0" y1="50.0" x2="86.0" y2="50.0" stroke="#7ee0c2"/><circle cx="94.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="64.7" y1="58.5" x2="81.2" y2="68.0" stroke="#ffd166"/><circle cx="88.1" cy="72.0" r="3.2" fill="#ffd166"/><line x1="58.5" y1="64.7" x2="68.0" y2="81.2" stroke="#ff9f6e"/><circle cx="72.0" cy="88.1" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="67.0" x2="50.0" y2="86.0" stroke="#7ee0c2"/><circle cx="50.0" cy="94.0" r="3.2" fill="#7ee0c2"/><line x1="41.5" y1="64.7" x2="32.0" y2="81.2" stroke="#ffd166"/><circle cx="28.0" cy="88.1" r="3.2" fill="#ffd166"/><line x1="35.3" y1="58.5" x2="18.8" y2="68.0" stroke="#ff9f6e"/><circle cx="11.9" cy="72.0" r="3.2" fill="#ff9f6e"/><line x1="33.0" y1="50.0" x2="14.0" y2="50.0" stroke="#7ee0c2"/><circle cx="6.0" cy="50.0" r="3.2" fill="#7ee0c2"/><line x1="35.3" y1="41.5" x2="18.8" y2="32.0" stroke="#ffd166"/><circle cx="11.9" cy="28.0" r="3.2" fill="#ffd166"/><line x1="41.5" y1="35.3" x2="32.0" y2="18.8" stroke="#ff9f6e"/><circle cx="28.0" cy="11.9" r="3.2" fill="#ff9f6e"/><line x1="50.0" y1="33.0" x2="50.0" y2="14.0" stroke="#7ee0c2"/><circle cx="50.0" cy="6.0" r="3.2" fill="#7ee0c2"/><line x1="58.5" y1="35.3" x2="68.0" y2="18.8" stroke="#ffd166"/><circle cx="72.0" cy="11.9" r="3.2" fill="#ffd166"/><line x1="64.7" y1="41.5" x2="81.2" y2="32.0" stroke="#ff9f6e"/><circle cx="88.1" cy="28.0" r="3.2" fill="#ff9f6e"/></g><circle cx="75.0" cy="60.1" r="2.4" fill="#fff3c4"/><circle cx="60.5" cy="74.9" r="2.4" fill="#fff3c4"/><circle cx="39.9" cy="75.0" r="2.4" fill="#fff3c4"/><circle cx="25.1" cy="60.5" r="2.4" fill="#fff3c4"/><circle cx="25.0" cy="39.9" r="2.4" fill="#fff3c4"/><circle cx="39.5" cy="25.1" r="2.4" fill="#fff3c4"/><circle cx="60.1" cy="25.0" r="2.4" fill="#fff3c4"/><circle cx="74.9" cy="39.5" r="2.4" fill="#fff3c4"/><circle cx="50" cy="50" r="5" fill="#fff8dc"/></svg></span></div>
         </div>
+        <!-- 다시 보기 조절바: 당구대 아래에서 재생 위치를 끌고
+             일시정지한다. 다시 보기 재생 중에만 보인다 -->
+        <div class="reviewseek hidden" id="reviewSeekBar"><button type="button" id="reviewPlayBtn" aria-label="리플레이 일시정지" title="리플레이 일시정지" data-i18n-aria="reviewPause" data-i18n-title="reviewPause">❚❚</button><input id="reviewSeekRange" type="range" min="0" max="1000" step="10" value="0" aria-label="리플레이 재생 위치" data-i18n-aria="reviewSeekAria"><span class="reviewtime" id="reviewTime">0.0 / 0.0s</span></div>
         <!-- 자유 연습 공 배치 버튼 / 기본 연습 다음 세팅:
              당구대를 가리지 않게 당구대 아래 우측에 둔다 -->
         <div class="practiceactionbar hidden" id="practiceActionBar">
@@ -6993,7 +7048,7 @@ body.pad-screen.human-mode.in-game #game .retrybtn{
         <li data-i18n-html="howto5"><b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다.</li>
         <li data-i18n-html="howto6"><b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 그 샷의 길을 테이블에 표시하면서 재생합니다. 다시 치기는 연습에서만, 다시 보기는 연습과 모바일·태블릿 AI 대전에서 쓸 수 있어요.</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
-        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 가로모드에서 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며(세로모드에서는 켜지지 않음), 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하는 동안에는 당구대 위에 큰 당점공이 흐리게 떠서 당점 위치를 보여 줍니다. 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다.</li>
+        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), 리플레이·다시 보기 중에는 공이 멈추지 않았어도 A를 누르면 스킵, B 취소·뒤로·닫기(리플레이·다시 보기 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 가로모드에서 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며(세로모드에서는 켜지지 않음), 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하는 동안에는 당구대 위에 큰 당점공이 흐리게 떠서 당점 위치를 보여 줍니다. 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
         <li data-i18n-html="howto8"><b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
         <li data-i18n-html="howto9"><b>내 점수</b> : 1점에서 시작하고, 기본연습을 마치면 3점이 바닥이 됩니다. AI 대전 승패·에버리지·하이런·전적이 엄격하게 반영돼 한 번 이겨서는 승급하지 못합니다.</li>
@@ -7006,7 +7061,7 @@ body.pad-screen.human-mode.in-game #game .retrybtn{
         <li data-i18n-html="howto15"><b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요.</li>
         <li class="howhead" data-i18n="howHead4">설정 · 음악</li>
         <li data-i18n-html="howto16"><b>음악</b> : 재즈 BGM · 최신가요 · 유튜브 링크를 설정에서 고릅니다. 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다.</li>
-        <li data-i18n-html="howto17"><b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 메뉴 설정에서 진동(쫑·럭키샷 패드 진동)과 하이라이트(굿샷 리플레이)도 켜고 끌 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다.</li>
+        <li data-i18n-html="howto17"><b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 메뉴 설정에서 진동(쫑·럭키샷 패드 진동)과 하이라이트(굿샷 리플레이 — 다시 보기처럼 천천히, 수구 길만 흐리게, 당구대 아래 조절바)도 켜고 끌 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다.</li>
       </ul>
     </div>
   </div>
@@ -7142,13 +7197,13 @@ feat1:{en:"AI 12 levels · average 8–33+",zh:"AI 十二档 · 水平 8~33+",ko
 feat2:{en:"Online versus · Two Players",zh:"在线对战 · 双人对打",ko:"온라인 대결 · 둘이 치기"},
 feat3:{en:"Free practice · place the balls",zh:"自由练习 · 自由摆球",ko:"자유 연습 · 공 배치"},
 feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리얼 · 패턴 실습"},
-padHint:{en:"Xbox pad connected · Left stick aim · LB/RB fine aim · D-pad grip · Right stick spin · L3 switch aim target (other object ball) · R3 grip · LT precision · Hold A to shoot · B back (skip during replay) · X retry · Y AI · Menu settings · View how to shoot · Pad Screen turns on automatically in landscape with grip/spin ball/cue speed/watch-again in one bottom line and a large faint spin ball while adjusting with the right stick (toggle with the button right of Fullscreen)",zh:"Xbox 手柄已连接 · 左摇杆瞄准 · LB/RB 微调 · 十字键握力 · 右摇杆击点 · L3 切换瞄准目标（另一颗目标球）· R3 握力 · LT 精密 · 长按 A 击球 · B 返回（回放时跳过） · X 重打 · Y AI · 菜单键设置 · 视图键击球方法 · 手柄专用画面横屏自动开启，底部一行显示握力/击点球/球杆速度/再看一次，右摇杆调节时大画面半透明显示击点球（用全屏右侧按钮开关）",ko:"Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기 · B 뒤로(리플레이 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(가로모드 전용·하단 한 줄 그립/당점공/큐 속도/다시 보기·오른쪽 스틱 조절 시 큰 당점공 표시, 전체화면 우측 버튼으로 켜고 끄기)"},
+padHint:{en:"Xbox pad connected · Left stick aim · LB/RB fine aim · D-pad grip · Right stick spin · L3 switch aim target (other object ball) · R3 grip · LT precision · Hold A to shoot (A skips during replay/watch-again) · B back (also skips then) · X retry · Y AI · Menu settings · View how to shoot · Pad Screen turns on automatically in landscape with grip/spin ball/cue speed/watch-again in one bottom line and a large faint spin ball while adjusting with the right stick (toggle with the button right of Fullscreen)",zh:"Xbox 手柄已连接 · 左摇杆瞄准 · LB/RB 微调 · 十字键握力 · 右摇杆击点 · L3 切换瞄准目标（另一颗目标球）· R3 握力 · LT 精密 · 长按 A 击球（回放/再看一次时按 A 跳过）· B 返回（此时也跳过） · X 重打 · Y AI · 菜单键设置 · 视图键击球方法 · 手柄专用画面横屏自动开启，底部一行显示握力/击点球/球杆速度/再看一次，右摇杆调节时大画面半透明显示击点球（用全屏右侧按钮开关）",ko:"Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기(리플레이·다시 보기 중 A 스킵) · B 뒤로(리플레이·다시 보기 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(가로모드 전용·하단 한 줄 그립/당점공/큐 속도/다시 보기·오른쪽 스틱 조절 시 큰 당점공 표시, 전체화면 우측 버튼으로 켜고 끄기)"},
 padConnected:{en:"Xbox pad connected — D-pad / left stick to move, A select, B back",zh:"Xbox 手柄已连接 — 十字键/左摇杆移动，A 选择，B 返回",ko:"Xbox 패드 연결됨 — 방향키·왼쪽 스틱 이동, A 선택, B 뒤로"},
 padDisconnected:{en:"Pad disconnected",zh:"手柄已断开",ko:"패드 연결이 끊겼습니다"},
 padScreenBtn:{en:"Pad Screen",zh:"手柄专用画面",ko:"패드전용화면"},
 padScreenOn:{en:"Pad Screen on — table enlarged to fit the screen",zh:"手柄专用画面已开启 — 球台已放大至贴合屏幕",ko:"패드전용화면 켜짐 — 당구대를 화면에 딱 맞게 키웠습니다"},
 padScreenOff:{en:"Pad Screen off",zh:"手柄专用画面已关闭",ko:"패드전용화면 꺼짐"},
-howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), LB/RB are ultra-fine aim (tap / hold to accelerate; LB left, RB right), D-pad adjusts grip (up/down and left/right; up/right stronger, down/left weaker), right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT is precision mode. Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI Shoot · Dev AI Shoot), B cancel/back/close (skips during a good-shot replay), Menu settings, View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or LT/RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it (LT slow), A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn. The pad rumbles when a kiss occurs or on a lucky shot. Connecting a pad automatically switches to the Pad Screen in landscape (it never turns on in portrait), which enlarges the table to fit the screen, keeps grip (left), the spin ball (center), cue speed (right) and Watch again (far right) in one bottom line styled like the top info strip, and shows a large faint spin ball over the table while you adjust spin with the right stick; the Pad Screen button right of the Fullscreen button (visible only in landscape while a pad is connected) turns it on and off, and disconnecting the pad exits it.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），LB/RB 超微瞄准（点按/长按加速，LB 左、RB 右），十字键调握力（上下与左右，上/右更强、下/左更弱），右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 精密模式。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 击球 · 开发者 AI 击球），B 取消/返回/关闭（好球回放时跳过），菜单键设置，视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 LT/RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动（LT 慢速），A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。发生吻球或幸运球时手柄会震动。连接手柄后会在横屏时自动切换到手柄专用画面（竖屏时不会开启），把球台放大到贴合屏幕，底部只保留一行握力（左）·击点球（中）·球杆速度（右）·再看一次（最右），样式与上方信息条统一；用右摇杆调节击点时，球台上会半透明地大画面显示击点球；全屏按钮右侧的手柄专用画面按钮（仅在连接手柄的横屏时显示）可以开关它，断开手柄即退出。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 가로모드에서 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며(세로모드에서는 켜지지 않음), 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하는 동안에는 당구대 위에 큰 당점공이 흐리게 떠서 당점 위치를 보여 줍니다. 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다."},
+howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), LB/RB are ultra-fine aim (tap / hold to accelerate; LB left, RB right), D-pad adjusts grip (up/down and left/right; up/right stronger, down/left weaker), right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT is precision mode. Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI Shoot · Dev AI Shoot), A skips during a replay/watch-again even while the balls are still moving, B cancel/back/close (also skips then), Menu settings, View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or LT/RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it (LT slow), A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn. The pad rumbles when a kiss occurs or on a lucky shot. Connecting a pad automatically switches to the Pad Screen in landscape (it never turns on in portrait), which enlarges the table to fit the screen, keeps grip (left), the spin ball (center), cue speed (right) and Watch again (far right) in one bottom line styled like the top info strip, and shows a large faint spin ball over the table while you adjust spin with the right stick; the Pad Screen button right of the Fullscreen button (visible only in landscape while a pad is connected) turns it on and off, and disconnecting the pad exits it.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），LB/RB 超微瞄准（点按/长按加速，LB 左、RB 右），十字键调握力（上下与左右，上/右更强、下/左更弱），右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 精密模式。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 击球 · 开发者 AI 击球），回放/再看一次时即使球未停下按 A 也跳过，B 取消/返回/关闭（此时也跳过），菜单键设置，视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 LT/RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动（LT 慢速），A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。发生吻球或幸运球时手柄会震动。连接手柄后会在横屏时自动切换到手柄专用画面（竖屏时不会开启），把球台放大到贴合屏幕，底部只保留一行握力（左）·击点球（中）·球杆速度（右）·再看一次（最右），样式与上方信息条统一；用右摇杆调节击点时，球台上会半透明地大画面显示击点球；全屏按钮右侧的手柄专用画面按钮（仅在连接手柄的横屏时显示）可以开关它，断开手柄即退出。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), 리플레이·다시 보기 중에는 공이 멈추지 않았어도 A를 누르면 스킵, B 취소·뒤로·닫기(리플레이·다시 보기 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 가로모드에서 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며(세로모드에서는 켜지지 않음), 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하는 동안에는 당구대 위에 큰 당점공이 흐리게 떠서 당점 위치를 보여 줍니다. 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다."},
 devGuideThink:{en:"Shooting the guide as-is",zh:"按当前引导线击球",ko:"가이드 그대로 치는 중"},
 devGuideStatus:{en:"Shooting the current guide exactly — angle, spin, grip and cue speed locked as shown",zh:"按当前引导线原样击球 — 角度、击点、握力与球杆速度固定",ko:"현재 가이드 그대로 칩니다 — 조준 각도·당점·그립·큐 속도를 화면 값으로 고정"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
@@ -7306,8 +7361,11 @@ shootBtn:{en:"Shoot",zh:"击球",ko:"치기"},
 basicResetBtn:{en:"Reset",zh:"重置",ko:"리셋"},
 retryBtn:{en:"Shoot again",zh:"再打一次",ko:"다시 치기"},
 reviewBtn:{en:"Watch again",zh:"再看一次",ko:"다시 보기"},
-reviewAria:{en:"Replay the shot you just played with its path shown",zh:"显示刚才击球的路线并回放",ko:"방금 친 샷의 길을 표시하면서 다시 재생"},
-reviewStatus:{en:"Replaying your last shot — its path is shown on the table",zh:"正在回放刚才的击球 — 路线已显示在球台上",ko:"방금 친 샷을 다시 재생합니다 — 길이 테이블에 표시됩니다"},
+reviewAria:{en:"Replay the shot you just played slowly, with only the cue-ball path shown faintly",zh:"缓慢回放刚才的击球，只淡淡显示母球路线",ko:"방금 친 샷을 수구 길만 흐리게 표시하면서 천천히 다시 재생"},
+reviewStatus:{en:"Replaying slowly — only the faint cue-ball path is shown; drag the bar below the table to move through it",zh:"正在缓慢回放 — 只淡淡显示母球路线；拖动球台下方的调节条可移动位置",ko:"천천히 다시 재생합니다 — 수구 길만 흐리게 보이고, 당구대 아래 조절바를 끌면 위치를 옮길 수 있습니다"},
+reviewSeekAria:{en:"Replay playback position",zh:"回放播放位置",ko:"리플레이 재생 위치"},
+reviewPlay:{en:"Play replay",zh:"播放回放",ko:"리플레이 재생"},
+reviewPause:{en:"Pause replay",zh:"暂停回放",ko:"리플레이 일시정지"},
 reviewDoneStatus:{en:"Replay finished",zh:"回放结束",ko:"다시 보기가 끝났습니다"},
 reviewNoShot:{en:"No shot to watch yet",zh:"还没有可回放的击球",ko:"아직 다시 볼 샷이 없습니다"},
 retryAria:{en:"Go back to the position you just shot and shoot again",zh:"回到刚才击球的球形再打",ko:"방금 친 포지션으로 돌아가 다시 치기"},
@@ -7316,7 +7374,7 @@ retryNoShot:{en:"No shot yet, so the layout stays — tip reset to center",zh:"�
 replayLabel:{en:"Good-shot replay",zh:"好球回放",ko:"굿샷 리플레이"},
 replayShort:{en:"Replay",zh:"回放",ko:"리플레이"},
 replaySkip:{en:"Skip",zh:"跳过",ko:"스킵"},
-replayStatus:{en:"Good-shot replay — press Skip to move on right away",zh:"好球回放 — 按跳过可立即继续",ko:"굿샷 리플레이 — 스킵을 누르면 바로 넘어갑니다"},
+replayStatus:{en:"Good-shot replay, slowly — only the faint cue-ball path is shown; drag the bar below the table, pause, or press Skip",zh:"好球回放，缓慢播放 — 只淡淡显示母球路线；可拖动球台下方调节条、暂停或跳过",ko:"굿샷 리플레이를 천천히 재생합니다 — 수구 길만 흐리게 보이고, 당구대 아래 조절바를 끌거나 일시정지·스킵할 수 있습니다"},
 luckyAction:{en:"LUCKY!",zh:"幸运！",ko:"럭키!"},
 luckyBanner:{en:"Lucky shot! {score} pts",zh:"幸运球！{score} 分",ko:"행운샷! {score}점"},
 luckySubKiss:{en:"Lucky! The kiss opened the way",zh:"幸运！吻球打开了路线",ko:"럭키! 키스가 길을 열어 줬어요"},
@@ -7406,7 +7464,7 @@ howto2:{en:"<b>Fine aim</b> : ◀ ▶ buttons · mouse wheel · Q/E · left/righ
 howto3:{en:"<b>Tip</b> : WASD · drag the tip ball · quick-select buttons.",zh:"<b>击球点</b>：WASD · 拖动击球点球 · 快捷选择按钮。",ko:"<b>당점</b> : WASD · 당점 공 드래그 · 빠른 선택 버튼으로 고릅니다."},
 howto7:{en:"<b>Grip</b> : adjust with the slider. At the same cue speed, it changes how much power reaches the ball.",zh:"<b>握杆力度</b>：用滑杆调节。球杆速度相同时，它改变传递到母球的力量比例。",ko:"<b>그립(손힘)</b> : 슬라이더로 조절합니다. 같은 큐 속도라도 공에 전달되는 비율이 달라집니다."},
 howto5:{en:"<b>Shoot · Cue speed</b> : hold the Shoot button (or Space) and the cue-speed gauge fills, then comes back at the end. Releasing shoots at that speed.",zh:"<b>击球 · 球杆速度</b>：按住击球按钮（或空格），球杆速度计量条会填充，到头后返回。松开时以该速度击球。",ko:"<b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다."},
-howto6:{en:"<b>Shoot again / Watch again</b> : Shoot again returns to the position just before your last shot; Watch again replays that shot with its path shown on the table. Shoot again is practice only; Watch again also works in AI matches on a phone or tablet, pausing the AI while it plays.",zh:"<b>再打一次 / 再看一次</b>：再打一次回到上一杆之前的位置；再看一次在球台上显示路线并回放刚才的击球。再打一次仅限练习；再看一次也可在手机和平板的 AI 对战中使用，播放时 AI 会暂停。",ko:"<b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 그 샷의 길을 테이블에 표시하면서 재생합니다. 다시 치기는 연습에서만, 다시 보기는 연습과 모바일·태블릿 AI 대전에서 쓸 수 있어요."},
+howto6:{en:"<b>Shoot again / Watch again</b> : Shoot again returns to the position just before your last shot; Watch again replays that shot slowly with only the cue-ball path shown faintly, and the bar below the table lets you drag through it or pause. Shoot again is practice only; Watch again also works in AI matches on a phone or tablet, pausing the AI while it plays.",zh:"<b>再打一次 / 再看一次</b>：再打一次回到上一杆之前的位置；再看一次只淡淡显示母球路线并缓慢回放刚才的击球，球台下方的调节条可拖动位置或暂停。再打一次仅限练习；再看一次也可在手机和平板的 AI 对战中使用，播放时 AI 会暂停。",ko:"<b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 수구 길만 흐리게 표시하면서 그 샷을 천천히 재생합니다. 당구대 아래 조절바를 끌면 위치를 옮기고 일시정지할 수도 있어요. 다시 치기는 연습에서만, 다시 보기는 연습과 모바일·태블릿 AI 대전에서 쓸 수 있어요."},
 howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
 howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 점 · 칭호"},
 howto8:{en:"<b>Guide</b> : in AI matches it shows the full path, exactly as in practice — on your turn and the AI's turn alike. Only online matches follow your own level: Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). In Two Players it always goes to the 3rd cushion, whatever your level. Free practice and 4-ball show the full path to the second ball and only a little after it. In practice and AI matches you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI 对战中与练习模式一样显示完整路线，自己的回合和 AI 回合都一样。只有在线对战才按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。双人对打中不论水平，始终显示到第三库。自由练习和四球显示到第二目标球的完整路线，之后只显示一小段。练习和 AI 对战时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
@@ -7420,7 +7478,7 @@ howto14:{en:"<b>ID · Google sign-in</b> : your ID looks like Nickname#XXXX. Aft
 howto15:{en:"<b>Tutorial</b> : open it from Settings — key patterns come first, and tapping a pattern places the balls for an easy drill. Systems and terms are there too, and in practice mode you can open it right from Settings.",zh:"<b>教程</b>：在设置中打开 — 核心球路排在最前面，点击球路就会摆好球形轻松练习。里面也有系统计算法和术语，练习模式中可直接从设置打开。",ko:"<b>튜토리얼</b> : 설정에서 열면 핵심 패턴이 제일 앞에 나오고, 패턴을 누르면 공이 배치돼 쉽게 실습할 수 있습니다. 시스템 계산법·용어도 있고, 연습모드에서는 설정에서 바로 불러올 수 있어요."},
 howHead4:{en:"Settings · Music",zh:"设置 · 音乐",ko:"설정 · 음악"},
 howto16:{en:"<b>Music</b> : choose jazz BGM, latest hits, or a YouTube link in Settings. Only one plays at a time, and it keeps playing after you close Settings.",zh:"<b>音乐</b>：在设置中选择爵士 BGM、最新歌曲或 YouTube 链接。一次只播放一种，关闭设置后音乐继续播放。",ko:"<b>음악</b> : 재즈 BGM · 최신가요 · 유튜브 링크를 설정에서 고릅니다. 한 번에 하나만 재생되고, 설정창을 닫아도 음악은 계속 나옵니다."},
-howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. In the menu Settings you can also toggle Vibration (pad rumble on a kiss or lucky shot) and Highlights (the good-shot replay). During a match, Settings also has Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。在菜单设置中还可以开关震动（吻球·幸运球时手柄震动）和精彩回放（好球回放）。比赛中设置里还有返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 메뉴 설정에서 진동(쫑·럭키샷 패드 진동)과 하이라이트(굿샷 리플레이)도 켜고 끌 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
+howto17:{en:"<b>More settings</b> : LIVE pro tournament streams, language, sound, and fullscreen. In the menu Settings you can also toggle Vibration (pad rumble on a kiss or lucky shot) and Highlights (the good-shot replay, shown slowly with only the faint cue-ball path and the seek bar below the table). During a match, Settings also has Menu; during practice, Re-rack and Next Pattern.",zh:"<b>其他设置</b>：LIVE 职业比赛直播、语言、声音、全屏。在菜单设置中还可以开关震动（吻球·幸运球时手柄震动）和精彩回放（好球回放，缓慢播放，只淡淡显示母球路线，球台下方有调节条）。比赛中设置里还有返回菜单；练习时有重新摆球和下一个球型。",ko:"<b>기타 설정</b> : LIVE 프로 대회 생중계, 언어, 소리, 전체화면을 쓸 수 있습니다. 메뉴 설정에서 진동(쫑·럭키샷 패드 진동)과 하이라이트(굿샷 리플레이 — 다시 보기처럼 천천히, 수구 길만 흐리게, 당구대 아래 조절바)도 켜고 끌 수 있습니다. 경기 중 설정에서는 메뉴로, 연습 중에는 다시 배치 · 다음 패턴도 됩니다."},
 manual:{en:"How to Play",zh:"使用方法",ko:"사용법"},
 manualHead1:{en:"How to Start a Game",zh:"如何开始游戏",ko:"게임 시작 방법"},
 manualStart1:{en:"<b>Order</b> : choose the target score (5 · 10 · 15 · 20) first, then press a match type to enter it right away with the current settings. For Online, press Online to open the connection options; once connected, the host presses Online again to start.",zh:"<b>顺序</b>：先选择目标分数（5 · 10 · 15 · 20），再按对战方式即可用当前设置立即进入。在线对决先按在线对决打开连接选项，连接后由房主再按一次在线对决开始。",ko:"<b>순서</b> : 목표 점수(5·10·15·20)를 먼저 고른 뒤 대전 방식을 누르면 현재 설정 그대로 바로 들어갑니다. 온라인 대결은 눌러 연결 칸을 열고, 연결된 뒤 방장이 온라인 대결을 한 번 더 누르면 시작됩니다."},
@@ -11457,32 +11515,19 @@ function draw(){
     });
     ctx.restore();
   }
-  /* 다시 보기 재생 중에는 방금 친 길 전체를 표시한다. 수구 길은
-     금색으로 굵게, 적구 길은 공 색으로 옅게 그어 구분한다 */
-  if(REPLAY&&REPLAY.review&&REPLAY.trails){
-    var reviewColors={white:"rgba(255,255,255,.55)",
-      yellow:"rgba(255,211,77,.55)",red:"rgba(255,107,107,.55)",
-      red2:"rgba(255,107,107,.55)"};
-    ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
-    Object.keys(REPLAY.trails).forEach(function(id){
-      var pts=REPLAY.trails[id];
-      if(!pts||pts.length<2)return;
-      var isCue=id===REPLAY.cue;
-      if(isCue){
-        ctx.strokeStyle="rgba(0,0,0,.35)";
-        ctx.lineWidth=5.2/view.zoom;
-        ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
-        pts.forEach(function(pt){ctx.lineTo(pt.x,pt.y);});
-        ctx.stroke();
-      }
-      ctx.strokeStyle=isCue?"rgba(255,214,90,.95)"
-        :(reviewColors[id]||"rgba(255,255,255,.55)");
-      ctx.lineWidth=(isCue?3.2:2)/view.zoom;
-      ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
-      pts.forEach(function(pt){ctx.lineTo(pt.x,pt.y);});
+  /* 다시 보기·굿샷 리플레이 재생 중에는 수구 길만 흐리게
+     표시한다. 적구 길은 그리지 않아 수구가 간 길만 따라간다 */
+  if(REPLAY&&REPLAY.trails){
+    var cuePts=REPLAY.trails[REPLAY.cue];
+    if(cuePts&&cuePts.length>=2){
+      ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.strokeStyle="rgba(255,214,90,.40)";
+      ctx.lineWidth=2.4/view.zoom;
+      ctx.beginPath();ctx.moveTo(cuePts[0].x,cuePts[0].y);
+      cuePts.forEach(function(pt){ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
-    });
-    ctx.restore();
+      ctx.restore();
+    }
   }
   /* AI가 길을 고르는 동안에도 큐는 보인다. 조준 위치를 이리저리
      옮겨 보는 모션이 그 단계의 연출이고, 가이드는 그리지 않아
@@ -15433,6 +15478,79 @@ var humanTopReplay=null;
 function hideReplayBar(){
   $("replayBar").classList.add("hidden");
   if(humanTopReplay)humanTopReplay.classList.add("hidden");
+  hideReviewSeek();
+}
+/* 리플레이 조절바(당구대 아래): 다시 보기와 굿샷 리플레이
+   모두 재생 위치를 끌어서 옮기고 일시정지할 수 있다 */
+function syncReviewPlayBtn(){
+  var btn=$("reviewPlayBtn");if(!btn)return;
+  var paused=!!(REPLAY&&REPLAY.paused);
+  btn.textContent=paused?"▶":"❚❚";
+  btn.setAttribute("data-i18n-aria",paused?"reviewPlay":"reviewPause");
+  btn.setAttribute("data-i18n-title",paused?"reviewPlay":"reviewPause");
+  btn.setAttribute("aria-label",tr(paused?"reviewPlay":"reviewPause"));
+  btn.title=tr(paused?"reviewPlay":"reviewPause");
+}
+function syncReviewSeekUI(){
+  var r=REPLAY;if(!r)return;
+  var range=$("reviewSeekRange"),time=$("reviewTime");
+  var pct=clamp(r.curT/r.lastT*100,0,100);
+  if(range){
+    if(!r.scrubbing)range.value=Math.round(pct*10);
+    range.style.setProperty("--seekpct",pct.toFixed(1)+"%");
+  }
+  if(time)time.textContent=(r.curT/1000).toFixed(1)+" / "+
+    (r.lastT/1000).toFixed(1)+"s";
+}
+function showReviewSeek(){
+  var bar=$("reviewSeekBar");if(bar)bar.classList.remove("hidden");
+  document.body.classList.add("review-on");
+  syncReviewPlayBtn();syncReviewSeekUI();
+}
+function hideReviewSeek(){
+  var bar=$("reviewSeekBar");if(bar)bar.classList.add("hidden");
+  document.body.classList.remove("review-on");
+}
+/* 녹화된 프레임 사이를 보간해 그 시각의 공 자리를 놓는다 */
+function applyReplayAt(r,t){
+  var frames=r.frames,i=0;
+  while(i<frames.length-2&&frames[i+1].t<t)i++;
+  var a=frames[i],b=frames[i+1];
+  var k=b.t>a.t?clamp((t-a.t)/(b.t-a.t),0,1):0;
+  a.balls.forEach(function(ab,j){
+    var ball=ballById(G.balls,ab.id),bb=b.balls[j];
+    if(ball&&bb){
+      ball.x=ab.x+(bb.x-ab.x)*k;
+      ball.y=ab.y+(bb.y-ab.y)*k;
+      ball._rx=ball.x;ball._ry=ball.y;
+    }
+  });
+}
+/* 조절바로 위치를 옮긴다. 건너뛴 충돌 소리는 내지 않고,
+   처음 가까이로 돌아가면 다시 재생할 때 타격 소리가 난다 */
+function seekReview(t){
+  var r=REPLAY;if(!r||r.done)return;
+  r.curT=clamp(t,0,r.lastT*0.999);
+  r.waitMs=0;r.lastNow=0;
+  r.evIdx=0;
+  while(r.evIdx<r.events.length&&r.events[r.evIdx].t<=r.curT)r.evIdx++;
+  r.struck=r.curT>80;
+  applyReplayAt(r,r.curT);
+  syncReviewSeekUI();
+  draw();
+}
+/* 프레임에서 공별 궤적을 만든다(수구 길 표시에 쓴다) */
+function buildReplayTrails(frames){
+  var trails={};
+  frames.forEach(function(f){
+    f.balls.forEach(function(b){
+      var pts=trails[b.id]||(trails[b.id]=[]);
+      var last=pts[pts.length-1];
+      if(!last||Math.hypot(b.x-last.x,b.y-last.y)>2.5)
+        pts.push({x:b.x,y:b.y});
+    });
+  });
+  return trails;
 }
 function cancelGoodShotReplay(){
   if(REPLAY){REPLAY.done=true;REPLAY=null;}
@@ -15442,13 +15560,17 @@ function startGoodShotReplay(shot,token,proceed){
   var frames=shot.replayFrames,events=shot.replayEvents||[];
   var finalBalls=G.balls.map(function(b){return {id:b.id,x:b.x,y:b.y};});
   var lastT=frames[frames.length-1].t;
-  /* 너무 길면 압축해 최대 4.5초, 짧으면 살짝 느리게 보여 준다 */
-  var dur=clamp(lastT*1.15,1200,4500);
+  /* 다시 보기와 같은 방식: 천천히(약 2.2배) 재생하고 수구
+     길만 흐리게 보이며, 당구대 아래 조절바로 옮길 수 있다 */
+  var dur=clamp(lastT*2.2,2600,12000);
   var human=cfg.mode==="human";
   REPLAY={token:token,frames:frames,events:events,finalBalls:finalBalls,
     dur:dur,lastT:Math.max(lastT,1),proceed:proceed,done:false,
-    shooter:G.turn,human:human,
-    waitUntil:performance.now()+900,playT0:0,evIdx:0,struck:false,pwr:shot.replayPwr||0.5};
+    shooter:G.turn,human:human,trails:buildReplayTrails(frames),
+    cue:shot.cueId||cueIdOf(G.turn),
+    waitMs:900,curT:0,lastNow:0,started:false,
+    paused:false,scrubbing:false,wasPaused:false,evIdx:0,
+    struck:false,pwr:shot.replayPwr||0.5};
   G.phase="replay";
   /* 둘이 치기에서는 친 사람 쪽에는 스킵을 두지 않고 상대 쪽에만
      둔다(아래=0번 팀, 위=1번 팀). 다른 대결에서는 원래 바의
@@ -15468,8 +15590,11 @@ function startGoodShotReplay(shot,token,proceed){
   syncReplayRect();
   $("replayBar").classList.remove("hidden");
   if(humanTopReplay)humanTopReplay.classList.remove("hidden");
-  setStatus(tr(human?"replayStatus":"replayLabel"));
+  showReviewSeek();
+  applyReplayAt(REPLAY,0);
+  setStatus(tr("replayStatus"));
   updateUI();
+  draw();
   requestAnimationFrame(replayFrame);
 }
 function finishGoodShotReplay(){
@@ -15504,20 +15629,13 @@ function capturePracticeReview(shot){
   if(!G||(!(G.solo||G.practice)&&
     !(cfg.mode==="ai"&&!G.lag)))return;
   if(!shot.replayFrames||shot.replayFrames.length<2)return;
-  var trails={};
-  shot.replayFrames.forEach(function(f){
-    f.balls.forEach(function(b){
-      var pts=trails[b.id]||(trails[b.id]=[]);
-      var last=pts[pts.length-1];
-      if(!last||Math.hypot(b.x-last.x,b.y-last.y)>2.5)
-        pts.push({x:b.x,y:b.y});
-    });
-  });
+  var trails=buildReplayTrails(shot.replayFrames);
   G.lastReview={frames:shot.replayFrames,
     events:shot.replayEvents||[],pwr:shot.replayPwr||0.5,
     trails:trails,cue:shot.cueId||cueIdOf(G.turn)};
 }
-/* 다시 보기: 방금 친 3쿠션의 길을 테이블에 표시하면서 재생한다.
+/* 다시 보기: 수구 길만 흐리게 표시하면서 천천히 재생한다.
+   당구대 아래 조절바로 위치를 끌고 일시정지할 수 있다.
    공이 멈추고 판정까지 끝난 뒤(조준 단계)에만 시작하므로,
    재생이 끝나면 재생 전 자리에서 그대로 이어서 칠 수 있다.
    AI 대전에서는 내 차례든 AI 차례든 볼 수 있다. AI 차례에
@@ -15540,12 +15658,14 @@ function startPracticeReview(){
   var restore=G.balls.map(function(b){
     return {id:b.id,x:b.x,y:b.y,hidden:!!b.hidden};});
   var lastT=frames[frames.length-1].t;
+  /* 천천히 볼 수 있게 실제 시간의 약 2.2배로 늘려 재생한다 */
   REPLAY={token:G.token,frames:frames,events:rev.events,
-    finalBalls:restore,dur:clamp(lastT*1.15,1200,4500),
+    finalBalls:restore,dur:clamp(lastT*2.2,2600,12000),
     lastT:Math.max(lastT,1),proceed:null,done:false,
     shooter:G.turn,human:false,review:true,trails:rev.trails,
     cue:rev.cue,restoreTurn:G.turn,resumeAI:resumeAI,
-    waitUntil:performance.now()+350,playT0:0,evIdx:0,
+    waitMs:350,curT:0,lastNow:0,started:false,
+    paused:false,scrubbing:false,wasPaused:false,evIdx:0,
     struck:false,pwr:rev.pwr};
   G.phase="replay";
   hideBanner();
@@ -15559,6 +15679,8 @@ function startPracticeReview(){
   if(humanTopReplay)humanTopReplay.classList.add("hidden");
   syncReplayRect();
   bar.classList.remove("hidden");
+  showReviewSeek();
+  applyReplayAt(REPLAY,0);
   setStatus(tr("reviewStatus"));
   updateUI();
   draw();
@@ -15568,37 +15690,57 @@ function replayFrame(now){
   var r=REPLAY;if(!r||r.done)return;
   if(!G||G.token!==r.token){cancelGoodShotReplay();return;}
   syncReplayRect();
-  if(now<r.waitUntil){requestAnimationFrame(replayFrame);return;} // 득점 배너를 먼저 보여 준다
-  if(!r.playT0){
-    r.playT0=now;
-    hideBanner();
-    if(!r.struck){r.struck=true;strikeSound(r.pwr,false);}
-  }
-  var t=(now-r.playT0)/r.dur*r.lastT;
-  if(t>=r.lastT){finishGoodShotReplay();return;}
-  var frames=r.frames,i=0;
-  while(i<frames.length-2&&frames[i+1].t<t)i++;
-  var a=frames[i],b=frames[i+1];
-  var k=b.t>a.t?clamp((t-a.t)/(b.t-a.t),0,1):0;
-  a.balls.forEach(function(ab,j){
-    var ball=ballById(G.balls,ab.id),bb=b.balls[j];
-    if(ball&&bb){
-      ball.x=ab.x+(bb.x-ab.x)*k;
-      ball.y=ab.y+(bb.y-ab.y)*k;
-      ball._rx=ball.x;ball._ry=ball.y;
+  /* 프레임 간격은 0~100ms로 묶는다. 탭을 다녀오거나 화면이
+     멈췄다 돌아와도 재생 위치가 한 번에 튀지 않는다 */
+  var dt=r.lastNow?clamp(now-r.lastNow,0,100):0;
+  r.lastNow=now;
+  if(r.waitMs>0){r.waitMs-=dt;
+    requestAnimationFrame(replayFrame);return;} // 득점 배너를 먼저 보여 준다
+  if(!r.started){r.started=true;hideBanner();}
+  if(!r.paused&&!r.scrubbing){
+    if(!r.struck&&r.curT<=80){
+      r.struck=true;strikeSound(r.pwr,false);}
+    r.curT+=dt/r.dur*r.lastT;
+    if(r.curT>=r.lastT){finishGoodShotReplay();return;}
+    /* 출력 지연만큼 먼저 예약해야 닿는 화면과 소리가 겹친다 */
+    var sctx=sfxContext();
+    var latencyMs=sctx?((sctx.outputLatency||sctx.baseLatency||0)*1000):0;
+    var scale=r.dur/r.lastT;
+    while(r.evIdx<r.events.length&&
+        r.events[r.evIdx].t<=r.curT+latencyMs/scale){
+      var ev=r.events[r.evIdx++];
+      clickSound(ev.speed,ev.type==="cushion",(ev.t-r.curT)*scale/1000);
     }
-  });
-  /* 출력 지연만큼 먼저 예약해야 닿는 화면과 소리가 겹친다 */
-  var sctx=sfxContext();
-  var latencyMs=sctx?((sctx.outputLatency||sctx.baseLatency||0)*1000):0;
-  var scale=r.dur/r.lastT;
-  while(r.evIdx<r.events.length&&r.events[r.evIdx].t<=t+latencyMs/scale){
-    var ev=r.events[r.evIdx++];
-    clickSound(ev.speed,ev.type==="cushion",(ev.t-t)*scale/1000);
   }
+  applyReplayAt(r,r.curT);
+  syncReviewSeekUI();
   draw();
   requestAnimationFrame(replayFrame);
 }
+/* 리플레이 조절바 조작: 끌면 그 자리에서 멈춰 보여 주고,
+   놓으면 끌기 전 재생 상태로 이어서 재생한다 */
+$("reviewSeekRange").addEventListener("input",function(){
+  if(!REPLAY)return;
+  seekReview(parseFloat(this.value)/1000*REPLAY.lastT);
+});
+$("reviewSeekRange").addEventListener("pointerdown",function(){
+  if(!REPLAY)return;
+  REPLAY.scrubbing=true;REPLAY.wasPaused=REPLAY.paused;
+});
+["pointerup","pointercancel"].forEach(function(type){
+  $("reviewSeekRange").addEventListener(type,function(){
+    if(!REPLAY)return;
+    REPLAY.scrubbing=false;REPLAY.paused=REPLAY.wasPaused;
+    REPLAY.lastNow=0;
+    syncReviewPlayBtn();syncReviewSeekUI();
+  });
+});
+$("reviewPlayBtn").addEventListener("click",function(){
+  if(!REPLAY)return;
+  REPLAY.paused=!REPLAY.paused;
+  REPLAY.lastNow=0;
+  syncReviewPlayBtn();
+});
 $("replaySkipBtn").addEventListener("click",function(){
   /* 아래쪽은 0번 팀 자리: 둘이 치기에서는 상대(1번 팀)가 쳤을
      때만, 그 밖의 대결에서는 가로모드에 보이는 버튼으로
@@ -21889,7 +22031,8 @@ acctInit();
      종전 R3 당점 중심은 화면 버튼 선택의 중심 당점 버튼으로 옮겼다)
    - A 길게 눌러 큐 속도 충전·놓아 발사, X 다시·리셋,
      Y AI 보조(기본 연습 AI모드·개발자 AI가 치기),
-     B 취소·뒤로(굿샷 리플레이 중에는 스킵),
+     B 취소·뒤로, 리플레이·다시 보기 중에는 공이 안 멈췄어도
+     A/B 스킵,
      메뉴 버튼 설정, 보기 버튼 치는 방법, 방향키 상하·좌우 그립
      (위·오른쪽 세게, 아래·왼쪽 약하게)
    - 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택,
@@ -22387,7 +22530,9 @@ function padAiAssist(){
   else if(G.devTest)b=$("devAiBtn"); /* 가이드 스냅샷 그대로 친다 */
   if(b&&!b.classList.contains("hidden")&&!b.disabled)b.click();
 }
-/* 굿샷 리플레이 중 B는 나가기가 아니라 스킵이다. 둘이 치기에서는
+/* 리플레이·다시 보기 중 A/B는 나가기·충전이 아니라 스킵이다.
+   재생 중인 공이 아직 멈추지 않았어도(일시정지·조절 중 포함)
+   A를 누른 순간 바로 끝낸다. 둘이 치기에서는
    스킵 버튼과 같은 규칙으로 친 사람 쪽 패드는 스킵할 수 없고
    (패드 1개면 현재 차례=친 사람으로 본다), 그때도 B가 나가기로
    새지 않게 여기서 소비한다. 리플레이가 아니면 false를 돌려
@@ -22399,6 +22544,7 @@ function padReplaySkip(pad,pads){
     if(team<0||team===REPLAY.shooter)return true;
   }
   ensureAudio();
+  padCharge=null; /* 스킵 뒤 A를 놓아도 샷이 나가지 않게 한다 */
   finishGoodShotReplay();
   return true;
 }
@@ -22471,6 +22617,7 @@ function gamePad(pad,pads,ctx,dt,now,edges,held,st){
   var precise=lt?0.12:1; /* LT 정밀 모드 */
   var flip=isHumanCtl()&&team===1?-1:1; /* 마주 앉은 쪽은 좌우 반대 */
 
+  if(edges.A&&padReplaySkip(pad,pads))return;
   if(edges.B){
     if(padReplaySkip(pad,pads))return;
     ensureAudio();
@@ -22633,7 +22780,7 @@ function navPad(pad,pads,ctx,dt,now,edges,held,st){
     }
     return;
   }
-  if(ctx.type==="focus"&&edges.B&&padReplaySkip(pad,pads)){
+  if(ctx.type==="focus"&&(edges.A||edges.B)&&padReplaySkip(pad,pads)){
     padFocusMode=false;setPadFocus(null);padNavAwake=false;return;
   }
   var sd=stickNavDir(pad);
