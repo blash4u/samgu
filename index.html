@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261222-1825">
+<meta name="samgu-version" content="20261222-2023">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -22218,28 +22218,49 @@ function moveFocus(ctx,dx,dy){
   });
   if(best)setPadFocus(best);
 }
+/* 패드모드에서 AI와 대전을 고르면 다음 단계인 난이도로 패드
+   포커스를 자동으로 옮긴다. 지금 난이도가 잠겨 있으면 열린
+   첫 난이도로 간다 */
+function focusAiNextStep(){
+  var diffBtn=document.querySelector(
+    '#diffSeg button[data-diff="'+cfg.diff+'"]:not(:disabled)')||
+    document.querySelector("#diffSeg button:not(:disabled)");
+  if(!diffBtn)return;
+  padNavAwake=true; /* 다음 패드 입력이 바로 이 단계에서 동작한다 */
+  setPadFocus(diffBtn);
+  var df=$("diffField");
+  if(df)try{df.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+}
+/* 마우스·터치로 AI와 대전을 눌러도(패드 연결 중일 때만) 다음
+   단계로 자동으로 이동한다. 이 리스너는 모드 선택 리스너보다
+   뒤에 등록돼 난이도 칸이 열린 뒤에 포커스를 옮긴다.
+   pointerdown에서 지워진 패드 포커스도 여기서 되살린다 */
+(function(){
+  var aiBtn=document.querySelector('#modeSeg button[data-mode="ai"]');
+  if(!aiBtn)return;
+  aiBtn.addEventListener("click",function(){
+    if(!document.body.classList.contains("pad-on"))return;
+    if(cfg.mode!=="ai"||$("menu").classList.contains("hidden"))return;
+    focusAiNextStep();
+  });
+})();
 function activateFocus(ctx){
   var el=padFocusEl;
   if(!el)return;
   ensureAudio();
   padKeepAwake=true; /* 팝업·목록이 열려도 포커스를 이어 간다 */
   /* 메인에서 패드 A로 AI와 대전을 고르면 바로 들어가지 않고
-     난이도 선택을 먼저 연다. 난이도(A) → 세부 단계(A) →
-     목표 점수(A) 순으로 고르며, 진입은 단계가 아니라 목표
-     점수에서 한다. 잠긴 단계·점수는 disabled라 포커스 자체가
-     가지 않는다 */
-  if(ctx.type==="menu"&&el.getAttribute("data-mode")==="ai"&&
-      $("diffField").classList.contains("hidden")){
+     난이도 선택을 먼저 열고 다음 단계인 난이도로 포커스를
+     자동으로 옮긴다(난이도 칸이 이미 열려 있어도 마찬가지다).
+     난이도(A) → 세부 단계(A) → 목표 점수(A) 순으로 고르며,
+     진입은 단계가 아니라 목표 점수에서 한다. 잠긴 단계·점수는
+     disabled라 포커스 자체가 가지 않는다 */
+  if(ctx.type==="menu"&&el.getAttribute("data-mode")==="ai"){
     document.querySelectorAll("#modeSeg button").forEach(function(x){
       x.classList.remove("on");});
     el.classList.add("on");
     applyModeSelection(el); /* 난이도 칸을 열고 잠금 표시를 맞춘다 */
-    var diffBtn=document.querySelector(
-      '#diffSeg button[data-diff="'+cfg.diff+'"]:not(:disabled)')||
-      document.querySelector("#diffSeg button:not(:disabled)");
-    if(diffBtn)setPadFocus(diffBtn);
-    var df=$("diffField");
-    if(df)try{df.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+    focusAiNextStep();
     return;
   }
   if(ctx.type==="menu"&&cfg.mode==="ai"&&
