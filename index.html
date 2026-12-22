@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261222-1759">
+<meta name="samgu-version" content="20261222-1808">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -107,6 +107,15 @@ button{min-height:40px;cursor:pointer}
 .manualbtn svg{width:16px;height:16px;display:block;flex:none;color:var(--brass2)}
 .manualbtn:hover,.manualbtn:active{border-color:var(--brass2);color:#fff}
 @media (max-width:560px){.manualbtn{min-height:34px;padding:6px 10px;font-size:12.5px}}
+@media (orientation:landscape){
+  body.pad-screen.in-game #game .sliders>div{
+    display:flex;flex-direction:row !important;
+    align-items:center;gap:7px}
+  body.pad-screen.in-game #game .sliders .ctlhead{
+    flex:none;gap:6px}
+  body.pad-screen.in-game #game .sliders .powerrow{
+    flex:1 1 auto;min-width:0}
+}
 @media (orientation:landscape) and (max-height:560px){
   .hero-topleft .gearbtn{width:34px;height:34px;min-height:34px}
   .manualbtn{min-height:34px;padding:6px 10px;font-size:12.5px}}
@@ -5767,6 +5776,473 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     border:none;box-shadow:none;overflow:visible;
     cursor:default;touch-action:auto}
 }
+/* ===== 패드전용화면 =====
+   패드가 연결되면 자동으로 켜지는 전용 화면이다. 당구대를
+   화면에 딱 맞게 키우기 위해 상단 줄·점수판·조작부를 얇은
+   띠로 줄이고, 유튜브·라이브·채팅 공간은 접어 그 높이를
+   전부 당구대에 준다. 당점·그립·큐 속도·점수·상태와 치기·
+   다시·AI·세팅 버튼은 얇은 띠 안에 그대로 남아 패드 조작
+   (오른쪽 스틱 당점, 방향키 그립, A 충전, R3 버튼 선택)이
+   종전대로 동작한다. 어떤 버튼도 당구대 위에 띄우지 않는다.
+   둘이 치기에서는 위·아래 제어판과 점수판을 모두 얇은 띠로
+   줄여 마주 앉는 배치를 그대로 유지한 채 당구대를 키운다.
+   전체화면 버튼 우측의 「패드전용화면」 버튼은 패드가
+   연결된 동안에만 보이며, 눌러서 켜고 끌 수 있다. 패드
+   연결이 끊기면 이 화면도 함께 종료된다 */
+.padscreenbtn{display:none !important}
+body.pad-on .padscreenbtn{display:inline-flex !important}
+.padscreenbtn{flex:none}
+body.pad-screen.in-game #game .retrybtn{
+  flex-direction:row;gap:4px}
+body.pad-screen.in-game #game .retrybtn .retryicon{font-size:15px}
+body.pad-screen.in-game #game .centerball{padding:0 !important}
+body.pad-screen.in-game #game .ballwrap{flex:none}
+body.pad-on .padscreenbtn span{display:inline !important}
+.padscreenbtn[aria-pressed="true"]{
+  background:rgba(201,164,92,.38);color:#fff;
+  border-color:#ffe9a8}
+body.pad-screen.in-game:not(.human-mode) .wrap{
+  max-width:none;padding:4px 4px
+  calc(4px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px))) !important}
+body.pad-screen.in-game:not(.human-mode) #liveTicker,
+body.pad-screen.in-game:not(.human-mode) #game .howtoshootbtn,
+body.pad-screen.in-game:not(.human-mode) #game .onlinechat,
+body.pad-screen.in-game:not(.human-mode) #game .chatswapbtn,
+body.pad-screen.in-game:not(.human-mode) #game .humanmsg,
+body.pad-screen.in-game:not(.human-mode):not(.yt-in-settings)
+  .ytplayer,
+body.pad-screen.in-game:not(.human-mode) #liveWin{
+  display:none !important}
+body.pad-screen.in-game:not(.human-mode) #game{
+  display:flex !important;flex-direction:column;gap:4px;
+  justify-content:flex-start !important;align-content:normal;
+  min-height:0}
+/* 상단 줄: 제목과 곡 이동 버튼을 접어 한 줄로 줄인다 */
+body.pad-screen.in-game:not(.human-mode) #game .topbar{
+  flex:none;flex-wrap:nowrap;gap:6px;min-height:30px;
+  justify-content:flex-end}
+body.pad-screen.in-game:not(.human-mode) #game .modetitle,
+body.pad-screen.in-game:not(.human-mode) #prevTrackBtnGame,
+body.pad-screen.in-game:not(.human-mode) #playPauseBtnGame,
+body.pad-screen.in-game:not(.human-mode) #nextTrackBtnGame{
+  display:none !important}
+body.pad-screen.in-game:not(.human-mode) #game .sb-actions{
+  flex-wrap:nowrap;gap:5px;margin-left:0}
+body.pad-screen.in-game:not(.human-mode) #game .exitbtn,
+body.pad-screen.in-game:not(.human-mode) #game .sb-actions .livebtn,
+body.pad-screen.in-game:not(.human-mode) #game .sb-actions .bgmbtn,
+body.pad-screen.in-game:not(.human-mode) #game .sb-actions
+  .nexttrackbtn{
+  min-height:28px;padding:3px 9px;font-size:12px}
+body.pad-screen.in-game:not(.human-mode) #game .sb-actions .gearbtn{
+  width:28px;height:28px;min-height:28px}
+/* 점수판: 점수·이닝·상태를 한 줄 띠로 압축한다. 연습 모드
+   (점수판 없음)에서는 상태줄만 같은 띠에 남긴다 */
+body.pad-screen.in-game:not(.human-mode) #game .scoreboard{
+  display:flex !important;flex-direction:row;align-items:center;
+  gap:8px;flex:none;padding:3px 8px;border-radius:10px}
+body.pad-screen.in-game:not(.human-mode) #game .scoreboard::after{
+  display:none}
+body.pad-screen.in-game:not(.human-mode) #game .sb-main{
+  display:grid !important;flex:1 1 auto;min-width:0;gap:6px;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;padding:0;background:none;border:none;
+  box-shadow:none}
+body.pad-screen.no-scoreboard.in-game:not(.human-mode)
+  #game .sb-main{display:none !important}
+body.pad-screen.in-game:not(.human-mode) #game .teamcard{
+  gap:6px;padding:2px 6px}
+body.pad-screen.in-game:not(.human-mode) #game .teamcard .tname{
+  font-size:12.5px}
+body.pad-screen.in-game:not(.human-mode) #game .teamcard .players,
+body.pad-screen.in-game:not(.human-mode) #game .teamcard .stats,
+body.pad-screen.in-game:not(.human-mode) #game .midinfo .mode{
+  display:none !important}
+body.pad-screen.in-game:not(.human-mode) #game .teamcard .score{
+  font-size:26px;min-width:1em}
+body.pad-screen.in-game:not(.human-mode) #game .midinfo{
+  display:flex;align-items:center;gap:7px;min-width:0;
+  padding:0 7px}
+body.pad-screen.in-game:not(.human-mode) #game .midinfo .inning{
+  font-size:15px;white-space:nowrap}
+body.pad-screen.in-game:not(.human-mode) #game .midinfo .target{
+  font-size:12.5px;white-space:nowrap}
+body.pad-screen.in-game:not(.human-mode) #game .midinfo .aidiff{
+  font-size:11.5px}
+body.pad-screen.in-game:not(.human-mode) #game .statusbar{
+  display:flex;flex:1 1 36%;min-width:0;min-height:0;margin:0;
+  padding:0;border:none;background:none !important;
+  box-shadow:none;transform:none !important;flex-wrap:nowrap;
+  font-size:12.5px}
+body.pad-screen.in-game:not(.human-mode) #game #statusText{
+  flex:1 1 auto;min-width:0}
+body.pad-screen.in-game:not(.human-mode) #game .statusbar .chip{
+  padding:2px 7px;font-size:11px}
+body.pad-screen.in-game:not(.human-mode) #game .statusbar .aimchip,
+body.pad-screen.in-game:not(.human-mode) #game #chipCond{
+  display:none !important}
+/* 본문: 당구대 칸이 남은 높이를 전부 차지한다 */
+body.pad-screen.in-game:not(.human-mode) #game .layout{
+  display:flex !important;flex-direction:column;flex:1 1 auto;
+  min-height:0;gap:4px;justify-content:flex-start}
+body.pad-screen.in-game:not(.human-mode) #game .tablecol{
+  display:flex !important;flex-direction:column;flex:1 1 auto;
+  min-height:0;min-width:0;gap:4px}
+body.pad-screen.in-game:not(.human-mode) #game .tablewrap{
+  flex:1 1 auto;min-height:0;min-width:0;padding:0 !important;
+  align-items:center;justify-content:center}
+body.pad-screen.in-game:not(.human-mode) canvas#table{
+  border-radius:10px}
+body.pad-screen.in-game:not(.human-mode) #game .tablenotice{
+  display:none !important}
+body.pad-screen.in-game:not(.human-mode) #game .practiceinfo{
+  flex:none;min-height:0 !important;margin:0;padding:2px 6px;
+  font-size:12.5px;line-height:1.3;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:none !important;border:none !important;
+  box-shadow:none !important}
+body.pad-screen.in-game:not(.human-mode) #game .practiceinfo>span,
+body.pad-screen.in-game:not(.human-mode) #game .practicename{
+  transform:none !important}
+body.pad-screen.in-game:not(.human-mode) #game .practiceactionbar{
+  flex:none;align-self:center;padding:3px;gap:5px;
+  flex-wrap:nowrap;justify-content:center;border-radius:12px}
+body.pad-screen.in-game:not(.human-mode)
+  #game .practiceactionbar button{
+  min-height:30px;padding:4px 10px;font-size:12.5px}
+body.pad-screen:not(.dev-mode).in-game:not(.human-mode)
+  #game .practiceactionbar:has(#photoSetupBtn:not(.hidden)){
+  display:flex;grid-template-columns:none}
+body.pad-screen:not(.dev-mode).in-game:not(.human-mode)
+  #game .practiceactionbar #photoSetupBtn{grid-column:auto}
+body.pad-screen.in-game:not(.human-mode) #game .tablecol>.cuepick{
+  flex-direction:row;width:auto;height:34px;align-self:center;
+  align-items:center;gap:6px}
+body.pad-screen.in-game:not(.human-mode) #game .basicsetupwrap
+  #basicNextBtn{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:5px;width:auto;min-width:0;min-height:32px;
+  padding:4px 12px;border-radius:12px;font-size:13.5px;
+  white-space:nowrap}
+body.pad-screen.in-game:not(.human-mode) .basicsetuplist{
+  z-index:60}
+/* 조작부: 두께·당점 공·그립·큐 속도·치기를 한 줄 띠로 둔다.
+   미세 조정·당점 빠른 선택은 패드(LB/RB·오른쪽 스틱)로
+   대신하므로 접는다 */
+body.pad-screen.in-game:not(.human-mode)
+  #game .controls:not(.human-top){
+  display:flex !important;flex-direction:row !important;
+  align-items:center;
+  gap:10px;flex:none;width:100%;height:auto;min-height:0;
+  margin:0;padding:4px 8px;border-radius:12px}
+body.pad-screen.in-game:not(.human-mode) #game .side-left,
+body.pad-screen.in-game:not(.human-mode) #game .side-right{
+  display:flex !important;align-items:center;min-width:0}
+body.pad-screen.in-game:not(.human-mode) #game .side-left{
+  flex:0 1 230px;flex-direction:column;justify-content:center;
+  gap:2px}
+body.pad-screen.in-game:not(.human-mode) #game .side-right{
+  flex:1 1 auto;flex-direction:row;gap:10px;
+  justify-content:flex-end}
+body.pad-screen.in-game:not(.human-mode) #game .finectl,
+body.pad-screen.in-game:not(.human-mode) #game .spinquickctl,
+body.pad-screen.in-game:not(.human-mode) #game .relation,
+body.pad-screen.in-game:not(.human-mode)
+  #game .centerball .balltitle{display:none !important}
+body.pad-screen.in-game:not(.human-mode) #game .thickread{
+  position:static;min-height:0;padding:2px 6px;font-size:12.5px;
+  background:none;border:none;border-radius:0;overflow:hidden;
+  white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+body.pad-screen.in-game:not(.human-mode) #game .thickread::before{
+  display:none}
+body.pad-screen.in-game:not(.human-mode) #game .centerball{
+  display:flex !important;flex-direction:row;align-items:center;
+  justify-content:center;gap:8px;flex:none;min-height:0;
+  height:auto;aspect-ratio:auto;margin:0;padding:0;
+  background:none;border:none;box-shadow:none;overflow:visible;
+  --ball:54px}
+body.pad-screen.in-game:not(.human-mode) #game .ballstage{
+  width:calc(var(--ball)*1.62);height:var(--ball);flex:none}
+body.pad-screen.in-game:not(.human-mode)
+  #game .centerball .spinlabel{
+  width:auto;max-width:150px;font-size:11.5px;text-align:left}
+body.pad-screen.in-game:not(.human-mode)
+  #game .centerball .basicsetupwrap{
+  display:inline-flex;width:auto;max-width:230px;flex:none}
+body.pad-screen.in-game:not(.human-mode)
+  #game .controls>.basicsetupwrap{flex:none}
+body.pad-screen.in-game:not(.human-mode) #game .sliders{
+  display:flex !important;flex-direction:row;align-items:center;
+  gap:12px;flex:1 1 auto;min-width:0;padding:0 !important;
+  background:none !important;border:none !important;
+  box-shadow:none !important}
+body.pad-screen.in-game:not(.human-mode) #game .sliders>div{
+  flex:1 1 0;min-width:84px}
+body.pad-screen.in-game:not(.human-mode) #game .cuectl{
+  min-width:84px}
+body.pad-screen.in-game:not(.human-mode) #game .ctlhead h3{
+  font-size:11px;margin:0}
+body.pad-screen.in-game:not(.human-mode) #game .ctlhead output{
+  font-size:12px}
+body.pad-screen.in-game:not(.human-mode) #game .shootrow{
+  display:flex !important;flex-direction:row !important;
+  flex:none;width:auto;min-width:0;
+  gap:6px;align-items:center;position:static;padding:0;
+  background:none;border:none}
+body.pad-screen.in-game:not(.human-mode) #game .shootbtn{
+  flex:none;width:auto;min-height:40px !important;
+  height:auto !important;
+  aspect-ratio:auto;padding:6px 18px;font-size:16px}
+body.pad-screen.in-game:not(.human-mode) #game .basicaibtn{
+  font-size:13px;padding:4px 10px}
+body.pad-screen.in-game:not(.human-mode) #game .retrybtn{
+  min-height:40px !important;height:auto !important;width:auto;
+  aspect-ratio:auto;padding:6px 10px;font-size:13.5px}
+body.pad-screen.in-game:not(.human-mode) #game .shootrow .cuepick{
+  flex-direction:row;width:auto;height:auto;align-self:stretch}
+body.pad-screen.in-game:not(.human-mode) #game .cuepickbtn{
+  min-height:0;padding:4px 8px}
+body.pad-screen.in-game:not(.human-mode) #devSetupSelect{
+  min-height:36px}
+/* 미디어 공간: 유튜브·라이브 내용은 접고, 기본 연습 버튼 줄이
+   옮겨 와 있을 때만 그 높이만큼 차지한다 */
+body.pad-screen.in-game:not(.human-mode) #game .mediadock{
+  display:flex !important;flex-direction:row;align-items:center;
+  justify-content:center;gap:8px;flex:none;width:100%;
+  height:auto !important;min-height:0;max-height:none;
+  aspect-ratio:auto !important;margin:0;padding:0;
+  background:none;border:none;box-shadow:none;overflow:visible;
+  cursor:default;touch-action:auto}
+body.pad-screen.in-game:not(.human-mode) #game .mediadock .mediaempty,
+body.pad-screen.in-game:not(.human-mode) #game .mediadock .popdrag,
+body.pad-screen.in-game:not(.human-mode)
+  #game .mediadock .mediapopupclose{display:none !important}
+body.pad-screen.in-game:not(.human-mode) #game .mediadock .cuectl{
+  flex:1 1 auto;max-width:420px;padding:0;background:none;
+  border:none;box-shadow:none}
+body.pad-screen.in-game:not(.human-mode) #game .mediadock .shootrow{
+  flex:none;width:auto;min-width:min(320px,100%)}
+/* 가로 화면: 상단 줄과 점수판을 한 행에 나란히 두고, 조작부와
+   기본 연습 버튼 줄도 하단 한 행을 나눠 써서 당구대 높이를
+   최대로 키운다 */
+@media (orientation:landscape){
+  body.pad-screen.in-game:not(.human-mode) #game{
+    display:grid !important;
+    grid-template-columns:auto minmax(0,1fr) !important;
+    grid-template-rows:auto minmax(0,1fr) auto !important;
+    grid-template-areas:none !important;
+    column-gap:6px;row-gap:4px}
+  body.pad-screen.in-game:not(.human-mode) #game .topbar{
+    grid-column:1 !important;grid-row:1 !important}
+  body.pad-screen.in-game:not(.human-mode) #game .scoreboard{
+    grid-column:2 !important;grid-row:1 !important;min-width:0}
+  body.pad-screen.in-game:not(.human-mode) #game .layout{
+    grid-column:1/-1 !important;grid-row:2 !important;
+    min-height:0 !important;
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto !important;
+    grid-template-rows:minmax(0,1fr) auto !important;
+    grid-template-areas:none !important;
+    column-gap:6px;row-gap:4px}
+  body.pad-screen.in-game:not(.human-mode) #game .tablecol{
+    grid-column:1/-1 !important;grid-row:1 !important;
+    min-height:0 !important}
+  body.pad-screen.in-game:not(.human-mode)
+    #game .controls:not(.human-top){
+    grid-column:1 !important;grid-row:2 !important;
+    min-width:0;align-self:start}
+  body.pad-screen.in-game:not(.human-mode) #game .mediadock{
+    grid-column:2 !important;grid-row:2 !important;
+    width:auto;align-self:start}
+  body.pad-screen.in-game:not(.human-mode) #game>.basicsetupwrap,
+  body.pad-screen.in-game:not(.human-mode)
+    #game>.practiceactionbar{
+    grid-column:1/-1 !important;grid-row:3 !important;
+    justify-self:center;align-self:center;height:auto !important}
+}
+@media (orientation:landscape) and (max-height:560px){
+  body.pad-screen.in-game #practiceTutorialBtn,
+  body.pad-screen.in-game #liveBtnGame{display:none !important}
+  body.pad-screen.in-game #game .fsbtn .fslabel,
+  body.pad-screen.in-game #game #exitBtn span:last-child{
+    display:none}
+  body.pad-screen.in-game:not(.human-mode) #game .centerball{
+    --ball:46px}
+  body.pad-screen.in-game:not(.human-mode)
+    #game .controls:not(.human-top){padding:3px 6px;gap:7px}
+  body.pad-screen.in-game:not(.human-mode) #game .shootbtn,
+  body.pad-screen.in-game:not(.human-mode) #game .retrybtn{
+    min-height:36px}
+  body.pad-screen.in-game:not(.human-mode) #game .teamcard .score{
+    font-size:22px}
+  body.pad-screen.in-game #game .ctlhead h3{display:none}
+  body.pad-screen.in-game #game .practiceactionbar{
+    padding:2px;gap:4px}
+  body.pad-screen.in-game #game .practiceactionbar button{
+    min-height:28px !important;height:auto !important;
+    padding:3px 8px;font-size:12px}
+  body.pad-screen.in-game:not(.human-mode)
+    #game .centerball .spinlabel{display:none}
+}
+/* 세로 화면: 당구대는 화면 너비에 딱 맞추고, 조작부는 두 줄로
+   접어 당점·그립·큐 속도·치기가 모두 보이게 한다 */
+@media (orientation:portrait){
+  body.pad-screen.in-game #practiceTutorialBtn,
+  body.pad-screen.in-game #liveBtnGame{display:none !important}
+  body.pad-screen.in-game:not(.human-mode) #game .scoreboard{
+    flex-direction:column;align-items:stretch;gap:2px}
+  body.pad-screen.in-game:not(.human-mode) #game .statusbar{
+    flex:none;width:100%}
+  body.pad-screen.in-game:not(.human-mode)
+    #game .controls:not(.human-top){
+    flex-wrap:wrap;row-gap:4px}
+  body.pad-screen.in-game:not(.human-mode) #game .side-left{
+    flex:1 1 auto;align-items:flex-start}
+  body.pad-screen.in-game:not(.human-mode) #game .side-right{
+    flex:1 1 100%;order:3}
+  body.pad-screen.in-game:not(.human-mode) #game .fsbtn .fslabel,
+  body.pad-screen.in-game:not(.human-mode)
+    #game #exitBtn span:last-child{display:none}
+  body.pad-screen.in-game:not(.human-mode)
+    #game .practiceactionbar{flex-wrap:wrap;max-width:100%}
+}
+/* 패드전용화면 둘이 치기: 위(뒤집힘)·아래 제어판과 점수판을
+   모두 얇은 띠로 줄이고 상단 바 대칭 여백을 접어, 마주 앉는
+   배치를 유지한 채 가운데 당구대를 화면에 딱 맞게 키운다 */
+body.pad-screen.human-mode.in-game .wrap{
+  max-width:none;padding:4px 4px
+  calc(4px + max(env(safe-area-inset-bottom,0px),
+    var(--bottom-padding,0px))) !important}
+body.pad-screen.human-mode.in-game #liveTicker{display:none !important}
+body.pad-screen.human-mode.in-game #game{gap:4px}
+body.pad-screen.human-mode.in-game #game .topbar{
+  flex:none;flex-wrap:nowrap;gap:6px;min-height:30px;
+  justify-content:flex-end}
+body.pad-screen.human-mode.in-game #game .modetitle,
+body.pad-screen.human-mode.in-game #prevTrackBtnGame,
+body.pad-screen.human-mode.in-game #playPauseBtnGame,
+body.pad-screen.human-mode.in-game #nextTrackBtnGame{
+  display:none !important}
+body.pad-screen.human-mode.in-game #game .sb-actions{
+  flex-wrap:nowrap;gap:5px;margin-left:0}
+body.pad-screen.human-mode.in-game #game .exitbtn,
+body.pad-screen.human-mode.in-game #game .sb-actions .bgmbtn,
+body.pad-screen.human-mode.in-game #game .sb-actions .nexttrackbtn{
+  min-height:28px;padding:3px 9px;font-size:12px}
+body.pad-screen.human-mode.in-game #game .sb-actions .gearbtn{
+  width:28px;height:28px;min-height:28px}
+body.pad-screen.human-mode.in-game #game .layout{gap:4px}
+body.pad-screen.human-mode.in-game #game .tablecol{
+  flex:1 1 auto;min-height:0;min-width:0;gap:4px}
+body.pad-screen.human-mode.in-game #game .tablewrap{
+  flex:1 1 auto;min-height:0;min-width:0;padding:0 !important;
+  margin:0;align-items:center;justify-content:center}
+body.pad-screen.human-mode.in-game canvas#table{border-radius:10px}
+body.pad-screen.human-mode.in-game #game .scoreboard{
+  display:flex !important;flex-direction:row;align-items:center;
+  gap:8px;flex:none;width:100%;padding:3px 8px;border-radius:10px}
+body.pad-screen.human-mode.in-game #game .scoreboard::after{
+  display:none}
+body.pad-screen.human-mode.in-game #game .sb-main{
+  display:grid !important;flex:1 1 auto;min-width:0;gap:6px;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;padding:0;background:none;border:none;
+  box-shadow:none}
+body.pad-screen.human-mode.in-game #game .teamcard{
+  gap:6px;padding:2px 6px}
+body.pad-screen.human-mode.in-game #game .teamcard .tname{
+  font-size:12.5px}
+body.pad-screen.human-mode.in-game #game .teamcard .players,
+body.pad-screen.human-mode.in-game #game .teamcard .stats,
+body.pad-screen.human-mode.in-game #game .midinfo .mode{
+  display:none !important}
+body.pad-screen.human-mode.in-game #game .teamcard .score{
+  font-size:24px;min-width:1em}
+body.pad-screen.human-mode.in-game #game .midinfo{
+  display:flex;align-items:center;gap:7px;min-width:0;padding:0 7px}
+body.pad-screen.human-mode.in-game #game .midinfo .inning{
+  font-size:15px;white-space:nowrap}
+body.pad-screen.human-mode.in-game #game .midinfo .target{
+  font-size:12.5px;white-space:nowrap}
+body.pad-screen.human-mode.in-game #game .controls{
+  display:flex !important;flex-direction:row !important;
+  align-items:center;
+  gap:10px;flex:none;width:100%;height:auto;min-height:0;
+  margin:0;padding:4px 8px;border-radius:12px}
+body.pad-screen.human-mode.in-game #game .controls .side-left,
+body.pad-screen.human-mode.in-game #game .controls .side-right{
+  display:flex !important;align-items:center;min-width:0}
+body.pad-screen.human-mode.in-game #game .controls .side-left{
+  flex:0 1 230px;flex-direction:column;justify-content:center;
+  gap:2px;width:auto}
+body.pad-screen.human-mode.in-game #game .controls .side-right{
+  flex:1 1 auto;flex-direction:row;gap:10px;
+  justify-content:flex-end}
+body.pad-screen.human-mode.in-game #game .finectl,
+body.pad-screen.human-mode.in-game #game .spinquickctl,
+body.pad-screen.human-mode.in-game #game .relation,
+body.pad-screen.human-mode.in-game #game .centerball .balltitle{
+  display:none !important}
+body.pad-screen.human-mode.in-game #game .thickread{
+  position:static;min-height:0;height:auto;padding:2px 6px;
+  font-size:12.5px;background:none;border:none;border-radius:0;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  max-width:100%;width:auto}
+body.pad-screen.human-mode.in-game #game .thickread::before{
+  display:none}
+body.pad-screen.human-mode.in-game #game .centerball{
+  display:flex !important;flex-direction:row;align-items:center;
+  justify-content:center;gap:8px;flex:none;min-height:0;
+  height:auto;aspect-ratio:auto;margin:0;padding:0;
+  background:none;border:none;box-shadow:none;overflow:visible;
+  align-self:center;--ball:46px !important}
+body.pad-screen.human-mode.in-game #game .ballwrap{
+  flex:none;width:auto}
+body.pad-screen.human-mode.in-game #game .ballstage{
+  width:calc(var(--ball)*1.62) !important;height:var(--ball);
+  flex:none}
+body.pad-screen.human-mode.in-game #game .centerball .spinlabel{
+  width:auto;max-width:120px;font-size:11.5px;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.pad-screen.human-mode.in-game #game .sliders{
+  display:flex !important;flex-direction:row;align-items:center;
+  gap:12px;flex:1 1 auto;min-width:0;padding:0 !important;
+  background:none !important;border:none !important;
+  box-shadow:none !important}
+body.pad-screen.human-mode.in-game #game .sliders>div{
+  flex:1 1 0;min-width:76px}
+body.pad-screen.human-mode.in-game #game .ctlhead h3{
+  font-size:11px;margin:0}
+body.pad-screen.human-mode.in-game #game .ctlhead output{
+  font-size:12px}
+body.pad-screen.human-mode.in-game #game .shootrow{
+  display:flex !important;flex-direction:row !important;
+  flex:none;width:auto;min-width:0;
+  gap:6px;align-items:center;position:static;padding:0;
+  background:none;border:none}
+body.pad-screen.human-mode.in-game #game .shootbtn{
+  flex:none;width:auto;min-height:38px !important;
+  height:auto !important;
+  aspect-ratio:auto;padding:6px 18px;font-size:16px}
+body.pad-screen.human-mode.in-game #game .retrybtn{
+  min-height:38px !important;height:auto !important;width:auto;
+  aspect-ratio:auto;padding:6px 10px;font-size:13.5px}
+@media (orientation:landscape){
+  body.pad-screen.human-mode.in-game .wrap{align-items:stretch}
+  body.pad-screen.human-mode.in-game #game{width:100% !important}
+}
+@media (orientation:portrait){
+  body.pad-screen.human-mode.in-game #game .controls{
+    flex-wrap:wrap;row-gap:4px}
+  body.pad-screen.human-mode.in-game #game .controls .side-left{
+    flex:1 1 auto;align-items:flex-start}
+  body.pad-screen.human-mode.in-game #game .controls .side-right{
+    flex:1 1 100%;order:3}
+  body.pad-screen.human-mode.in-game #game .fsbtn .fslabel,
+  body.pad-screen.human-mode.in-game
+    #game #exitBtn span:last-child{display:none}
+}
 </style>
 </head>
 <body>
@@ -5805,7 +6281,7 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
         </div>
         <div class="hero-actions">
           <button class="benefitbtn" id="benefitBtn" aria-haspopup="dialog" aria-label="순위표 보기" title="순위표" data-i18n-aria="benefitAria" data-i18n-title="benefit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3.6v10zm6.2 0V4h3.6v16zm6.2 0v-7H20v7z"/></svg><span data-i18n="benefit">순위표</span></button>
-          <button class="nexttrackbtn fsbtn" id="fsBtnMenu" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button>
+          <button class="nexttrackbtn fsbtn" id="fsBtnMenu" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button><button class="nexttrackbtn padscreenbtn" id="padScreenBtnMenu" aria-pressed="false" aria-label="패드전용화면" title="패드전용화면" data-i18n-aria="padScreenBtn" data-i18n-title="padScreenBtn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.6a3 3 0 0 1-5.2 1.4L14.6 16H9.4l-1.4 1.6a3 3 0 0 1-5.2-1.4l-.7-2.6A4.5 4.5 0 0 1 6.5 8z"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18" cy="13.5" r=".6" fill="currentColor"/></svg><span data-i18n="padScreenBtn">패드전용화면</span></button>
         </div>
       </div>
       <div class="hero-copy">
@@ -5819,7 +6295,7 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
           <span data-i18n="feat3">자유 연습 · 공 배치</span>
           <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
         </div>
-        <p class="padhint" id="padHint" data-i18n="padHint">Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기 · B 뒤로(리플레이 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법</p>
+        <p class="padhint" id="padHint" data-i18n="padHint">Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기 · B 뒤로(리플레이 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(전체화면 우측 버튼으로 켜고 끄기)</p>
         <div class="hero-subactions">
           <button class="livebtn" id="liveBtnMenu" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
           <button class="bgmbtn" id="ytBtnMenu" aria-pressed="false" aria-label="최신가요" title="최신가요" data-i18n="ytMenuLabel" data-i18n-aria="ytMenuLabel" data-i18n-title="ytMenuLabel">최신가요</button>
@@ -5928,7 +6404,7 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
         <button class="livebtn" id="liveBtnGame" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
         <button class="gearbtn" id="settingsBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="설정" title="설정" data-i18n-aria="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.98 4.70 L10.49 4.25 L10.76 1.88 L13.24 1.88 L13.51 4.25 L15.02 4.70 L16.42 5.45 L18.28 3.96 L20.04 5.72 L18.55 7.58 L19.30 8.98 L19.75 10.49 L22.12 10.76 L22.12 13.24 L19.75 13.51 L19.30 15.02 L18.55 16.42 L20.04 18.28 L18.28 20.04 L16.42 18.55 L15.02 19.30 L13.51 19.75 L13.24 22.12 L10.76 22.12 L10.49 19.75 L8.98 19.30 L7.58 18.55 L5.72 20.04 L3.96 18.28 L5.45 16.42 L4.70 15.02 L4.25 13.51 L1.88 13.24 L1.88 10.76 L4.25 10.49 L4.70 8.98 L5.45 7.58 L3.96 5.72 L5.72 3.96 L7.58 5.45 Z M8.8 12 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z"/></svg></button>
         <button class="nexttrackbtn" id="prevTrackBtnGame" aria-label="10초 뒤로" title="10초 뒤로" data-i18n-aria="seekBack10" data-i18n-title="seekBack10"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 5v14l-9-7zM11 5v14l-9-7z"/></svg><span data-i18n="seekBack10">10초 뒤로</span></button><button class="nexttrackbtn playpausebtn" id="playPauseBtnGame" aria-label="재생" title="재생" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ppicon" fill="currentColor" d="M7 5.5v13l11-6.5z"/></svg><span class="playlabel">재생</span></button><button class="nexttrackbtn" id="nextTrackBtnGame" aria-label="10초 앞으로" title="10초 앞으로" data-i18n-aria="seekForward10" data-i18n-title="seekForward10"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5v14l9-7zM13 5v14l9-7z"/></svg><span data-i18n="seekForward10">10초 앞으로</span></button>
-        <button class="nexttrackbtn fsbtn" id="fsBtnGame" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button>
+        <button class="nexttrackbtn fsbtn" id="fsBtnGame" aria-pressed="false" aria-label="전체화면" title="전체화면" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fslabel">전체화면</span></button><button class="nexttrackbtn padscreenbtn" id="padScreenBtnGame" aria-pressed="false" aria-label="패드전용화면" title="패드전용화면" data-i18n-aria="padScreenBtn" data-i18n-title="padScreenBtn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.6a3 3 0 0 1-5.2 1.4L14.6 16H9.4l-1.4 1.6a3 3 0 0 1-5.2-1.4l-.7-2.6A4.5 4.5 0 0 1 6.5 8z"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18" cy="13.5" r=".6" fill="currentColor"/></svg><span data-i18n="padScreenBtn">패드전용화면</span></button>
       </span>
     </div>
     <div class="scoreboard" aria-label="점수판" data-i18n-aria="scoreboardAria">
@@ -6309,7 +6785,7 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
         <li data-i18n-html="howto5"><b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다.</li>
         <li data-i18n-html="howto6"><b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 그 샷의 길을 테이블에 표시하면서 재생합니다. 다시 치기는 연습에서만, 다시 보기는 연습과 모바일·태블릿 AI 대전에서 쓸 수 있어요.</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
-        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다.</li>
+        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며, 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결 시에만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
         <li data-i18n-html="howto8"><b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
         <li data-i18n-html="howto9"><b>내 점수</b> : 1점에서 시작하고, 기본연습을 마치면 3점이 바닥이 됩니다. AI 대전 승패·에버리지·하이런·전적이 엄격하게 반영돼 한 번 이겨서는 승급하지 못합니다.</li>
@@ -6458,10 +6934,13 @@ feat1:{en:"AI 12 levels · average 8–33+",zh:"AI 十二档 · 水平 8~33+",ko
 feat2:{en:"Online versus · Two Players",zh:"在线对战 · 双人对打",ko:"온라인 대결 · 둘이 치기"},
 feat3:{en:"Free practice · place the balls",zh:"自由练习 · 自由摆球",ko:"자유 연습 · 공 배치"},
 feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리얼 · 패턴 실습"},
-padHint:{en:"Xbox pad connected · Left stick aim · LB/RB fine aim · D-pad grip · Right stick spin · L3 switch aim target (other object ball) · R3 grip · LT precision · Hold A to shoot · B back (skip during replay) · X retry · Y AI · Menu settings · View how to shoot",zh:"Xbox 手柄已连接 · 左摇杆瞄准 · LB/RB 微调 · 十字键握力 · 右摇杆击点 · L3 切换瞄准目标（另一颗目标球）· R3 握力 · LT 精密 · 长按 A 击球 · B 返回（回放时跳过） · X 重打 · Y AI · 菜单键设置 · 视图键击球方法",ko:"Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기 · B 뒤로(리플레이 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법"},
+padHint:{en:"Xbox pad connected · Left stick aim · LB/RB fine aim · D-pad grip · Right stick spin · L3 switch aim target (other object ball) · R3 grip · LT precision · Hold A to shoot · B back (skip during replay) · X retry · Y AI · Menu settings · View how to shoot · Pad Screen turns on automatically (toggle with the button right of Fullscreen)",zh:"Xbox 手柄已连接 · 左摇杆瞄准 · LB/RB 微调 · 十字键握力 · 右摇杆击点 · L3 切换瞄准目标（另一颗目标球）· R3 握力 · LT 精密 · 长按 A 击球 · B 返回（回放时跳过） · X 重打 · Y AI · 菜单键设置 · 视图键击球方法 · 手柄专用画面自动开启（用全屏右侧按钮开关）",ko:"Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 정밀 · A 길게 눌러 치기 · B 뒤로(리플레이 중 스킵) · X 다시 · Y AI · 메뉴 버튼 설정 · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(전체화면 우측 버튼으로 켜고 끄기)"},
 padConnected:{en:"Xbox pad connected — D-pad / left stick to move, A select, B back",zh:"Xbox 手柄已连接 — 十字键/左摇杆移动，A 选择，B 返回",ko:"Xbox 패드 연결됨 — 방향키·왼쪽 스틱 이동, A 선택, B 뒤로"},
 padDisconnected:{en:"Pad disconnected",zh:"手柄已断开",ko:"패드 연결이 끊겼습니다"},
-howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), LB/RB are ultra-fine aim (tap / hold to accelerate; LB left, RB right), D-pad adjusts grip (up/down and left/right; up/right stronger, down/left weaker), right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT is precision mode. Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI Shoot · Dev AI Shoot), B cancel/back/close (skips during a good-shot replay), Menu settings, View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or LT/RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it (LT slow), A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn. The pad rumbles when a kiss occurs or on a lucky shot.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），LB/RB 超微瞄准（点按/长按加速，LB 左、RB 右），十字键调握力（上下与左右，上/右更强、下/左更弱），右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 精密模式。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 击球 · 开发者 AI 击球），B 取消/返回/关闭（好球回放时跳过），菜单键设置，视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 LT/RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动（LT 慢速），A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。发生吻球或幸运球时手柄会震动。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다."},
+padScreenBtn:{en:"Pad Screen",zh:"手柄专用画面",ko:"패드전용화면"},
+padScreenOn:{en:"Pad Screen on — table enlarged to fit the screen",zh:"手柄专用画面已开启 — 球台已放大至贴合屏幕",ko:"패드전용화면 켜짐 — 당구대를 화면에 딱 맞게 키웠습니다"},
+padScreenOff:{en:"Pad Screen off",zh:"手柄专用画面已关闭",ko:"패드전용화면 꺼짐"},
+howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), LB/RB are ultra-fine aim (tap / hold to accelerate; LB left, RB right), D-pad adjusts grip (up/down and left/right; up/right stronger, down/left weaker), right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT is precision mode. Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI Shoot · Dev AI Shoot), B cancel/back/close (skips during a good-shot replay), Menu settings, View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or LT/RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it (LT slow), A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn. The pad rumbles when a kiss occurs or on a lucky shot. Connecting a pad automatically switches to the Pad Screen, which enlarges the table to fit the screen; the Pad Screen button right of the Fullscreen button (visible only while a pad is connected) turns it on and off, and disconnecting the pad exits it.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），LB/RB 超微瞄准（点按/长按加速，LB 左、RB 右），十字键调握力（上下与左右，上/右更强、下/左更弱），右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 精密模式。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 击球 · 开发者 AI 击球），B 取消/返回/关闭（好球回放时跳过），菜单键设置，视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 LT/RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动（LT 慢速），A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。发生吻球或幸运球时手柄会震动。连接手柄后会自动切换到手柄专用画面，把球台放大到贴合屏幕；全屏按钮右侧的手柄专用画面按钮（仅在连接手柄时显示）可以开关它，断开手柄即退出。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, LB 왼쪽·RB 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 정밀 모드. A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), B 취소·뒤로·닫기(굿샷 리플레이 중에는 스킵), 메뉴 버튼 설정, 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 LT/RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동(LT 천천히), A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며, 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결 시에만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다."},
 devGuideThink:{en:"Shooting the guide as-is",zh:"按当前引导线击球",ko:"가이드 그대로 치는 중"},
 devGuideStatus:{en:"Shooting the current guide exactly — angle, spin, grip and cue speed locked as shown",zh:"按当前引导线原样击球 — 角度、击点、握力与球杆速度固定",ko:"현재 가이드 그대로 칩니다 — 조준 각도·당점·그립·큐 속도를 화면 값으로 고정"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
@@ -10373,7 +10852,8 @@ function fitBallBox(){
   if(!box)return;
   var pc=window.matchMedia(
     "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches&&
-    !document.body.classList.contains("human-mode");
+    !document.body.classList.contains("human-mode")&&
+    !document.body.classList.contains("pad-screen");
   /* 라이브 창은 남은 높이를 다 써야 하므로 그때는 기본 크기로
      되돌려 라이브 공간을 줄이지 않는다. 다만 태블릿 가로는
      당점공 칸 높이가 격자에서 고정(1fr)이라, 라이브를 켜도
@@ -10571,7 +11051,9 @@ function fitCanvas(){
   var shootRow=aiBtn?aiBtn.parentNode:null;
   var cueCtl=document.querySelector("#game .controls:not(.human-top) .cuectl");
   var shootBtnEl=$("shootBtn");
-  var reserve=tabletLand&&document.body.classList.contains("basic-mode")
+  var padScreen=document.body.classList.contains("pad-screen");
+  var reserve=padScreen?0
+    :tabletLand&&document.body.classList.contains("basic-mode")
     ?0 /* 기본 연습은 큐 속도·치기가 우측 열에, 치는 방법 버튼이 우측 상단에 있어 아래를 비우지 않는다 */
     :tabletLand&&shootRow&&shootRow.offsetHeight>0
     ?shootRow.offsetHeight+(cueCtl&&cueCtl.offsetHeight>0?cueCtl.offsetHeight+7:0)+8
@@ -16892,7 +17374,8 @@ function syncHumanPanel(){
    화면 중앙을 기준으로 대칭이 되게 한다 */
 function syncHumanSpacer(){
   var gameEl=$("game");if(!gameEl)return;
-  if(!document.body.classList.contains("human-mode")){
+  if(!document.body.classList.contains("human-mode")||
+     document.body.classList.contains("pad-screen")){
     if(gameEl.style.paddingBottom)gameEl.style.paddingBottom="";
     return;
   }
@@ -21183,10 +21666,37 @@ acctInit();
      LT 천천히, A 확정, B 취소. 화면 버튼 선택(개발자 보조 포함)은
      R3로 연다
    - 둘이 치기는 패드 2개면 각자, 1개면 현재 차례만 조작
+   - 패드가 연결되면 당구대를 화면에 딱 맞게 키운
+     패드전용화면(body.pad-screen)으로 자동 전환되고, 연결이
+     끊기면 종료된다. 전체화면 버튼 우측의 패드전용화면
+     버튼(패드 연결 시에만 보임)으로 켜고 끌 수 있으며,
+     직접 끄면 다시 연결하기 전까지 자동으로 켜지지 않는다
    - 연결·해제만으로 발사되지 않고, 충전 중 연결 해제·포커스
      상실이면 발사를 취소하고 게이지를 초기화한다. 메뉴에서
      누른 A는 경기 발사로 이어지지 않는다(눌린 가장자리에서만 동작) */
 (function(){
+/* ---------- 패드전용화면 켜고 끄기 ---------- */
+var padScreenManualOff=false;
+function setPadScreen(on){
+  var cur=document.body.classList.contains("pad-screen");
+  if(cur===!!on)return;
+  document.body.classList.toggle("pad-screen",!!on);
+  ["padScreenBtnMenu","padScreenBtnGame"].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b)b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  if(typeof fitCanvas==="function")fitCanvas();
+}
+["padScreenBtnMenu","padScreenBtnGame"].forEach(function(id){
+  var b=document.getElementById(id);
+  if(!b)return;
+  b.addEventListener("click",function(){
+    var on=!document.body.classList.contains("pad-screen");
+    padScreenManualOff=!on; /* 직접 끄면 재연결 전까지 자동 전환 안 함 */
+    setPadScreen(on);
+    toast(tr(on?"padScreenOn":"padScreenOff"));
+  });
+});
 if(!navigator.getGamepads)return;
 var BTN={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,VIEW:8,MENU:9,
   L3:10,R3:11,DU:12,DD:13,DL:14,DR:15};
@@ -21865,6 +22375,7 @@ window.addEventListener("gamepadconnected",function(e){
     toast(tr("padConnected"));
   }
   document.body.classList.add("pad-on");
+  if(!padScreenManualOff)setPadScreen(true);
   padResync=true; /* 연결 순간 눌려 있던 버튼으로 동작하지 않는다 */
 });
 window.addEventListener("gamepaddisconnected",function(e){
@@ -21875,6 +22386,8 @@ window.addEventListener("gamepaddisconnected",function(e){
     delete knownPads[idx];
     if(!livePads().length){
       document.body.classList.remove("pad-on");
+      padScreenManualOff=false;
+      setPadScreen(false);
       toast(tr("padDisconnected"));
     }
   }
@@ -21904,6 +22417,7 @@ function padFrame(now){
     seen[p.index]=true;
     if(!knownPads[p.index]){
       knownPads[p.index]=true;
+      if(!padScreenManualOff)setPadScreen(true);
       toast(tr("padConnected"));
     }
   });
@@ -21912,7 +22426,11 @@ function padFrame(now){
       delete knownPads[idx];
       delete padState[idx];
       if(padCharge&&padCharge.index===+idx)cancelPadCharge();
-      if(!pads.length)toast(tr("padDisconnected"));
+      if(!pads.length){
+        padScreenManualOff=false;
+        setPadScreen(false);
+        toast(tr("padDisconnected"));
+      }
     }
   });
   document.body.classList.toggle("pad-on",pads.length>0);
