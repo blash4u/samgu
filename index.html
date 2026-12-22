@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261222-2355">
+<meta name="samgu-version" content="20261222-2358">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -16939,6 +16939,9 @@ function localFraction(e,r){
     var x=(f.fx-0.5)*2;
     var y=-(f.fy-0.5)*2;
     setSpin(x,y,0);
+    /* 패드전용화면이 아니어도 당점공을 클릭·드래그하면
+       당구대 가운데에 큰 당점공을 흐리게 띄운다(모든 모드) */
+    if(window.showBigSpinOverlay)window.showBigSpinOverlay(0);
   }
   pad.addEventListener("pointerdown",function(e){
     dragging=true;pad.setPointerCapture(e.pointerId);fromEvent(e);e.preventDefault();
@@ -17856,6 +17859,9 @@ function syncHumanSpacer(){
       var x=(f.fx-0.5)*2;
       var y=-(f.fy-0.5)*2;
       setSpin(-x,-y,1);
+      /* 둘이 치기 위쪽 당점공도 클릭·드래그하면 큰 당점공을
+         당구대 가운데에 흐리게 띄운다(패드전용화면 아니어도) */
+      if(window.showBigSpinOverlay)window.showBigSpinOverlay(1);
     }
     pad.addEventListener("pointerdown",function(e){
       dragging=true;
@@ -22171,11 +22177,13 @@ else if(padLandMq.addListener)
     toast(tr(on?"padScreenOn":"padScreenOff"));
   });
 });
-/* 패드전용화면 큰 당점공: 오른쪽 스틱으로 당점을 조절하는
-   동안 당구대 정중앙에 큰 당점공을 흐리게(반투명) 띄워
-   당점 점 위치와 설명을 보여 준다. 스틱을 놓으면 0.75초
-   뒤 사라지고, 패드전용화면이 꺼지면 바로 숨긴다. 둘이
-   치기 위쪽(1번 팀)은 마주 앉은 쪽 기준으로 뒤집어 낸다 */
+/* 큰 당점공: 패드전용화면에서 오른쪽 스틱으로 당점을
+   조절하는 동안, 그리고 패드전용화면이 아닐 때도 모든
+   모드에서 당점공을 클릭·드래그하는 동안 당구대 정중앙에
+   큰 당점공을 흐리게(반투명) 띄워 당점 점 위치와 설명을
+   보여 준다. 손을 떼면 0.75초 뒤 사라지고, 패드전용화면이
+   꺼지면 바로 숨긴다. 둘이 치기 위쪽(1번 팀)은 마주 앉은
+   쪽 기준으로 뒤집어 낸다 */
 var padSpinHideTimer=null;
 function hidePadSpinOverlay(){
   if(padSpinHideTimer){clearTimeout(padSpinHideTimer);
@@ -22183,8 +22191,9 @@ function hidePadSpinOverlay(){
   var el=document.getElementById("padSpinOverlay");
   if(el)el.classList.remove("show");
 }
-function showPadSpinOverlay(team){
-  if(!document.body.classList.contains("pad-screen"))return;
+function showPadSpinOverlay(team,force){
+  /* force는 당점공 클릭·드래그: 패드전용화면이 아니어도 띄운다 */
+  if(!force&&!document.body.classList.contains("pad-screen"))return;
   var el=document.getElementById("padSpinOverlay");
   var tip=document.getElementById("padSpinTip");
   var label=document.getElementById("padSpinLabel");
@@ -22194,7 +22203,11 @@ function showPadSpinOverlay(team){
   if(human&&team!==undefined&&team!==G.turn){
     var st=humanState(team);sx=st.spinX;sy=st.spinY;pwr=st.power;
   }
-  var ballId=human?cueIdOf(team):cueIdOf(G?G.turn:0);
+  var ballId=human?cueIdOf(team)
+    :(G&&G.four)?cueIdOf(G.turn)
+    :(cfg.mode==="ai"&&G&&!G.practice&&!G.solo)?cueIdOf(G.turn)
+    :(cfg.mode==="online"&&NET.myTeam!==null)?cueIdOf(NET.myTeam)
+    :cueIdOf(0);
   el.classList.toggle("yellow",ballId==="yellow");
   el.classList.toggle("flip",!!(human&&team===1));
   var tp=spinTipPos(sx,sy);
@@ -22211,6 +22224,10 @@ function showPadSpinOverlay(team){
   if(padSpinHideTimer)clearTimeout(padSpinHideTimer);
   padSpinHideTimer=setTimeout(hidePadSpinOverlay,750);
 }
+/* 당점공 클릭·드래그(모든 모드, 패드전용화면 아니어도)에서 부른다 */
+window.showBigSpinOverlay=function(team){
+  showPadSpinOverlay(team,true);
+};
 if(!navigator.getGamepads)return;
 var BTN={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,VIEW:8,MENU:9,
   L3:10,R3:11,DU:12,DD:13,DL:14,DR:15};
