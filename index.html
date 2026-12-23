@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261223-1755">
+<meta name="samgu-version" content="20261223-1950">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -5021,6 +5021,14 @@ body.pad-on #basicAiBtn::after,body.pad-on #devAiBtn::after,
 body.pad-on #devAiShootBtn::after{content:" · Y";font-weight:900;opacity:.85}
 body.pad-on #exitBtn::after{content:" · B";font-weight:900;opacity:.85}
 body.pad-on .replaybar button::after{content:" · B";font-weight:900;opacity:.85}
+/* 기본 연습에서는 다시 치기의 X처럼 AI가 치기·치기의
+   패드 영문(Y·A)도 옆이 아니라 글자 아래 줄에 낸다 */
+body.pad-on.basic-mode #basicAiBtn::after{content:"Y"}
+body.pad-on.basic-mode #shootBtn::after{content:"A"}
+body.pad-on.basic-mode #basicAiBtn::after,
+body.pad-on.basic-mode #shootBtn::after{
+  display:block;margin-top:1px;font-size:max(12px,.6em);
+  line-height:1.1}
 /* ===== 기본 연습: 큐 속도 게이지도 다른 연습모드와 같다 =====
    치기를 누르고 있는 동안 게이지가 차오르고 놓으면 그 세기로
    발사되며, 가이드도 충전 중인 게이지 세기를 따라간다. 게이지
@@ -6828,7 +6836,7 @@ body.pad-screen.human-mode.in-game #game .retrybtn{
           <span data-i18n="feat3">자유 연습 · 공 배치</span>
           <span data-i18n="feat4">튜토리얼 · 패턴 실습</span>
         </div>
-        <p class="padhint" id="padHint" data-i18n="padHint">Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 라이브 온오프 · RT 다시 보기 · A 길게 눌러 치기(내 공·AI 공 구르는 중 A 스킵) · B 뒤로(리플레이·다시 보기 스킵, AI가 치는 중에도 스킵) · X 다시 · Y AI · 메뉴 버튼 메뉴 열기(설정) · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(가로모드 전용·하단 한 줄 그립/당점공/큐 속도/다시 보기·오른쪽 스틱 조절 시 큰 당점공 표시, 전체화면 우측 버튼으로 켜고 끄기)</p>
+        <p class="padhint" id="padHint" data-i18n="padHint">Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 라이브 온오프 · RT 다시 보기 · A 길게 눌러 치기(내 공·AI 공 구르는 중 A 스킵) · B 뒤로(리플레이·다시 보기 스킵, AI가 치는 중에도 스킵) · X 다시 · Y AI · 메뉴 버튼 메뉴 열기(설정) · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(기본 연습은 세팅 목록이 보이게 태블릿 화면으로 먼저 시작·가로모드 전용·하단 한 줄 그립/당점공/큐 속도/다시 보기·오른쪽 스틱 조절 시 큰 당점공 표시, 전체화면 우측 버튼으로 켜고 끄기)</p>
         <div class="hero-subactions">
           <button class="livebtn" id="liveBtnMenu" aria-pressed="false" aria-label="프로 대회 생중계 보기" data-i18n-aria="liveAria"><i aria-hidden="true"></i>LIVE</button>
           <button class="bgmbtn" id="ytBtnMenu" aria-pressed="false" aria-label="최신가요" title="최신가요" data-i18n="ytMenuLabel" data-i18n-aria="ytMenuLabel" data-i18n-title="ytMenuLabel">최신가요</button>
@@ -7325,7 +7333,7 @@ body.pad-screen.human-mode.in-game #game .retrybtn{
         <li data-i18n-html="howto5"><b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다. 공이 구르는 중 스페이스를 누르면 스킵하고, 리플레이·다시 보기 스킵은 Esc, 다시 보기는 R, 다시 치기는 X, AI가 치기는 Y, 라이브 온오프는 L입니다.</li>
         <li data-i18n-html="howto6"><b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 그 샷의 길을 테이블에 표시하면서 재생합니다. 다시 치기는 연습에서만, 다시 보기는 연습과 AI 대전에서 쓸 수 있어요(키보드 R).</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
-        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, 공이 맞는 방향 기준 LB 목적구 왼쪽·RB 목적구 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 라이브 온오프, RT 다시 보기(방금 친 샷 재생). A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), 리플레이·다시 보기 스킵은 B로 하고(공이 멈추지 않았어도 B를 누르면 스킵), A 스킵은 내가 친 공이 구르는 중에도 되고, AI가 치는 중(생각·조준·스트로크·공이 구르는 동안)에는 A/B 어느 쪽을 눌러도 그 샷을 건너뛰어 결과로 바로 넘어가며, B 취소·뒤로·닫기(리플레이·다시 보기·AI가 치는 중에는 스킵), 메뉴 버튼 메뉴 열기(설정), 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동, A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 가로모드에서 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며(세로모드에서는 켜지지 않음), 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하는 동안에는 당구대 위에 큰 당점공이 흐리게 떠서 당점 위치를 보여 줍니다. 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다.</li>
+        <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, 공이 맞는 방향 기준 LB 목적구 왼쪽·RB 목적구 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 라이브 온오프, RT 다시 보기(방금 친 샷 재생). A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), 리플레이·다시 보기 스킵은 B로 하고(공이 멈추지 않았어도 B를 누르면 스킵), A 스킵은 내가 친 공이 구르는 중에도 되고, AI가 치는 중(생각·조준·스트로크·공이 구르는 동안)에는 A/B 어느 쪽을 눌러도 그 샷을 건너뛰어 결과로 바로 넘어가며, B 취소·뒤로·닫기(리플레이·다시 보기·AI가 치는 중에는 스킵), 메뉴 버튼 메뉴 열기(설정), 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동, A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 가로모드에서 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며(기본 연습은 세팅 목록이 보이도록 태블릿 화면으로 먼저 시작하고 패드전용화면 버튼을 눌러 켤 수 있습니다. 세로모드에서는 켜지지 않음), 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하는 동안에는 당구대 위에 큰 당점공이 흐리게 떠서 당점 위치를 보여 줍니다. 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
         <li data-i18n-html="howto8"><b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다.</li>
         <li data-i18n-html="howto9"><b>내 점수</b> : 1점에서 시작하고, 기본연습을 마치면 3점이 바닥이 됩니다. AI 대전 승패·에버리지·하이런·전적이 엄격하게 반영돼 한 번 이겨서는 승급하지 못합니다.</li>
@@ -7474,7 +7482,7 @@ feat1:{en:"AI 12 levels · average 8–33+",zh:"AI 十二档 · 水平 8~33+",ko
 feat2:{en:"Online versus · Two Players",zh:"在线对战 · 双人对打",ko:"온라인 대결 · 둘이 치기"},
 feat3:{en:"Free practice · place the balls",zh:"自由练习 · 自由摆球",ko:"자유 연습 · 공 배치"},
 feat4:{en:"Tutorial · pattern drills",zh:"教程 · 球形练习",ko:"튜토리얼 · 패턴 실습"},
-padHint:{en:"Xbox pad connected · Left stick aim · LB/RB fine aim · D-pad grip · Right stick spin · L3 switch aim target (other object ball) · R3 grip · LT live on/off · RT watch again · Hold A to shoot (A skips while your or the AI's balls are rolling) · B back (skips replay/watch-again, and during an AI shot) · X retry · Y AI · Menu opens menu (settings) · View how to shoot · Pad Screen turns on automatically in landscape with grip/spin ball/cue speed/watch-again in one bottom line and a large faint spin ball while adjusting with the right stick (toggle with the button right of Fullscreen)",zh:"Xbox 手柄已连接 · 左摇杆瞄准 · LB/RB 微调 · 十字键握力 · 右摇杆击点 · L3 切换瞄准目标（另一颗目标球）· R3 握力 · LT 直播开关 · RT 再看一次 · 长按 A 击球（自己或 AI 的球滚动时按 A 跳过）· B 返回（回放/再看一次时跳过，AI 击球时也跳过） · X 重打 · Y AI · 菜单键打开菜单（设置） · 视图键击球方法 · 手柄专用画面横屏自动开启，底部一行显示握力/击点球/球杆速度/再看一次，右摇杆调节时大画面半透明显示击点球（用全屏右侧按钮开关）",ko:"Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 라이브 온오프 · RT 다시 보기 · A 길게 눌러 치기(내 공·AI 공 구르는 중 A 스킵) · B 뒤로(리플레이·다시 보기 스킵, AI가 치는 중에도 스킵) · X 다시 · Y AI · 메뉴 버튼 메뉴 열기(설정) · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(가로모드 전용·하단 한 줄 그립/당점공/큐 속도/다시 보기·오른쪽 스틱 조절 시 큰 당점공 표시, 전체화면 우측 버튼으로 켜고 끄기)"},
+padHint:{en:"Xbox pad connected · Left stick aim · LB/RB fine aim · D-pad grip · Right stick spin · L3 switch aim target (other object ball) · R3 grip · LT live on/off · RT watch again · Hold A to shoot (A skips while your or the AI's balls are rolling) · B back (skips replay/watch-again, and during an AI shot) · X retry · Y AI · Menu opens menu (settings) · View how to shoot · Pad Screen turns on automatically in landscape (Basic Practice starts in the normal screen so the setup list shows) with grip/spin ball/cue speed/watch-again in one bottom line and a large faint spin ball while adjusting with the right stick (toggle with the button right of Fullscreen)",zh:"Xbox 手柄已连接 · 左摇杆瞄准 · LB/RB 微调 · 十字键握力 · 右摇杆击点 · L3 切换瞄准目标（另一颗目标球）· R3 握力 · LT 直播开关 · RT 再看一次 · 长按 A 击球（自己或 AI 的球滚动时按 A 跳过）· B 返回（回放/再看一次时跳过，AI 击球时也跳过） · X 重打 · Y AI · 菜单键打开菜单（设置） · 视图键击球方法 · 手柄专用画面横屏自动开启（基础练习先显示普通画面以便看到设置列表），底部一行显示握力/击点球/球杆速度/再看一次，右摇杆调节时大画面半透明显示击点球（用全屏右侧按钮开关）",ko:"Xbox 패드 연결됨 · 왼쪽 스틱 조준 · LB/RB 초미세 조준 · 방향키 그립 · 오른쪽 스틱 당점 · L3 조준 대상 전환(다른 목적구) · R3 그립 조정 · LT 라이브 온오프 · RT 다시 보기 · A 길게 눌러 치기(내 공·AI 공 구르는 중 A 스킵) · B 뒤로(리플레이·다시 보기 스킵, AI가 치는 중에도 스킵) · X 다시 · Y AI · 메뉴 버튼 메뉴 열기(설정) · 보기 버튼 치는 방법 · 패드전용화면 자동 전환(기본 연습은 세팅 목록이 보이게 태블릿 화면으로 먼저 시작·가로모드 전용·하단 한 줄 그립/당점공/큐 속도/다시 보기·오른쪽 스틱 조절 시 큰 당점공 표시, 전체화면 우측 버튼으로 켜고 끄기)"},
 padConnected:{en:"Xbox pad connected — D-pad / left stick to move, A select, B back",zh:"Xbox 手柄已连接 — 十字键/左摇杆移动，A 选择，B 返回",ko:"Xbox 패드 연결됨 — 방향키·왼쪽 스틱 이동, A 선택, B 뒤로"},
 padDisconnected:{en:"Pad disconnected",zh:"手柄已断开",ko:"패드 연결이 끊겼습니다"},
 padScreenBtn:{en:"Pad Screen",zh:"手柄专用画面",ko:"패드전용화면"},
@@ -7482,7 +7490,7 @@ padScreenOn:{en:"Pad Screen on — table enlarged to fit the screen",zh:"手柄�
 padScreenOff:{en:"Pad Screen off",zh:"手柄专用画面已关闭",ko:"패드전용화면 꺼짐"},
 padLiveOn:{en:"Live on",zh:"直播已开启",ko:"라이브 켜짐"},
 padLiveOff:{en:"Live off",zh:"直播已关闭",ko:"라이브 꺼짐"},
-howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), LB/RB are ultra-fine aim (tap / hold to accelerate; along the hitting direction, LB moves the contact point to the left side of the object ball, RB to the right side), D-pad adjusts grip (up/down and left/right; up/right stronger, down/left weaker), right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT toggles Live on/off, RT is Watch again (replays the shot just played). Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI Shoot · Dev AI Shoot), B skips a replay/watch-again even while the balls are still moving, A also skips while your own balls are rolling, and while an AI shot is in progress (thinking, aiming, stroke, and while its balls roll) either A or B skips straight to the result — and B is cancel/back/close (skipping during replay/watch-again/AI shot), Menu opens the menu (settings), View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it, A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn. The pad rumbles when a kiss occurs or on a lucky shot. Connecting a pad automatically switches to the Pad Screen in landscape (it never turns on in portrait), which enlarges the table to fit the screen, keeps grip (left), the spin ball (center), cue speed (right) and Watch again (far right) in one bottom line styled like the top info strip, and shows a large faint spin ball over the table while you adjust spin with the right stick; the Pad Screen button right of the Fullscreen button (visible only in landscape while a pad is connected) turns it on and off, and disconnecting the pad exits it.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），LB/RB 超微瞄准（点按/长按加速，按击球方向 LB 移到目标球左侧、RB 移到目标球右侧），十字键调握力（上下与左右，上/右更强、下/左更弱），右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 直播开关，RT 再看一次（回放刚才的击球）。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 击球 · 开发者 AI 击球），回放/再看一次用 B 跳过（即使球未停下按 B 也跳过），自己击出的球滚动时也可按 A 跳过，AI 击球进行中（思考·瞄准·出杆·球滚动期间）按 A/B 都跳过该杆直接看结果，B 取消/返回/关闭（回放/再看一次/AI 击球时跳过），菜单键打开菜单（设置），视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动，A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。发生吻球或幸运球时手柄会震动。连接手柄后会在横屏时自动切换到手柄专用画面（竖屏时不会开启），把球台放大到贴合屏幕，底部只保留一行握力（左）·击点球（中）·球杆速度（右）·再看一次（最右），样式与上方信息条统一；用右摇杆调节击点时，球台上会半透明地大画面显示击点球；全屏按钮右侧的手柄专用画面按钮（仅在连接手柄的横屏时显示）可以开关它，断开手柄即退出。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, 공이 맞는 방향 기준 LB 목적구 왼쪽·RB 목적구 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 라이브 온오프, RT 다시 보기(방금 친 샷 재생). A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), 리플레이·다시 보기 스킵은 B로 하고(공이 멈추지 않았어도 B를 누르면 스킵), A 스킵은 내가 친 공이 구르는 중에도 되고, AI가 치는 중(생각·조준·스트로크·공이 구르는 동안)에는 A/B 어느 쪽을 눌러도 그 샷을 건너뛰어 결과로 바로 넘어가며, B 취소·뒤로·닫기(리플레이·다시 보기·AI가 치는 중에는 스킵), 메뉴 버튼 메뉴 열기(설정), 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동, A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 가로모드에서 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며(세로모드에서는 켜지지 않음), 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하는 동안에는 당구대 위에 큰 당점공이 흐리게 떠서 당점 위치를 보여 줍니다. 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다."},
+howtoPad:{en:"<b>Xbox pad</b> : Left stick aims (tilt = speed), LB/RB are ultra-fine aim (tap / hold to accelerate; along the hitting direction, LB moves the contact point to the left side of the object ball, RB to the right side), D-pad adjusts grip (up/down and left/right; up/right stronger, down/left weaker), right stick moves the spin point, L3 switches the aim target (each press turns the cue and guide toward the other object ball), R3 adjusts grip (opens button selection on the grip slider; left/right adjusts), LT toggles Live on/off, RT is Watch again (replays the shot just played). Hold A to charge cue speed and release to shoot, X retry/reset, Y AI assist (Basic Practice AI Shoot · Dev AI Shoot), B skips a replay/watch-again even while the balls are still moving, A also skips while your own balls are rolling, and while an AI shot is in progress (thinking, aiming, stroke, and while its balls roll) either A or B skips straight to the result — and B is cancel/back/close (skipping during replay/watch-again/AI shot), Menu opens the menu (settings), View how to shoot. In menus and popups use D-pad / left stick to move focus, A to select, B to go back, right stick or RT to scroll. While placing a ball in Free Practice / Dev, LB/RB picks the ball, left stick moves it, A confirms, B cancels; R3 opens button selection for the other on-screen buttons. Two pads in Two Players control each side; one pad controls the current turn. The pad rumbles when a kiss occurs or on a lucky shot. Connecting a pad automatically switches to the Pad Screen in landscape (Basic Practice starts in the normal screen so the setup list shows, and the Pad Screen button turns it on; it never turns on in portrait), which enlarges the table to fit the screen, keeps grip (left), the spin ball (center), cue speed (right) and Watch again (far right) in one bottom line styled like the top info strip, and shows a large faint spin ball over the table while you adjust spin with the right stick; the Pad Screen button right of the Fullscreen button (visible only in landscape while a pad is connected) turns it on and off, and disconnecting the pad exits it.",zh:"<b>Xbox 手柄</b>：左摇杆瞄准（倾斜量决定速度），LB/RB 超微瞄准（点按/长按加速，按击球方向 LB 移到目标球左侧、RB 移到目标球右侧），十字键调握力（上下与左右，上/右更强、下/左更弱），右摇杆移动击点，L3 切换瞄准目标（每按一次，球杆与引导线转向另一颗目标球），R3 调握力（打开画面按钮选择并停在握力滑杆，左右调节），LT 直播开关，RT 再看一次（回放刚才的击球）。长按 A 蓄力、松开击球，X 重打/重置，Y AI 辅助（基本练习 AI 击球 · 开发者 AI 击球），回放/再看一次用 B 跳过（即使球未停下按 B 也跳过），自己击出的球滚动时也可按 A 跳过，AI 击球进行中（思考·瞄准·出杆·球滚动期间）按 A/B 都跳过该杆直接看结果，B 取消/返回/关闭（回放/再看一次/AI 击球时跳过），菜单键打开菜单（设置），视图键击球方法。菜单与弹窗中用十字键/左摇杆移动焦点，A 选择，B 返回，右摇杆或 RT 滚动。自由练习/开发者模式摆球时 LB/RB 选球，左摇杆移动，A 确认，B 取消；R3 打开画面按钮选择。双人对打接两个手柄各控一方，一个手柄控制当前回合。发生吻球或幸运球时手柄会震动。连接手柄后会在横屏时自动切换到手柄专用画面（基础练习先显示普通画面以便看到设置列表，可按手柄专用画面按钮开启；竖屏时不会开启），把球台放大到贴合屏幕，底部只保留一行握力（左）·击点球（中）·球杆速度（右）·再看一次（最右），样式与上方信息条统一；用右摇杆调节击点时，球台上会半透明地大画面显示击点球；全屏按钮右侧的手柄专用画面按钮（仅在连接手柄的横屏时显示）可以开关它，断开手柄即退出。",ko:"<b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, 공이 맞는 방향 기준 LB 목적구 왼쪽·RB 목적구 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 라이브 온오프, RT 다시 보기(방금 친 샷 재생). A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), 리플레이·다시 보기 스킵은 B로 하고(공이 멈추지 않았어도 B를 누르면 스킵), A 스킵은 내가 친 공이 구르는 중에도 되고, AI가 치는 중(생각·조준·스트로크·공이 구르는 동안)에는 A/B 어느 쪽을 눌러도 그 샷을 건너뛰어 결과로 바로 넘어가며, B 취소·뒤로·닫기(리플레이·다시 보기·AI가 치는 중에는 스킵), 메뉴 버튼 메뉴 열기(설정), 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동, A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 가로모드에서 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며(기본 연습은 세팅 목록이 보이도록 태블릿 화면으로 먼저 시작하고 패드전용화면 버튼을 눌러 켤 수 있습니다. 세로모드에서는 켜지지 않음), 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하는 동안에는 당구대 위에 큰 당점공이 흐리게 떠서 당점 위치를 보여 줍니다. 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다."},
 devGuideThink:{en:"Shooting the guide as-is",zh:"按当前引导线击球",ko:"가이드 그대로 치는 중"},
 devGuideStatus:{en:"Shooting the current guide exactly — angle, spin, grip and cue speed locked as shown",zh:"按当前引导线原样击球 — 角度、击点、握力与球杆速度固定",ko:"현재 가이드 그대로 칩니다 — 조준 각도·당점·그립·큐 속도를 화면 값으로 고정"},
 bgmAria:{en:"Toggle jazz BGM",zh:"开关爵士背景音乐",ko:"재즈 BGM 켜기 끄기"},
@@ -9930,7 +9938,14 @@ function syncCuePick(){
 function syncCuePickPlacement(){
   var box=$("cuePick");if(!box)return;
   var basic=!!(G&&G.basic);
+  var wasBasic=document.body.classList.contains("basic-mode");
   document.body.classList.toggle("basic-mode",basic);
+  /* 기본 연습에 들어오면 패드전용화면이 아니라 세팅 목록이
+     보이는 태블릿 화면으로 먼저 시작하고, 기본 연습을 나가면
+     종전 패드전용화면 자동 전환으로 돌아간다(패드 코드가 처리) */
+  if(wasBasic!==basic&&
+     typeof window.syncPadScreenBasicMode==="function")
+    window.syncPadScreenBasicMode(basic);
   var setup=$("basicSetupWrap");
   var aiBtn=$("basicAiBtn");
   var row=aiBtn?aiBtn.parentNode:null;
@@ -22588,7 +22603,9 @@ acctInit();
      R3로 연다
    - 둘이 치기는 패드 2개면 각자, 1개면 현재 차례만 조작
    - 패드가 연결되면 당구대를 화면에 딱 맞게 키운
-     패드전용화면(body.pad-screen)으로 자동 전환되고, 연결이
+     패드전용화면(body.pad-screen)으로 자동 전환되고(기본
+     연습은 세팅 목록이 보이게 태블릿 화면으로 먼저 시작하며,
+     패드전용화면 버튼을 직접 눌러 켤 수 있다), 연결이
      끊기면 종료된다. 전체화면 버튼 우측의 패드전용화면
      버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있으며, 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하면 당구대 위에 큰 당점공이 흐리게 뜬다.
      직접 끄면 다시 연결하기 전까지 자동으로 켜지지 않는다.
@@ -22602,6 +22619,12 @@ acctInit();
 (function(){
 /* ---------- 패드전용화면 켜고 끄기 (가로모드 전용) ---------- */
 var padScreenManualOff=false;
+/* 기본 연습 진입·기본 연습 중 패드 연결로 패드전용화면 자동
+   전환을 붙잡아 둔 상태. 세팅 목록이 패드전용화면에서는
+   접혀 보이지 않으므로, 기본 연습은 태블릿 화면으로 먼저
+   시작한다. 패드전용화면 버튼을 직접 눌러 켜면 풀리고,
+   기본 연습을 나가면 종전 자동 전환으로 돌아간다 */
+var padScreenBasicHold=false;
 function padLandscape(){
   return window.matchMedia("(orientation: landscape)").matches;
 }
@@ -22624,7 +22647,8 @@ function setPadScreen(on){
 function syncPadScreenOrientation(){
   if(!padLandscape()){setPadScreen(false);return;}
   if(document.body.classList.contains("pad-on")&&
-     !padScreenManualOff)setPadScreen(true);
+     !padScreenManualOff&&!padScreenBasicHold)
+    setPadScreen(true);
 }
 window.addEventListener("orientationchange",function(){
   setTimeout(syncPadScreenOrientation,60);
@@ -22642,10 +22666,29 @@ else if(padLandMq.addListener)
     if(!padLandscape())return; /* 버튼 자체도 가로모드에서만 보인다 */
     var on=!document.body.classList.contains("pad-screen");
     padScreenManualOff=!on; /* 직접 끄면 재연결 전까지 자동 전환 안 함 */
+    if(on)padScreenBasicHold=false; /* 기본 연습에서도 직접 켜면 켜진 채로 둔다 */
     setPadScreen(on);
     toast(tr(on?"padScreenOn":"padScreenOff"));
   });
 });
+/* 기본 연습 진입·이탈(syncCuePickPlacement가 basic-mode
+   전환 때 부른다): 들어오면 패드전용화면을 끄고 자동 전환을
+   붙잡아 세팅 목록이 보이는 태블릿 화면으로 먼저 시작한다.
+   나가면 붙잡은 것을 풀고, 패드가 연결돼 있고 직접 꺼 둔
+   상태가 아니면 종전대로 패드전용화면으로 돌아간다.
+   기본 연습 안에서 세팅만 바꿀 때는 전환이 아니므로
+   직접 켜 둔 패드전용화면이 그대로 유지된다 */
+window.syncPadScreenBasicMode=function(basic){
+  if(basic){
+    padScreenBasicHold=true;
+    setPadScreen(false);
+    return;
+  }
+  var wasHold=padScreenBasicHold;
+  padScreenBasicHold=false;
+  if(wasHold&&document.body.classList.contains("pad-on")&&
+     !padScreenManualOff)setPadScreen(true);
+};
 /* 큰 당점공: 패드전용화면에서 오른쪽 스틱으로 당점을
    조절하는 동안, 그리고 패드전용화면이 아닐 때도 모든
    모드에서 당점공을 클릭·드래그하는 동안 당구대 정중앙에
@@ -23466,7 +23509,9 @@ window.addEventListener("gamepadconnected",function(e){
     toast(tr("padConnected"));
   }
   document.body.classList.add("pad-on");
-  if(!padScreenManualOff)setPadScreen(true);
+  if(document.body.classList.contains("basic-mode")){
+    padScreenBasicHold=true;setPadScreen(false);
+  }else if(!padScreenManualOff)setPadScreen(true);
   padResync=true; /* 연결 순간 눌려 있던 버튼으로 동작하지 않는다 */
 });
 window.addEventListener("gamepaddisconnected",function(e){
@@ -23508,7 +23553,9 @@ function padFrame(now){
     seen[p.index]=true;
     if(!knownPads[p.index]){
       knownPads[p.index]=true;
-      if(!padScreenManualOff)setPadScreen(true);
+      if(document.body.classList.contains("basic-mode")){
+        padScreenBasicHold=true;setPadScreen(false);
+      }else if(!padScreenManualOff)setPadScreen(true);
       toast(tr("padConnected"));
     }
   });
