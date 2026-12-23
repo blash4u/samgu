@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261223-1745">
+<meta name="samgu-version" content="20261223-1755">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -361,6 +361,23 @@ body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytlinkshield{display:block}
 body.yt-popup .ytplayer .ytresize{display:block}
 @media (orientation:landscape){
   body.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytresize{display:block}
+  /* 인게임에서 유튜브를 확대한 상태에서는 우측 하단 미디어 버튼이
+     크기 조절 모서리 표시를 덮고, 2배 확대 창은 아래쪽이 화면
+     밖으로 나가 손잡이 자체를 잡을 수 없을 때가 있다. 확대
+     상태에서는 손잡이를 미디어 버튼 바로 위 우측에 고정해
+     보이게 하고, 창이 화면보다 커도 화면 안쪽 끝에서 잡히게
+     한다. 작은 창과 메인 팝업의 손잡이는 종전 그대로다 */
+  body.in-game.yt-dock.yt-large:not(.yt-in-settings) .ytplayer .ytresize,
+  body.media-zoom4.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytresize{
+    position:fixed;z-index:4;right:auto;bottom:auto;
+    left:min(calc(var(--ytx,0px) + var(--ytw,0px) - 60px),
+      calc(100vw - 60px));
+    top:min(calc(var(--yty,0px) + var(--yth,0px) - 102px),
+      calc(100vh - 60px))}
+  body.in-game.yt-dock.yt-large:not(.yt-in-settings) .ytplayer .ytresize::after,
+  body.media-zoom4.in-game.yt-dock:not(.yt-in-settings) .ytplayer .ytresize::after{
+    width:18px;height:18px;background:rgba(8,11,16,.72);
+    box-shadow:0 2px 10px rgba(0,0,0,.55)}
 }
 /* 영상 제어바(재생 위치 바): 재생 중인 유튜브 화면에서 제어
    버튼(이전 곡·재생/정지·다음 곡) 왼쪽에 붙는 바를 끌어서
@@ -14684,7 +14701,11 @@ function ytManualResize(e){
   var box=$("ytPlayerBox"),r=box.getBoundingClientRect();
   if(r.width<10||r.height<10)return;
   e.preventDefault();e.stopPropagation();
-  var pid=e.pointerId,sx=e.clientX,sw=r.width,sl=r.left,st=r.top;
+  var pid=e.pointerId,sx=e.clientX,sy=e.clientY,sw=r.width,sl=r.left,st=r.top;
+  /* 인게임 확대 상태의 손잡이는 미디어 버튼 위에 있어 실제
+     모서리보다 위쪽에서 잡힌다. 이때는 가로 끌기뿐 아니라
+     세로 끌기로도 크기가 바뀌게 한다 */
+  var zoomResize=inGameDock&&(mediaZoom4||ytLarge);
   var d=$("mediaDock");
   if(inGameDock&&!mediaZoom4){
     mediaZoom4Orig={position:d.style.position,left:d.style.left,
@@ -14706,7 +14727,9 @@ function ytManualResize(e){
     if(ev.pointerId!==pid)return;
     ev.preventDefault();
     var maxW=Math.min(window.innerWidth-8,(window.innerHeight-8)*16/9);
-    var nw=Math.min(Math.max(160,sw+(ev.clientX-sx)),Math.max(160,maxW));
+    var dx=ev.clientX-sx,dy=(ev.clientY-sy)*16/9;
+    var delta=zoomResize&&(Math.abs(dy)>Math.abs(dx))?dy:dx;
+    var nw=Math.min(Math.max(160,sw+delta),Math.max(160,maxW));
     var nh=nw*9/16;
     if(inPopup){
       ytPopupManualW=nw;
