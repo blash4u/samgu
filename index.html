@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261223-0013">
+<meta name="samgu-version" content="20261223-1725">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -848,7 +848,7 @@ body.no-scoreboard.in-game #game .scoreboard{display:none}
 }
 /* 레노버 탭 창모드 가로: 점수판 높이만큼 당점 공을 키운다 */
 @media (orientation:landscape) and (min-width:761px)
-  and (min-height:461px) and (max-height:560px) and (pointer:coarse){
+  and (min-height:461px) and (max-height:560px){
   body:not(.human-mode).no-scoreboard.in-game #game .centerball{
     --ball:clamp(104px,min(27dvh,14vw),152px)}
 }
@@ -2308,7 +2308,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
    버튼이 늘어난 만큼 공·치기 높이를 줄이고 미디어 공간이 먼저
    줄어들게 해, 당구대 하단과 버튼이 화면 밖으로 잘리지 않는다.
    큰 태블릿 가로도 8인치급과 같은 구성이다 */
-@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (pointer:coarse){
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px){
   #game{row-gap:4px;min-height:0}
   #game .finectl{grid-column:2;grid-row:6;display:block;min-width:0;
     padding:7px 10px;background:linear-gradient(180deg,#161e28 0%,#10161f 100%);
@@ -2451,7 +2451,7 @@ body.is-fullscreen.in-game #game{justify-content:safe center;align-content:safe 
    유튜브 창은 열 너비에 맞춘 16:9로 두고, 남는 높이는 종전처럼
    공 칸이 흡수한다. 아울러 치기 버튼은 테이블 좌측 하단으로,
    치는 방법 버튼은 우측 하단으로 서로 자리를 바꾼다 */
-@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (pointer:coarse){
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px){
   body.yt-dock.yt-large #game{
     grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto}
   body.yt-dock.yt-large.online-game #game{
@@ -2518,7 +2518,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
    내용만큼만 차지하게 해, 줄어든 만큼 당구대를 키운다.
    너비는 치기·다시 줄과 맞춘다. 큐 속도가 빠진 오른쪽 열
    공간만큼 유튜브 창 높이를 키워 그 자리를 채운다 */
-@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (pointer:coarse){
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px){
   #game .cuectl{grid-column:1;grid-row:8;justify-self:start;align-self:end;
     position:relative;z-index:3;min-width:0;
     width:min(340px,46%);height:auto;
@@ -2535,7 +2535,7 @@ body.in-game .retrybtn .retryicon{font-size:16px}
   body.yt-dock.yt-large:not(.live-dock) #game .mediadock{
     width:100%;height:calc(25dvh + 38px);aspect-ratio:auto;align-self:end}
 }
-@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:700px) and (pointer:coarse){
+@media (orientation:landscape) and (min-width:921px) and (min-height:561px) and (max-height:700px){
   #game .cuectl{width:min(300px,46%)}
 }
 /* 모바일 세로(폰)만: 치기·다시 버튼 높이를 왼쪽 두께 인포와 똑같이
@@ -3328,7 +3328,17 @@ body.yt-dock:not(.yt-in-settings) .ytplayer .ytframe{
   left:50%;right:auto;top:50%;bottom:auto;aspect-ratio:auto;
   transform:translate(-50%,-50%);
   width:100%;height:100%;
-  width:100cqw;height:min(56.25cqw,100cqh)}
+  /* 너비·높이 어느 쪽이 모자라도 16:9를 유지한다. 종전에는
+     너비를 상자 폭에 고정해 상자가 높으면 위아래로 길어 보였다 */
+  width:min(100cqw,177.778cqh);height:min(56.25cqw,100cqh)}
+/* 가로 화면 유튜브 도크 상자 자체도 16:9로 둔다. 확대(yt-large)
+   규칙이 마지막 행 높이를 전부 채우면 상자가 위아래로 길어지고
+   영상 위아래에 검은 여백이 크게 남았다 */
+@media (orientation:landscape){
+  body.in-game.yt-dock:not(.basic-mode):not(.dev-mode):not(.human-mode)
+    #game .mediadock{
+    aspect-ratio:16/9;height:auto;max-height:100%;align-self:end}
+}
 body.live-dock #liveWin .liveframe{container-type:size;overflow:hidden}
 body.live-dock #liveWin .liveframe iframe{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -3854,7 +3864,7 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
    높이가 동일하게 보이도록 맞춘다(상단 버튼, 미세 조정 좌·우,
    치기·다시) */
 @media (orientation:landscape) and (min-width:921px)
-  and (min-height:601px) and (pointer:coarse){
+  and (min-height:601px){
   /* 둘이 치기용 위쪽 복제 제어판은 둘이 치기가 아닐 때 숨긴다.
      가로 격자의 display:contents 규칙이 숨김 규칙보다 강해
      복제본의 큐 속도·그립·치기가 원래 것과 겹쳐 나오던 것을
@@ -3930,7 +3940,9 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
   body:not(.human-mode).in-game #game .tablewrap{
     padding-bottom:calc(var(--shoot-h)*2 + 47px)}
   body:not(.human-mode).in-game #game .shootrow{
-    width:min(340px,46%)}
+    /* 다시·다시 보기 정사각 버튼과 칠 공 선택이 함께 들어가므로
+       종전 340px에서는 치기 버튼이 몇 px로 찌그러졌다 */
+    width:min(500px,54%)}
   /* 치기와 다시는 같은 높이로, 다시는 그 높이와 같은 정사각형이다 */
   body:not(.human-mode).in-game #game .shootbtn,
   body:not(.human-mode).in-game #game .retrybtn{
@@ -3959,7 +3971,7 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
    PC·폰·세로·둘이 치기 배치는 건드리지 않는다 */
 @media (orientation:landscape) and (min-width:921px)
   and (max-width:1200px) and (min-height:601px)
-  and (max-height:760px) and (pointer:coarse){
+  and (max-height:760px){
   body:not(.human-mode).in-game #game .centerball{
     justify-content:flex-end;padding-bottom:2px}
   body:not(.human-mode).in-game #game .centerball .spinlabel{
@@ -4090,7 +4102,7 @@ body.human-mode.in-game #game .thickread{height:auto;min-height:0}
    닫기 아이콘과 같은 4px 여백에 오도록 열을 맞추고 제어바
    오른쪽 끝도 버튼 열과 8px 간격으로 맞춘다 */
 @media (orientation:landscape) and (min-width:921px)
-  and (min-height:601px) and (pointer:coarse){
+  and (min-height:601px){
   body.in-game:not(.human-mode) #game .sb-actions #prevTrackBtnGame{
     left:calc(var(--mbx) + var(--mbw) - 112px)}
   body.in-game:not(.human-mode) #game .sb-actions #playPauseBtnGame{
@@ -4223,7 +4235,7 @@ body.yt-popup .ytplayer{cursor:move}
    제외하고, 전체화면·큰 화면(높이 561px 이상)과 둘이 치기·
    세로·PC 배치는 건드리지 않는다 */
 @media (orientation:landscape) and (min-width:761px)
-  and (min-height:461px) and (max-height:560px) and (pointer:coarse){
+  and (min-height:461px) and (max-height:560px){
   body:not(.human-mode).in-game #game:not(.hidden){
     grid-template-columns:minmax(0,1fr) clamp(276px,32vw,316px);
     grid-template-rows:auto auto minmax(92px,1fr) auto auto auto auto;
@@ -4512,7 +4524,7 @@ body.basic-mode .tablecol>.cuepick .cuepicklabel{display:inline}
    유튜브 창의 ✕, 라이브일 때는 라이브 창의 ✕가 종전대로다 */
 @media (orientation:landscape) and (min-width:761px)
   and (min-height:461px) and (max-height:560px)
-  and (pointer:coarse){
+ {
   body.basic-mode:not(.human-mode).in-game:not(.yt-dock):not(.live-dock)
     #game .mediadock .mediapopupclose{
     position:absolute;z-index:3;top:4px;right:4px;
@@ -4714,7 +4726,7 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
    당구대 아래 빈 칠 공 선택 줄은 접는다 */
 @media (orientation:landscape) and (min-width:761px)
   and (min-height:461px) and (max-height:560px)
-  and (pointer:coarse){
+ {
   body.basic-mode.in-game #game .basicsetupwrap{
     grid-column:2;grid-row:8;display:flex;width:100%;min-width:0}
   body.basic-mode.in-game #game .basicsetupwrap #basicNextBtn{
@@ -4737,7 +4749,7 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
    공간은 치는 방법 버튼 높이만 남긴다(JS fitCanvas도 같은
    기준으로 잰다). 다른 모드·기기 배치는 종전 그대로다 */
 @media (orientation:landscape) and (min-width:921px)
-  and (min-height:561px) and (pointer:coarse){
+  and (min-height:561px){
   body.basic-mode.in-game .wrap{padding-left:2px;padding-right:2px}
   body.basic-mode.in-game #game{
     grid-template-columns:minmax(0,1fr) clamp(296px,23vw,340px);
@@ -4758,7 +4770,7 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
    옮겨 당구대 아래 예약 공간을 없앤다. 창모드(작은 창)·다른
    모드는 그대로다 */
 @media (orientation:landscape) and (min-width:921px)
-  and (min-height:561px) and (pointer:coarse){
+  and (min-height:561px){
   body.basic-mode.in-game .wrap{padding-left:0;padding-right:0}
   body:not(.ticker-on).basic-mode.in-game .wrap{
     padding-top:18px;
@@ -4806,7 +4818,7 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
    좁혀 그만큼 크게 키운다. 다른 모드·기기 배치는 그대로다 */
 @media (orientation:landscape) and (min-width:761px)
   and (min-height:461px) and (max-height:560px)
-  and (pointer:coarse){
+ {
   body.basic-mode.in-game .wrap{padding-left:2px;padding-right:2px}
   body.basic-mode.in-game #game:not(.hidden){
     grid-template-columns:minmax(0,1fr) clamp(276px,30vw,300px);
@@ -4891,7 +4903,7 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
     cursor:pointer;white-space:nowrap}
 }
 @media (orientation:landscape) and (min-width:921px)
-  and (min-height:561px) and (pointer:coarse){
+  and (min-height:561px){
   /* 태블릿도 세팅은 「치는 방법」 아래 우측 열 너비를 다 쓴다 */
   body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn{
     padding:6px 10px;font-size:16px}
@@ -4900,7 +4912,7 @@ body.basic-mode.in-game #game .mediadock .shootrow{width:100%;
    (상단 줄 바로 아래, 당점 공 위)로 올린다 */
 @media (orientation:landscape) and (min-width:761px)
   and (min-height:461px) and (max-height:560px)
-  and (pointer:coarse){
+ {
   body.basic-mode.in-game #game>.basicsetupwrap{
     grid-column:2;grid-row:2;justify-self:stretch;align-self:center;
     display:flex;width:100%;min-width:0;z-index:6}
@@ -5130,7 +5142,7 @@ body.in-game.yt-dock:not(.yt-in-settings):has(.overlay:not(.hidden)) .ytplayer .
 /* 행 간격이 4px인 큰 가로 화면(태블릿·낮은 창)에서는 두께 줄
    위 여백을 1px 늘려 공–두께 인포 여백도 --infogap과 같게 한다 */
 @media (orientation:landscape) and (min-width:921px)
-  and (min-height:561px) and (pointer:coarse),
+  and (min-height:561px),
   (orientation:landscape) and (min-width:921px)
   and (min-height:561px) and (max-height:700px){
   body:not(.human-mode):not(.dev-mode):not(.basic-mode).in-game
@@ -5431,7 +5443,7 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
     font-size:15px;font-weight:900}
 }
 @media (orientation:landscape) and (min-width:761px)
-  and (min-height:461px) and (max-height:560px) and (pointer:coarse){
+  and (min-height:461px) and (max-height:560px){
   body.basic-mode.in-game #game>.basicsetupwrap #basicNextBtn{
     font-size:17.5px;font-weight:900;letter-spacing:-.02em;color:#ffe9a8;
     text-shadow:0 1px 0 rgba(0,0,0,.5),0 0 12px rgba(232,200,126,.3)}
@@ -5452,7 +5464,7 @@ body.ai-mode.in-game #game .shootrow #reviewBtn{display:none}
    방금 친 샷(내 샷·AI 샷 모두)을 길 표시와 함께 재생하고,
    AI 차례에 누르면 AI 연출을 멈췄다가 끝나면 AI가 이어서 친다 */
 @media (orientation:landscape) and (min-width:921px)
-  and (min-height:561px) and (pointer:coarse){
+  and (min-height:561px){
   body.ai-mode.in-game #game .shootrow{gap:7px}
   body.ai-mode.in-game #game .shootrow #shootBtn{
     order:1;flex:1 1 0;width:auto;min-width:0}
@@ -7045,8 +7057,8 @@ body.pad-screen.human-mode.in-game #game .retrybtn{
         <li data-i18n-html="howto2"><b>미세 조정</b> : ◀ ▶ 버튼 · 마우스 휠 위아래 · Q/E · 방향키 좌우. 공이 맞는 방향 기준으로 ◀·Q·←·휠 위는 목적구 왼쪽, ▶·E·→·휠 아래는 목적구 오른쪽으로 맞는 지점이 움직입니다. 오래 누를수록 점점 빠르게 움직입니다.</li>
         <li data-i18n-html="howto3"><b>당점</b> : WASD · 당점 공 드래그 · 빠른 선택 버튼으로 고릅니다.</li>
         <li data-i18n-html="howto7"><b>그립(손힘)</b> : 슬라이더로 조절합니다. 같은 큐 속도라도 공에 전달되는 비율이 달라집니다.</li>
-        <li data-i18n-html="howto5"><b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다.</li>
-        <li data-i18n-html="howto6"><b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 그 샷의 길을 테이블에 표시하면서 재생합니다. 다시 치기는 연습에서만, 다시 보기는 연습과 모바일·태블릿 AI 대전에서 쓸 수 있어요.</li>
+        <li data-i18n-html="howto5"><b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다. 공이 구르는 중 스페이스를 누르면 스킵하고, 리플레이·다시 보기 스킵은 Esc, 다시 보기는 R, 다시 치기는 X, AI가 치기는 Y, 라이브 온오프는 L입니다.</li>
+        <li data-i18n-html="howto6"><b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 그 샷의 길을 테이블에 표시하면서 재생합니다. 다시 치기는 연습에서만, 다시 보기는 연습과 AI 대전에서 쓸 수 있어요(키보드 R).</li>
         <li data-i18n-html="howto4"><b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다.</li>
         <li data-i18n-html="howtoPad"><b>Xbox 패드</b> : 왼쪽 스틱 조준(기울기 비례 속도), LB/RB 초미세 조준(탭/길게 가속, 공이 맞는 방향 기준 LB 목적구 왼쪽·RB 목적구 오른쪽), 방향키 그립 조절(상하·좌우, 위·오른쪽 세게·아래·왼쪽 약하게), 오른쪽 스틱 당점 이동, L3 조준 대상 전환(누를 때마다 다른 목적구를 향해 큐와 가이드가 돌아갑니다), R3 그립 조정(그립 슬라이더에 맞춰 화면 버튼 선택이 열리고, 좌우로 조절), LT 라이브 온오프, RT 다시 보기(방금 친 샷 재생). A 길게 눌러 큐 속도 충전하고 놓아 발사, X 다시·리셋, Y AI 보조(기본 연습 AI가 치기 · 개발자 AI가 치기), 리플레이·다시 보기 스킵은 B로 하고(공이 멈추지 않았어도 B를 누르면 스킵), A 스킵은 내가 친 공이 구르는 중에도 되고, AI가 치는 중(생각·조준·스트로크·공이 구르는 동안)에는 A/B 어느 쪽을 눌러도 그 샷을 건너뛰어 결과로 바로 넘어가며, B 취소·뒤로·닫기(리플레이·다시 보기·AI가 치는 중에는 스킵), 메뉴 버튼 메뉴 열기(설정), 보기 버튼 치는 방법. 메뉴·팝업·세팅 목록은 방향키/왼쪽 스틱 포커스 이동, A 선택, B 뒤로, 오른쪽 스틱 또는 RT 스크롤. 자유 연습·개발자 모드 공 배치 중에는 LB/RB 공 선택, 왼쪽 스틱 이동, A 확정, B 취소이며, 화면 버튼 선택은 R3로 열어 개발자 보조 버튼 등도 고를 수 있습니다. 둘이 치기는 패드 2개면 각자, 1개면 현재 차례를 조작합니다. 쫑(키스)이 나거나 럭키샷이 되면 패드가 진동합니다. 패드가 연결되면 가로모드에서 당구대를 화면에 딱 맞게 키운 패드전용화면으로 자동 전환되며(세로모드에서는 켜지지 않음), 하단에는 그립(좌측)·당점공(가운데)·큐 속도(우측)·다시 보기(우측 끝) 한 줄만 남고, 오른쪽 스틱으로 당점을 조절하는 동안에는 당구대 위에 큰 당점공이 흐리게 떠서 당점 위치를 보여 줍니다. 전체화면 버튼 우측의 패드전용화면 버튼(패드 연결된 가로모드에서만 보임)으로 켜고 끌 수 있고, 연결이 끊기면 종료됩니다.</li>
         <li class="howhead" data-i18n="howHead2">가이드 · 점 · 칭호</li>
@@ -7465,8 +7477,8 @@ howto1:{en:"<b>Direction</b> : double-click (double-tap) the table and the cue p
 howto2:{en:"<b>Fine aim</b> : ◀ ▶ buttons · mouse wheel · Q/E · left/right arrow keys. Along the hitting direction, ◀/Q/←/wheel-up move the contact point to the left side of the object ball and ▶/E/→/wheel-down to the right side. Holding longer moves faster.",zh:"<b>微调</b>：◀ ▶ 按钮 · 鼠标滚轮 · Q/E · 左右方向键。按击球方向，◀/Q/←/滚轮上移到目标球左侧，▶/E/→/滚轮下移到目标球右侧。按住越久移动越快。",ko:"<b>미세 조정</b> : ◀ ▶ 버튼 · 마우스 휠 위아래 · Q/E · 방향키 좌우. 공이 맞는 방향 기준으로 ◀·Q·←·휠 위는 목적구 왼쪽, ▶·E·→·휠 아래는 목적구 오른쪽으로 맞는 지점이 움직입니다. 오래 누를수록 점점 빠르게 움직입니다."},
 howto3:{en:"<b>Tip</b> : WASD · drag the tip ball · quick-select buttons.",zh:"<b>击球点</b>：WASD · 拖动击球点球 · 快捷选择按钮。",ko:"<b>당점</b> : WASD · 당점 공 드래그 · 빠른 선택 버튼으로 고릅니다."},
 howto7:{en:"<b>Grip</b> : adjust with the slider. At the same cue speed, it changes how much power reaches the ball.",zh:"<b>握杆力度</b>：用滑杆调节。球杆速度相同时，它改变传递到母球的力量比例。",ko:"<b>그립(손힘)</b> : 슬라이더로 조절합니다. 같은 큐 속도라도 공에 전달되는 비율이 달라집니다."},
-howto5:{en:"<b>Shoot · Cue speed</b> : hold the Shoot button (or Space) and the cue-speed gauge fills, then comes back at the end. Releasing shoots at that speed.",zh:"<b>击球 · 球杆速度</b>：按住击球按钮（或空格），球杆速度计量条会填充，到头后返回。松开时以该速度击球。",ko:"<b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다."},
-howto6:{en:"<b>Shoot again / Watch again</b> : Shoot again returns to the position just before your last shot; Watch again replays that shot slowly with only the cue-ball path shown faintly, and the bar below the table lets you drag through it or pause. Shoot again is practice only; Watch again also works in AI matches on a phone or tablet, pausing the AI while it plays.",zh:"<b>再打一次 / 再看一次</b>：再打一次回到上一杆之前的位置；再看一次只淡淡显示母球路线并缓慢回放刚才的击球，球台下方的调节条可拖动位置或暂停。再打一次仅限练习；再看一次也可在手机和平板的 AI 对战中使用，播放时 AI 会暂停。",ko:"<b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 수구 길만 흐리게 표시하면서 그 샷을 천천히 재생합니다. 당구대 아래 조절바를 끌면 위치를 옮기고 일시정지할 수도 있어요. 다시 치기는 연습에서만, 다시 보기는 연습과 모바일·태블릿 AI 대전에서 쓸 수 있어요."},
+howto5:{en:"<b>Shoot · Cue speed</b> : hold the Shoot button (or Space) and the cue-speed gauge fills, then comes back at the end. Releasing shoots at that speed.",zh:"<b>击球 · 球杆速度</b>：按住击球按钮（或空格），球杆速度计量条会填充，到头后返回。松开时以该速度击球。",ko:"<b>치기 · 큐 속도</b> : 치기 버튼(또는 스페이스)을 누르고 있으면 큐 속도 게이지가 차오르고, 끝에 닿으면 되돌아옵니다. 놓는 순간의 속도로 발사됩니다. 공이 구르는 중 스페이스를 누르면 스킵하고, 리플레이·다시 보기 스킵은 Esc, 다시 보기는 R, 다시 치기는 X, AI가 치기는 Y, 라이브 온오프는 L입니다."},
+howto6:{en:"<b>Shoot again / Watch again</b> : Shoot again returns to the position just before your last shot; Watch again replays that shot slowly with only the cue-ball path shown faintly, and the bar below the table lets you drag through it or pause. Shoot again is practice only; Watch again also works in AI matches (key R), pausing the AI while it plays.",zh:"<b>再打一次 / 再看一次</b>：再打一次回到上一杆之前的位置；再看一次只淡淡显示母球路线并缓慢回放刚才的击球，球台下方的调节条可拖动位置或暂停。再打一次仅限练习；再看一次也可在 AI 对战中使用（按 R 键），播放时 AI 会暂停。",ko:"<b>다시 치기 / 다시 보기</b> : 다시 치기는 방금 친 샷 직전 포지션으로 되돌리고, 다시 보기는 수구 길만 흐리게 표시하면서 그 샷을 천천히 재생합니다. 당구대 아래 조절바를 끌면 위치를 옮기고 일시정지할 수도 있어요. 다시 치기는 연습에서만, 다시 보기는 연습과 AI 대전에서 쓸 수 있어요(키보드 R)."},
 howto4:{en:"<b>Zoom · Pan</b> : right-click drag · pinch · +/− keys to zoom; two-finger drag · middle button · Shift+drag to pan. Press 0 for the original size.",zh:"<b>缩放 · 移动</b>：右键拖动 · 双指捏合 · +/− 键缩放；双指拖动 · 中键 · Shift+拖动移动画面。按 0 恢复原大小。",ko:"<b>확대 · 이동</b> : 우클릭 드래그 · 두 손가락 핀치 · +/− 키로 확대·축소하고, 두 손가락 함께 끌기 · 가운데 버튼 · Shift+드래그로 화면을 옮깁니다. 0 키는 원래 크기입니다."},
 howHead2:{en:"Guide · Level · Titles",zh:"引导 · 水平 · 称号",ko:"가이드 · 점 · 칭호"},
 howto8:{en:"<b>Guide</b> : in AI matches it shows the full path, exactly as in practice — on your turn and the AI's turn alike. Only online matches follow your own level: Beginner sees the full path, Intermediate to the rebound off the 3rd cushion, Advanced to the 2nd, Master to the 1st (continuing halfway to the next cushion). In Two Players it always goes to the 3rd cushion, whatever your level. Free practice and 4-ball show the full path to the second ball and only a little after it. In practice and AI matches you can toggle it in Settings; cushion numbers toggle there too.",zh:"<b>引导</b>：AI 对战中与练习模式一样显示完整路线，自己的回合和 AI 回合都一样。只有在线对战才按自己的水平决定——初级显示完整路线，中级到第三库反弹，高级到第二库，大师到第一库（并延伸到下一库的一半）。双人对打中不论水平，始终显示到第三库。自由练习和四球显示到第二目标球的完整路线，之后只显示一小段。练习和 AI 对战时可在设置中开关，库边数字也在设置中开关。",ko:"<b>가이드</b> : AI와 대전에서는 연습모드와 똑같이 길 끝까지 보입니다(내 차례도 AI 차례도 같습니다). 온라인 대결에서만 내 점수 단계로 정해집니다 — 생초보·초보는 길 끝까지, 중수는 3쿠션에서 튕기는 길까지, 고수는 2쿠션, 마스터는 1쿠션까지 보입니다(맞은 쿠션에서 다음 쿠션 중간까지 이어집니다). 둘이 치기에서는 점수와 상관없이 3쿠션까지 보입니다. 자유 연습과 4구는 제2적구까지 길 전체가 보이고 맞힌 뒤 경로는 조금만 보입니다. 연습과 AI 대전에서는 설정에서 켜고 끌 수 있어요. 쿠션 숫자도 설정에서 켜고 끕니다."},
@@ -9625,7 +9637,7 @@ function syncCuePickPlacement(){
     var largeLand=window.matchMedia(
       "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches;
     var smallWindow=window.matchMedia(
-      "(orientation: landscape) and (min-width: 761px) and (min-height: 461px) and (max-height: 560px) and (pointer: coarse)").matches;
+      "(orientation: landscape) and (min-width: 761px) and (min-height: 461px) and (max-height: 560px)").matches;
     if(largeLand&&dock){
       /* 우측 열: (전체화면 큐 속도) · 버튼 줄 순서로 쌓고,
          세팅은 「치는 방법」 아래·당점 공 위(#game 격자
@@ -11128,7 +11140,7 @@ function fitBallBox(){
      칸 안에서 공만 공간에 맞게 키울 수 있다 */
   var tabletCoarse=window.matchMedia(
     "(orientation: landscape) and (min-width: 921px) and "+
-    "(min-height: 561px) and (pointer: coarse)").matches;
+    "(min-height: 561px)").matches;
   if(!pc||(document.body.classList.contains("live-dock")&&
      !tabletCoarse)){
     if(box.style.height||box.style.getPropertyValue("--ball")){
@@ -11289,9 +11301,9 @@ function placeCueCtl(){
   var largeLand=window.matchMedia(
     "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches&&
     !document.body.classList.contains("human-mode");
-  if(largeLand&&document.body.classList.contains("basic-mode")&&
-      (document.body.classList.contains("is-fullscreen")||
-       window.matchMedia("(pointer: coarse)").matches)){
+  /* PC도 태블릿과 같이 전체화면·창모드 모두 큐 속도를
+     우측 열 버튼 바로 위에 둔다 */
+  if(largeLand&&document.body.classList.contains("basic-mode")){
     var dock=$("mediaDock");
     if(dock&&shootRow.parentNode===dock&&
         cue.nextElementSibling!==shootRow)
@@ -11299,10 +11311,10 @@ function placeCueCtl(){
     return;
   }
   var tabletLand=window.matchMedia(
-    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px) and (pointer: coarse)").matches&&
+    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches&&
     !document.body.classList.contains("human-mode");
   var smallWindow=window.matchMedia(
-    "(orientation: landscape) and (min-width: 761px) and (min-height: 461px) and (max-height: 560px) and (pointer: coarse)").matches&&
+    "(orientation: landscape) and (min-width: 761px) and (min-height: 461px) and (max-height: 560px)").matches&&
     !document.body.classList.contains("human-mode");
   if(document.body.classList.contains("basic-mode")&&smallWindow){
     /* 창모드 기본 연습: 전체화면과 같은 순서로 우측 열에 둔다 */
@@ -11337,7 +11349,7 @@ function fitCanvas(){
   /* 태블릿 가로는 치기 위에 올린 큐 속도와 치기·다시 버튼의
      실제 높이만큼 비운다 */
   var tabletLand=window.matchMedia(
-    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px) and (pointer: coarse)").matches&&
+    "(orientation: landscape) and (min-width: 921px) and (min-height: 561px)").matches&&
     !document.body.classList.contains("human-mode");
   var aiBtn=$("basicAiBtn");
   var shootRow=aiBtn?aiBtn.parentNode:null;
@@ -12998,10 +13010,9 @@ function isTabletMode(){
   return !!(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches&&
     Math.min(screen.width||0,screen.height||0)>=600);
 }
-/* 처음 실행할 때 기본 BGM이 나오도록 켜진 상태로 시작하는 것은
-   태블릿만이 아니라 모바일·PC도 같다. 설정에서 끄면 그 실행
-   동안만 꺼지고, 다음 실행 때 다시 기본값으로 돌아온다 */
-bgmOn=true;
+/* 처음 실행할 때만 기본값 켜짐으로 시작하고, 설정에서 끈 값은
+   저장된 그대로 다음 실행에도 꺼진 채로 유지된다. 종전에는
+   열 때마다 켜짐으로 덮어써서 PC에서 BGM을 꺼도 다시 켜졌다 */
 function setBgmOn(v){
   bgmOn=!!v;
   try{localStorage.setItem(BGM_ON_KEY,bgmOn?"1":"0");}catch(e){}
@@ -13526,7 +13537,9 @@ function liveCaptionsOffRetry(){
    재생하지 않거나, 반대로 자동 재개 로직이 메뉴에서 되살린다 */
 var ytProgrammaticPauseUntil=0;
 function ytPauseProgrammatic(){
-  ytProgrammaticPauseUntil=Date.now()+2000;
+  /* 정지 상태 메시지가 늦게 도착해도 사용자 정지로 오인하지
+     않게 여유를 둔다 */
+  ytProgrammaticPauseUntil=Date.now()+6000;
   ytCommand("pauseVideo");
 }
 /* 플레이어 상태를 받아 둔다. 설정창을 닫은 뒤(게임 중) 의도치 않게
@@ -13657,11 +13670,13 @@ window.addEventListener("message",function(e){
   if(ytState===2){ // 멈춤
     if(Date.now()<ytProgrammaticPauseUntil)return; /* 우리가 멈춘 것 */
     var settingsOpen=!$("settingsOverlay").classList.contains("hidden");
-    var ytDockShown=document.body.classList.contains("yt-dock");
-    /* 한 번도 재생된 적 없이 멈춘 것은 자동재생 차단이므로,
-       사용자가 직접 멈춘 것으로 보지 않고 첫 터치에서 다시 재생한다 */
-    if((settingsOpen||ytDockShown)&&ytHasPlayed)ytUserPaused=true;
-    else if(bgmArmed&&!document.hidden&&!pageAudioHidden&&bgmOn&&soundOn&&!liveOpen&&!ytUserPaused&&!bgmUserPaused&&(prev===1||prev===3)&&ytResumeTries<5){
+    /* 설정창 안에서 직접 멈춘 것만 사용자 정지로 본다. 인게임
+       도크에서는 투명막 때문에 유튜브 내부 정지 버튼을 누를 수
+       없으므로, 도크에서 멈춘 것은 플레이어가 스스로 멈춘 것으로
+       보고 아래 자동 재개로 다시 튼다. 종전에는 도크 정지를
+       사용자 정지로 오인해 PC에서 자꾸 멈춘 채로 남았다 */
+    if(settingsOpen&&ytHasPlayed)ytUserPaused=true;
+    else if(bgmArmed&&!document.hidden&&!pageAudioHidden&&bgmOn&&soundOn&&!liveOpen&&!ytUserPaused&&!bgmUserPaused&&(prev===1||prev===3)&&ytResumeTries<8){
       ytResumeTries++;
       setTimeout(function(){
         if(ytVideoId&&bgmArmed&&!document.hidden&&!pageAudioHidden&&bgmOn&&soundOn&&!ytUserPaused&&!bgmUserPaused&&ytState===2)
@@ -14161,7 +14176,7 @@ function isPhoneLandscape(){
 function isWindowLandscape(){
   return window.matchMedia("(orientation: landscape) and "+
     "(min-width: 761px) and (min-height: 461px) and "+
-    "(max-height: 560px) and (pointer: coarse)").matches;
+    "(max-height: 560px)").matches;
 }
 /* 큰 태블릿 창모드에서 전체 최대화(큰 화면)로 넘어가는 순간을
    잡기 위한 이전 상태. 창모드에서 끌어 옮긴 자리·수동 크기·
@@ -17187,6 +17202,18 @@ var KB_CODES={KeyW:1,KeyA:1,KeyS:1,KeyD:1,KeyQ:1,KeyE:1,ArrowLeft:1,ArrowRight:1
 var kbKeys={},kbRaf=null,kbLast=0;
 var kbSpinStart=0,kbFineStart=0,kbArrowStart=0;
 function kbOverlayOpen(){return !!document.querySelector(".overlay:not(.hidden)");}
+/* WASD 당점은 기본 연습 정답길 단계·리셋 상태에서도 움직인다.
+   태블릿에서는 그 단계에서도 당점 공을 끌거나 빠른 선택 버튼으로
+   당점을 바꿀 수 있는데, PC WASD만 canAim에 막혀 안 먹었다.
+   조준 방향(Q/E·방향키)은 종전대로 직접 조정 단계에서만 움직인다 */
+function kbCanSpin(){
+  if(canAim())return true;
+  return !!(G&&G.basic&&G.phase==="aim"&&!placing&&!aiAnim&&
+    (G.guidePhase||G.basicResetReady));
+}
+function kbShowSpin(){
+  if(window.showBigSpinOverlay)window.showBigSpinOverlay(0);
+}
 function kbAnyKey(){for(var k in kbKeys)if(kbKeys[k])return true;return false;}
 function kbSyncKeyUI(){
   $("aimL").classList.toggle("holding",!!kbKeys.KeyQ);
@@ -17197,17 +17224,18 @@ function kbSyncKeyUI(){
 function kbTick(now){
   kbRaf=null;
   var dt=Math.min(100,now-kbLast)/1000;kbLast=now;
-  if(canAim()&&!kbOverlayOpen()){
+  if(!kbOverlayOpen()&&(canAim()||kbCanSpin())){
     /* WASD 당점: 짧은 지연 뒤부터 연속 이동, 오래 누를수록 가속 */
     var sx=(kbKeys.KeyD?1:0)-(kbKeys.KeyA?1:0);
     var sy=(kbKeys.KeyW?1:0)-(kbKeys.KeyS?1:0);
-    if((sx||sy)&&now-kbSpinStart>180){
+    if((sx||sy)&&kbCanSpin()&&now-kbSpinStart>180){
       var sp=Math.min(1.4,0.45*Math.pow(2,(now-kbSpinStart-180)/800));
       var inv=1/Math.hypot(sx,sy); // 대각선에서도 같은 속도
       /* 꼭대기(찍어치기)에서 아래로 내릴 때는 스냅 구간 아래로
          바로 내려와야 갇히지 않는다 */
       if(sy<0&&spinY>=0.99)setSpin(spinX+sx*inv*sp*dt,0.78);
       else setSpin(spinX+sx*inv*sp*dt,spinY+sy*inv*sp*dt);
+      kbShowSpin();
     }
     /* Q/E 미세 조정: 버튼 홀드와 같은 지연·가속·상한 */
     var fd=(kbKeys.KeyE?1:0)-(kbKeys.KeyQ?1:0);
@@ -17237,13 +17265,13 @@ function kbStartLoop(){
    가로채지 않아 메뉴·설명창 스크롤 같은 기본 동작을 막지 않는다 */
 function kbKeyDown(e){
   if(!KB_CODES[e.code]||e.ctrlKey||e.metaKey||e.altKey)return false;
-  if(!canAim()||kbOverlayOpen())return false;
-  e.preventDefault();
-  if(e.repeat&&kbKeys[e.code])return true; // 홀드 이동은 kbTick이 맡는다
-  var now=performance.now();
   var isSpin=e.code==="KeyW"||e.code==="KeyA"||e.code==="KeyS"||e.code==="KeyD";
   var isFine=e.code==="KeyQ"||e.code==="KeyE";
   var isArrow=e.code==="ArrowLeft"||e.code==="ArrowRight";
+  if(kbOverlayOpen()||!(isSpin?kbCanSpin():canAim()))return false;
+  e.preventDefault();
+  if(e.repeat&&kbKeys[e.code])return true; // 홀드 이동은 kbTick이 맡는다
+  var now=performance.now();
   if(isSpin&&!(kbKeys.KeyW||kbKeys.KeyA||kbKeys.KeyS||kbKeys.KeyD))kbSpinStart=now;
   if(isFine&&!(kbKeys.KeyQ||kbKeys.KeyE))kbFineStart=now;
   if(isArrow&&!(kbKeys.ArrowLeft||kbKeys.ArrowRight))kbArrowStart=now;
@@ -17259,6 +17287,7 @@ function kbKeyDown(e){
     else if(e.code==="KeyE")fineAim(FINE_STEPS.small.tap);
     else if(e.code==="ArrowLeft")fineAim(-KB_ARROW_TAP);
     else if(e.code==="ArrowRight")fineAim(KB_ARROW_TAP);
+    if(isSpin)kbShowSpin(); /* 당점공 클릭 때처럼 가운데 크게 흐리게 */
   }
   kbStartLoop();
   return true;
@@ -17979,18 +18008,76 @@ function syncHumanSpacer(){
 })();
 document.addEventListener("keydown",function(e){
   var tag=e.target&&e.target.tagName;
-  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+  /* 글자 입력칸·선택칸에서는 게임 키를 가로채지 않는다. 다만
+     그립 슬라이더 같은 range 입력칸에 포커스가 남아 있어도
+     WASD·스페이스는 게임 조작으로 먹어야 한다(종전에는 슬라이더를
+     한 번 클릭하면 키보드 조작이 통째로 죽었다) */
+  if(tag==="TEXTAREA"||tag==="SELECT"||
+     (tag==="INPUT"&&e.target.type!=="range"))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(kbKeyDown(e))return; // WASD 당점 · Q/E 미세 조정 · 방향키 큐 방향
-  if(e.code==="Space"&&G&&G.basic&&G.basicResetReady&&!e.repeat){
-    ensureAudio();basicResetLayout();e.preventDefault();}
-  else if(e.code==="Space"&&basicDemoReady()&&!e.repeat){ensureAudio();enterBasicManual();e.preventDefault();}
-  else if(e.code==="Space"&&canAim()&&!charging&&!e.repeat){startCharge();e.preventDefault();}
+  var inGame=document.body.classList.contains("in-game")&&G;
+  /* 패드 버튼의 키보드 짝: 스페이스=A(치기·내 공/AI 공 스킵),
+     Esc=B(리플레이·다시 보기 스킵, AI가 치는 중에도 스킵),
+     R=RT 다시 보기, X=다시·리셋, Y=AI가 치기, L=LT 라이브 온오프 */
+  if(e.code==="Space"&&inGame&&!kbOverlayOpen()){
+    e.preventDefault(); /* 포커스된 버튼이 스페이스로 눌리지 않게 */
+    if(e.repeat)return;
+    if(REPLAY&&G.phase==="replay")return; /* 리플레이 스킵은 Esc만 */
+    if(aiAnim&&typeof aiAnim.skip==="function"){
+      ensureAudio();aiAnim.skip();return;}
+    if(G.phase==="moving"){ensureAudio();fastForwardShot();return;}
+    if(G.basic&&G.basicResetReady){
+      ensureAudio();basicResetLayout();return;}
+    if(basicDemoReady()){ensureAudio();enterBasicManual();return;}
+    if(canAim()&&!charging)startCharge();
+    return;
+  }
+  if(e.code==="Escape"&&inGame&&!kbOverlayOpen()&&!liveOpen){
+    if(REPLAY&&G.phase==="replay"){
+      if(REPLAY.human&&REPLAY.shooter===0)return;
+      e.preventDefault();ensureAudio();finishGoodShotReplay();return;
+    }
+    if(aiAnim&&typeof aiAnim.skip==="function"){
+      e.preventDefault();ensureAudio();aiAnim.skip();return;}
+    if(G.phase==="moving"&&(isAITurn()||G.devAiShot||G.basicAiDemo)){
+      e.preventDefault();ensureAudio();fastForwardShot();return;}
+    return;
+  }
+  if(inGame&&!kbOverlayOpen()&&!e.repeat){
+    if(e.code==="KeyR"){
+      var rb=$("reviewBtn");
+      if(rb&&!rb.disabled&&!rb.classList.contains("hidden")){
+        e.preventDefault();ensureAudio();rb.click();}
+      return;
+    }
+    if(e.code==="KeyX"){
+      e.preventDefault();ensureAudio();
+      if(G.basic&&G.basicResetReady)basicResetLayout();
+      else if(!$("retryBtn").classList.contains("hidden"))
+        retryLastLayout();
+      return;
+    }
+    if(e.code==="KeyY"&&!charging){
+      var yb=G.basic?$("basicAiBtn"):G.devTest?$("devAiBtn"):null;
+      if(yb&&!yb.classList.contains("hidden")&&!yb.disabled){
+        e.preventDefault();ensureAudio();yb.click();}
+      return;
+    }
+    if(e.code==="KeyL"){
+      e.preventDefault();ensureAudio();toggleLive();return;
+    }
+  }
   if(e.key==="+"||e.key==="=")zoomStep(1.4);
   if(e.key==="-"||e.key==="_")zoomStep(1/1.4);
   if(e.key==="0")resetView();
 });
 document.addEventListener("keyup",function(e){
-  if(e.code==="Space")releaseShoot(false);
+  if(e.code==="Space"){
+    /* 스페이스를 놓을 때 포커스된 버튼이 클릭으로 발동하지 않게 */
+    if(document.body.classList.contains("in-game"))e.preventDefault();
+    releaseShoot(false);
+  }
   kbKeyUp(e);
 });
 
@@ -18768,14 +18855,14 @@ $("highlightBtn").addEventListener("click",function(){
 function toggleSound(){
   soundOn=!soundOn;
   $("soundBtnGame").textContent=soundOn?tr("soundOn"):tr("soundOff");
-  if(!soundOn)stopBgm();
-  else{ytUserPaused=false;startBgm();}
+  if(!soundOn){bgmUserPaused=true;ytUserPaused=true;stopBgm();}
+  else{bgmUserPaused=false;ytUserPaused=false;startBgm();}
 }
 $("soundBtnGame").addEventListener("click",toggleSound);
 function toggleBgm(){
   setBgmOn(!bgmOn);
   if(bgmOn){soundOn=true;ytUserPaused=false;bgmUserPaused=false;bgmArmed=true;$("soundBtnGame").textContent=tr("soundOn");startBgm();}
-  else stopBgm();
+  else{bgmArmed=false;bgmUserPaused=true;ytUserPaused=true;stopBgm();}
   syncBgmUI();
 }
 /* 기본 BGM 켜고 끄기는 설정에서만 한다 */
@@ -19023,6 +19110,11 @@ function resumeAudioOnVisible(){
   if(liveMutedForHidden){liveMutedForHidden=false;if(liveOpen)liveCommand("unMute");}
   if(liveOpen&&!liveUserPaused)liveCommand("playVideo");
   if(sfxCtx)ensureAudio(); // 멈춰 둔 효과음 컨텍스트도 다시 깨운다
+  /* 돌아온 순간에는 정지 표시를 풀고, 사용자가 멈춘 게 아니면
+     상태값과 상관없이 재생을 한 번 더 보낸다 */
+  ytProgrammaticPauseUntil=0;
+  if(ytVideoId&&bgmOn&&soundOn&&!liveOpen&&!ytUserPaused&&!bgmUserPaused)
+    ytCommand("playVideo");
   startBgm(); // 처음 메뉴·꺼짐·정지·라이브 중이면 startBgm 안에서 그대로 반환된다
 }
 window.addEventListener("pageshow",resumeAudioOnVisible);
@@ -19038,6 +19130,11 @@ document.addEventListener("visibilitychange",function(){
    잠시 뒤 포커스 위치를 확인하고, 게임 창 밖으로 나갔을 때만 멈춘다.
    돌아오면 focus에서 다시 시작한다 */
 window.addEventListener("blur",function(){
+  /* PC(마우스)에서는 다른 창을 눌러도 화면이 보이는 한 유튜브·
+     BGM을 멈추지 않는다. 종전에는 영웅문 등 다른 창을 누를
+     때마다 멈춰 자꾸 끊겼다. 탭을 숨기거나 최소화하면
+     visibilitychange가 종전대로 멈춘다 */
+  if(window.matchMedia("(pointer:fine)").matches)return;
   setTimeout(function(){
     if(document.hidden)return; /* 이미 visibilitychange에서 멈췄다 */
     var ae=document.activeElement;
