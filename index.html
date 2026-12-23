@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261223-1725">
+<meta name="samgu-version" content="20261223-1737">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -9458,14 +9458,18 @@ var PRACTICE={
   /* 파이브앤하프 기준 당점은 상단 순회전 2팁(우상단 1시 반
      투팁, 초구와 같은 위치)이다. 조준각은 그 당점으로 같은
      장-단-장 길(1쿠션 50·2쿠션 15·3쿠션 55)을 돌아 노란 공·
-     빨간 공을 모두 맞히는 득점 구간 한가운데로 맞췄다 */
-  basicFiveHalf:{aimDeg:-38.135,spinX:0.385,spinY:0.385,power:0.9,
+     빨간 공을 모두 맞히는 득점 구간 한가운데로 맞췄다.
+     noKiss: 컨디션 보정(refinePresetAim)이 키스(적구끼리
+     부딪혀 길이 열리는 럭키 득점)를 길로 보지 않게 한다.
+     키스까지 보면 지나쳐서 정확한 길이 되지 않으므로,
+     키스 없이 두 적구를 모두 맞히는 정확한 길만 고른다 */
+  basicFiveHalf:{aimDeg:-38.135,spinX:0.385,spinY:0.385,power:0.9,noKiss:true,
     balls:{white:[180,380],yellow:[486,371],red:[143,260]}},
-  basicFiveHalf2:{aimDeg:-141.865,spinX:-0.385,spinY:0.385,power:0.9,
+  basicFiveHalf2:{aimDeg:-141.865,spinX:-0.385,spinY:0.385,power:0.9,noKiss:true,
     balls:{white:[820,380],yellow:[514,371],red:[857,260]}},
-  basicFiveHalf3:{aimDeg:-35.835,spinX:0.385,spinY:0.385,power:0.9,
+  basicFiveHalf3:{aimDeg:-35.835,spinX:0.385,spinY:0.385,power:0.9,noKiss:true,
     balls:{white:[145,435],yellow:[511,411],red:[188,330]}},
-  basicFiveHalf4:{aimDeg:141.865,spinX:0.385,spinY:0.385,power:0.9,
+  basicFiveHalf4:{aimDeg:141.865,spinX:0.385,spinY:0.385,power:0.9,noKiss:true,
     balls:{white:[820,120],yellow:[514,129],red:[857,240]}},
   /* 뒤돌리기: 제1적구 뒤 단쿠션부터 단-장-단 */
   basicBackShort:{aimDeg:1.5,spinX:-0.2,spinY:-0.7,power:0.65,directFirst:true,
@@ -10624,7 +10628,11 @@ function refinePresetAim(balls,cueId,preset,pat){
   function ok(angle,power,spinX,spinY){
     var sim=simulate(balls,cueId,angle,power,spinX,spinY,
       false,undefined,(pat&&pat.mustFirst)||null);
-    return sim.scored&&(!(pat&&pat.bankFirst)||sim.bank)&&
+    /* 파이브앤하프(noKiss)는 키스로 열린 득점을 길로 세지
+       않는다. 키스까지 보면 지나치므로, 키스 없이 득점되는
+       정확한 길만 보정 후보로 삼는다 */
+    return sim.scored&&(!(pat&&pat.noKiss)||!sim.kiss)&&
+      (!(pat&&pat.bankFirst)||sim.bank)&&
       (!(pat&&pat.directFirst)||sim.cushionBeforeFirst===0);
   }
   /* 각도 오프셋 -range~+range도를 step 간격으로 훑어, 득점
