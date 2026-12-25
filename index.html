@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 배포 버전. index.html을 고쳐 배포할 때마다 아래 값을 바꿀 것(날짜-시각) -->
-<meta name="samgu-version" content="20261223-2020">
+<meta name="samgu-version" content="20261225-1355">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- 브라우저 주소창에 가리지 않게: 홈 화면에 추가하면 주소창 없는
@@ -950,6 +950,25 @@ canvas#table:active{cursor:grabbing}
   body:not(.human-mode).in-game #game
     .replaybar:not(.hidden):not(.human-top-replay) button{
     display:block;padding:5px 14px;font-size:13px;pointer-events:auto}
+}
+/* 태블릿 가로 AI 대전 리플레이: 스킵 버튼이 다른 오버레이에
+   가리거나 작아서 안 보이지 않게, 당구대 좌측 상단에 큰 터치
+   버튼으로 확실히 띄운다(굿샷 리플레이·다시 보기 공통) */
+@media (orientation:landscape){
+  body.ai-mode.in-game #game
+    .replaybar:not(.hidden):not(.no-skip):not(.human-top-replay){
+    display:flex;visibility:visible;opacity:1;z-index:30;
+    left:10px;top:10px;transform:none;pointer-events:auto;
+    background:rgba(11,15,20,.92);
+    border:1px solid rgba(201,164,92,.75);border-radius:999px;
+    padding:6px 7px 6px 14px;font-size:14px;text-shadow:none;
+    box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  body.ai-mode.in-game #game
+    .replaybar:not(.hidden):not(.no-skip):not(.human-top-replay) button{
+    display:inline-flex;align-items:center;justify-content:center;
+    visibility:visible;opacity:1;pointer-events:auto;
+    min-width:64px;min-height:38px;padding:7px 16px;
+    font-size:14.5px;line-height:1}
 }
 /* 행운샷 럭키 액션: 득점 배너 위쪽에서 폭죽이 팡팡 터진다.
    화면 흔들림 같은 효과는 쓰지 않는다 */
